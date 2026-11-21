@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader, GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { BVHLoader, BVH } from 'three/examples/jsm/loaders/BVHLoader.js';
 import { continueRender, delayRender, staticFile } from 'remotion';
 
 // Every heavy asset is loaded once, before the first frame renders.
 const textures = new Map<string, THREE.Texture>();
 const gltfs = new Map<string, GLTF>();
+const bvhs = new Map<string, BVH>();
+export const BVHS = ['140_06', '140_07', '77_01', '77_02', '77_04', '139_03', '13_27', '14_24', '23_03', '82_05', '79_73', '141_20', '141_16', '143_18'].map((id) => `mocap/cmu_${id}.bvh`);
 
 const LINEAR = new Set(['earth_normal_4k.png', 'earth_specular_4k.png', 'earth_clouds_4k.jpg']);
 const IMAGES = ['earth_day_4k.jpg', 'earth_night_4k.jpg', 'earth_normal_4k.png', 'earth_specular_4k.png', 'earth_clouds_4k.jpg', 'moon_4k.jpg'];
@@ -32,6 +35,15 @@ const loadAll = () =>
           new HDRLoader().load(staticFile(`assets/${n}`), (t) => {
             t.mapping = THREE.EquirectangularReflectionMapping;
             textures.set(n, t);
+            res();
+          }, undefined, rej),
+        ),
+    ),
+    ...BVHS.map(
+      (n) =>
+        new Promise<void>((res, rej) =>
+          new BVHLoader().load(staticFile(`assets/${n}`), (b) => {
+            bvhs.set(n, b);
             res();
           }, undefined, rej),
         ),
@@ -68,3 +80,4 @@ export const useAssetsReady = () => {
 
 export const tex = (n: string) => textures.get(n)!;
 export const gltf = (n: string) => gltfs.get(n)!;
+export const bvh = (n: string) => bvhs.get(n)!;

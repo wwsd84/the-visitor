@@ -1,47 +1,71 @@
 import React, { useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { gltf } from '../lib/assets';
+import { bvh, gltf } from '../lib/assets';
 
-// Mixamo joint -> Character Creator joint.
+// Canonical (Mixamo-style) joint -> Character Creator joint.
 const SIDES = [['Left', 'L'], ['Right', 'R']] as const;
-export const MIXAMO_TO_CC: Record<string, string> = {
+export const TO_CC: Record<string, string> = {
   Hips: 'CC_Base_Hip', Spine: 'CC_Base_Waist', Spine1: 'CC_Base_Spine01', Spine2: 'CC_Base_Spine02',
   Neck: 'CC_Base_NeckTwist01', Head: 'CC_Base_Head',
 };
 for (const [m, c] of SIDES) {
-  Object.assign(MIXAMO_TO_CC, {
+  Object.assign(TO_CC, {
     [`${m}Shoulder`]: `CC_Base_${c}_Clavicle`, [`${m}Arm`]: `CC_Base_${c}_Upperarm`, [`${m}ForeArm`]: `CC_Base_${c}_Forearm`, [`${m}Hand`]: `CC_Base_${c}_Hand`,
     [`${m}UpLeg`]: `CC_Base_${c}_Thigh`, [`${m}Leg`]: `CC_Base_${c}_Calf`, [`${m}Foot`]: `CC_Base_${c}_Foot`, [`${m}ToeBase`]: `CC_Base_${c}_ToeBase`,
   });
   for (const [mf, cf] of [['Thumb', 'Thumb'], ['Index', 'Index'], ['Middle', 'Mid'], ['Ring', 'Ring'], ['Pinky', 'Pinky']])
-    for (const k of [1, 2, 3]) MIXAMO_TO_CC[`${m}Hand${mf}${k}`] = `CC_Base_${c}_${cf}${k}`;
+    for (const k of [1, 2, 3]) TO_CC[`${m}Hand${mf}${k}`] = `CC_Base_${c}_${cf}${k}`;
 }
-
-// Each joint's child in the chain, used to align the two rigs' rest poses.
+// Each joint's child in the chain, used to align the rigs' rest poses.
 const CHILD: Record<string, string> = { Hips: 'Spine', Spine: 'Spine1', Spine1: 'Spine2', Spine2: 'Neck', Neck: 'Head' };
 for (const [m] of SIDES) {
-  Object.assign(CHILD, { [`${m}Shoulder`]: `${m}Arm`, [`${m}Arm`]: `${m}ForeArm`, [`${m}ForeArm`]: `${m}Hand`, [`${m}Hand`]: `${m}HandMiddle1`,
+  Object.assign(CHILD, { [`${m}Shoulder`]: `${m}Arm`, [`${m}Arm`]: `${m}ForeArm`, [`${m}ForeArm`]: `${m}Hand`,
     [`${m}UpLeg`]: `${m}Leg`, [`${m}Leg`]: `${m}Foot`, [`${m}Foot`]: `${m}ToeBase` });
   for (const f of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) { CHILD[`${m}Hand${f}1`] = `${m}Hand${f}2`; CHILD[`${m}Hand${f}2`] = `${m}Hand${f}3`; }
 }
+// CMU BVH joint names -> canonical.
+const CMU: Record<string, string> = { LowerBack: 'Spine', Spine: 'Spine1', Spine1: 'Spine2', Neck1: 'Neck', Neck: '_neck0' };
 
-const clean = (n: string) => n.replace(/^mixamorig:?/, '').replace(/_\d+(_\d+)*$/, '');
+const canon = (n: string) => {
+  const c = n.replace(/^mixamorig:?/, '').replace(/_\d+(_\d+)*$/, '');
+  return CMU[c] ?? c;
+};
+const cleanCC = (n: string) => n.replace(/_\d+(_\d+)*$/, '');
 
-type Layer = { clip: string; from: number; weight?: number };
+type Source = { root: THREE.Object3D; bones: Map<string, THREE.Object3D>; clip: THREE.AnimationClip };
+
+const buildSource = (source: string, clipName?: string): Source => {
+  const root = new THREE.Group();
+  if (source.endsWith('.bvh')) {
+    const b = bvh(source);
+    root.add(SkeletonUtils.clone(b.skeleton.bones[0]));
+    const bones = new Map<string, THREE.Object3D>();
+    root.traverse((o) => { if ((o as THREE.Bone).isBone) bones.set(canon(o.name), o); });
+    return { root, bones, clip: b.clip };
+  }
+  const g = gltf(source);
+  root.add(SkeletonUtils.clone(g.scene));
+  const bones = new Map<string, THREE.Object3D>();
+  root.traverse((o) => { if ((o as THREE.Bone).isBone) bones.set(canon(o.name), o); });
+  const clip = g.animations.find((a) => a.name === clipName) ?? g.animations[0];
+  return { root, bones, clip };
+};
 
 /**
- * A rigged character driven by motion-captured clips, retargeted joint by joint.
- * Motion is copied as world-space rotation deltas from each rig's T-pose, so
- * differing bone axes between the two rigs don't matter.
+ * A rigged character driven by real motion capture, retargeted joint by joint.
+ * - rest poses are aligned bone by bone (A-pose vs T-pose doesn't matter)
+ * - the performer's starting heading and position are removed, so `rotationY`
+ *   and `position` decide where the character faces and stands
+ * - CMU data has no finger motion, so hands get a relaxed curl
  */
 export const MocapCharacter: React.FC<{
-  file: string; height: number; source?: string; clip: string; time: number;
-  blendTo?: { clip: string; time: number; weight: number };
-  position?: [number, number, number]; rotationY?: number; hide?: RegExp; overrides?: Record<string, [number, number, number]>; debugSource?: boolean;
-}> = ({ file, height, source = 'xbot.glb', clip, time, blendTo, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, debugSource }) => {
+  file: string; height: number; source: string; clip?: string; time: number;
+  position?: [number, number, number]; rotationY?: number; hide?: RegExp;
+  overrides?: Record<string, [number, number, number]>; relaxHands?: number;
+  lockXZ?: boolean; anchor?: number;
+}> = ({ file, height, source, clip, time, anchor = 0, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, relaxHands = 0.35, lockXZ = false }) => {
   const tgtSrc = gltf(file);
-  const srcSrc = gltf(source);
   const rig = useMemo(() => {
     // Target
     const tgt = SkeletonUtils.clone(tgtSrc.scene) as THREE.Object3D;
@@ -55,90 +79,95 @@ export const MocapCharacter: React.FC<{
     });
     kill.forEach((o) => o.removeFromParent());
     const tBones = new Map<string, THREE.Object3D>();
-    tgt.traverse((o) => { if ((o as THREE.Bone).isBone) { const k = clean(o.name); if (!tBones.has(k)) tBones.set(k, o); } });
-    // Normalise size and stand on the ground
+    tgt.traverse((o) => { if ((o as THREE.Bone).isBone) { const k = cleanCC(o.name); if (!tBones.has(k)) tBones.set(k, o); } });
     tgt.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(tgt);
     const size = box.getSize(new THREE.Vector3());
-    const scale = height / size.y;
     tgt.position.set(-(box.min.x + size.x / 2), -box.min.y, -(box.min.z + size.z / 2));
-    const inner = new THREE.Group(); inner.add(tgt); inner.scale.setScalar(scale);
+    const inner = new THREE.Group(); inner.add(tgt); inner.scale.setScalar(height / size.y);
     const root = new THREE.Group(); root.add(inner);
     root.updateMatrixWorld(true);
-    // Source
-    const src = SkeletonUtils.clone(srcSrc.scene) as THREE.Object3D;
-    const sRoot = new THREE.Group(); sRoot.add(src); sRoot.updateMatrixWorld(true);
-    const sBones = new Map<string, THREE.Object3D>();
-    src.traverse((o) => { if ((o as THREE.Bone).isBone) sBones.set(clean(o.name), o); });
-    // Bind (T-pose) world rotations
-    const pairs: { s: THREE.Object3D; t: THREE.Object3D; sB: THREE.Quaternion; tB: THREE.Quaternion }[] = [];
+    const tRest = new Map<THREE.Object3D, THREE.Quaternion>();
+    tBones.forEach((b) => tRest.set(b, b.quaternion.clone()));
+
+    // Source, at its rest pose
+    const S = buildSource(source, clip);
+    S.root.updateMatrixWorld(true);
     const wp = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
-    Object.entries(MIXAMO_TO_CC).forEach(([m, c]) => {
-      const s = sBones.get(m), t = tBones.get(c);
+    const pairs: { s: THREE.Object3D; t: THREE.Object3D; sB: THREE.Quaternion; tB: THREE.Quaternion }[] = [];
+    Object.entries(TO_CC).forEach(([m, c]) => {
+      const s = S.bones.get(m), t = tBones.get(c);
       if (!s || !t) return;
       const tB = t.getWorldQuaternion(new THREE.Quaternion());
-      // Align the target's rest direction to the source's (e.g. A-pose arm -> T-pose arm)
-      const sc = CHILD[m] && sBones.get(CHILD[m]), tc = CHILD[m] && tBones.get(MIXAMO_TO_CC[CHILD[m]]);
+      const sc = CHILD[m] && S.bones.get(CHILD[m]), tc = CHILD[m] && tBones.get(TO_CC[CHILD[m]]);
       if (sc && tc) {
-        const sd = wp(sc).sub(wp(s)).normalize(), td = wp(tc).sub(wp(t)).normalize();
-        if (sd.lengthSq() > 0 && td.lengthSq() > 0) tB.premultiply(new THREE.Quaternion().setFromUnitVectors(td, sd));
+        const sd = wp(sc).sub(wp(s)), td = wp(tc).sub(wp(t));
+        if (sd.lengthSq() > 1e-10 && td.lengthSq() > 1e-10) tB.premultiply(new THREE.Quaternion().setFromUnitVectors(td.normalize(), sd.normalize()));
       }
       pairs.push({ s, t, sB: s.getWorldQuaternion(new THREE.Quaternion()), tB });
     });
-    const sHip = sBones.get('Hips')!, tHip = tBones.get('CC_Base_Hip')!;
-    const sHipB = sHip.getWorldPosition(new THREE.Vector3());
-    const tHipB = tHip.getWorldPosition(new THREE.Vector3());
-    const sBox = new THREE.Box3().setFromObject(src);
-    const hipScale = height / sBox.getSize(new THREE.Vector3()).y;
-    const tRest = new Map<THREE.Object3D, THREE.Quaternion>();
-    tBones.forEach((b) => tRest.set(b, b.quaternion.clone()));
-    const mixer = new THREE.AnimationMixer(src);
-    const actions = new Map(srcSrc.animations.map((a) => [a.name, mixer.clipAction(a)]));
-    // Order pairs parent-first
     const order = new Map<THREE.Object3D, number>(); let i = 0;
     tgt.traverse((o) => order.set(o, i++));
     pairs.sort((a, b) => order.get(a.t)! - order.get(b.t)!);
-    return { root, pairs, mixer, actions, sRoot, sHip, tHip, sHipB, tHipB, hipScale, tRest, tBones };
-  }, [tgtSrc, srcSrc, height, hide]);
+
+    // Scale: head height above the toes, in each rig's rest pose
+    const sH = wp(S.bones.get('Head')!).y - wp(S.bones.get('LeftToeBase')!).y;
+    const tH = wp(tBones.get('CC_Base_Head')!).y - wp(tBones.get('CC_Base_L_ToeBase')!).y;
+    const hipScale = tH / sH;
+    const sHip = S.bones.get('Hips')!, tHip = tBones.get('CC_Base_Hip')!;
+    const sHipRest = wp(sHip), tHipRest = wp(tHip);
+    const restFoot = Math.min(wp(S.bones.get('LeftToeBase')!).y, wp(S.bones.get('RightToeBase')!).y);
+
+    const mixer = new THREE.AnimationMixer(S.root);
+    const action = mixer.clipAction(S.clip);
+    action.play();
+    // Heading and floor position of the performer at the anchor time (start of the shot)
+    action.time = Math.min(anchor, S.clip.duration - 1e-3); mixer.update(0); S.root.updateMatrixWorld(true);
+    const left = wp(S.bones.get('LeftUpLeg')!).sub(wp(S.bones.get('RightUpLeg')!)).setY(0).normalize();
+    const fwd = new THREE.Vector3().crossVectors(left, new THREE.Vector3(0, 1, 0));
+    const yaw0 = Math.atan2(fwd.x, fwd.z);
+    const R = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -yaw0);
+    const Rinv = R.clone().invert();
+    const hip0 = wp(sHip);
+    // Lowest toe height at t = 0 keeps feet on the ground
+    const foot0 = Math.min(wp(S.bones.get('LeftToeBase')!).y, wp(S.bones.get('RightToeBase')!).y);
+    return { root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot };
+  }, [tgtSrc, source, clip, height, hide, anchor]);
 
   useLayoutEffect(() => {
-    const { mixer, actions, sRoot, pairs, sHip, tHip, sHipB, tHipB, hipScale, root, tRest, tBones } = rig;
-    // Pose the source at this exact time (deterministic per frame)
-    mixer.stopAllAction();
-    const a = actions.get(clip);
-    if (!a) throw new Error(`No clip ${clip}`);
-    a.reset().play(); a.setEffectiveWeight(blendTo ? 1 - blendTo.weight : 1); a.time = time % a.getClip().duration;
-    if (blendTo && blendTo.weight > 0) {
-      const b = actions.get(blendTo.clip)!;
-      b.reset().play(); b.setEffectiveWeight(blendTo.weight); b.time = blendTo.time % b.getClip().duration;
-    }
+    const { root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot } = rig;
+    action.time = Math.min(time, S.clip.duration - 1e-3);
     mixer.update(0);
-    sRoot.updateMatrixWorld(true);
+    S.root.updateMatrixWorld(true);
     tRest.forEach((q, b) => b.quaternion.copy(q));
     root.updateMatrixWorld(true);
-    const qs = new THREE.Quaternion(), qp = new THREE.Quaternion(), qw = new THREE.Quaternion();
+    const qs = new THREE.Quaternion(), qp = new THREE.Quaternion(), delta = new THREE.Quaternion();
     for (const p of pairs) {
       p.s.getWorldQuaternion(qs);
-      qw.copy(qs).multiply(p.sB.clone().invert()).multiply(p.tB); // delta applied to target bind
+      delta.copy(qs).multiply(p.sB.clone().invert());
+      delta.premultiply(R).multiply(Rinv); // re-head the motion
+      const qw = delta.multiply(p.tB);
       p.t.parent!.getWorldQuaternion(qp);
       p.t.quaternion.copy(qp.invert().multiply(qw));
       p.t.updateMatrixWorld(true);
     }
-    // Hip translation, scaled to the target's size
-    const d = sHip.getWorldPosition(new THREE.Vector3()).sub(sHipB).multiplyScalar(hipScale / (sRoot.scale.x || 1));
-    const want = tHipB.clone().add(d.multiplyScalar(1 / (root.children[0] as THREE.Group).scale.x * (root.children[0] as THREE.Group).scale.x));
+    // Hips: horizontal travel relative to the start, vertical relative to standing rest
+    const now = sHip.getWorldPosition(new THREE.Vector3());
+    // height of the hips above the performer's floor, minus their standing hip height
+    const d = new THREE.Vector3(now.x - hip0.x, (now.y - foot0) - (sHipRest.y - restFoot), now.z - hip0.z).applyQuaternion(R).multiplyScalar(hipScale);
+    if (lockXZ) { d.x = 0; d.z = 0; }
+    const want = tHipRest.clone().add(d);
     tHip.parent!.updateMatrixWorld(true);
     tHip.position.copy(tHip.parent!.worldToLocal(want));
-    // Optional hand-tuned offsets layered on top (radians, local)
+    // Relaxed fingers (CMU has no finger motion)
+    if (relaxHands > 0) for (const c of ['L', 'R']) for (const f of ['Index', 'Mid', 'Ring', 'Pinky']) for (const k of [1, 2, 3]) {
+      const b = tBones.get(`CC_Base_${c}_${f}${k}`);
+      if (b) b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, (c === 'L' ? -1 : 1) * relaxHands * (1 + (f === 'Pinky' ? 0.4 : f === 'Ring' ? 0.25 : 0)))));
+    }
     if (overrides) Object.entries(overrides).forEach(([k, r]) => {
       const b = tBones.get(k);
       if (b) b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)));
     });
   });
-  return (
-    <>
-      <primitive object={rig.root} position={position} rotation={[0, rotationY, 0]} />
-      {debugSource && <primitive object={rig.sRoot} position={[1.0, 0, 0]} />}
-    </>
-  );
+  return <primitive object={rig.root} position={position} rotation={[0, rotationY, 0]} />;
 };

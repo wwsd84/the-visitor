@@ -1,5 +1,5 @@
-node_modules/
-out/
 .DS_Store
 audio/music.mp3
+node_modules/
+out/
 public/assets/

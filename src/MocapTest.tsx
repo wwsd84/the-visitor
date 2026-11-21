@@ -4,7 +4,7 @@ import { Stage } from './scenes/Stage';
 import { MocapCharacter } from './scenes/Mocap';
 import { useAssetsReady } from './lib/assets';
 
-export const MocapTest: React.FC<{ clip?: string; side?: boolean }> = ({ clip = 'idle', side = false }) => {
+export const MocapTest: React.FC<{ clip?: string; side?: boolean; start?: number }> = ({ clip = 'idle', side = false, start = 0 }) => {
   const ok = useAssetsReady();
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -19,7 +19,7 @@ export const MocapTest: React.FC<{ clip?: string; side?: boolean }> = ({ clip = 
           <planeGeometry args={[20, 20]} />
           <meshStandardMaterial color="#1a2030" roughness={1} />
         </mesh>
-        <MocapCharacter file="sketchfab/toon_boy.glb" height={1.55} clip={clip} time={f / fps} />
+        <MocapCharacter file="sketchfab/toon_boy.glb" height={1.55} source={clip.endsWith('.bvh') ? clip : 'xbot.glb'} clip={clip} time={f / fps + start} anchor={start} relaxHands={clip.endsWith('.bvh') ? 0.35 : 0} />
       </Stage>
     </AbsoluteFill>
   );

@@ -14,7 +14,7 @@ export const Root: React.FC = () => (
   <>
     <Composition id="Pilot" component={Pilot} durationInFrames={DURATION} fps={FPS} width={1920} height={1080} />
     <Composition id="StargazeTest" component={StargazeTest} durationInFrames={2} fps={FPS} width={1920} height={1080} />
-    <Composition id="MocapTest" component={MocapTest} durationInFrames={120} fps={FPS} width={1280} height={720} defaultProps={{ clip: 'idle' }} />
+    <Composition id="MocapTest" component={MocapTest} durationInFrames={600} fps={FPS} width={1280} height={720} defaultProps={{ clip: 'idle' }} />
     <Composition id="DirectedClip" component={DirectedClip} durationInFrames={180} fps={FPS} width={1920} height={1080} />
     <Composition id="RigProbe" component={RigProbe} durationInFrames={4} fps={FPS} width={960} height={540} />
     <Composition id="KidTest" component={KidTest} durationInFrames={1} fps={FPS} width={1920} height={1080} />
