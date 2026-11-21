@@ -63,8 +63,8 @@ export const MocapCharacter: React.FC<{
   file: string; height: number; source: string; clip?: string; time: number;
   position?: [number, number, number]; rotationY?: number; hide?: RegExp;
   overrides?: Record<string, [number, number, number]>; relaxHands?: number;
-  lockXZ?: boolean; anchor?: number;
-}> = ({ file, height, source, clip, time, anchor = 0, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, relaxHands = 0.35, lockXZ = false }) => {
+  lockXZ?: boolean; anchor?: number; loop?: boolean;
+}> = ({ file, height, source, clip, time, anchor = 0, loop = false, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, relaxHands = 0.35, lockXZ = false }) => {
   const tgtSrc = gltf(file);
   const rig = useMemo(() => {
     // Target
@@ -136,7 +136,8 @@ export const MocapCharacter: React.FC<{
 
   useLayoutEffect(() => {
     const { root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot } = rig;
-    action.time = Math.min(time, S.clip.duration - 1e-3);
+    // Looping clips wrap; one-shot clips hold their last frame (callers must stay within length)
+    action.time = loop ? time % S.clip.duration : Math.min(time, S.clip.duration - 1e-3);
     mixer.update(0);
     S.root.updateMatrixWorld(true);
     tRest.forEach((q, b) => b.quaternion.copy(q));

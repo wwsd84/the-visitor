@@ -64,8 +64,8 @@ export const Shot01: React.FC = () => {
         <pointLight position={[1.4, 1.5, 2.4]} intensity={4} distance={8} decay={2} color="#ffb66e" />
         <pointLight position={[1.6, 2.2, 1.8]} intensity={0.8} distance={6} decay={2} color="#c9d6ff" />
         <MocapCharacter
-          file="sketchfab/toon_boy.glb" height={1.45} source="mocap/cmu_79_73.bvh"
-          time={7.4 + f / fps} anchor={7.4} lockXZ rotationY={0.25}
+          file="sketchfab/toon_boy.glb" height={1.45} source="xbot.glb" clip="idle"
+          time={f / fps} anchor={0} loop lockXZ rotationY={0.25} relaxHands={0}
           overrides={{ CC_Base_Head: [head, 0, 0], CC_Base_NeckTwist01: [neck, 0, 0], CC_Base_Spine02: [chest, 0, 0] }}
         />
         <ContactShadow position={[0, 0, 0]} size={0.9} opacity={0.6} />
