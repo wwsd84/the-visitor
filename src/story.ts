@@ -22,7 +22,7 @@ export const LINES: { from: number; to: number; text: string }[] = [
   { from: 868, to: 1072, text: 'Its gravity alone will *bend every orbit* in the solar system.' },
   { from: 1095, to: 1265, text: 'Earth feels it first, *in its oceans.*' },
   { from: 1275, to: 1490, text: 'Then the Moon starts to *slip away.*' },
-  { from: 1515, to: 1670, text: "But tonight it's just a *smudge* in one kid's telescope." },
+  { from: 1515, to: 1670, text: "But tonight it's just a *star that moved* in one kid's telescope." },
   { from: 1680, to: 1790, text: 'And nobody has *noticed yet.*' },
 ];
 

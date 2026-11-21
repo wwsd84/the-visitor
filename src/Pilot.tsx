@@ -1,12 +1,13 @@
 import React from 'react';
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, Audio, staticFile, getStaticFiles } from 'remotion';
 import { SHOTS } from './story';
-import { SceneBackyard, SceneEarth, SceneHook, SceneReveal, SceneSystem } from './scenes/Scenes';
+import { SceneEarth, SceneHook, SceneReveal, SceneSystem } from './scenes/Scenes';
+import { SceneTonight } from './scenes/Tonight';
 import { Overlay } from './ui/Overlay';
 import { useAssetsReady } from './lib/assets';
 
 const SCENES: Record<string, React.FC> = {
-  hook: SceneHook, reveal: SceneReveal, system: SceneSystem, earth: SceneEarth, backyard: SceneBackyard,
+  hook: SceneHook, reveal: SceneReveal, system: SceneSystem, earth: SceneEarth, backyard: SceneTonight,
 };
 
 const Fade: React.FC<{ dur: number; children: React.ReactNode }> = ({ dur, children }) => {
