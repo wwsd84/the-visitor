@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { bvh, gltf } from '../lib/assets';
+import { bvh, fbx, gltf } from '../lib/assets';
 
 // Canonical (Mixamo-style) joint -> Character Creator joint.
 const SIDES = [['Left', 'L'], ['Right', 'R']] as const;
@@ -43,6 +43,14 @@ const buildSource = (source: string, clipName?: string): Source => {
     const bones = new Map<string, THREE.Object3D>();
     root.traverse((o) => { if ((o as THREE.Bone).isBone) bones.set(canon(o.name), o); });
     return { root, bones, clip: b.clip };
+  }
+  if (source.endsWith('.fbx')) {
+    // Mixamo FBX "without skin": its own skeleton rests in T-pose; play the clip on it.
+    const g = fbx(source);
+    root.add(SkeletonUtils.clone(g));
+    const bones = new Map<string, THREE.Object3D>();
+    root.traverse((o) => { if ((o as THREE.Bone).isBone) bones.set(canon(o.name), o); });
+    return { root, bones, clip: g.animations[0] };
   }
   const g = gltf(source);
   root.add(SkeletonUtils.clone(g.scene));

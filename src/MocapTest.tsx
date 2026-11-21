@@ -19,7 +19,7 @@ export const MocapTest: React.FC<{ clip?: string; side?: boolean; start?: number
           <planeGeometry args={[20, 20]} />
           <meshStandardMaterial color="#1a2030" roughness={1} />
         </mesh>
-        <MocapCharacter file="sketchfab/toon_boy.glb" height={1.55} source={clip.endsWith('.bvh') ? clip : 'xbot.glb'} clip={clip} time={f / fps + start} anchor={start} relaxHands={clip.endsWith('.bvh') ? 0.35 : 0} overrides={overrides} />
+        <MocapCharacter file="sketchfab/toon_boy.glb" height={1.55} source={/\.(bvh|fbx)$/.test(clip) ? clip : 'xbot.glb'} clip={clip} time={f / fps + start} anchor={start} relaxHands={clip.endsWith('.bvh') ? 0.35 : 0} loop={clip.endsWith('Idle.fbx')} overrides={overrides} />
       </Stage>
     </AbsoluteFill>
   );

@@ -3,12 +3,15 @@ import * as THREE from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { GLTFLoader, GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BVHLoader, BVH } from 'three/examples/jsm/loaders/BVHLoader.js';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { continueRender, delayRender, staticFile } from 'remotion';
 
 // Every heavy asset is loaded once, before the first frame renders.
 const textures = new Map<string, THREE.Texture>();
 const gltfs = new Map<string, GLTF>();
 const bvhs = new Map<string, BVH>();
+const fbxs = new Map<string, THREE.Group>();
+export const FBXS = ['Standing_Idle', 'Looking_Up', 'Looking_Up_alt', 'Pointing', 'Kneeling'].map((n) => `mixamo/${n}.fbx`);
 export const BVHS = ['140_06', '140_07', '77_01', '77_02', '77_04', '139_03', '13_27', '14_24', '23_03', '82_05', '79_73', '141_20', '141_16', '143_18'].map((id) => `mocap/cmu_${id}.bvh`);
 
 const LINEAR = new Set(['earth_normal_4k.png', 'earth_specular_4k.png', 'earth_clouds_4k.jpg']);
@@ -48,6 +51,15 @@ const loadAll = () =>
           }, undefined, rej),
         ),
     ),
+    ...FBXS.map(
+      (n) =>
+        new Promise<void>((res, rej) =>
+          new FBXLoader().load(staticFile(`assets/${n}`), (g) => {
+            fbxs.set(n, g);
+            res();
+          }, undefined, rej),
+        ),
+    ),
     ...MODELS.map(
       (n) =>
         new Promise<void>((res, rej) =>
@@ -81,3 +93,4 @@ export const useAssetsReady = () => {
 export const tex = (n: string) => textures.get(n)!;
 export const gltf = (n: string) => gltfs.get(n)!;
 export const bvh = (n: string) => bvhs.get(n)!;
+export const fbx = (n: string) => fbxs.get(n)!;
