@@ -22,8 +22,8 @@ const CameraRig: React.FC<Cam> = ({ pos, target, fov = 40, roll = 0 }) => {
 };
 
 /** One 3D shot: camera + cinematic post-processing. */
-export const Stage: React.FC<{ cam: Cam; bloom?: number; children: React.ReactNode; background?: string }> = ({
-  cam, bloom = 1.1, children, background = '#020308',
+export const Stage: React.FC<{ cam: Cam; bloom?: number; bloomThreshold?: number; children: React.ReactNode; background?: string }> = ({
+  cam, bloom = 1.1, bloomThreshold = 0.55, children, background = '#020308',
 }) => {
   const { width, height } = useVideoConfig();
   return (
@@ -39,7 +39,7 @@ export const Stage: React.FC<{ cam: Cam; bloom?: number; children: React.ReactNo
       <CameraRig {...cam} />
       {children}
       <EffectComposer multisampling={4}>
-        <Bloom intensity={bloom} luminanceThreshold={0.55} luminanceSmoothing={0.25} mipmapBlur radius={0.75} />
+        <Bloom intensity={bloom} luminanceThreshold={bloomThreshold} luminanceSmoothing={0.25} mipmapBlur radius={0.75} />
         <Noise opacity={0.035} />
         <Vignette offset={0.25} darkness={0.75} />
       </EffectComposer>

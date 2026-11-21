@@ -1,41 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { continueRender, delayRender, staticFile } from 'remotion';
+import { tex } from '../lib/assets';
 import { Atmosphere } from './parts';
 
 // Real-imagery planets. Maps: Solar System Scope (CC BY 4.0), from NASA data.
 
-const cache = new Map<string, THREE.Texture>();
-const LINEAR = new Set(['earth_normal_4k.png', 'earth_specular_4k.png', 'earth_clouds_4k.jpg']);
-export const TEXTURES = ['earth_day_4k.jpg', 'earth_night_4k.jpg', 'earth_normal_4k.png', 'earth_specular_4k.png', 'earth_clouds_4k.jpg', 'moon_4k.jpg'];
-
-/** Load every texture before any frame renders (call once, outside the 3D canvas). */
-export const useTexturesReady = () => {
-  const [ready, setReady] = useState(TEXTURES.every((n) => cache.has(n)));
-  useEffect(() => {
-    if (ready) return;
-    const handle = delayRender('loading planet textures');
-    Promise.all(
-      TEXTURES.map(
-        (n) =>
-          new Promise<void>((res, rej) =>
-            new THREE.TextureLoader().load(staticFile(`assets/${n}`), (t) => {
-              t.colorSpace = LINEAR.has(n) ? THREE.NoColorSpace : THREE.SRGBColorSpace;
-              t.anisotropy = 8;
-              cache.set(n, t);
-              res();
-            }, undefined, rej),
-          ),
-      ),
-    ).then(() => {
-      setReady(true);
-      continueRender(handle);
-    });
-  }, [ready]);
-  return ready;
-};
-
-const useTex = (name: string, _srgb = true) => cache.get(name) ?? null;
+const useTex = (name: string, _srgb = true) => tex(name);
 
 const VERT = `
 varying vec2 vUv; varying vec3 vNw; varying vec3 vView; varying vec3 vTw; varying vec3 vBw;
