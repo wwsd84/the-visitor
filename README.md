@@ -41,3 +41,12 @@ npm run final       # out/pilot.mp4 with sound
 
 Rendering is CPU-only (SwiftShader), roughly 0.6 s per frame at 1080p, so a
 10-minute video is about 3 hours. Check shots with `npm run still` first.
+
+## Credits (required by the licences)
+
+- Earth and Moon maps: Solar System Scope, CC BY 4.0, based on NASA imagery
+- Night photo "Satara Night": Poly Haven, CC0
+- "Fabienne & Percy 001 - Mother and Child" and "Eric Rigged 001": Renderpeople on Sketchfab, CC BY 4.0
+- "Telescope": topfrank2013 on Sketchfab, CC BY 4.0
+
+Assets are not committed. Run `./scripts/fetch_assets.sh` (needs the Sketchfab API token saved on the cloud environment).
