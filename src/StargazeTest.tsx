@@ -1,8 +1,8 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Stage } from './scenes/Stage';
-import { ContactShadow, Model, PhotoWorld } from './scenes/Stargaze';
-import { BlackHole } from './scenes/parts';
+import { NightLandscape, SilhouetteModel, TwilightSky } from './scenes/Silhouette';
+import { BlackHole, Starfield } from './scenes/parts';
 import { useAssetsReady } from './lib/assets';
 
 export const StargazeTest: React.FC = () => {
@@ -10,22 +10,20 @@ export const StargazeTest: React.FC = () => {
   const f = useCurrentFrame();
   if (!ok) return null;
   const views = [
-    // Low, behind and to the side, looking past them up into the sky
-    { pos: [-1.9, 0.55, 2.3], target: [0.4, 1.7, -2], rot: 2.6 },
-    // Wider: the pair and telescope under the stars
-    { pos: [2.6, 1.0, 2.6], target: [0.2, 1.3, 0], rot: 3.6 },
+    { pos: [-1.6, 0.45, 3.2], target: [0.3, 1.9, -3] },
+    { pos: [3.2, 0.3, 1.2], target: [0, 1.6, -2] },
   ];
   const v = views[f] ?? views[0];
   return (
     <AbsoluteFill>
-      <Stage cam={{ pos: v.pos as [number, number, number], target: v.target as [number, number, number], fov: 40 }} bloom={0.2} bloomThreshold={8}>
-        <PhotoWorld name="satara_night_4k.hdr" exposure={0.5} rotation={v.rot} />
-        <Model file="sketchfab/mother_child.glb" height={1.68} position={[0, 0, 0]} rotationY={2.4} />
-        <ContactShadow position={[0, 0, 0]} size={1.3} />
-        <Model file="sketchfab/telescope.glb" height={1.35} position={[0.95, 0, -0.35]} rotationY={-0.9} />
-        <ContactShadow position={[0.95, 0, -0.35]} size={1.1} opacity={0.55} />
-        <group position={[6, 16, -28]}>
-          <BlackHole time={1} scale={0.4} intensity={0.45} />
+      <Stage cam={{ pos: v.pos as [number, number, number], target: v.target as [number, number, number], fov: 42 }} bloom={0.7} bloomThreshold={0.9} background="#000">
+        <TwilightSky glowDir={0.5} />
+        <Starfield time={1} count={12000} radius={700} brightness={1.1} />
+        <NightLandscape />
+        <SilhouetteModel file="sketchfab/mother_child.glb" height={1.68} rotationY={2.4} />
+        <SilhouetteModel file="sketchfab/telescope.glb" height={1.35} position={[0.95, 0, -0.35]} rotationY={-0.9} />
+        <group position={[8, 22, -40]}>
+          <BlackHole time={1} scale={0.6} intensity={0.6} />
         </group>
       </Stage>
     </AbsoluteFill>
