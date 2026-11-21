@@ -12,7 +12,10 @@ for i, (a, b) in enumerate(zip(CUTS, CUTS[1:])):
     parts.append(f"[0:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,afade=t=out:st={b-a-0.08}:d=0.08,adelay={at}|{at}[v{i}]")
     labels.append(f"[v{i}]")
 g = ";".join(parts) + f";{''.join(labels)}amix=inputs={len(labels)}:normalize=0,apad=whole_dur={DURATION}[vo];[vo]asplit=2[vo1][vo2]"
-g += f";[1:a]atrim=end={DURATION},asetpts=PTS-STARTPTS,volume=0.34,afade=t=in:d=3,afade=t=out:st={DURATION-4}:d=4[m]"
-g += ";[m][vo1]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=400[md];[vo2][md]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[out]"
+# Narration at a normal speech level; music as a quiet bed ~12 dB under it, ducking a further ~8 dB under the voice.
+g += ";[vo1]loudnorm=I=-16:TP=-2:LRA=7[von]"
+g += f";[1:a]atrim=end={DURATION},asetpts=PTS-STARTPTS,loudnorm=I=-31:TP=-8:LRA=7,equalizer=f=2200:width_type=o:width=1.6:g=-4,afade=t=in:d=3,afade=t=out:st={DURATION-4}:d=4[m]"
+g += ";[vo2]volume=1[side];[m][side]sidechaincompress=threshold=0.015:ratio=8:attack=30:release=600:makeup=1[md]"
+g += ";[von][md]amix=inputs=2:normalize=0,alimiter=limit=0.89[out]"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", take, "-i", music, "-filter_complex", g, "-map", "[out]", "-t", str(DURATION), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", out], check=True)
 print("wrote", out)

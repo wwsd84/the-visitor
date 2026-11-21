@@ -42,9 +42,9 @@ export const Eyepiece: React.FC<{ dur: number }> = ({ dur }) => {
         }}
       >
         <Stage cam={{ pos: [jitter * 30, jitter * 20, 30], target: [0, 0, 0], fov: 9 }} bloom={0.9} bloomThreshold={0.4}>
-          <Starfield time={t} count={14000} brightness={1.3} />
+          <Starfield time={t} count={22000} brightness={2.2} />
           <group position={[x, 0.2, 0]}>
-            <BlackHole time={t} scale={0.32} intensity={0.8} />
+            <BlackHole time={t} scale={0.1} intensity={0.35} />
           </group>
         </Stage>
       </AbsoluteFill>

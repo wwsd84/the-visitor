@@ -16,7 +16,7 @@ export const TelescopeProbe: React.FC = () => {
   const f = useCurrentFrame();
   if (!ok) return null;
   const cams: { pos: [number, number, number]; target: [number, number, number] }[] = [
-    { pos: [0, 4, 0.001], target: [0, 0, 0] }, { pos: [3, 0.8, 0], target: [0, 0.7, 0] },
+    { pos: [0, 4, 0.001], target: [0, 0, 0] }, { pos: [2.2, 0.9, 0], target: [0, 0.85, 0] },
   ];
   return (
     <AbsoluteFill>
@@ -25,6 +25,12 @@ export const TelescopeProbe: React.FC = () => {
         <Model file="sketchfab/telescope.glb" height={1.3} />
         <Arrow to={[1, 0, 0]} color="red" />
         <Arrow to={[0, 0, 1]} color="blue" />
+        {[[0, 0.86, 0.36, 'red'], [0, 0.95, 0.2, 'yellow'], [0, 1.2, -0.25, 'lime']].map(([x, y, z, c]) => (
+          <mesh key={String(c)} position={[x as number, y as number, z as number]}>
+            <sphereGeometry args={[0.03, 12, 8]} />
+            <meshBasicMaterial color={c as string} />
+          </mesh>
+        ))}
       </Stage>
     </AbsoluteFill>
   );
