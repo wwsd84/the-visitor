@@ -1,6 +1,8 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
-import { CALLOUTS, CLOCK, LINES } from '../story';
+import * as PILOT from '../story';
+
+type Data = { LINES: typeof PILOT.LINES; CLOCK: typeof PILOT.CLOCK; CALLOUTS: typeof PILOT.CALLOUTS };
 
 const SERIF = "'Cinzel', serif";
 const SANS = "'Inter', sans-serif";
@@ -33,7 +35,7 @@ const Caption: React.FC<{ text: string; from: number; to: number; frame: number 
   );
 };
 
-const Clock: React.FC<{ frame: number }> = ({ frame }) => {
+const Clock: React.FC<{ frame: number; CLOCK: Data['CLOCK'] }> = ({ frame, CLOCK }) => {
   const { fps } = useVideoConfig();
   const idx = CLOCK.reduce((acc, c, i) => (frame >= c.from ? i : acc), -1);
   if (idx < 0) return null;
@@ -48,7 +50,7 @@ const Clock: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
-const Callout: React.FC<{ frame: number }> = ({ frame }) => {
+const Callout: React.FC<{ frame: number; CALLOUTS: Data['CALLOUTS'] }> = ({ frame, CALLOUTS }) => {
   const { fps } = useVideoConfig();
   const c = CALLOUTS.find((x) => frame >= x.from && frame < x.to);
   if (!c) return null;
@@ -62,7 +64,8 @@ const Callout: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
-export const Overlay: React.FC = () => {
+export const Overlay: React.FC<{ data?: Data }> = ({ data = PILOT }) => {
+  const { LINES, CLOCK, CALLOUTS } = data;
   const frame = useCurrentFrame();
   const line = LINES.find((l) => frame >= l.from && frame < l.to);
   return (
@@ -72,8 +75,8 @@ export const Overlay: React.FC = () => {
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       {/* Soft shade behind captions so they read over bright planets */}
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 360, background: 'linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0))' }} />
-      <Clock frame={frame} />
-      <Callout frame={frame} />
+      <Clock frame={frame} CLOCK={CLOCK} />
+      <Callout frame={frame} CALLOUTS={CALLOUTS} />
       {line && <Caption key={line.from} {...line} frame={frame} />}
     </div>
   );

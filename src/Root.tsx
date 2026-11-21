@@ -9,12 +9,17 @@ import { RigProbe } from './RigProbe';
 import { DirectedClip } from './DirectedClip';
 import { MocapTest } from './MocapTest';
 import { Shot01 } from './Shot01';
+import { ShotTest } from './film/ShotTest';
+import { Visitor } from './film/Visitor';
+import * as VSTORY from './film/story';
 import { DURATION, FPS } from './story';
 
 export const Root: React.FC = () => (
   <>
     <Composition id="Pilot" component={Pilot} durationInFrames={DURATION} fps={FPS} width={1920} height={1080} />
     <Composition id="StargazeTest" component={StargazeTest} durationInFrames={2} fps={FPS} width={1920} height={1080} />
+    <Composition id="Visitor" component={Visitor} durationInFrames={VSTORY.DURATION} fps={VSTORY.FPS} width={1920} height={1080} />
+    <Composition id="ShotTest" component={ShotTest} durationInFrames={240} fps={FPS} width={1920} height={1080} defaultProps={{ shot: 'lookup' }} />
     <Composition id="Shot01" component={Shot01} durationInFrames={180} fps={FPS} width={1920} height={1080} />
     <Composition id="MocapTest" component={MocapTest} durationInFrames={600} fps={FPS} width={1280} height={720} defaultProps={{ clip: 'idle' }} />
     <Composition id="DirectedClip" component={DirectedClip} durationInFrames={180} fps={FPS} width={1920} height={1080} />

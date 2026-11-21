@@ -4,6 +4,7 @@ import { Stage } from './Stage';
 import { BlackHole, OrbitRing, Starfield, Sun, VoxelPlanet } from './parts';
 import { Backyard } from './Backyard';
 import { PhotoEarth, PhotoMoon } from './photoPlanets';
+import { RockPlanet } from './planets';
 import { keys } from '../lib/ease';
 
 const useT = () => {
@@ -63,13 +64,17 @@ export const SceneSystem: React.FC = () => {
           <group key={r}>
             <OrbitRing radius={r} opacity={appear(i) * 0.55} thickness={0.07} />
             <group position={[Math.cos(ang) * r, 0, Math.sin(ang) * r]} scale={appear(i)}>
-              <VoxelPlanet
-                radius={i === 4 ? 9 : i === 2 ? 6 : 4}
-                palette={i === 2 ? 'earth' : i === 3 ? 'mars' : i === 4 ? 'gas' : i === 5 ? 'ice' : 'moon'}
-                seed={i + 3}
-                scale={0.55}
-                spin={t * 0.6}
-              />
+              {i === 2 ? (
+                <PhotoEarth radius={2.2} spin={t * 0.4} sunDir={[-Math.cos(ang), 0, -Math.sin(ang)]} tilt={0.41} />
+              ) : (
+                <RockPlanet
+                  radius={i === 4 ? 4.2 : i === 5 ? 2.6 : i === 3 ? 1.6 : 1.3}
+                  spin={t * 0.3}
+                  sunDir={[-Math.cos(ang), 0.1, -Math.sin(ang)]}
+                  a={['#5d5a57', '#8a6b4a', '', '#7a3420', '#9a7650', '#5b8fae'][i]}
+                  b={['#a9a49e', '#d8b98a', '', '#d0704a', '#e8cfa0', '#b9e0ee'][i]}
+                />
+              )}
             </group>
           </group>
         );
