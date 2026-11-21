@@ -3,7 +3,7 @@ import { useCurrentFrame, useVideoConfig } from 'remotion';
 import { Stage } from './Stage';
 import { BlackHole, OrbitRing, Starfield, Sun, VoxelPlanet } from './parts';
 import { Backyard } from './Backyard';
-import { RealEarth, RockPlanet } from './planets';
+import { PhotoEarth, PhotoMoon } from './photoPlanets';
 import { keys } from '../lib/ease';
 
 const useT = () => {
@@ -104,9 +104,9 @@ export const SceneEarth: React.FC = () => {
   return (
     <Stage cam={{ pos: [camX, 22, camZ], target: [38, 6, 0], fov: 34 }} bloom={1.0}>
       <Starfield time={t} brightness={0.8} />
-      <RealEarth radius={36} spin={t * 0.03 + 2.2} sunDir={[1, 0.25, 0.35]} />
+      <PhotoEarth radius={36} spin={t * 0.02 + 3.6} sunDir={[1, 0.2, 0.45]} />
       <group position={[Math.cos(moonA) * moonD, 12, -Math.sin(moonA) * moonD]}>
-        <RockPlanet radius={9.5} spin={t * 0.01} sunDir={[1, 0.25, 0.35]} />
+        <PhotoMoon radius={9.8} spin={4.2} sunDir={[1, 0.2, 0.45]} />
       </group>
       {/* Tidal tug: a glowing thread between Earth and Moon */}
       {Array.from({ length: 40 }).map((_, i) => {

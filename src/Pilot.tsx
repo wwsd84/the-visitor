@@ -3,6 +3,7 @@ import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, Audio, staticFile
 import { SHOTS } from './story';
 import { SceneBackyard, SceneEarth, SceneHook, SceneReveal, SceneSystem } from './scenes/Scenes';
 import { Overlay } from './ui/Overlay';
+import { useTexturesReady } from './scenes/photoPlanets';
 
 const SCENES: Record<string, React.FC> = {
   hook: SceneHook, reveal: SceneReveal, system: SceneSystem, earth: SceneEarth, backyard: SceneBackyard,
@@ -16,7 +17,10 @@ const Fade: React.FC<{ dur: number; children: React.ReactNode }> = ({ dur, child
 
 const has = (name: string) => getStaticFiles().some((f) => f.name === name);
 
-export const Pilot: React.FC = () => (
+export const Pilot: React.FC = () => {
+  const ready = useTexturesReady();
+  if (!ready) return null;
+  return (
   <AbsoluteFill style={{ backgroundColor: '#000' }}>
     {SHOTS.map((s) => {
       const Scene = SCENES[s.id];
@@ -32,4 +36,5 @@ export const Pilot: React.FC = () => (
     {has('voiceover.mp3') && <Audio src={staticFile('voiceover.mp3')} />}
     {has('music.mp3') && <Audio src={staticFile('music.mp3')} volume={0.28} />}
   </AbsoluteFill>
-);
+  );
+};
