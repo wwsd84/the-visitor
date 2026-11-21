@@ -3,6 +3,7 @@ import { useCurrentFrame, useVideoConfig } from 'remotion';
 import { Stage } from './Stage';
 import { BlackHole, OrbitRing, Starfield, Sun, VoxelPlanet } from './parts';
 import { Backyard } from './Backyard';
+import { RealEarth, RockPlanet } from './planets';
 import { keys } from '../lib/ease';
 
 const useT = () => {
@@ -103,11 +104,9 @@ export const SceneEarth: React.FC = () => {
   return (
     <Stage cam={{ pos: [camX, 22, camZ], target: [38, 6, 0], fov: 34 }} bloom={1.0}>
       <Starfield time={t} brightness={0.8} />
-      <directionalLight position={[230, 70, 40]} intensity={3.6} color="#fff4e2" />
-      <hemisphereLight args={['#2a3b66', '#000000', 0.12]} />
-      <VoxelPlanet radius={34} palette="earth" spin={t * 0.05 + 2.2} clouds cloudSpin={t * 0.07 + 2.0} atmosphere="#59a8ff" />
+      <RealEarth radius={36} spin={t * 0.03 + 2.2} sunDir={[1, 0.25, 0.35]} />
       <group position={[Math.cos(moonA) * moonD, 12, -Math.sin(moonA) * moonD]}>
-        <VoxelPlanet radius={9} palette="moon" seed={21} spin={t * 0.02} />
+        <RockPlanet radius={9.5} spin={t * 0.01} sunDir={[1, 0.25, 0.35]} />
       </group>
       {/* Tidal tug: a glowing thread between Earth and Moon */}
       {Array.from({ length: 40 }).map((_, i) => {
@@ -131,14 +130,14 @@ export const SceneBackyard: React.FC = () => {
   const { f, t } = useT();
   return (
     <Stage
-      cam={{ pos: [keys(f, [0, 300], [-14, -9]), keys(f, [0, 300], [3, 2.2]), keys(f, [0, 300], [22, 17])], target: [0, 4.5, -4], fov: 40 }}
+      cam={{ pos: [keys(f, [0, 300], [-1.9, -1.5]), keys(f, [0, 300], [1.05, 0.95]), keys(f, [0, 300], [2.9, 2.3])], target: [0.25, 1.0, -0.4], fov: 36 }}
       bloom={1.2}
       background="#03050d"
     >
       <Starfield time={t} brightness={0.9} />
       <Backyard time={t} frame={f} />
-      <group position={[24, 52, -120]}>
-        <BlackHole time={t} scale={2.2} intensity={0.9} />
+      <group position={[9.5, 7.5, -25.5]}>
+        <BlackHole time={t} scale={0.55} intensity={0.9} />
       </group>
     </Stage>
   );

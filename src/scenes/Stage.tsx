@@ -31,6 +31,7 @@ export const Stage: React.FC<{ cam: Cam; bloom?: number; children: React.ReactNo
       width={width}
       height={height}
       style={{ backgroundColor: background }}
+      shadows
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
       camera={{ fov: cam.fov ?? 40, near: 0.1, far: 5000, position: cam.pos }}
     >

@@ -1,127 +1,344 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { VoxelInstances } from './parts';
-import { VoxelData } from '../lib/voxelPlanet';
-import { fbm3, mulberry32 } from '../lib/random';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mulberry32 } from '../lib/random';
 
-type V = [number, number, number, string];
+// ---------- Materials ----------
+const skin = new THREE.MeshPhysicalMaterial({ color: '#e9b48f', roughness: 0.55, sheen: 0.4, sheenColor: new THREE.Color('#ffb08a') });
+const hair = new THREE.MeshPhysicalMaterial({ color: '#d9a640', roughness: 0.45, sheen: 1, sheenRoughness: 0.35, sheenColor: new THREE.Color('#ffe2a0') });
+const shirt = new THREE.MeshPhysicalMaterial({ color: '#2f5fc4', roughness: 0.85, sheen: 1, sheenColor: new THREE.Color('#9ab8ff') });
+const jeans = new THREE.MeshPhysicalMaterial({ color: '#2b3346', roughness: 0.9, sheen: 0.6, sheenColor: new THREE.Color('#6f7da3') });
+const shoe = new THREE.MeshStandardMaterial({ color: '#e8e4dc', roughness: 0.6 });
+const sole = new THREE.MeshStandardMaterial({ color: '#33302c', roughness: 0.8 });
+const eyeWhite = new THREE.MeshPhysicalMaterial({ color: '#f6f3ee', roughness: 0.15, clearcoat: 1 });
+const iris = new THREE.MeshPhysicalMaterial({ color: '#3a2a1c', roughness: 0.1, clearcoat: 1 });
+const white = new THREE.MeshPhysicalMaterial({ color: '#f1f2f4', roughness: 0.3, metalness: 0.1, clearcoat: 0.8 });
+const dark = new THREE.MeshStandardMaterial({ color: '#1c1f26', roughness: 0.45, metalness: 0.4 });
+const siding = new THREE.MeshStandardMaterial({ color: '#d9cfbd', roughness: 0.85 });
+const trim = new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.6 });
+const roof = new THREE.MeshStandardMaterial({ color: '#5e3328', roughness: 0.8 });
+const door = new THREE.MeshStandardMaterial({ color: '#4a2f22', roughness: 0.7 });
+const bark = new THREE.MeshStandardMaterial({ color: '#4a3424', roughness: 0.95 });
+const leaves = new THREE.MeshStandardMaterial({ color: '#2d5a2c', roughness: 0.9 });
+const leaves2 = new THREE.MeshStandardMaterial({ color: '#365f2a', roughness: 0.9 });
+const paint = new THREE.MeshStandardMaterial({ color: '#ece8de', roughness: 0.7 });
 
-const pack = (vox: V[], size = 1): VoxelData => {
-  const m = new THREE.Matrix4();
-  const c = new THREE.Color();
-  const mats = new Float32Array(vox.length * 16);
-  const cols = new Float32Array(vox.length * 3);
-  vox.forEach(([x, y, z, hex], i) => {
-    m.makeScale(size, size, size).setPosition(x * size, y * size, z * size);
-    mats.set(m.elements, i * 16);
-    c.set(hex);
-    cols.set([c.r, c.g, c.b], i * 3);
-  });
-  return { matrices: mats, colors: cols, count: vox.length };
-};
+const rbox = (w: number, h: number, d: number, r = 0.04) => new RoundedBoxGeometry(w, h, d, 4, r);
 
-const buildYard = (): V[] => {
-  const rnd = mulberry32(5);
-  const v: V[] = [];
-  // Ground: grass top over dirt, gentle height variation.
-  for (let x = -30; x <= 30; x++)
-    for (let z = -26; z <= 14; z++) {
-      const h = Math.floor(fbm3(x * 0.08, 0, z * 0.08, 3, 2) * 2.2);
-      for (let y = -2; y <= h; y++) {
-        const top = y === h;
-        const g = rnd();
-        v.push([x, y, z, top ? (g > 0.7 ? '#3f7d34' : g > 0.3 ? '#356d2d' : '#2e6128') : y > -1 ? '#6b4a2f' : '#57402c']);
-      }
-    }
-  // Picket fence along the back.
-  for (let x = -30; x <= 30; x++) {
-    v.push([x, 3, -18, '#d9d4c7']);
-    if (x % 2 === 0) for (let y = 1; y <= 5; y++) v.push([x, y, -18, '#ebe6da']);
+const HAIR_CLUMPS = (() => {
+  const out: { p: [number, number, number]; q: THREE.Quaternion; s: [number, number, number] }[] = [];
+  const face = new THREE.Vector3(0, -0.25, 1).normalize();
+  const rnd = mulberry32(17);
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < 70; i++) {
+    // Fibonacci points over the upper head
+    const y = 1 - (i / 69) * 1.45;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = i * 2.39996;
+    const d = new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r);
+    const fd = d.dot(face);
+    if (fd > 0.3 && d.y < 0.7) continue; // keep the face clear
+    if (d.y < 0.05 && d.z > 0.05) continue; // nothing over the cheeks
+    const q = new THREE.Quaternion().setFromUnitVectors(up, d);
+    const sz = 0.055 + rnd() * 0.02;
+    out.push({ p: [d.x * 0.158, d.y * 0.165 + 0.008, d.z * 0.158], q, s: [sz, sz * 0.45, sz * 1.25] });
   }
-  // House on the right.
-  for (let x = 12; x <= 22; x++)
-    for (let z = -14; z <= -6; z++)
-      for (let y = 1; y <= 9; y++) {
-        const wall = x === 12 || x === 22 || z === -6 || z === -14;
-        if (!wall) continue;
-        const win = z === -6 && y >= 4 && y <= 6 && ((x >= 14 && x <= 16) || (x >= 18 && x <= 20));
-        const door = x === 12 && z >= -9 && z <= -8 && y <= 5;
-        v.push([x, y, z, win ? '#ffcf7a' : door ? '#5b3a24' : y === 1 ? '#a39a8c' : '#d8cdb9']);
-      }
-  for (let i = 0; i <= 6; i++)
-    for (let x = 11 + i; x <= 23 - i; x++)
-      for (let z = -15; z <= -5; z++) if (x === 11 + i || x === 23 - i || i === 6) v.push([x, 10 + i, z, '#7a3b2e']);
-  // Tree on the left.
-  for (let y = 1; y <= 7; y++) v.push([-20, y, -12, '#5a3d26'], [-19, y, -12, '#5a3d26']);
-  for (let x = -25; x <= -14; x++)
-    for (let y = 6; y <= 14; y++)
-      for (let z = -17; z <= -7; z++) {
-        const d = Math.hypot(x + 19.5, (y - 10) * 1.1, z + 12);
-        if (d < 5.2 && fbm3(x * 0.4, y * 0.4, z * 0.4, 2, 8) > 0.38) v.push([x, y, z, rnd() > 0.5 ? '#2f6b34' : '#275a2c']);
-      }
-  return v;
+  // A side-swept fringe
+  for (let k = 0; k < 3; k++) {
+    const d = new THREE.Vector3(-0.3 + k * 0.3, 0.86 - k * 0.05, 0.5).normalize();
+    out.push({ p: [d.x * 0.162, d.y * 0.168, d.z * 0.162], q: new THREE.Quaternion().setFromUnitVectors(up, d), s: [0.07, 0.026, 0.045] });
+  }
+  return out;
+})();
+
+// ---------- The kid ----------
+// About 1.35 units tall. Stylised, but smooth and properly proportioned.
+export const Kid: React.FC<{ lookUp?: number; time: number }> = ({ lookUp = 0.5, time }) => {
+  const breathe = Math.sin(time * 1.6) * 0.006;
+  const blink = (time % 4.3) > 4.18 ? 0.15 : 1;
+  return (
+    <group>
+      {/* Legs and shoes */}
+      {[-0.09, 0.09].map((x) => (
+        <group key={x} position={[x, 0, 0]}>
+          <mesh material={jeans} position={[0, 0.33, 0]} castShadow>
+            <capsuleGeometry args={[0.065, 0.42, 8, 24]} />
+          </mesh>
+          <mesh material={shoe} position={[0, 0.05, 0.04]} castShadow geometry={rbox(0.13, 0.09, 0.24, 0.04)} />
+          <mesh material={sole} position={[0, 0.008, 0.04]} geometry={rbox(0.135, 0.02, 0.245, 0.008)} />
+        </group>
+      ))}
+      {/* Torso */}
+      <group position={[0, 0.78 + breathe, 0]}>
+        <mesh material={shirt} castShadow scale={[1, 1, 0.75]}>
+          <capsuleGeometry args={[0.14, 0.22, 10, 32]} />
+        </mesh>
+        {/* Shoulders, hips and arms with a natural elbow bend */}
+        {[-1, 1].map((sd) => (
+          <mesh key={sd} material={shirt} position={[sd * 0.135, 0.12, 0]}>
+            <sphereGeometry args={[0.062, 24, 16]} />
+          </mesh>
+        ))}
+        <mesh material={jeans} position={[0, -0.2, 0]} rotation={[0, 0, Math.PI / 2]} scale={[1, 1, 0.8]}>
+          <capsuleGeometry args={[0.085, 0.1, 8, 20]} />
+        </mesh>
+        {[
+          { sd: -1, up: [0.08, 0, 0.1], fore: [-0.25, 0, 0] },
+          { sd: 1, up: [-0.55, 0, -0.18], fore: [-0.9, 0, 0] },
+        ].map(({ sd, up, fore }) => (
+          <group key={sd} position={[sd * 0.15, 0.12, 0]} rotation={up as [number, number, number]}>
+            <mesh material={shirt} position={[0, -0.12, 0]} castShadow>
+              <capsuleGeometry args={[0.05, 0.16, 8, 20]} />
+            </mesh>
+            <group position={[0, -0.24, 0]} rotation={fore as [number, number, number]}>
+              <mesh material={shirt}>
+                <sphereGeometry args={[0.05, 20, 14]} />
+              </mesh>
+              <mesh material={shirt} position={[0, -0.09, 0]} castShadow>
+                <capsuleGeometry args={[0.046, 0.1, 8, 20]} />
+              </mesh>
+              <mesh material={skin} position={[0, -0.2, 0]} scale={[0.8, 1.05, 0.55]}>
+                <sphereGeometry args={[0.048, 24, 16]} />
+              </mesh>
+              <mesh material={skin} position={[sd * -0.03, -0.185, 0.02]} rotation={[0, 0, sd * 0.5]}>
+                <capsuleGeometry args={[0.012, 0.025, 6, 10]} />
+              </mesh>
+            </group>
+          </group>
+        ))}
+        {/* Neck and head */}
+        <mesh material={skin} position={[0, 0.26, 0]}>
+          <cylinderGeometry args={[0.045, 0.05, 0.08, 20]} />
+        </mesh>
+        <group position={[0, 0.44, 0]} rotation={[-lookUp, 0.15, 0]}>
+          <mesh material={skin} castShadow scale={[1, 1.06, 1]}>
+            <sphereGeometry args={[0.165, 48, 32]} />
+          </mesh>
+          {/* Ears */}
+          {[-1, 1].map((s) => (
+            <mesh key={s} material={skin} position={[s * 0.163, -0.01, -0.01]} scale={[0.4, 1, 0.7]}>
+              <sphereGeometry args={[0.045, 20, 14]} />
+            </mesh>
+          ))}
+          {/* Nose */}
+          <mesh material={skin} position={[0, -0.025, 0.162]} scale={[1, 0.9, 0.8]}>
+            <sphereGeometry args={[0.025, 20, 14]} />
+          </mesh>
+          {/* Eyes */}
+          {[-0.058, 0.058].map((x) => (
+            <group key={x} position={[x, 0.025, 0.138]} scale={[1, blink, 1]}>
+              <mesh material={eyeWhite} scale={[1, 1.15, 0.6]}>
+                <sphereGeometry args={[0.03, 24, 16]} />
+              </mesh>
+              <mesh material={iris} position={[0, 0.004, 0.016]}>
+                <sphereGeometry args={[0.018, 20, 14]} />
+              </mesh>
+            </group>
+          ))}
+          {/* Eyebrows */}
+          {[-1, 1].map((sd) => (
+            <mesh key={sd} material={hair} position={[sd * 0.06, 0.078, 0.15]} rotation={[0.25, sd * 0.25, Math.PI / 2 + sd * 0.12]}>
+              <capsuleGeometry args={[0.008, 0.04, 6, 12]} />
+            </mesh>
+          ))}
+          {/* Smile */}
+          <mesh position={[0, -0.075, 0.148]} rotation={[0.15, 0, Math.PI + Math.PI * 0.2]}>
+            <torusGeometry args={[0.028, 0.0055, 10, 24, Math.PI * 0.6]} />
+            <meshStandardMaterial color="#7a3b33" roughness={0.6} />
+          </mesh>
+          {/* Hair: soft overlapping clumps over the scalp, leaving the face open */}
+          {HAIR_CLUMPS.map((c, i) => (
+            <mesh key={i} material={hair} position={c.p} quaternion={c.q} scale={c.s} castShadow>
+              <sphereGeometry args={[1, 24, 16]} />
+            </mesh>
+          ))}
+          <mesh material={hair} castShadow position={[0, 0.19, -0.08]}>
+            <sphereGeometry args={[0.07, 32, 20]} />
+          </mesh>
+          <mesh material={hair} position={[0, 0.155, -0.065]} scale={[1.2, 0.5, 1.2]}>
+            <sphereGeometry args={[0.05, 24, 16]} />
+          </mesh>
+        </group>
+      </group>
+    </group>
+  );
 };
 
-// A small voxel kid, scale 0.5, looking up through the telescope.
-const buildKid = (): V[] => {
-  const v: V[] = [];
-  const skin = '#f1c7a0', shirt = '#3d6fd6', pants = '#2b3346', hair = '#f2c14e', shoe = '#222';
-  const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, c: string) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) v.push([x, y, z, c]);
-  };
-  box(-2, -1, 0, 0, -1, 1, shoe); box(1, 2, 0, 0, -1, 1, shoe);
-  box(-2, -1, 1, 5, -1, 0, pants); box(1, 2, 1, 5, -1, 0, pants);
-  box(-2, 2, 6, 11, -1, 1, shirt);
-  box(-4, -3, 7, 11, -1, 0, shirt); box(3, 4, 7, 11, 0, 2, shirt); // right arm reaching forward
-  box(3, 4, 7, 8, 3, 3, skin);
-  box(-3, 3, 12, 17, -3, 3, skin);
-  box(-3, 3, 17, 18, -3, 3, hair); box(-3, 3, 13, 17, -3, -3, hair); box(-3, -3, 14, 17, -3, 3, hair); box(3, 3, 14, 17, -3, 3, hair);
-  box(-1, 1, 19, 20, -1, 1, hair); // bun
-  box(-2, -2, 15, 15, 3, 3, '#1b1b1b'); box(1, 1, 15, 15, 3, 3, '#1b1b1b'); // eyes
-  return v;
+// ---------- Telescope ----------
+export const Telescope: React.FC = () => (
+  <group>
+    <group position={[0, 0.95, 0]} rotation={[-0.75, 0, 0]}>
+      <mesh material={white} castShadow>
+        <cylinderGeometry args={[0.075, 0.065, 0.95, 40]} />
+      </mesh>
+      <mesh material={dark} position={[0, 0.5, 0]}>
+        <cylinderGeometry args={[0.085, 0.085, 0.08, 40]} />
+      </mesh>
+      <mesh material={dark} position={[0, -0.47, 0]}>
+        <cylinderGeometry args={[0.03, 0.03, 0.12, 20]} />
+      </mesh>
+    </group>
+    {[0, 2.1, 4.2].map((a) => (
+      <mesh key={a} material={dark} castShadow position={[Math.cos(a) * 0.16, 0.45, Math.sin(a) * 0.16]} rotation={[Math.sin(a) * 0.33, 0, -Math.cos(a) * 0.33]}>
+        <cylinderGeometry args={[0.012, 0.014, 0.98, 10]} />
+      </mesh>
+    ))}
+  </group>
+);
+
+// ---------- Ground ----------
+// A small generated grass texture, tiled, on a standard lit material.
+const grassMat = () => {
+  const N = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  const r = mulberry32(11);
+  g.fillStyle = '#223d16';
+  g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 9000; i++) {
+    const x = r() * N, y = r() * N, l = 2 + r() * 5;
+    const t = r();
+    g.strokeStyle = t > 0.66 ? '#3a5e22' : t > 0.33 ? '#2c4c1b' : '#1b3211';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + (r() - 0.5) * 2, y - l);
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(24, 24);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map: tex, roughness: 1 });
+};
+
+// ---------- House, fence, tree ----------
+const House: React.FC = () => (
+  <group position={[3.6, 0, -3.2]} rotation={[0, -0.35, 0]}>
+    <mesh material={siding} position={[0, 1.2, 0]} castShadow receiveShadow geometry={rbox(3.2, 2.4, 2.6, 0.03)} />
+    {/* Clapboard lines */}
+    {Array.from({ length: 11 }).map((_, i) => (
+      <mesh key={i} material={trim} position={[0, 0.2 + i * 0.21, 1.305]}>
+        <boxGeometry args={[3.2, 0.012, 0.01]} />
+      </mesh>
+    ))}
+    {/* Roof */}
+    {[-1, 1].map((s) => (
+      <mesh key={s} material={roof} position={[0, 2.85, s * 0.74]} rotation={[s * 0.72, 0, 0]} castShadow geometry={rbox(3.5, 0.1, 2.05, 0.03)} />
+    ))}
+    <mesh material={siding} position={[-1.59, 2.4, 0]} rotation={[0, Math.PI / 2, 0]}>
+      <extrudeGeometry
+        args={[
+          new THREE.Shape([new THREE.Vector2(-1.3, 0), new THREE.Vector2(1.3, 0), new THREE.Vector2(0, 1.1)]),
+          { depth: 3.18, bevelEnabled: false },
+        ]}
+      />
+    </mesh>
+    {/* Warm windows with frames */}
+    {[-0.8, 0.8].map((x) => (
+      <group key={x} position={[x, 1.35, 1.31]}>
+        <mesh material={trim} geometry={rbox(0.82, 0.82, 0.06, 0.02)} />
+        <mesh position={[0, 0, 0.035]}>
+          <planeGeometry args={[0.66, 0.66]} />
+          <meshBasicMaterial color={[1.5, 1.0, 0.5]} toneMapped={false} />
+        </mesh>
+        <mesh material={trim} position={[0, 0, 0.04]}>
+          <boxGeometry args={[0.04, 0.66, 0.01]} />
+        </mesh>
+        <mesh material={trim} position={[0, 0, 0.04]}>
+          <boxGeometry args={[0.66, 0.04, 0.01]} />
+        </mesh>
+      </group>
+    ))}
+    <mesh material={door} position={[1.62, 0.95, 0.3]} geometry={rbox(0.05, 1.9, 0.85, 0.02)} />
+  </group>
+);
+
+const Fence: React.FC = () => {
+  const posts = useMemo(() => Array.from({ length: 34 }, (_, i) => -8 + i * 0.36), []);
+  return (
+    <group position={[0, 0, -5]}>
+      {posts.map((x) => (
+        <group key={x} position={[x, 0, 0]}>
+          <mesh material={paint} position={[0, 0.5, 0]} castShadow receiveShadow geometry={rbox(0.12, 1.0, 0.04, 0.015)} />
+          <mesh material={paint} position={[0, 1.03, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1, 1, 0.35]}>
+            <coneGeometry args={[0.085, 0.12, 4]} />
+          </mesh>
+        </group>
+      ))}
+      {[0.3, 0.75].map((y) => (
+        <mesh key={y} material={paint} position={[-2, y, -0.04]} castShadow>
+          <boxGeometry args={[12.4, 0.08, 0.035]} />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
+const Tree: React.FC = () => {
+  const blobs = useMemo(() => {
+    const r = mulberry32(3);
+    return Array.from({ length: 16 }, () => ({
+      p: [(r() - 0.5) * 2.2, 3.1 + (r() - 0.5) * 1.6, (r() - 0.5) * 2.2] as [number, number, number],
+      s: 0.7 + r() * 0.6,
+      alt: r() > 0.5,
+    }));
+  }, []);
+  return (
+    <group position={[-4.6, 0, -3.6]}>
+      <mesh material={bark} position={[0, 1.3, 0]} castShadow>
+        <cylinderGeometry args={[0.13, 0.22, 2.6, 16]} />
+      </mesh>
+      {blobs.map((b, i) => (
+        <mesh key={i} material={b.alt ? leaves : leaves2} position={b.p} scale={b.s} castShadow>
+          <icosahedronGeometry args={[0.75, 3]} />
+        </mesh>
+      ))}
+    </group>
+  );
 };
 
 export const Backyard: React.FC<{ time: number; frame: number }> = ({ time }) => {
-  const yard = useMemo(() => pack(buildYard()), []);
-  const kid = useMemo(() => pack(buildKid(), 0.28), []);
+  const ground = useMemo(grassMat, []);
   return (
     <group>
-      <hemisphereLight args={['#5b74c9', '#0a0d14', 0.35]} />
-      <directionalLight position={[-30, 40, 20]} intensity={0.55} color="#9db4ff" />
-      {/* Warm light spilling from the house windows */}
-      <pointLight position={[-3, 6, 6]} intensity={40} distance={20} decay={2} color="#a9c0ff" />
-      <pointLight position={[17, 5, -3]} intensity={140} distance={40} decay={2} color="#ffb85c" />
-      <VoxelInstances data={yard} />
-      <group position={[0, 1.1, 0]} rotation={[0, 0.5, 0]}>
-        <VoxelInstances data={kid} />
-        {/* Telescope on a tripod */}
-        <group position={[0.9, 2.5, 1.2]} rotation={[-0.95, 0, -0.18]}>
-          <mesh>
-            <cylinderGeometry args={[0.32, 0.26, 3.6, 32]} />
-            <meshStandardMaterial color="#eef0f4" roughness={0.35} metalness={0.2} />
-          </mesh>
-          <mesh position={[0, 1.85, 0]}>
-            <cylinderGeometry args={[0.36, 0.36, 0.3, 32]} />
-            <meshStandardMaterial color="#1c1f27" roughness={0.5} />
-          </mesh>
+      <hemisphereLight args={['#5b74c9', '#0b0e12', 0.45]} />
+      <ambientLight intensity={0.05} />
+      <directionalLight
+        position={[-6, 9, 5]}
+        intensity={0.7}
+        color="#a9bcff"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-8}
+        shadow-camera-right={8}
+        shadow-camera-top={8}
+        shadow-camera-bottom={-8}
+        shadow-bias={-0.0005}
+        shadow-radius={4}
+      />
+      {/* Warm spill from the windows onto the lawn and the kid */}
+      <pointLight position={[1.6, 1.3, 0.2]} intensity={2.4} distance={7} decay={2} color="#ffb562" />
+      {/* Soft cool rim light from behind */}
+      <pointLight position={[-1.5, 2.2, -2.5]} intensity={2.2} distance={6} decay={2} color="#8fb0ff" />
+      <mesh material={ground} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[60, 60]} />
+      </mesh>
+      <House />
+      <Fence />
+      <Tree />
+      <group position={[0, 0, 0]} rotation={[0, -0.3, 0]}>
+        <Kid time={time} lookUp={0.35} />
+        <group position={[0.34, 0, 0.36]} scale={0.72}>
+          <Telescope />
         </group>
-        {[0, 2.1, 4.2].map((a) => (
-          <mesh key={a} position={[0.9 + Math.cos(a) * 0.5, 1.2, 1.2 + Math.sin(a) * 0.5]} rotation={[Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3]}>
-            <cylinderGeometry args={[0.05, 0.05, 2.5, 8]} />
-            <meshStandardMaterial color="#2a2d35" />
-          </mesh>
-        ))}
       </group>
-      {/* Window glow halos */}
-      {[15, 19].map((x) => (
-        <mesh key={x} position={[x, 5, -5.4]}>
-          <planeGeometry args={[3, 3]} />
-          <meshBasicMaterial color={[2.6, 1.7, 0.7]} toneMapped={false} />
-        </mesh>
-      ))}
-      <mesh position={[0, 30 + Math.sin(time * 0.1) * 0.2, -150]}>
-        <sphereGeometry args={[3.5, 48, 32]} />
-        <meshBasicMaterial color={[1.25, 1.25, 1.35]} toneMapped={false} />
+      {/* The Moon low in the sky */}
+      <mesh position={[-14, 9, -40]}>
+        <sphereGeometry args={[1.1, 48, 32]} />
+        <meshBasicMaterial color={[1.25, 1.22, 1.15]} toneMapped={false} />
       </mesh>
     </group>
   );
