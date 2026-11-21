@@ -72,7 +72,11 @@ export const MocapCharacter: React.FC<{
   position?: [number, number, number]; rotationY?: number; hide?: RegExp;
   overrides?: Record<string, [number, number, number]>; relaxHands?: number;
   lockXZ?: boolean; anchor?: number; loop?: boolean;
-}> = ({ file, height, source, clip, time, anchor = 0, loop = false, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, relaxHands = 0.35, lockXZ = false }) => {
+  /** Aim the gaze at a world-space point. weight 0..1 blends from the mocap gaze to an exact look-at. */
+  lookAt?: { target: [number, number, number]; weight: number };
+  /** Label for the audit readout (writes measured gaze/body angles into #audit). */
+  audit?: string;
+}> = ({ file, height, source, clip, time, anchor = 0, loop = false, lookAt, audit, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, relaxHands = 0.35, lockXZ = false }) => {
   const tgtSrc = gltf(file);
   const rig = useMemo(() => {
     // Target
@@ -139,11 +143,13 @@ export const MocapCharacter: React.FC<{
     const hip0 = wp(sHip);
     // Lowest toe height at t = 0 keeps feet on the ground
     const foot0 = Math.min(wp(S.bones.get('LeftToeBase')!).y, wp(S.bones.get('RightToeBase')!).y);
-    return { root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot };
+    const headBone = tBones.get('CC_Base_Head')!;
+    const gazeLocal = new THREE.Vector3(0, 0, 1).applyQuaternion(headBone.getWorldQuaternion(new THREE.Quaternion()).invert());
+    return { headBone, gazeLocal, root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot };
   }, [tgtSrc, source, clip, height, hide, anchor]);
 
   useLayoutEffect(() => {
-    const { root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot } = rig;
+    const { headBone, gazeLocal, root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot } = rig;
     // Looping clips wrap; one-shot clips hold their last frame (callers must stay within length)
     action.time = loop ? time % S.clip.duration : Math.min(time, S.clip.duration - 1e-3);
     mixer.update(0);
@@ -151,11 +157,13 @@ export const MocapCharacter: React.FC<{
     tRest.forEach((q, b) => b.quaternion.copy(q));
     root.updateMatrixWorld(true);
     const qs = new THREE.Quaternion(), qp = new THREE.Quaternion(), delta = new THREE.Quaternion();
+    // The character's own placement (rotationY) must apply to every joint.
+    const rootQ = root.getWorldQuaternion(new THREE.Quaternion());
     for (const p of pairs) {
       p.s.getWorldQuaternion(qs);
       delta.copy(qs).multiply(p.sB.clone().invert());
       delta.premultiply(R).multiply(Rinv); // re-head the motion
-      const qw = delta.multiply(p.tB);
+      const qw = rootQ.clone().multiply(delta).multiply(p.tB);
       p.t.parent!.getWorldQuaternion(qp);
       p.t.quaternion.copy(qp.invert().multiply(qw));
       p.t.updateMatrixWorld(true);
@@ -165,7 +173,8 @@ export const MocapCharacter: React.FC<{
     // height of the hips above the performer's floor, minus their standing hip height
     const d = new THREE.Vector3(now.x - hip0.x, (now.y - foot0) - (sHipRest.y - restFoot), now.z - hip0.z).applyQuaternion(R).multiplyScalar(hipScale);
     if (lockXZ) { d.x = 0; d.z = 0; }
-    const want = tHipRest.clone().add(d);
+    // Hip target in the character's own space, then into world space
+    const want = root.localToWorld(tHipRest.clone().add(d));
     tHip.parent!.updateMatrixWorld(true);
     tHip.position.copy(tHip.parent!.worldToLocal(want));
     // Relaxed fingers (CMU has no finger motion)
@@ -173,10 +182,43 @@ export const MocapCharacter: React.FC<{
       const b = tBones.get(`CC_Base_${c}_${f}${k}`);
       if (b) b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, (c === 'L' ? -1 : 1) * relaxHands * (1 + (f === 'Pinky' ? 0.4 : f === 'Ring' ? 0.25 : 0)))));
     }
+    // Look-at: rotate chest, neck, head (in that order) toward the target, head taking the largest share.
+    const gazeNow = () => { root.updateMatrixWorld(true); return gazeLocal.clone().applyQuaternion(headBone.getWorldQuaternion(new THREE.Quaternion())).normalize(); };
+    const eyeNow = () => headBone.getWorldPosition(new THREE.Vector3());
+    if (lookAt && lookAt.weight > 0) {
+      const chain: [string, number][] = [['CC_Base_Spine02', 0.2], ['CC_Base_NeckTwist01', 0.35], ['CC_Base_Head', 1.0]];
+      for (const [name, share] of chain) {
+        const b = tBones.get(name); if (!b) continue;
+        const g = gazeNow();
+        const d = new THREE.Vector3(...lookAt.target).sub(eyeNow()).normalize();
+        const full = new THREE.Quaternion().setFromUnitVectors(g, d);
+        const part = new THREE.Quaternion().slerp(full, share * lookAt.weight);
+        const bw = b.getWorldQuaternion(new THREE.Quaternion());
+        const pw = b.parent!.getWorldQuaternion(new THREE.Quaternion());
+        b.quaternion.copy(pw.invert().multiply(part.multiply(bw)));
+        b.updateMatrixWorld(true);
+      }
+    }
     if (overrides) Object.entries(overrides).forEach(([k, r]) => {
       const b = tBones.get(k);
       if (b) b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)));
     });
+    if (audit && typeof document !== 'undefined') {
+      const el = document.getElementById('audit');
+      if (el) {
+        const g = gazeNow(); const eye = eyeNow();
+        const hipL = tBones.get('CC_Base_L_Thigh')!.getWorldPosition(new THREE.Vector3()), hipR = tBones.get('CC_Base_R_Thigh')!.getWorldPosition(new THREE.Vector3());
+        const body = new THREE.Vector3().crossVectors(hipL.sub(hipR).setY(0).normalize(), new THREE.Vector3(0, 1, 0)).normalize();
+        let txt = `${audit}: gaze (${g.toArray().map((v) => v.toFixed(2)).join(',')})`;
+        if (lookAt) {
+          const d = new THREE.Vector3(...lookAt.target).sub(eye).normalize();
+          const dh = d.clone().setY(0).normalize();
+          txt += ` | gaze→target ${THREE.MathUtils.radToDeg(g.angleTo(d)).toFixed(1)}° | body→target ${THREE.MathUtils.radToDeg(body.angleTo(dh)).toFixed(1)}°`;
+        }
+        el.setAttribute('data-' + audit, txt);
+        el.textContent = Array.from(el.attributes).filter((a) => a.name.startsWith('data-')).map((a) => a.value).join('   ');
+      }
+    }
   });
   return <primitive object={rig.root} position={position} rotation={[0, rotationY, 0]} />;
 };
