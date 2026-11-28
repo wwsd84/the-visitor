@@ -26,16 +26,16 @@ const grass = () => {
 /** Telescope model: at rotationY 0 its objective points toward -Z (≈25° up). Yaw that aims it from `at` toward `target`. */
 const aimTelescope = (at: [number, number, number], target: [number, number, number]) => Math.atan2(-(target[0] - at[0]), -(target[2] - at[2]));
 
-const ease = (f: number, a: number, b: number, from: number, to: number) =>
+export const ease = (f: number, a: number, b: number, from: number, to: number) =>
   interpolate(f, [a, b], [from, to], { easing: Easing.bezier(0.42, 0, 0.25, 1), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
 /** The night yard: sky, distant houses, lawn, lighting, telescope. */
-const Yard: React.FC<{ f: number; children: React.ReactNode; bh?: { scale: number; intensity: number; pos?: [number, number, number] } }> = ({ f, children, bh }) => {
+export const Yard: React.FC<{ f: number; children: React.ReactNode; noStars?: boolean; bh?: { scale: number; intensity: number; pos?: [number, number, number] } }> = ({ f, children, bh, noStars }) => {
   const { fps } = useVideoConfig();
   return (
     <>
       <TwilightSky glowDir={-0.9} />
-      <Starfield time={f / fps} count={12000} radius={700} brightness={1.0} />
+      {!noStars && <Starfield time={f / fps} count={12000} radius={700} brightness={1.0} />}
       <group position={[0, -0.05, -20]}><NightLandscape /></group>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[40, 64]} />
@@ -60,7 +60,7 @@ const EP_LOCAL = new THREE.Vector3(0, 0.88, 0.36);
 const TELESCOPE_ELEV = THREE.MathUtils.degToRad(25);
 const rotY = (v: THREE.Vector3, yaw: number) => v.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
 /** Stage a boy at the origin facing `yaw`, with the telescope's eyepiece `reach` metres in front of him. */
-const stage = (yaw: number, reach = 0.45) => {
+export const stage = (yaw: number, reach = 0.45) => {
   const fwd = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
   const ep = fwd.clone().multiplyScalar(reach).setY(EP_LOCAL.y);
   // Telescope points along the boy's facing direction, 25° up; it rotates about its own origin.
@@ -70,12 +70,12 @@ const stage = (yaw: number, reach = 0.45) => {
   return { yaw, ep: ep.toArray() as [number, number, number], sky: sky.toArray() as [number, number, number], telePos: [telePos.x, 0, telePos.z] as [number, number, number], teleYaw };
 };
 /** Camera for a staged boy: to his side (`side` = +1 right / -1 left), a little behind, so boy + telescope + eye line all read. */
-const sideCam = (st: ReturnType<typeof stage>, side: number, dist: number, back: number, h: number): [number, number, number] => {
+export const sideCam = (st: ReturnType<typeof stage>, side: number, dist: number, back: number, h: number): [number, number, number] => {
   const fwd = new THREE.Vector3(Math.sin(st.yaw), 0, Math.cos(st.yaw));
   const right = new THREE.Vector3(-fwd.z, 0, fwd.x).multiplyScalar(side);
   return right.multiplyScalar(dist).addScaledVector(fwd, -back).setY(h).toArray() as [number, number, number];
 };
-const lerp3 = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export const lerp3 = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /** Tonight: at his telescope, he looks at the eyepiece, then lifts his eyes to the patch of sky it points at. */
 const LOOK = stage(Math.PI - 0.75);

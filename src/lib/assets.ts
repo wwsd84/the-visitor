@@ -17,7 +17,7 @@ export const BVHS = ['140_06', '140_07', '77_01', '77_02', '77_04', '139_03', '1
 const LINEAR = new Set(['earth_normal_4k.png', 'earth_specular_4k.png', 'earth_clouds_4k.jpg']);
 const IMAGES = ['earth_day_4k.jpg', 'earth_night_4k.jpg', 'earth_normal_4k.png', 'earth_specular_4k.png', 'earth_clouds_4k.jpg', 'moon_4k.jpg'];
 const HDRS = ['satara_night_4k.hdr'];
-const MODELS = ['xbot.glb', 'michelle.glb', 'sketchfab/mother_child.glb', 'sketchfab/man_rigged.glb', 'sketchfab/telescope.glb', 'sketchfab/toon_boy.glb', 'sketchfab/toon_girl.glb', 'sketchfab/toon_telescope.glb'];
+const MODELS = ['xbot.glb', 'michelle.glb', 'sketchfab/mother_child.glb', 'sketchfab/man_rigged.glb', 'sketchfab/telescope.glb', 'sketchfab/toon_boy.glb', 'sketchfab/toon_girl.glb', 'sketchfab/toon_telescope.glb', 'sketchfab/astronaut.glb'];
 
 const loadAll = () =>
   Promise.all([

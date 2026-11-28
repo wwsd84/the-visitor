@@ -11,6 +11,8 @@ import { MocapTest } from './MocapTest';
 import { Shot01 } from './Shot01';
 import { ShotTest } from './film/ShotTest';
 import { SceneTest } from './film/SceneTest';
+import { FullFilm } from './full/FullFilm';
+import * as FULL from './full/timeline';
 import { TelescopeProbe } from './film/TelescopeProbe';
 import { Visitor } from './film/Visitor';
 import * as VSTORY from './film/story';
@@ -22,6 +24,7 @@ export const Root: React.FC = () => (
     <Composition id="StargazeTest" component={StargazeTest} durationInFrames={2} fps={FPS} width={1920} height={1080} />
     <Composition id="Visitor" component={Visitor} durationInFrames={VSTORY.DURATION} fps={VSTORY.FPS} width={1920} height={1080} />
     <Composition id="TelescopeProbe" component={TelescopeProbe} durationInFrames={2} fps={FPS} width={960} height={540} />
+    <Composition id="FullFilm" component={FullFilm} durationInFrames={FULL.DURATION} fps={FULL.FPS} width={1920} height={1080} />
     <Composition id="SceneTest" component={SceneTest} durationInFrames={600} fps={FPS} width={1920} height={1080} defaultProps={{ scene: 'galaxy' }} />
     <Composition id="ShotTest" component={ShotTest} durationInFrames={240} fps={FPS} width={1920} height={1080} defaultProps={{ shot: 'lookup' }} />
     <Composition id="Shot01" component={Shot01} durationInFrames={180} fps={FPS} width={1920} height={1080} />

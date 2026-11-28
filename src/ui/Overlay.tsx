@@ -40,6 +40,7 @@ const Clock: React.FC<{ frame: number; CLOCK: Data['CLOCK'] }> = ({ frame, CLOCK
   const idx = CLOCK.reduce((acc, c, i) => (frame >= c.from ? i : acc), -1);
   if (idx < 0) return null;
   const c = CLOCK[idx];
+  if (!c.value) return null;
   const s = spring({ frame: frame - c.from, fps, config: { damping: 14, mass: 0.6 } });
   const color = c.tone === 'warn' ? '#ff7a59' : c.tone === 'rewind' ? '#ff5d6c' : '#f5c66b';
   return (
