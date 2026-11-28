@@ -135,8 +135,8 @@ export const Starfield: React.FC<{ count?: number; radius?: number; time: number
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     });
     return { geo: g, mat: m };
-  }, [count, radius, seed, brightness]);
-  mat.uniforms.uTime.value = time;
+  }, [count, radius, seed]);
+  mat.uniforms.uTime.value = time; mat.uniforms.uBright.value = brightness;
   return <points geometry={geo} material={mat} frustumCulled={false} />;
 };
 

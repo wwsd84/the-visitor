@@ -30,12 +30,12 @@ export const ease = (f: number, a: number, b: number, from: number, to: number) 
   interpolate(f, [a, b], [from, to], { easing: Easing.bezier(0.42, 0, 0.25, 1), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
 /** The night yard: sky, distant houses, lawn, lighting, telescope. */
-export const Yard: React.FC<{ f: number; children: React.ReactNode; noStars?: boolean; bh?: { scale: number; intensity: number; pos?: [number, number, number] } }> = ({ f, children, bh, noStars }) => {
+export const Yard: React.FC<{ f: number; children: React.ReactNode; noStars?: boolean; starBright?: number; bh?: { scale: number; intensity: number; pos?: [number, number, number] } }> = ({ f, children, bh, noStars, starBright = 1.0 }) => {
   const { fps } = useVideoConfig();
   return (
     <>
       <TwilightSky glowDir={-0.9} />
-      {!noStars && <Starfield time={f / fps} count={12000} radius={700} brightness={1.0} />}
+      {!noStars && <Starfield time={f / fps} count={12000} radius={700} brightness={starBright} />}
       <group position={[0, -0.05, -20]}><NightLandscape /></group>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[40, 64]} />
@@ -125,8 +125,8 @@ export const ShotFinal: React.FC = () => {
   const { fps } = useVideoConfig();
   return (
     <AbsoluteFill>
-      <Stage cam={{ pos: lerp3(sideCam(FIN, -1, 5.5, 2.0, 0.6), sideCam(FIN, -1, 5.0, 2.4, 1.8), ease(f, 0, 240, 0, 1)), target: [FIN.ep[0] * 0.5, keys(f, [0, 240], [0.95, 4.8]), FIN.ep[2] * 0.5], fov: 40 }} bloom={0.6} bloomThreshold={1.0} background="#000">
-        <Yard f={f}>
+      <Stage cam={{ pos: lerp3(sideCam(FIN, -1, 5.5, 2.0, 0.6), sideCam(FIN, -1, 5.0, 2.4, 1.8), ease(f, 0, 240, 0, 1)), target: [FIN.ep[0] * 0.5, keys(f, [0, 240], [0.95, 3.6]), FIN.ep[2] * 0.5], fov: 40 }} bloom={0.7} bloomThreshold={0.9} background="#000">
+        <Yard f={f} starBright={interpolate(f, [60, 220], [1.0, 2.6], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}>
           <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={f / fps + 2} anchor={2} loop lockXZ rotationY={FIN.yaw} relaxHands={0}
             lookAt={{ target: FIN.ep, weight: 1 }} audit="boy" />
           <ContactShadow size={0.9} opacity={0.6} />

@@ -287,29 +287,82 @@ const dot = () => {
   g.fillStyle = grd; g.fillRect(0, 0, 32, 32); dotTex = new THREE.CanvasTexture(c); return dotTex;
 };
 /** Far beyond Neptune: the visitor ploughs through the comet cloud; comets fall in and light a disk. */
+const COMET_VERT = `attribute float aSize; attribute float aB; varying float vB;
+void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+  gl_PointSize = aSize * 320.0 / max(-mv.z, 1.0); vB = aB; }`;
+const COMET_FRAG = `varying float vB; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); a *= a;
+  gl_FragColor = vec4(vec3(0.80, 0.91, 1.0) * a * vB, a); }`;
 export const SceneComets: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame(); const t = f / 30;
-  const { geo, data } = useMemo(() => {
-    const r = mulberry32(13); const N = 14000; const data = new Float32Array(N * 4); const g = new THREE.BufferGeometry();
-    for (let i = 0; i < N; i++) { const v = new THREE.Vector3(r() - 0.5, (r() - 0.5) * 0.6, r() - 0.5).normalize().multiplyScalar(40 + r() * 40); data.set([v.x, v.y, v.z, r()], i * 4); }
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
-    return { geo: g, data };
+  const A = new THREE.Vector3(-70, 0, 10), B = new THREE.Vector3(50, 0, -10);
+  const s = f / dur;
+  const bh = A.clone().lerp(B, s);
+  const sim = useMemo(() => {
+    const r = mulberry32(13); const N = 9000;
+    const p0 = new Float32Array(N * 3), info = new Float32Array(N * 4);
+    const size = new Float32Array(N), bright = new Float32Array(N);
+    const AB = B.clone().sub(A); const L2 = AB.lengthSq();
+    for (let i = 0; i < N; i++) {
+      const g = () => (r() + r() + r() - 1.5) / 1.5; // soft gaussian
+      const p = new THREE.Vector3(-115 + r() * 215, g() * 14, g() * 40);
+      p0.set(p.toArray(), i * 3);
+      const sc = THREE.MathUtils.clamp(p.clone().sub(A).dot(AB) / L2, 0, 1);
+      const dmin = p.distanceTo(A.clone().addScaledVector(AB, sc));
+      info.set([sc, dmin, r(), r() * Math.PI * 2], i * 4);
+      size[i] = 0.5 + Math.pow(r(), 3) * 1.3; bright[i] = 0.55 + r() * 0.75;
+    }
+    const pts = new THREE.BufferGeometry();
+    pts.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    pts.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    pts.setAttribute('aB', new THREE.BufferAttribute(new Float32Array(N), 1));
+    const trails = new THREE.BufferGeometry();
+    trails.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3));
+    trails.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 6), 3));
+    const mat = new THREE.ShaderMaterial({ vertexShader: COMET_VERT, fragmentShader: COMET_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    return { N, p0, info, bright, pts, trails, mat };
   }, []);
-  const bh = new THREE.Vector3(keys(f, [0, dur], [-70, 50]), 0, keys(f, [0, dur], [10, -10]));
-  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
-  for (let i = 0; i < data.length / 4; i++) {
-    const p = new THREE.Vector3(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
-    const d = bh.clone().sub(p); const dist = d.length();
-    const pull = Math.min(1, Math.max(0, (22 - dist) / 22)) * (data[i * 4 + 3] > 0.5 ? 1 : 0.3);
-    p.addScaledVector(d, pull * 0.9);
-    pos.setXYZ(i, p.x, p.y, p.z);
+  const { N, p0, info, bright, pts, trails } = sim;
+  const P = pts.getAttribute('position') as THREE.BufferAttribute, Bv = pts.getAttribute('aB') as THREE.BufferAttribute;
+  const TP = trails.getAttribute('position') as THREE.BufferAttribute, TC = trails.getAttribute('color') as THREE.BufferAttribute;
+  const p = new THREE.Vector3(), c = new THREE.Vector3(), off = new THREE.Vector3(), q = new THREE.Vector3();
+  const sm = (x: number) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+  // Position of comet i at path parameter u (the visitor at A + u(B-A)).
+  const at = (i: number, u: number, out: THREE.Vector3) => {
+    out.set(p0[i * 3], p0[i * 3 + 1], p0[i * 3 + 2]);
+    const sc = info[i * 4], dmin = info[i * 4 + 1], cap = 7 + info[i * 4 + 2] * 9;
+    if (dmin < cap) {
+      const e = sm((u - (sc - 0.1)) / 0.22);
+      if (e <= 0) return 0;
+      const hole = A.clone().lerp(B, u);
+      off.copy(out).sub(A.clone().lerp(B, sc)).multiplyScalar(1 - e).applyAxisAngle(new THREE.Vector3(0, 1, 0), e * 3.2 + info[i * 4 + 3] * 0.0);
+      out.copy(hole).add(off);
+      return e;
+    }
+    if (dmin < 40) {
+      const e = sm((u - (sc - 0.05)) / 0.2) * (40 - dmin) / 40 * 0.45;
+      c.copy(A).lerp(B, sc).sub(out); out.addScaledVector(c, e);
+    }
+    return 0;
+  };
+  for (let i = 0; i < N; i++) {
+    const e = at(i, s, p);
+    const gone = e > 0.96;
+    P.setXYZ(i, p.x, p.y, p.z);
+    Bv.setX(i, gone ? 0 : bright[i] * (1 + e * 0.8));
+    if (e > 0.02 && !gone) {
+      at(i, Math.max(0, s - 0.012), q);
+      TP.setXYZ(i * 2, p.x, p.y, p.z); TP.setXYZ(i * 2 + 1, q.x, q.y, q.z);
+      const k = 0.45 * Math.min(1, e * 3);
+      TC.setXYZ(i * 2, 0.85 * k, 0.93 * k, 1.0 * k); TC.setXYZ(i * 2 + 1, 0, 0, 0);
+    } else { TP.setXYZ(i * 2, 0, 0, 0); TP.setXYZ(i * 2 + 1, 0, 0, 0); TC.setXYZ(i * 2, 0, 0, 0); TC.setXYZ(i * 2 + 1, 0, 0, 0); }
   }
-  pos.needsUpdate = true;
-  const glow = interpolate(f, [dur * 0.3, dur * 0.85], [0, 1.1], clamp);
+  P.needsUpdate = true; Bv.needsUpdate = true; TP.needsUpdate = true; TC.needsUpdate = true;
+  const glow = interpolate(f, [dur * 0.3, dur * 0.85], [0.15, 1.1], clamp);
   return (
-    <Stage cam={{ pos: [keys(f, [0, dur], [-40, 20]), 22, 85], target: [bh.x * 0.6, 0, 0], fov: 42 }} bloom={1.0} bloomThreshold={0.5}>
-      <Starfield time={t} brightness={0.5} />
-      <points geometry={geo} frustumCulled={false}><pointsMaterial size={0.28} map={dot()} alphaTest={0.05} color="#d6f0ff" transparent opacity={0.9} depthWrite={false} blending={THREE.AdditiveBlending} /></points>
+    <Stage cam={{ pos: [keys(f, [0, dur], [-40, 20]), 18, 95], target: [bh.x * 0.6, 0, 0], fov: 44 }} bloom={1.0} bloomThreshold={0.5}>
+      <Starfield time={t} brightness={0.35} />
+      <points geometry={pts} material={sim.mat} frustumCulled={false} />
+      <lineSegments geometry={trails} frustumCulled={false}><lineBasicMaterial vertexColors transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} /></lineSegments>
       <group position={bh.toArray() as V3}><BlackHole time={t} scale={2.4} intensity={glow} /></group>
     </Stage>
   );
