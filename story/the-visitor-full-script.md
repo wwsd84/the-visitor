@@ -1,206 +1,153 @@
-# The Visitor (full length, draft 1)
+# The Visitor (full length, draft 2)
 
-About 10 minutes · 16:9 · voxel 3D · one narrator.
-Shown below: **Narration** (also the captions) · *Visuals* · `COUNTDOWN`
+About 9–10 minutes · 16:9 · one narrator (Steven) · music bed under narration.
 
-Story spine: a lone black hole of seven suns drifts through the solar system.
-We follow it from a smudge in one kid's telescope, through the year it arrives,
-to the morning after. Then we come back to tonight.
+**Rules this draft follows** (everything learned from the 55-second cut):
+- The only person on screen is **the boy**: standing, looking at his telescope, looking up, kneeling. He's animated with Mixamo motion capture and audited for facing and gaze.
+- Other people are **implied**: lit windows, cars on a road, a city's lights from orbit. No crowds, no faces.
+- **The black hole is invisible to the naked eye until Act 3.** Before that it only shows in the eyepiece, as a smudge, or as stars bending around it.
+- Space shots use real imagery (NASA-based Earth and Moon) or smooth shader planets. Nothing pixelated.
+- Every character and prop is checked for facing, gaze, pointing and framing before render.
+
+**Narration** is plain text. *Visuals* are in italics. `COUNTDOWN` is the corner clock. About 1,350 words of narration.
 
 ---
 
-## Cold open · 0:00–0:50
+## Cold open · 0:00–0:45
 
-*Backyard at night. The voxel kid adjusts the telescope. Through the eyepiece
-(circular mask), one star slides sideways and swells, then settles back.*
-`−40 YEARS`
+*Eyepiece view: a field of stars. One star slides sideways and smears, then settles.*
+`TONIGHT`
+**Every clear night, he checks the same patch of sky.**
+**Tonight, one of the stars moved.**
 
-**That star just moved.**
+*The boy at his telescope, in profile. He looks at the eyepiece, then up along the tube into the sky. Only stars.*
 **Stars don't do that.**
 
-*Pull out of the eyepiece, up past the house, up through the clouds, into space.
-A ring of stars shimmers around a patch of nothing.*
-
-**Something is passing in front of it. Something heavy enough to bend its light,**
-**and so dark that the only way to see it is by what it does to everything else.**
+*Back in the eyepiece: a ring of stars shimmers around an empty patch.*
+**Something is passing in front of it. Something heavy enough to bend light,
+and so dark that the only way to see it is by what it does to everything else.**
 
 *Hard cut to black. Title: THE VISITOR.*
 
-**In forty years, it will pass through our solar system.**
-**It weighs as much as seven Suns.**
-**It's smaller than a city.**
-
 ---
 
-## Act 1 · What it is · 0:50–2:30
+## Act 1 · What it is · 0:45–2:15
 
-*Milky Way spiral seen from above, voxel stars. Tiny dark dots blink in across
-it, then thousands more.*
+*The Milky Way from far above, slowly rotating. Pale dots blink in, then thousands.*
+**This isn't made up. In 2022, astronomers confirmed the first black hole caught drifting alone
+through our galaxy. About seven times the mass of the Sun, with nothing lighting it up.**
+**And it isn't the only one. There may be a hundred million of them out there.**
 
-**This isn't made up. In 2022, astronomers confirmed the first black hole
-caught drifting alone through our galaxy. It's about seven times the mass of the Sun,
-with no star beside it and nothing lighting it up.**
-
-**And it almost certainly isn't the only one. Astronomers think around
-a hundred million black holes are wandering the Milky Way.**
-
-*Scale shot: voxel city skyline. A black sphere settles over it, just covering it.*
+*The black hole up close: disk edge-on, a lensed halo, the photon ring. A slow orbit.*
 `7 SUNS · 40 KM ACROSS`
-
-**Squeeze seven Suns into a ball about forty kilometres wide and you get this.**
+**Squeeze seven Suns into a ball about forty kilometres wide, and you get this.**
 **Anything that crosses that edge never comes back. Not even light.**
 
-*A voxel astronaut drifts toward it. The blocks of their body stretch into
-long threads, stretched apart well before reaching the dark ball.*
-
-**You'd never reach the edge anyway. Get within a few thousand kilometres
-and the pull on your feet would be so much stronger than the pull on your head
-that you'd be stretched apart.**
-
-**Astronomers have a word for it.**
-**Spaghettification.**
+*A NASA astronaut model drifts toward it, slowly stretching along the line of the pull.*
+**Get within a few thousand kilometres and the pull on your feet would be so much stronger
+than the pull on your head that you'd be stretched apart.**
+**Astronomers call it spaghettification.**
 
 ---
 
-## Act 2 · Spotting it · 2:30–4:00
+## Act 2 · Spotting it · 2:15–3:45
 
-*Back in the eyepiece. A field of stars; one brightens, fades. Another, nearby.*
+*Eyepiece: stars in a line brighten, one after another, then fade.*
 `−38 YEARS`
-
 **For years, the only sign is this: stars that brighten for a few weeks, then fade,
-one after another, in a line across the sky.**
+one after another, in a line.**
 
-*Observatory dome opens. A dotted path draws itself across a star chart and keeps going,
-straight through the orbits of the planets.*
+*Top-down solar system. A dotted path draws itself in from the dark and keeps going, through the orbits.*
 `−30 YEARS`
-
 **Someone joins the dots.**
 **The line points at us.**
 
-*Edge of the solar system. A shell of slow, icy voxel comets: the Oort cloud.
-The black hole ploughs through. Comets peel away and fall in.*
+*Far beyond Neptune: the icy cloud of comets. The visitor passes through; comets peel away and fall in, igniting a glowing disk.*
 `−12 YEARS`
+**Out past Neptune, there's a vast cloud of icy comets left over from when the planets formed.
+The visitor goes straight through it, and for the first time, it starts to glow.**
 
-**Far beyond Neptune, there's a vast cloud of icy comets, left over from when the planets formed.**
-**The visitor goes straight through it.**
-
-*Comets fall into it and ignite. A glowing disk forms and blazes: the pilot's
-black hole look, now earned by the story.*
-
-**Comets that fall in don't just vanish. They're shredded, heated,
-and swung around the hole at up to half the speed of light.**
-**For the first time, the visitor has a glow of its own.**
-
-*The night sky over the backyard: a new pinprick that wasn't there before.*
-
+*The boy, older now (same character, different night), kneeling at the telescope. A new point of light in the sky.*
 **On Earth, there's a new point of light in the sky.**
 **It doesn't twinkle.**
 
 ---
 
-## Act 3 · Arrival · 4:00–6:40
+## Act 3 · Arrival · 3:45–6:15
 
-*Wide solar system, glowing orbit lines. The path cuts in between Mars and Jupiter.*
+*Wide solar system, orbit lines glowing. The path cuts in between Mars and Jupiter.*
 `−1 YEAR`
-
 **It won't hit anything. It doesn't need to.**
-**Gravity reaches out for billions of kilometres, and this much of it has never come so close.**
 
-*Neptune and Uranus: orbit rings flex like rubber bands as it passes.*
+*Neptune and Uranus: their orbit rings flex.*
 `−9 MONTHS`
-
 **Neptune feels it first. Its orbit, steady for billions of years, starts to stretch.**
 
-*Saturn's voxel rings ripple; particles lift off in streams.*
+*Saturn: the rings ripple, particles lift away.*
 `−5 MONTHS`
-
 **Saturn's rings ripple like a pond.**
 
-*Jupiter is tugged off its circle. The asteroid belt scatters like a kicked anthill.*
+*Jupiter is pulled off its circle; the asteroid belt scatters.*
 `−2 MONTHS`
+**Jupiter, the biggest planet we have, is dragged off course.
+The asteroid belt comes apart.**
 
-**Jupiter, the biggest planet we have, is dragged off course.**
-**The asteroid belt comes apart.**
-
-*Earth from space. The black hole is now a bright disk next to the Sun.*
+*Real-imagery Earth and Moon; the visitor now a bright disk beside the Sun.*
 `−7 DAYS`
+**A week out, it's brighter than the full Moon. And now Earth can feel it.**
 
-**A week out, it's brighter than the full Moon.**
-**And now Earth can feel it.**
-
-*Oceans: blue voxel layers bulge toward it. Coastline houses, the tide washing in.*
-
+*Earth's night side from orbit: city lights along the coasts flicker as the oceans swell.*
 **The tides grow, day after day, until the sea comes in several times higher than normal.**
 
-*Cross-section of crust: voxel layers grind; a volcano glows.*
+*Cutaway through the crust: layers grind, a volcano glows.*
 `−1 DAY`
-
-**Deep down, old faults slip.**
-**Volcanoes that have been quiet for centuries wake up.**
+**Deep down, old faults slip. Volcanoes that have been quiet for centuries wake up.**
 
 ---
 
-## Act 4 · Closest approach · 6:40–8:00
+## Act 4 · Closest approach · 6:15–7:30
 
-*Night side of Earth. The whole sky distorts: a ring of bent starlight, the
-Milky Way folded around a black centre.*
+*From the yard, looking straight up: the whole sky bends; the Milky Way folds into a ring around a black centre.*
 `0`
-
 **At its closest, the sky itself bends.**
-**Stars from behind it smear into a glowing ring.**
 
-*The Moon's orbit line wobbles, widens, but holds.*
+*Top-down: the Moon's orbit line wobbles, widens, holds.*
+**The Moon is yanked one way, then the other. For one long night, it hangs on by a thread.**
 
-**The Moon is yanked one way, then the other.**
-**For one long night, it hangs on by a thread.**
+*Earth's orbit stretches into an oval.*
+**And Earth's path around the Sun, a near-perfect circle for four and a half billion years, is pulled into an oval.**
 
-*Earth's orbit line distorts into an oval.*
-
-**And Earth's path around the Sun, a near-perfect circle for four and a half billion years,
-is pulled into an oval.**
-
-*The black hole recedes, disk shrinking to a point.*
+*The visitor recedes; its disk shrinks to a point. Hold.*
 `+1 DAY`
-
 **Then, just like that, it's leaving.**
 
 ---
 
-## Act 5 · After · 8:00–9:15
+## Act 5 · After · 7:30–8:45
 
-*Earth on its new oval orbit, near the Sun, then far away.*
+*Earth on its new oval orbit, close to the Sun, then far.*
 `+1 YEAR`
+**The year is a different length now. Summers burn hotter. Winters last longer.**
 
-**The year is a different length now.**
-**Summers burn hotter close to the Sun. Winters, far from it, last longer and bite harder.**
-
-*Comets streak across the night sky above the backyard, over and over.*
+*The yard at night: comets streaking across the sky, one after another.*
 `+10 YEARS`
+**For centuries, comets it knocked loose keep falling toward the Sun.**
 
-**For centuries after, comets it knocked loose keep falling toward the Sun.**
-
-*The Moon rises over the house, a little off its old path.*
-
-**But the Moon is still here. The oceans settle. Life carries on, in a solar system
-that's been rearranged.**
+*The Moon rising over the houses.*
+**But the Moon is still here. The oceans settle. Life carries on, in a solar system rearranged.**
 
 ---
 
-## Act 6 · Tonight · 9:15–10:00
+## Act 6 · Tonight · 8:45–9:30
 
-*Back to the backyard. Same kid, same telescope. The star is just a star.*
+*Back to tonight: the same yard, the same boy, the same telescope. Just stars.*
 `TONIGHT`
+**None of this is happening. The nearest black hole we know of is about fifteen hundred light-years away.**
 
-**None of this is happening.**
-**The nearest black hole we know of is more than fifteen hundred light-years away.**
+*Pull back from the yard to the house, the town, Earth's night side, a pale blue dot.*
+**A visitor like this is astonishingly unlikely in the lifetime of our Sun.**
 
-*Pull back slowly: house, town, Earth, a pale blue voxel dot.*
-
-**Space is so empty that a visitor like this is astonishingly unlikely
-in the lifetime of our Sun.**
-
-*Back down to the kid, who looks up from the eyepiece at the sky.*
-
+*The boy lowers his eyes from the eyepiece, then looks up again.*
 **But they're out there. Millions of them, moving silently between the stars.**
 **And the only way we'll ever see one coming…**
 **…is if somebody's looking up.**
@@ -209,14 +156,13 @@ in the lifetime of our Sun.**
 
 ---
 
-## Science check (before recording)
+## Science check
 
 | Claim | Status |
 |---|---|
-| 2022: first lone black hole confirmed, about 7 solar masses | Real (OGLE-2011-BLG-0462, gravitational microlensing). Mass estimates varied between teams, so "about seven" is the safe wording |
-| About 100 million black holes in the Milky Way | Commonly quoted estimate |
-| 7 solar masses is about 40 km across | Event horizon about 21 km radius, so about 41 km across |
+| 2022: first lone black hole confirmed, about 7 solar masses | Real (OGLE-2011-BLG-0462, microlensing). Mass estimates varied between teams, so it's worded as "about seven" |
+| Up to ~100 million black holes in the Milky Way | Commonly quoted estimate ("may be") |
+| 7 solar masses ≈ 40 km across | Event horizon radius ≈ 21 km |
 | Stretched apart a few thousand km out | Right order of magnitude for a stellar-mass black hole |
-| Disk gas up to half the speed of light | Matches the orbital speed at the innermost stable orbit of a non-spinning black hole |
-| Nearest known black hole more than 1,500 light-years away | Gaia BH1, about 1,560 light-years |
-| Tides several times higher, an oval orbit, longer years | The fictional scenario; qualitative and plausible for a pass near Mars's orbit |
+| Nearest known black hole ≈ 1,500 light-years | Gaia BH1, about 1,560 light-years |
+| Tides, oval orbit, longer years | The fictional scenario; qualitative and plausible for a pass near Mars's orbit |
