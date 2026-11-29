@@ -108,8 +108,8 @@ export const Credits: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 40, letterSpacing: 12, color: '#f0e6d2' }}>THE VISITOR</div>
           <div style={H}>MUSIC</div>
           <div style={T}>"Distant Encounter" · Curved Mirror<br />Epidemic Sound</div>
-          <div style={H}>3D MODELS (CC BY 4.0, VIA SKETCHFAB)</div>
-          <div style={T}>Stylized boy · Canino3d · Rigged man · Renderpeople<br />Telescope · Francesco Coldesina · Astronaut · Rouker<br />Houses · AleixoAlonso, mbuannoart, spaceparmesan, Simlion<br />Trees · Sereib · Street lamp · bez_glaza</div>
+          <div style={H}>3D MODELS · CC BY 4.0</div>
+          <div style={{ ...T, fontSize: 15, lineHeight: 1.55 }}>Boy · Canino3d<br />Man · Renderpeople<br />Telescope · Francesco Coldesina<br />Astronaut · Rouker<br />Houses · AleixoAlonso · mbuannoart<br />spaceparmesan · Simlion<br />Trees · Sereib<br />Street lamp · bez_glaza</div>
           <div style={H}>IMAGERY</div>
           <div style={T}>Earth and Moon textures based on NASA imagery<br />Hubble image: NASA, ESA, K. Sahu (STScI)</div>
         </div>
