@@ -1,5 +1,5 @@
 import React from 'react';
-import { interpolate, useCurrentFrame } from 'remotion';
+import { Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 
 /**
  * Documentary overlay in the LEMMiNO / Storified idiom: quiet countdown top-left, location labels
@@ -13,14 +13,18 @@ const GREY = '#8d949e';
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 export type Card =
-  | { type: 'file'; from: number; to: number; title: string; rows: string[]; source?: string; ref?: string }
+  | { type: 'file'; from: number; to: number; title: string; rows: string[]; source?: string; ref?: string; image?: string; imageCredit?: string }
   | { type: 'label'; from: number; to: number; text: string; sub?: string }
   | { type: 'stat'; from: number; to: number; value: string; text: string; ref?: string }
   | { type: 'term'; from: number; to: number; title: string; kind: string; body: string; side?: 'left' | 'right' }
   | { type: 'measure'; from: number; to: number; title: string; value: string; rows: string[] }
-  | { type: 'graph'; from: number; to: number };
+  | { type: 'graph'; from: number; to: number }
+  | { type: 'hook'; from: number; to: number; text: string }
+  | { type: 'quote'; from: number; to: number; text: string; who: string; cite: string; ref?: string }
+  | { type: 'chapter'; from: number; to: number; num: string; title: string };
 export type Clock = { from: number; value: string; sub: string; tone?: 'warn' | 'rewind' };
 
+const ease = (x: number) => x * x * (3 - 2 * x);
 const inOut = (f: number, from: number, to: number, a = 12, b = 10) =>
   interpolate(f, [from, from + a, to - b, to], [0, 1, 1, 0], clamp);
 
@@ -69,6 +73,15 @@ const FileCard: React.FC<{ c: Extract<Card, { type: 'file' }>; f: number }> = ({
         ))}
         {c.source && <div style={{ marginTop: 18, fontFamily: MONO, fontSize: 13, letterSpacing: 1.5, color: GREY, textTransform: 'uppercase' }}>{c.source}</div>}
       </Panel>
+      {c.image && (
+        <div style={{ position: 'absolute', left: 700, top: -40, width: 860, opacity: interpolate(f, [c.from + 20, c.from + 40], [0, 1], clamp) }}>
+          <div style={{ position: 'relative' }}>
+            <div style={{ position: 'absolute', inset: -12, background: '#ecebe6', filter: 'url(#rough)' }} />
+            <Img src={staticFile(c.image)} style={{ position: 'relative', display: 'block', width: 860, height: 484, objectFit: 'cover' }} />
+          </div>
+          {c.imageCredit && <div style={{ marginTop: 16, fontFamily: MONO, fontSize: 12, letterSpacing: 1.2, color: GREY, textTransform: 'uppercase' }}>{c.imageCredit}</div>}
+        </div>
+      )}
     </div>
   );
 };
@@ -168,17 +181,72 @@ const Graph: React.FC<{ c: Extract<Card, { type: 'graph' }>; f: number }> = ({ c
   );
 };
 
+const Hook: React.FC<{ c: Extract<Card, { type: 'hook' }>; f: number }> = ({ c, f }) => {
+  const o = inOut(f, c.from, c.to, 6, 8);
+  return (
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: o }}>
+      <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 92, letterSpacing: 10, color: '#fff', textShadow: '0 0 30px rgba(0,0,0,0.9), 0 4px 40px rgba(0,0,0,0.9)', transform: `scale(${1 + (f - c.from) * 0.0012})` }}>{c.text}</div>
+    </div>
+  );
+};
+
+const Quote: React.FC<{ c: Extract<Card, { type: 'quote' }>; f: number }> = ({ c, f }) => {
+  const o = inOut(f, c.from, c.to);
+  return (
+    <div style={{ position: 'absolute', left: 110, top: '50%', transform: 'translateY(-50%)', opacity: o, width: 620 }}>
+      <Panel>
+        {c.ref && <div style={{ position: 'absolute', right: 18, top: 12, fontFamily: MONO, fontSize: 18, color: AMBER }}>{c.ref}</div>}
+        <div style={{ fontFamily: "'Cinzel', serif", fontSize: 80, lineHeight: 0.6, color: AMBER, height: 34 }}>“</div>
+        <Typed text={c.text} start={c.from + 8} f={f} cps={38} style={{ fontFamily: MONO, fontSize: 25, lineHeight: 1.55, color: '#eef0f2' }} />
+        <div style={{ marginTop: 18, fontFamily: OSW, fontWeight: 500, fontSize: 20, letterSpacing: 5, color: '#f2f2ef' }}>{c.who}</div>
+        <div style={{ marginTop: 4, fontFamily: MONO, fontSize: 13, letterSpacing: 1.3, color: GREY }}>{c.cite}</div>
+      </Panel>
+    </div>
+  );
+};
+
+const Chapter: React.FC<{ c: Extract<Card, { type: 'chapter' }>; f: number }> = ({ c, f }) => {
+  const o = inOut(f, c.from, c.to, 10, 14);
+  const bar = interpolate(f, [c.from + 4, c.from + 22], [0, 1], clamp);
+  return (
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: o, background: `rgba(0,0,0,${0.35 * o})` }}>
+      <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 34, letterSpacing: 10, color: AMBER }}>{c.num}</div>
+      <div style={{ width: 160 * bar, height: 2, background: '#ecebe6', margin: '18px 0 20px' }} />
+      <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 52, letterSpacing: 16, color: '#f6f5f1', textShadow: '0 2px 20px rgba(0,0,0,0.9)' }}>{c.title}</div>
+    </div>
+  );
+};
+
+/** Where on the −38 years → 0 line a countdown value sits (0..1), or null when it has no place on it. */
+const PROGRESS: Record<string, number> = { '−38 YEARS': 0, '−30 YEARS': 0.21, '−12 YEARS': 0.68, '−1 YEAR': 0.9, '−9 MONTHS': 0.925, '−5 MONTHS': 0.95, '−2 MONTHS': 0.97, '−7 DAYS': 0.985, '−1 DAY': 0.995, '0': 1 };
+
 const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const idx = CLOCK.reduce((acc, c, i) => (f >= c.from ? i : acc), -1);
   if (idx < 0) return null;
   const c = CLOCK[idx];
   if (!c.value) return null;
-  const s = interpolate(f, [c.from + 4, c.from + 16], [0, 1], clamp);
+  const prev = idx > 0 ? CLOCK[idx - 1] : null;
+  const s = interpolate(f, [c.from + 2, c.from + 14], [0, 1], clamp);
+  const roll = prev && prev.value ? s : 1; // the old value rolls up and out, the new one rolls in
   const color = c.tone === 'rewind' ? '#f4f4f1' : AMBER;
+  const pr = PROGRESS[c.value];
+  const prPrev = prev ? PROGRESS[prev.value] ?? pr : pr;
+  const prNow = pr === undefined ? undefined : (prPrev ?? pr) + (pr - (prPrev ?? pr)) * ease(s);
   return (
-    <div style={{ position: 'absolute', top: 74, left: 110, opacity: s, transform: `translateY(${(1 - s) * 10}px)` }}>
-      <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)' }}>{c.value}</div>
-      {c.sub && <div style={{ fontFamily: MONO, fontSize: 14, letterSpacing: 3, color: '#aeb5bd', marginTop: 2 }}>{c.sub}</div>}
+    <div style={{ position: 'absolute', top: 74, left: 110 }}>
+      <div style={{ position: 'relative', height: 52, overflow: 'hidden', minWidth: 420 }}>
+        {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, opacity: 1 - roll }}>{prev.value}</div>}
+        <div style={{ position: 'absolute', top: (1 - roll) * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value ? roll : s }}>{c.value}</div>
+      </div>
+      {c.sub && <div style={{ fontFamily: MONO, fontSize: 14, letterSpacing: 3, color: '#aeb5bd', marginTop: 2, opacity: s }}>{c.sub}</div>}
+      {prNow !== undefined && (
+        <div style={{ position: 'relative', width: 300, height: 14, marginTop: 12, opacity: 0.9 }}>
+          <div style={{ position: 'absolute', top: 6, left: 0, right: 0, height: 2, background: 'rgba(236,235,230,0.35)' }} />
+          <div style={{ position: 'absolute', top: 6, left: 0, width: 300 * prNow, height: 2, background: AMBER }} />
+          <div style={{ position: 'absolute', top: 1, left: 300 * prNow - 6, width: 12, height: 12, borderRadius: 6, background: AMBER, boxShadow: `0 0 10px ${AMBER}` }} />
+          <div style={{ position: 'absolute', top: 1, right: -2, width: 2, height: 12, background: '#ecebe6' }} />
+        </div>
+      )}
     </div>
   );
 };
@@ -203,6 +271,9 @@ export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [
           case 'term': return <Term key={i} c={c} f={f} />;
           case 'measure': return <Measure key={i} c={c} f={f} />;
           case 'graph': return <Graph key={i} c={c} f={f} />;
+          case 'hook': return <Hook key={i} c={c} f={f} />;
+          case 'quote': return <Quote key={i} c={c} f={f} />;
+          case 'chapter': return <Chapter key={i} c={c} f={f} />;
         }
       })}
     </div>

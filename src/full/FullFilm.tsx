@@ -14,7 +14,7 @@ import { useAssetsReady } from '../lib/assets';
 type SceneFC = React.FC<{ dur: number }>;
 const SCENES: Record<string, SceneFC> = {
   eyeMoved: ({ dur }) => <S.EyeLens dur={dur} mode="moved" />,
-  lookup: () => <ShotLookUp />,
+  lookup: () => <ShotLookUp meteor={70} />,
   eyeRing: ({ dur }) => <S.EyeLens dur={dur} mode="ring" />,
   title: ({ dur }) => <S.TitleCard dur={dur} />,
   flash: ({ dur }) => <FlashForward dur={dur} />,
@@ -58,6 +58,32 @@ const Fade: React.FC<{ dur: number; children: React.ReactNode; inF: number; outF
   return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
 };
 
+/** Colour plan per act: cold blue (discovery) → amber (approach) → red-hot (closest) → washed dawn (after). */
+const GRADE: Record<string, [string, number, React.CSSProperties['mixBlendMode']]> = {};
+const ACTS: [string[], [string, number, React.CSSProperties['mixBlendMode']]][] = [
+  [['flash', 'eyeMoved', 'lookup', 'eyeRing', 'galaxy', 'hubble', 'galaxyMany', 'reveal', 'city', 'spaghetti', 'eyeLine', 'path', 'observatory', 'comets', 'newLight'], ['#2f5cff', 0.10, 'soft-light']],
+  [['system', 'neptune', 'saturn', 'jupiter', 'earthVisitor', 'earthNight', 'coast', 'crust'], ['#ff9a3c', 0.12, 'soft-light']],
+  [['skyBends', 'rooftops', 'moonOrbit', 'earthOrbit', 'recede'], ['#ff3a1e', 0.14, 'soft-light']],
+  [['earthOrbitAfter', 'yardComets', 'moonrise'], ['#dfe8ff', 0.06, 'screen']],
+];
+for (const [ids, g] of ACTS) for (const id of ids) GRADE[id] = g;
+/** Handheld shake (px) where gravity hits, and a slow roll drift (deg) as it closes in. */
+const SHAKE: Record<string, number> = { skyBends: 5, crust: 3, coast: 1.5, rooftops: 2 };
+const ROLL: Record<string, [number, number]> = { reveal: [0, 1.2], earthVisitor: [0, 0.8], recede: [1.5, 0] };
+const Camera: React.FC<{ id: string; dur: number; children: React.ReactNode }> = ({ id, dur, children }) => {
+  const f = useCurrentFrame();
+  const a = SHAKE[id] ?? 0; const r = ROLL[id];
+  const n = (k: number) => Math.sin(f * 0.9 + k) * 0.6 + Math.sin(f * 2.3 + k * 1.7) * 0.3 + Math.sin(f * 5.1 + k * 0.4) * 0.1;
+  const rot = r ? r[0] + (r[1] - r[0]) * (f / dur) : 0;
+  const ramp = id === 'skyBends' ? interpolate(f, [30, 90, dur - 60, dur], [0.3, 1, 1, 0.2], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1;
+  if (!a && !r) return <>{children}</>;
+  return <AbsoluteFill style={{ transform: `translate(${n(1) * a * ramp}px, ${n(2) * a * ramp}px) rotate(${rot + n(3) * a * ramp * 0.03}deg) scale(${1 + (a ? 0.012 : 0) + Math.abs(rot) * 0.012})` }}>{children}</AbsoluteFill>;
+};
+const Grade: React.FC<{ id: string }> = ({ id }) => {
+  const g = GRADE[id]; if (!g) return null;
+  return <AbsoluteFill style={{ backgroundColor: g[0], opacity: g[1], mixBlendMode: g[2], pointerEvents: 'none' }} />;
+};
+
 const has = (n: string) => getStaticFiles().some((f) => f.name === n);
 
 export const FullFilm: React.FC = () => {
@@ -73,7 +99,8 @@ export const FullFilm: React.FC = () => {
         return (
           <Sequence key={i} from={s.from} durationInFrames={s.dur} name={s.id}>
             <Fade dur={s.dur} inF={inF} outF={outF}>
-              <Scene dur={s.dur} />
+              <Camera id={s.id} dur={s.dur}><Scene dur={s.dur} /></Camera>
+              <Grade id={s.id} />
             </Fade>
           </Sequence>
         );

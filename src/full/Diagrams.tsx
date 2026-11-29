@@ -95,34 +95,46 @@ export const SceneCrustDiagram: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-/** End credits and sources, LEMMiNO style: quiet type on black. */
+/** End: what's real vs fiction, then credits on the left with the right half kept clear for YouTube's end screen. */
 export const Credits: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const o = interpolate(f, [8, 30, dur - 30, dur - 2], [0, 1, 1, 0], clamp);
-  const H: React.CSSProperties = { fontFamily: OSW, fontWeight: 500, fontSize: 22, letterSpacing: 7, color: '#f1f1ee', marginTop: 26 };
-  const T: React.CSSProperties = { fontFamily: MONO, fontSize: 17, lineHeight: 1.65, color: '#aeb5bd', letterSpacing: 0.5 };
+  const split = 210; // 7 s
+  const oA = interpolate(f, [4, 22, split - 18, split], [0, 1, 1, 0], clamp);
+  const oB = interpolate(f, [split, split + 20, dur - 24, dur - 2], [0, 1, 1, 0], clamp);
+  const H: React.CSSProperties = { fontFamily: OSW, fontWeight: 500, fontSize: 20, letterSpacing: 6, color: '#f1f1ee', marginTop: 20 };
+  const T: React.CSSProperties = { fontFamily: MONO, fontSize: 15, lineHeight: 1.55, color: '#aeb5bd', letterSpacing: 0.4 };
+  const col = (title: string, color: string, items: string[]) => (
+    <div style={{ width: 640 }}>
+      <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 14, color }}>{title}</div>
+      <div style={{ height: 3, width: 70, background: color, margin: '14px 0 26px' }} />
+      {items.map((x, i) => <div key={i} style={{ fontFamily: MONO, fontSize: 24, lineHeight: 1.5, color: '#e3e6ea', marginBottom: 14, opacity: interpolate(f, [16 + i * 10, 30 + i * 10], [0, 1], clamp) }}>{x}</div>)}
+    </div>
+  );
   return (
-    <AbsoluteFill style={{ backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', opacity: o }}>
-      <div style={{ width: 1100, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 80 }}>
-        <div>
+    <AbsoluteFill style={{ backgroundColor: '#000' }}>
+      <AbsoluteFill style={{ opacity: oA, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 120 }}>
+        {col('REAL', AMBER, ['Lone black holes drift through our galaxy', 'One was confirmed in 2022, ~7 solar masses', 'Light bends around them: that is how we find them', 'Gaia BH1 sits ~1,560 light-years away'])}
+        {col('FICTION', '#9aa1aa', ['A black hole on course for the Sun', 'The 38-year countdown, the tides, the new orbit', 'The boy, the yard, the town', 'The odds of this happening: astonishingly small'])}
+      </AbsoluteFill>
+      <AbsoluteFill style={{ opacity: oB }}>
+        <div style={{ position: 'absolute', left: 120, top: 110, width: 760 }}>
           <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 40, letterSpacing: 12, color: '#f0e6d2' }}>THE VISITOR</div>
-          <div style={H}>MUSIC</div>
-          <div style={T}>"Distant Encounter" · Curved Mirror<br />Epidemic Sound</div>
+          <div style={H}>SOURCES</div>
+          <div style={T}>[1] Sahu, K. C. et al. (2022). The Astrophysical Journal 933, 83.<br />[2] NASA / ESA Hubble release on OGLE-2011-BLG-0462 (2022).<br />[3] El-Badry, K. et al. (2023). MNRAS 518, 1057.</div>
+          <div style={H}>MUSIC AND SOUND</div>
+          <div style={T}>Epidemic Sound · "Distant Encounter" · Curved Mirror · and others listed in the description</div>
           <div style={H}>3D MODELS · CC BY 4.0</div>
-          <div style={{ ...T, fontSize: 15, lineHeight: 1.55 }}>Boy · Canino3d<br />Man · Renderpeople<br />Telescope · Francesco Coldesina<br />Astronaut · Rouker<br />Houses · AleixoAlonso · mbuannoart<br />spaceparmesan · Simlion<br />Trees · Sereib<br />Street lamp · bez_glaza</div>
+          <div style={T}>Canino3d · Renderpeople · Francesco Coldesina · Rouker · AleixoAlonso<br />mbuannoart · spaceparmesan · Simlion · Sereib · bez_glaza</div>
           <div style={H}>IMAGERY</div>
-          <div style={T}>Earth and Moon textures based on NASA imagery<br />Hubble image: NASA, ESA, K. Sahu (STScI)</div>
+          <div style={T}>Hubble: NASA, ESA, K. Sahu (STScI) · Gaia BH1 concept: International Gemini<br />Observatory/NOIRLab/NSF/AURA/J. da Silva/Spaceengine/M. Zamani · Earth, Moon: NASA</div>
+          <div style={{ ...T, marginTop: 26, color: '#6f7680' }}>Made by hand, without AI-generated video.</div>
         </div>
-        <div>
-          <div style={{ ...H, marginTop: 8 }}>SOURCES</div>
-          <div style={T}>
-            [1] Sahu, K. C. et al. (2022). An isolated stellar-mass black hole detected through astrometric microlensing. The Astrophysical Journal 933, 83.<br /><br />
-            [2] NASA / ESA Hubble news release on OGLE-2011-BLG-0462 (June 2022): an estimated 100 million black holes roam our galaxy.<br /><br />
-            [3] El-Badry, K. et al. (2023). A Sun-like star orbiting a black hole. MNRAS 518, 1057.
-          </div>
-          <div style={{ ...T, marginTop: 26, color: '#6f7680' }}>The visitor's journey is fiction. The physics and the discoveries are real.</div>
+        <div style={{ position: 'absolute', left: 120, bottom: 120, width: 760, opacity: interpolate(f, [split + 60, split + 90], [0, 1], clamp) }}>
+          <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 18, letterSpacing: 6, color: AMBER }}>NEXT</div>
+          <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 4, color: '#f6f5f1', marginTop: 6 }}>THE ASTEROID WE'D SEE SIX HOURS TOO LATE</div>
         </div>
-      </div>
+        {/* Right half intentionally empty: YouTube end-screen video and subscribe elements go here. */}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

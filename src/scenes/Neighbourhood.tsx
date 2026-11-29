@@ -50,12 +50,12 @@ const prep = (file: string, height: number, lit: number, seed: number) => {
   return wrap;
 };
 
-const Piece: React.FC<Piece & { seed: number }> = ({ file, h, x, z, rot, lit = 0.5, porch, seed }) => {
+const Piece: React.FC<Piece & { seed: number; porchOn?: boolean }> = ({ file, h, x, z, rot, lit = 0.5, porch, seed, porchOn = true }) => {
   const obj = useMemo(() => prep(file, h, lit, seed), [file, h, lit, seed]);
   return (
     <group position={[x, 0, z]} rotation={[0, rot, 0]}>
       <primitive object={obj} />
-      {porch && <pointLight position={porch} intensity={6} distance={9} decay={2} color="#ffb066" />}
+      {porch && porchOn && <pointLight position={porch} intensity={6} distance={9} decay={2} color="#ffb066" />}
     </group>
   );
 };
@@ -72,9 +72,10 @@ const STREET: Piece[] = [
 const TREES: [number, number, number, number][] = [[-14, -24, 9, 0.3], [9, -27, 10, 1.4], [31, -27, 9, 2.2], [-36, -20, 10, 0.9], [-8, -52, 11, 2.8], [26, -54, 12, 0.4], [50, -34, 11, 1.7], [-56, -30, 12, 2.5]];
 const LAMPS: [number, number][] = [[-12, -16], [14, -18]];
 
-export const Neighbourhood: React.FC = () => (
+/** `f`: frame in the shot. Late in long holds, a neighbour's porch light goes out (bedtime). */
+export const Neighbourhood: React.FC<{ f?: number }> = ({ f = 0 }) => (
   <group>
-    {STREET.map((p, i) => <Piece key={i} {...p} seed={11 + i} />)}
+    {STREET.map((p, i) => <Piece key={i} {...p} seed={11 + i} porchOn={!(i === 1 && f > 200)} />)}
     {TREES.map(([x, z, h, rot], i) => <Piece key={`t${i}`} file="trees" h={h} x={x} z={z} rot={rot} seed={40 + i} />)}
     {LAMPS.map(([x, z], i) => (
       <group key={`l${i}`}>

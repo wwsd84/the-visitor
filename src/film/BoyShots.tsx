@@ -4,6 +4,7 @@ import { AbsoluteFill, interpolate, Easing, useCurrentFrame, useVideoConfig } fr
 import { Stage } from '../scenes/Stage';
 import { TwilightSky } from '../scenes/Silhouette';
 import { Neighbourhood } from '../scenes/Neighbourhood';
+import { GroundMist, PassingCar, RedFlashlight, ShootingStar } from '../full/Extras';
 import { Starfield, BlackHole } from '../scenes/parts';
 import { MocapCharacter } from '../scenes/Mocap';
 import { Model, ContactShadow } from '../scenes/Stargaze';
@@ -31,13 +32,17 @@ export const ease = (f: number, a: number, b: number, from: number, to: number) 
   interpolate(f, [a, b], [from, to], { easing: Easing.bezier(0.42, 0, 0.25, 1), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
 /** The night yard: sky, distant houses, lawn, lighting, telescope. */
-export const Yard: React.FC<{ f: number; children: React.ReactNode; noStars?: boolean; starBright?: number; bh?: { scale: number; intensity: number; pos?: [number, number, number] } }> = ({ f, children, bh, noStars, starBright = 1.0 }) => {
+export const Yard: React.FC<{ f: number; children: React.ReactNode; noStars?: boolean; starBright?: number; meteor?: number; flashlight?: boolean; bh?: { scale: number; intensity: number; pos?: [number, number, number] } }> = ({ f, children, bh, noStars, starBright = 1.0, meteor, flashlight = true }) => {
   const { fps } = useVideoConfig();
   return (
     <>
       <TwilightSky glowDir={-0.9} />
       {!noStars && <Starfield time={f / fps} count={12000} radius={700} brightness={starBright} />}
-      <Neighbourhood />
+      <Neighbourhood f={f} />
+      <GroundMist t={f / fps} />
+      <PassingCar f={f} />
+      {flashlight && <RedFlashlight />}
+      {meteor !== undefined && <ShootingStar f={f} f0={meteor} from={[-120, 150, -300]} to={[40, 95, -320]} />}
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[40, 64]} />
         <meshStandardMaterial map={grass()} color="#5d6656" roughness={1} />
@@ -85,7 +90,7 @@ export const lerp3 = (a: [number, number, number], b: [number, number, number], 
 
 /** Tonight: at his telescope, he looks at the eyepiece, then lifts his eyes to the patch of sky it points at. */
 const LOOK = stage(Math.PI - 0.75);
-export const ShotLookUp: React.FC = () => {
+export const ShotLookUp: React.FC<{ meteor?: number }> = ({ meteor }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const target = LOOK.sky; // held pose: eyes up along the tube
@@ -93,7 +98,7 @@ export const ShotLookUp: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage cam={{ pos: lerp3(sideCam(LOOK, 1, 2.3, 0.8, 1.0), sideCam(LOOK, 1, 1.9, 0.9, 0.9), ease(f, 0, 180, 0, 1)), target: lerp3([LOOK.ep[0] * 0.5, 1.05, LOOK.ep[2] * 0.5], [LOOK.sky[0] * 0.03, 1.75, LOOK.sky[2] * 0.03], tilt), fov: 38 }} bloom={0.5} bloomThreshold={1.1} background="#000">
-        <Yard f={f}>
+        <Yard f={f} meteor={meteor}>
           <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={1} plaster lockXZ rotationY={LOOK.yaw} relaxHands={0.3}
             lookAt={{ target, weight: 1 }} audit="boy" />
           <ContactShadow size={0.9} opacity={0.6} />

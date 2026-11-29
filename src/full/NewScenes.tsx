@@ -61,6 +61,9 @@ export const HubbleEvidence: React.FC<{ dur: number }> = ({ dur }) => {
           const a = interpolate(step, [i, i + 0.25, i + 1.6], [0, 1, i === 3 ? 1 : 0.25], clamp);
           return <div key={i} style={{ position: 'absolute', left: r.x - 6, top: r.y - 6, width: r.w + 12, height: r.h + 12, border: `${6 / Math.max(s, 0.5)}px solid ${AMBER}`, opacity: a * z }} />;
         })}
+        {/* The moved star, ringed once the last frame lights up */}
+        {(() => { const k = interpolate(step, [3, 3.4], [0, 1], clamp); const pulse = 1 + 0.12 * Math.sin(f * 0.25);
+          return <div style={{ position: 'absolute', left: 1379 - 22 * pulse, top: 1078 - 22 * pulse, width: 44 * pulse, height: 44 * pulse, borderRadius: '50%', border: `${4 / Math.max(s, 0.5)}px solid ${AMBER}`, opacity: k * z, boxShadow: `0 0 ${10 / s}px ${AMBER}` }} />; })()}
       </div>
       <div style={{ position: 'absolute', right: 90, bottom: 58, fontFamily: MONO, fontSize: 13, letterSpacing: 1.4, color: '#8d949e' }}>
         IMAGE: NASA, ESA, KAILASH SAHU (STSCI) · PROCESSING: JOSEPH DePASQUALE (STSCI)

@@ -45,7 +45,7 @@ SHOTS = [
   ('final', [30, N(12)], 1.5, 2.0, 0, ('TONIGHT', '', 'rewind')),
   ('pullBack', [31], 1.0, 2.5, 0, None),
   ('lookupEnd', [N(13), 32, 33, 34], 1.0, 4.5, 0, None),
-  ('credits', [], 0, 0, 12, ('', '', None)),
+  ('credits', [], 0, 0, 22, ('', '', None)),
 ]
 GAP_MIN = 0.7
 t = 0.0
@@ -111,6 +111,14 @@ shot = {s['id']: s for s in shots}
 def S(i): return shot[i]['from']
 def E(i): return shot[i]['from'] + shot[i]['dur']
 cards = [
+  {'type': 'hook', 'from': 6, 'to': S('flash') + shot['flash']['dur'] - 2, 'text': 'WHAT WOULD WE SEE FIRST?'},
+  {'type': 'chapter', 'from': S('galaxy'), 'to': S('galaxy') + 72, 'num': 'I', 'title': "IT'S REAL"},
+  {'type': 'chapter', 'from': S('eyeLine'), 'to': S('eyeLine') + 66, 'num': 'II', 'title': 'SPOTTING IT'},
+  {'type': 'chapter', 'from': S('system'), 'to': S('system') + 66, 'num': 'III', 'title': 'ARRIVAL'},
+  {'type': 'chapter', 'from': S('skyBends') - 2, 'to': S('skyBends') + 40, 'num': 'IV', 'title': 'CLOSEST APPROACH'},
+  {'type': 'chapter', 'from': S('earthOrbitAfter'), 'to': S('earthOrbitAfter') + 66, 'num': 'V', 'title': 'AFTER'},
+  {'type': 'chapter', 'from': S('final'), 'to': S('final') + 66, 'num': 'VI', 'title': 'TONIGHT'},
+  {'type': 'stat', 'from': E('system') - 200, 'to': E('system') - 8, 'value': '58 KM/S', 'text': 'Earth to the Moon in under two hours'},
   {'type': 'label', 'from': S('lookup') + 10, 'to': E('lookup') - 6, 'text': "HE'S 12", 'sub': 'THE NIGHT IT STARTED'},
   {'type': 'label', 'from': S('newLight') + 10, 'to': E('newLight') - 8, 'text': "HE'S 38", 'sub': 'SAME YARD · SAME PATCH OF SKY'},
   {'type': 'label', 'from': S('rooftops') + 10, 'to': E('rooftops') - 8, 'text': "HE'S 50", 'sub': 'CENTRE ROOF'},
@@ -124,7 +132,10 @@ cards = [
   {'type': 'term', 'from': cue('Astronomers call it'), 'to': E('spaghetti') - 4, 'title': 'Spaghettification', 'kind': 'noun',
    'body': 'Stretching of an object into a long, thin strand by the difference in gravity across it.', 'side': 'right'},
   {'type': 'graph', 'from': cue('For years') + 10, 'to': E('eyeLine') - 4},
-  {'type': 'label', 'from': S('hubble') + 12, 'to': E('hubble') - 10, 'text': 'HUBBLE SPACE TELESCOPE', 'sub': 'OGLE-2011-BLG-0462 · 2011–2017'},
+  {'type': 'quote', 'from': S('hubble') + 14, 'to': S('hubble') + int(shot['hubble']['dur'] * 0.27), 'ref': '[1]',
+   'text': 'We report the first unambiguous detection and mass measurement of an isolated stellar-mass black hole.',
+   'who': 'KAILASH C. SAHU ET AL.', 'cite': 'THE ASTROPHYSICAL JOURNAL, 2022'},
+  {'type': 'label', 'from': S('hubble') + int(shot['hubble']['dur'] * 0.3), 'to': E('hubble') - 10, 'text': 'HUBBLE SPACE TELESCOPE', 'sub': 'OGLE-2011-BLG-0462 · 2011–2017'},
   {'type': 'file', 'from': cue('The numbers come back'), 'to': E('observatory') - 4, 'title': 'THE VISITOR · ORBIT SOLUTION',
    'rows': ['MASS ≈ {7} SOLAR MASSES', 'SPEED ≈ {58} KM PER SECOND', 'PATH: THROUGH THE {INNER SOLAR SYSTEM}', 'CAN IT BE STOPPED: {NO}']},
   {'type': 'label', 'from': S('coast') + 12, 'to': E('coast') - 10, 'text': 'A COASTAL TOWN', 'sub': 'SIX DAYS BEFORE CLOSEST APPROACH'},
@@ -138,8 +149,9 @@ cards = [
   {'type': 'label', 'from': S('earthOrbit') + 12, 'to': E('earthOrbit') - 10, 'text': "EARTH'S ORBIT", 'sub': 'AROUND THE SUN'},
   {'type': 'label', 'from': S('earthOrbitAfter') + 12, 'to': E('earthOrbitAfter') - 10, 'text': "EARTH'S NEW ORBIT"},
   {'type': 'file', 'from': cue('The nearest black hole'), 'to': E('final') - 4, 'title': 'GAIA BH1', 'ref': '[3]',
-   'rows': ['NEAREST KNOWN BLACK HOLE', 'FOUND {2022}', 'DISTANCE ≈ {1,560} LIGHT-YEARS', 'MASS ≈ 10 SOLAR MASSES'],
-   'source': 'Source: El-Badry et al., MNRAS, 2023'},
+   'rows': ['NEAREST KNOWN BLACK HOLE', 'FOUND {2022}', 'DISTANCE ≈ {1,560} LIGHT-YEARS', 'MASS ≈ 10 SOLAR MASSES', 'ITS LIGHT LEFT AROUND {466 AD}'],
+   'source': 'Source: El-Badry et al., MNRAS, 2023',
+   'image': 'assets/evidence/gaia_bh1.jpg', 'imageCredit': 'Artist\'s concept · International Gemini Observatory/NOIRLab/NSF/AURA/J. da Silva/Spaceengine/M. Zamani'},
 ]
 # Subtitles ship as a separate track (no burned-in captions).
 def ts(fr):

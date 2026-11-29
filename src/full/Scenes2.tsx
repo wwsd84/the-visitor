@@ -7,6 +7,7 @@ import { BlackHole, Starfield, Sun, OrbitRing, Atmosphere } from '../scenes/part
 import { PhotoEarth, PhotoMoon } from '../scenes/photoPlanets';
 import { RockPlanet, NOISE_GLSL } from '../scenes/planets';
 import { MocapCharacter } from '../scenes/Mocap';
+import { SpaceDust } from './Extras';
 import { Model, ContactShadow } from '../scenes/Stargaze';
 import { Yard, stage, sideCam, lerp3, ease } from '../film/BoyShots';
 import { LensStars, offsetDir } from './Lens';
@@ -62,6 +63,11 @@ export const TitleCard: React.FC<{ dur: number }> = ({ dur }) => {
   const o = interpolate(f, [10, 40, dur - 30, dur - 5], [0, 1, 1, 0], clamp);
   return (
     <AbsoluteFill style={{ backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' }}>
+      <AbsoluteFill style={{ opacity: interpolate(f, [0, 25, dur - 20, dur], [0, 0.9, 0.9, 0], clamp) }}>
+        <Stage cam={{ pos: [0, 0, 0], target: [0, 0, -10], fov: 14 }} bloom={0.6} bloomThreshold={0.5} background="#000">
+          <LensStars lens={offsetDir(EYE_DIR, interpolate(f, [0, dur], [-0.5, 0.5]), -1.2)} thetaE={interpolate(f, [0, dur], [0.4, 0.75]) * D2R} time={f / 30} coneDir={EYE_DIR} coneDeg={16} count={22000} brightness={2.2} sizeK={1.4} />
+        </Stage>
+      </AbsoluteFill>
       <div style={{ opacity: o, fontFamily: "'Cinzel', serif", fontWeight: 700, color: '#f0e6d2', fontSize: 120, letterSpacing: 28, textShadow: '0 0 40px rgba(255,190,110,0.35)', transform: `scale(${1 + f * 0.0004})` }}>THE VISITOR</div>
     </AbsoluteFill>
   );
@@ -394,6 +400,7 @@ export const SceneSpaghetti: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <Stage cam={{ pos: [keys(f, [0, dur], [9, 6]), 1.5, 9], target: [2.5, 0, 0], fov: 40 }} bloom={1.1} bloomThreshold={0.6}>
       <Starfield time={t} brightness={0.8} />
+      <SpaceDust t={t} spread={10} />
       <hemisphereLight args={['#ffd2a0', '#202030', 0.6]} />
       <directionalLight position={[-6, 2, 2]} intensity={2.5} color="#ffb070" />
       <group position={[-4, 0, -2]}><BlackHole time={t} scale={1.2} intensity={1.2} /></group>

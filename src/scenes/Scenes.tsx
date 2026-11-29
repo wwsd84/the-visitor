@@ -1,3 +1,4 @@
+import { SpaceDust } from '../full/Extras';
 import React from 'react';
 import { useCurrentFrame, useVideoConfig } from 'remotion';
 import { Stage } from './Stage';
@@ -37,6 +38,7 @@ export const SceneReveal: React.FC = () => {
   return (
     <Stage cam={{ pos: [Math.sin(a) * d, y, Math.cos(a) * d], target: [0, 0.2, 0], fov: 38 }} bloom={1.5}>
       <Starfield time={t} />
+      <SpaceDust t={t} />
       <BlackHole time={t * 1.4} scale={1.6} />
     </Stage>
   );
