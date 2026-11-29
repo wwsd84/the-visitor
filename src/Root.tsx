@@ -10,6 +10,7 @@ import '@fontsource/special-elite/400.css';
 import '@fontsource/inter/400.css';
 import { Pilot } from './Pilot';
 import { Thumbnail } from './film/Thumbnail';
+import { HoodTest } from './film/HoodTest';
 import { KidTest } from './KidTest';
 import { StargazeTest } from './StargazeTest';
 import { RigProbe } from './RigProbe';
@@ -27,6 +28,7 @@ import { DURATION, FPS } from './story';
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="HoodTest" component={HoodTest} durationInFrames={1} fps={FPS} width={1920} height={1080} />
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={1920} height={1080} defaultProps={{ variant: "A" as const }} />
     <Composition id="Pilot" component={Pilot} durationInFrames={DURATION} fps={FPS} width={1920} height={1080} />
     <Composition id="StargazeTest" component={StargazeTest} durationInFrames={2} fps={FPS} width={1920} height={1080} />

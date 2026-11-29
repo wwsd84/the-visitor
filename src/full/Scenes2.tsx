@@ -534,12 +534,13 @@ export const ShotYardComets: React.FC<{ dur: number }> = ({ dur }) => {
 /** The Moon rising over the houses. */
 export const ShotMoonrise: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const y = keys(f, [0, dur], [-1, 7]);
+  const y = keys(f, [0, dur], [16, 34]);
   return (
     <AbsoluteFill>
-      <Stage cam={{ pos: [0, 1.0, 8], target: [0, 3.5, -40], fov: 30 }} bloom={0.9} bloomThreshold={0.8} background="#000">
+      <Stage cam={{ pos: [6, 1.4, 10], target: [9, 6.5, -40], fov: 32 }} bloom={0.9} bloomThreshold={0.8} background="#000">
         <Yard f={f}>
-          <group position={[4, y, -90]}><PhotoMoon radius={3.4} spin={4.2} sunDir={[0.3, 0.2, 1]} /></group>
+          {/* Rises over the purple house's roof, right of the big tree */}
+          <group position={[66, y, -150]}><PhotoMoon radius={5.2} spin={4.2} sunDir={[0.3, 0.2, 1]} /></group>
         </Yard>
       </Stage>
     </AbsoluteFill>

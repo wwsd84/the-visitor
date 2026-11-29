@@ -29,3 +29,10 @@ for f in earth_day earth_night earth_clouds moon; do [ -s $A/${f}_4k.jpg ] || ff
 [ -s $A/earth_normal_4k.png ] || ffmpeg -v error -y -i $A/earth_normal.tif -vf scale=4096:2048 $A/earth_normal_4k.png
 [ -s $A/earth_specular_4k.png ] || ffmpeg -v error -y -i $A/earth_specular.tif -vf scale=4096:2048 -pix_fmt gray $A/earth_specular_4k.png
 echo done
+# 3D neighbourhood (CC BY, Sketchfab)
+sk 798ffaeadacf4e08a2665785422fb45d house_american.glb   # AleixoAlonso, "American House"
+sk b8375c5e5e6b40639fc06492fbd95fcb house_suburban.glb   # mbuannoart, "Suburban House"
+sk bdd2465e5ff54fe09701cd55b9543b25 house_raised.glb     # spaceparmesan, "LP Americans House Mobile"
+sk f4678340de204c829e79a01f216e1be0 house_victorian.glb  # simlion, "Suburban shabby house low poly"
+sk 6fad6d1b2d7e4b2187ea6e6a721606ff trees.glb            # Sereib, "Trees (low-Poly, 4k Tris / Tree)"
+sk 6881aa1e84b047d79860fa9297e05e22 street_lamp.glb      # bez_glaza, "Street Lamp"

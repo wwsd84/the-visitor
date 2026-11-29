@@ -2,7 +2,8 @@ import React from 'react';
 import * as THREE from 'three';
 import { AbsoluteFill, interpolate, Easing, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Stage } from '../scenes/Stage';
-import { NightLandscape, TwilightSky } from '../scenes/Silhouette';
+import { TwilightSky } from '../scenes/Silhouette';
+import { Neighbourhood } from '../scenes/Neighbourhood';
 import { Starfield, BlackHole } from '../scenes/parts';
 import { MocapCharacter } from '../scenes/Mocap';
 import { Model, ContactShadow } from '../scenes/Stargaze';
@@ -36,7 +37,7 @@ export const Yard: React.FC<{ f: number; children: React.ReactNode; noStars?: bo
     <>
       <TwilightSky glowDir={-0.9} />
       {!noStars && <Starfield time={f / fps} count={12000} radius={700} brightness={starBright} />}
-      <group position={[0, -0.05, -20]}><NightLandscape /></group>
+      <Neighbourhood />
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[40, 64]} />
         <meshStandardMaterial map={grass()} color="#5d6656" roughness={1} />
@@ -44,7 +45,7 @@ export const Yard: React.FC<{ f: number; children: React.ReactNode; noStars?: bo
       <hemisphereLight args={['#4a5f9e', '#0a0c10', 0.4]} />
       <directionalLight position={[-3, 5, -6]} intensity={2.2} color="#a8c0ff" />
       {/* Storified-style diorama light: a cool, crisp key on the figure, a cold rim from the sky, teal haze. */}
-      <fog attach="fog" args={['#0c1824', 12, 55]} />
+      <fog attach="fog" args={['#0c1824', 30, 160]} />
       <spotLight position={[2.6, 3.8, 3.2]} angle={0.45} penumbra={0.85} intensity={38} distance={14} decay={2} color="#d6e6ff" />
       <spotLight position={[-2.5, 2.6, -3.5]} angle={0.6} penumbra={0.9} intensity={22} distance={12} decay={2} color="#7fb4d8" />
       <pointLight position={[1.4, 1.5, 2.4]} intensity={0.8} distance={6} decay={2} color="#ffb66e" />
