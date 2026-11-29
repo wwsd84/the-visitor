@@ -1,8 +1,8 @@
-# The Visitor: script v3 (about 10 minutes)
+# The Visitor: script v3 (about 8.5–9 minutes)
 
 **KEEP** = already recorded (reused, no new credits). **NEW** = to record with the same voice.
 *Italics* = picture. ⏸ = a music-only hold.
-Total: 471 KEEP words + about 680 NEW words ≈ 1,150 words ≈ 7.5 minutes of voice + about 2.5 minutes of holds and visual sequences ≈ **10 minutes**.
+Total: about 490 KEEP words + about 340 NEW words ≈ 830 words ≈ 5.4 minutes of voice + about 3 minutes of holds and new visual sequences ≈ **8.5–9 minutes**.
 
 ---
 
@@ -169,4 +169,4 @@ Total: 471 KEEP words + about 680 NEW words ≈ 1,150 words ≈ 7.5 minutes of v
 7. A Gaia BH1 card with the real image, if free to use.
 
 ## Narration to record
-About 680 words, or about 4,000 characters (roughly 4,000 ElevenLabs credits), in the same voice as before.
+About 340 words, or about 1,800 characters (roughly 1,800–2,000 ElevenLabs credits), in the same voice as before.
