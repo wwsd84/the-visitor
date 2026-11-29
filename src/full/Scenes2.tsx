@@ -399,7 +399,8 @@ export const SceneSpaghetti: React.FC<{ dur: number }> = ({ dur }) => {
       <group position={[-4, 0, -2]}><BlackHole time={t} scale={1.2} intensity={1.2} /></group>
       {/* stretched along the line toward the hole (x axis), squeezed across it */}
       <group position={[x, 0, 0]} scale={[stretch, squeeze, squeeze]} rotation={[0, 0, 0]}>
-        <group rotation={[0, 0, Math.PI / 2]}><Astronaut time={t} /></group>
+        {/* feet toward the hole (at -x): the pull on the feet is the strongest */}
+        <group rotation={[0, 0, -Math.PI / 2]}><Astronaut time={t} /></group>
       </group>
     </Stage>
   );
@@ -492,7 +493,7 @@ export const ShotNewLight: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill>
       <Stage cam={{ pos: sideCam(NEW, 1, 4.2, 3.2, 0.7), target: [pt[0] * 0.09, 3.2, pt[2] * 0.09], fov: 46 }} bloom={0.8} bloomThreshold={0.9} background="#000">
         <Yard f={f}>
-          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={1} anchor={1} plaster lockXZ rotationY={NEW.yaw} relaxHands={0} lookAt={{ target: pt, weight: 1 }} />
+          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={1} anchor={1} plaster lockXZ rotationY={NEW.yaw} relaxHands={0} lookAt={{ target: pt, weight: 1 }} audit="newLight" />
           <ContactShadow size={0.9} opacity={0.6} />
           <Model file="sketchfab/telescope.glb" height={1.3} position={NEW.telePos} rotationY={NEW.teleYaw} />
           <mesh position={pt}><sphereGeometry args={[0.18, 16, 12]} /><meshBasicMaterial color={[4, 3.6, 3.0]} toneMapped={false} /></mesh>

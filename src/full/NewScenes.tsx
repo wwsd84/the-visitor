@@ -231,7 +231,9 @@ export const SceneRooftops: React.FC<{ dur: number }> = ({ dur }) => {
         </group>
       ))}
       {ROOF_FIGS.map((p, i) => (
-        <MocapCharacter key={i} file={p.file} height={p.height} source="mixamo/Standing_Idle.fbx" time={p.t} plaster lockXZ position={[p.x, p.y, p.z]} rotationY={p.yaw} relaxHands={0}
+        // Whole body turned toward the visitor (yaw 0 faces +z), small personal variation; the head then looks up at it.
+        <MocapCharacter key={i} file={p.file} height={p.height} source="mixamo/Standing_Idle.fbx" time={p.t} plaster lockXZ position={[p.x, p.y, p.z]}
+          rotationY={Math.atan2(bh[0] - p.x, bh[2] - p.z) + p.yaw * 0.35} relaxHands={0} audit={`roof${i}`}
           lookAt={{ target: bh, weight: 1 }} />
       ))}
     </Stage>
