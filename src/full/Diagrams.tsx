@@ -109,9 +109,9 @@ export const Credits: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={H}>MUSIC</div>
           <div style={T}>"Distant Encounter" · Curved Mirror<br />Epidemic Sound</div>
           <div style={H}>3D MODELS (CC BY 4.0, VIA SKETCHFAB)</div>
-          <div style={T}>Stylized boy · Canino3d<br />Telescope · Francesco Coldesina<br />Astronaut · Rouker</div>
+          <div style={T}>Stylized boy · Canino3d · Rigged man · Renderpeople<br />Telescope · Francesco Coldesina · Astronaut · Rouker<br />Houses · AleixoAlonso, mbuannoart, spaceparmesan, Simlion<br />Trees · Sereib · Street lamp · bez_glaza</div>
           <div style={H}>IMAGERY</div>
-          <div style={T}>Earth and Moon textures based on NASA imagery</div>
+          <div style={T}>Earth and Moon textures based on NASA imagery<br />Hubble image: NASA, ESA, K. Sahu (STScI)</div>
         </div>
         <div>
           <div style={{ ...H, marginTop: 8 }}>SOURCES</div>
