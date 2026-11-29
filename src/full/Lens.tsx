@@ -39,9 +39,11 @@ export type LensProps = {
   /** Concentrate stars in a cone around this direction (eyepiece) or spread over the sky. */
   coneDir?: [number, number, number]; coneDeg?: number; count?: number; brightness?: number; seed?: number;
   bright?: { dir: [number, number, number]; size: number }[]; sizeK?: number;
+  /** Brightness multiplier for the faint secondary images (1 = physical). */
+  secondaryK?: number;
 };
 
-export const LensStars: React.FC<LensProps> = ({ lens, thetaE, time, coneDir, coneDeg = 180, count = 30000, brightness = 1.4, seed = 5, bright = [], sizeK = 1 }) => {
+export const LensStars: React.FC<LensProps> = ({ lens, thetaE, time, coneDir, coneDeg = 180, count = 30000, brightness = 1.4, seed = 5, bright = [], sizeK = 1, secondaryK = 1 }) => {
   const { geo, mats } = useMemo(() => {
     const r = mulberry32(seed);
     const n = count + bright.length;
@@ -73,8 +75,8 @@ export const LensStars: React.FC<LensProps> = ({ lens, thetaE, time, coneDir, co
       uniforms: { uLens: { value: new THREE.Vector3() }, uThetaE: { value: 0.01 }, uSide: { value: side }, uTime: { value: 0 }, uMaxMag: { value: 12 }, uBright: { value: bright }, uSizeK: { value: sizeK } },
       vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     });
-    return { geo: g, mats: [mk(1, brightness), mk(-1, brightness)] };
-  }, [count, coneDir?.[0], coneDir?.[1], coneDir?.[2], coneDeg, seed, brightness, bright.length, sizeK]);
+    return { geo: g, mats: [mk(1, brightness), mk(-1, brightness * secondaryK)] };
+  }, [count, coneDir?.[0], coneDir?.[1], coneDir?.[2], coneDeg, seed, brightness, bright.length, sizeK, secondaryK]);
   const L = new THREE.Vector3(...lens).normalize();
   mats.forEach((m) => { m.uniforms.uLens.value.copy(L); m.uniforms.uThetaE.value = thetaE; m.uniforms.uTime.value = time; });
   return (

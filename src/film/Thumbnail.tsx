@@ -32,14 +32,28 @@ const ScaleTown: React.FC = () => (
 
 const D2R = Math.PI / 180;
 const MOVED = offsetDir(EYE_DIR, 0.62, 0.42);
+const SHIFT = 360; // eyepiece moved right so the words sit on clean black
 const Eyepiece: React.FC = () => (
-  <EyeFrame>
-    <Stage cam={{ pos: [0, 0, 0], target: [0, 0, -10], fov: 5.2 }} bloom={0.9} bloomThreshold={0.45} background="#000">
-      <LensStars lens={offsetDir(EYE_DIR, -0.05, 0.02)} thetaE={1.15 * D2R} time={1} coneDir={EYE_DIR} coneDeg={4.5} count={3800} brightness={6.0} sizeK={3.6}
-        bright={[{ dir: MOVED, size: 22 }]} />
-    </Stage>
-  </EyeFrame>
+  <AbsoluteFill style={{ transform: `translateX(${SHIFT}px)` }}>
+    <EyeFrame>
+      <Stage cam={{ pos: [0, 0, 0], target: [0, 0, -10], fov: 5.2 }} bloom={0.9} bloomThreshold={0.45} background="#000">
+        <LensStars lens={offsetDir(EYE_DIR, -0.05, 0.02)} thetaE={1.15 * D2R} time={1} coneDir={EYE_DIR} coneDeg={4.5} count={2300} brightness={5.0} sizeK={3.4}
+          secondaryK={0.02} bright={[{ dir: MOVED, size: 24 }]} />
+      </Stage>
+    </EyeFrame>
+  </AbsoluteFill>
 );
+/** Fern-style hand-drawn red circle. */
+const RedRing: React.FC<{ cx: number; cy: number; r: number; w?: number }> = ({ cx, cy, r, w = 10 }) => {
+  const pts: string[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const a = (i / 36) * Math.PI * 2 - 0.6; const rr = r * (1 + 0.06 * Math.sin(a * 2.3) + i * 0.0025);
+    pts.push(`${cx + Math.cos(a) * rr * 1.08},${cy + Math.sin(a) * rr}`);
+  }
+  return <polyline points={pts.join(' ')} fill="none" stroke="#e0241b" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 3px 8px rgba(0,0,0,0.8))' }} />;
+};
+// Screen positions (1920x1080, fov 5.2°): true (unlensed) position and lensed image of the star, and the lens centre.
+const GHOST = { x: 1089 + SHIFT, y: 453 }, STAR = { x: 1236 + SHIFT, y: 364 }, LENS = { x: 954 + SHIFT, y: 536 };
 
 const ST = stage(Math.PI - 0.55);
 const BH: [number, number, number] = [7, 14, -26];
@@ -62,21 +76,22 @@ export const Thumbnail: React.FC<ThumbProps> = ({ variant }) => {
       {variant === 'B' && (
         <>
           <Eyepiece />
-          <Big style={{ left: 60, top: 70, fontSize: 132 }}>THIS STAR<br />MOVED</Big>
           <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
-            <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#e0241b" /></marker></defs>
-            <path d="M 620 290 C 820 230, 1030 250, 1140 335" stroke="#e0241b" strokeWidth={15} fill="none" strokeLinecap="round" markerEnd="url(#ah)" style={{ filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.8))' }} />
+            <defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e0241b" /></marker></defs>
+            <circle cx={GHOST.x} cy={GHOST.y} r={24} fill="none" stroke="#ffffff" strokeOpacity={0.95} strokeWidth={6} strokeDasharray="10 8" />
+            <path d={`M ${GHOST.x + 28} ${GHOST.y - 16} Q ${GHOST.x + 60} ${GHOST.y - 100}, ${STAR.x - 62} ${STAR.y + 4}`} stroke="#e0241b" strokeWidth={13} fill="none" strokeLinecap="round" markerEnd="url(#ah)" />
+            <RedRing cx={STAR.x} cy={STAR.y} r={60} w={12} />
           </svg>
+          <Big style={{ left: 60, top: 320, fontSize: 150 }}>THIS STAR<br /><span style={{ color: '#ff2d20', textShadow: '0 0 30px rgba(255,40,30,0.55), 0 6px 30px rgba(0,0,0,0.95)' }}>MOVED</span></Big>
         </>
       )}
       {variant === 'B2' && (
         <>
           <Eyepiece />
-          <Big style={{ left: 60, top: 70, fontSize: 132 }}>SOMETHING<br />IS HERE</Big>
           <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
-            <defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="4.5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#e0241b" /></marker></defs>
-            <path d="M 520 360 C 640 470, 760 520, 830 528" stroke="#e0241b" strokeWidth={15} fill="none" strokeLinecap="round" markerEnd="url(#ah2)" style={{ filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.8))' }} />
+            <RedRing cx={LENS.x} cy={LENS.y} r={92} w={11} />
           </svg>
+          <Big style={{ left: 60, top: 320, fontSize: 150 }}>SOMETHING<br /><span style={{ color: '#ff2d20', textShadow: '0 0 30px rgba(255,40,30,0.55), 0 6px 30px rgba(0,0,0,0.95)' }}>IS HERE</span></Big>
         </>
       )}
       {variant === 'C' && (
