@@ -1,256 +1,400 @@
 1
-00:00:01,500 --> 00:00:05,067
+00:00:04,000 --> 00:00:07,533
 Every clear night, he checks the same patch of sky.
 
 2
-00:00:06,067 --> 00:00:08,433
+00:00:08,567 --> 00:00:10,933
 Tonight, one of the stars moved.
 
 3
-00:00:11,267 --> 00:00:12,700
+00:00:14,000 --> 00:00:15,400
 Stars don't do that.
 
 4
-00:00:16,067 --> 00:00:18,267
+00:00:18,800 --> 00:00:21,000
 Something is passing in front of it.
 
 5
-00:00:18,267 --> 00:00:20,500
+00:00:21,000 --> 00:00:23,233
 Something heavy enough to bend light,
 
 6
-00:00:20,500 --> 00:00:24,233
+00:00:23,233 --> 00:00:26,933
 and so dark that the only way to see it is by what it does to
 
 7
-00:00:24,233 --> 00:00:25,200
+00:00:26,933 --> 00:00:27,900
 everything else.
 
 8
-00:00:33,533 --> 00:00:34,867
-This isn't made up.
+00:00:28,567 --> 00:00:33,200
+If one were ever coming for us, this is how we'd find out.
 
 9
-00:00:34,867 --> 00:00:39,533
-In 2022, astronomers confirmed the first black hole caught drifting
+00:00:33,200 --> 00:00:35,033
+Not a light in the sky.
 
 10
-00:00:39,533 --> 00:00:41,300
-alone through our galaxy.
+00:00:35,033 --> 00:00:37,167
+A star, in the wrong place.
 
 11
-00:00:41,300 --> 00:00:45,967
-About seven times the mass of the Sun, with nothing lighting it up.
+00:00:45,500 --> 00:00:46,833
+This isn't made up.
 
 12
-00:00:46,333 --> 00:00:47,833
-And it isn't the only one.
+00:00:46,833 --> 00:00:51,500
+In 2022, astronomers confirmed the first black hole caught drifting
 
 13
-00:00:47,833 --> 00:00:50,667
-There may be a hundred million of them out there.
+00:00:51,500 --> 00:00:53,267
+alone through our galaxy.
 
 14
-00:00:53,333 --> 00:00:57,200
-Squeeze seven Suns into a ball about forty kilometres wide,
+00:00:53,267 --> 00:00:57,933
+About seven times the mass of the Sun, with nothing lighting it up.
 
 15
-00:00:57,200 --> 00:00:58,333
-and you get this.
+00:00:59,367 --> 00:01:01,067
+Here's how they caught it.
 
 16
-00:00:58,667 --> 00:01:02,833
-Anything that crosses that edge never comes back. Not even light.
+00:01:01,067 --> 00:01:05,467
+In 2011, telescopes watching the crowded centre of our galaxy saw a
 
 17
-00:01:07,267 --> 00:01:10,833
-Get within a few thousand kilometres and the pull on your feet would be
+00:01:05,467 --> 00:01:09,200
+faint star suddenly brighten, and stay bright for months.
 
 18
-00:01:10,833 --> 00:01:14,233
-so much stronger than the pull on your head that you'd be stretched
+00:01:09,200 --> 00:01:11,767
+Then Hubble noticed something stranger.
 
 19
-00:01:14,233 --> 00:01:14,533
-apart.
+00:01:11,767 --> 00:01:15,567
+The star's position had shifted, by a fraction of a pixel,
 
 20
-00:01:14,900 --> 00:01:17,133
-Astronomers call it spaghettification.
+00:01:15,567 --> 00:01:19,500
+as if something invisible was tugging its light to one side.
 
 21
-00:01:21,800 --> 00:01:24,400
-For years, the only sign is this:
+00:01:20,267 --> 00:01:25,067
+Six years of measurements later, there was only one explanation left.
 
 22
-00:01:24,400 --> 00:01:29,567
-stars that brighten for a few weeks, then fade, one after another,
+00:01:25,067 --> 00:01:29,967
+Something with the mass of seven Suns, that gives off no light at all.
 
 23
-00:01:29,567 --> 00:01:30,367
-in a line.
+00:01:31,733 --> 00:01:33,233
+And it isn't the only one.
 
 24
-00:01:33,033 --> 00:01:34,567
-Someone joins the dots.
+00:01:33,233 --> 00:01:36,067
+There may be a hundred million of them out there.
 
 25
-00:01:34,933 --> 00:01:36,867
-The line points at us.
+00:01:39,633 --> 00:01:43,500
+Squeeze seven Suns into a ball about forty kilometres wide,
 
 26
-00:01:40,033 --> 00:01:44,233
-Out past Neptune, there's a vast cloud of icy comets left over from
+00:01:43,500 --> 00:01:44,633
+and you get this.
 
 27
-00:01:44,233 --> 00:01:45,733
-when the planets formed.
+00:01:47,133 --> 00:01:49,900
+Set it down over a city, and the dark part,
 
 28
-00:01:45,733 --> 00:01:49,533
-The visitor goes straight through it, and for the first time,
+00:01:49,900 --> 00:01:53,700
+the part nothing escapes from, would barely cover downtown.
 
 29
-00:01:49,533 --> 00:01:50,667
-it starts to glow.
+00:01:54,367 --> 00:01:58,500
+Anything that crosses that edge never comes back. Not even light.
 
 30
-00:01:54,333 --> 00:01:57,400
-On Earth, there's a new point of light in the sky.
+00:02:02,967 --> 00:02:06,533
+Get within a few thousand kilometres and the pull on your feet would be
 
 31
-00:01:57,767 --> 00:01:59,067
-It doesn't twinkle.
+00:02:06,533 --> 00:02:09,933
+so much stronger than the pull on your head that you'd be stretched
 
 32
-00:02:02,233 --> 00:02:06,467
-It won't hit anything. It doesn't need to.
+00:02:09,933 --> 00:02:10,233
+apart.
 
 33
-00:02:09,533 --> 00:02:11,067
-Neptune feels it first.
+00:02:10,567 --> 00:02:12,833
+Astronomers call it spaghettification.
 
 34
-00:02:11,067 --> 00:02:15,033
-Its orbit, steady for billions of years, starts to stretch.
+00:02:17,467 --> 00:02:20,067
+For years, the only sign is this:
 
 35
-00:02:17,233 --> 00:02:19,267
-Saturn's rings ripple like a pond.
+00:02:20,067 --> 00:02:25,233
+stars that brighten for a few weeks, then fade, one after another,
 
 36
-00:02:24,733 --> 00:02:28,633
-Jupiter, the biggest planet we have, is dragged off course.
+00:02:25,233 --> 00:02:26,033
+in a line.
 
 37
-00:02:28,633 --> 00:02:30,600
-The asteroid belt comes apart.
+00:02:26,700 --> 00:02:29,100
+One brightening could be anything.
 
 38
-00:02:33,233 --> 00:02:36,467
-A week out, it's brighter than the full Moon.
+00:02:29,100 --> 00:02:32,467
+Ten in a row, along a straight path, is a trail.
 
 39
-00:02:36,467 --> 00:02:38,333
-And now Earth can feel it.
+00:02:35,133 --> 00:02:36,667
+Someone joins the dots.
 
 40
-00:02:40,533 --> 00:02:42,467
-The tides grow, day after day,
+00:02:37,033 --> 00:02:38,967
+The line points at us.
 
 41
-00:02:42,467 --> 00:02:46,100
-until the sea comes in several times higher than normal.
+00:02:42,133 --> 00:02:45,933
+Observatories around the world turn to the same patch of sky.
 
 42
-00:02:48,767 --> 00:02:50,800
-Deep down, old faults slip.
+00:02:45,933 --> 00:02:48,633
+The numbers come back the same, every time.
 
 43
-00:02:50,800 --> 00:02:54,767
-Volcanoes that have been quiet for centuries wake up.
+00:02:48,633 --> 00:02:50,633
+Seven times the mass of the Sun.
 
 44
-00:02:57,900 --> 00:03:01,200
-At its closest, the sky itself bends.
+00:02:50,633 --> 00:02:55,133
+Fast enough to cross the gap between Earth and the Sun in about a month.
 
 45
-00:03:06,833 --> 00:03:09,900
-The Moon is yanked one way, then the other.
+00:02:55,133 --> 00:02:57,133
+And no way to change its course.
 
 46
-00:03:09,900 --> 00:03:13,033
-For one long night, it hangs on by a thread.
+00:02:57,933 --> 00:03:02,567
+There is nothing to push. Nothing to blow up. Nothing to hit.
 
 47
-00:03:15,667 --> 00:03:17,767
-And Earth's path around the Sun,
+00:03:02,567 --> 00:03:06,467
+All anyone can do is watch, measure, and get ready.
 
 48
-00:03:17,767 --> 00:03:21,467
-a near-perfect circle for four and a half billion years,
+00:03:09,633 --> 00:03:13,833
+Out past Neptune, there's a vast cloud of icy comets left over from
 
 49
-00:03:21,467 --> 00:03:23,000
-is pulled into an oval.
+00:03:13,833 --> 00:03:15,333
+when the planets formed.
 
 50
-00:03:25,633 --> 00:03:28,500
-Then, just like that, it's leaving.
+00:03:15,333 --> 00:03:19,133
+The visitor goes straight through it, and for the first time,
 
 51
-00:03:34,167 --> 00:03:38,700
-The year is a different length now. Summers burn hotter.
+00:03:19,133 --> 00:03:20,267
+it starts to glow.
 
 52
-00:03:38,700 --> 00:03:40,333
-Winters last longer.
+00:03:23,933 --> 00:03:28,000
+He's older now. He still checks the same patch of sky.
 
 53
-00:03:43,000 --> 00:03:47,300
-For centuries, comets it knocked loose keep falling toward the Sun.
+00:03:28,667 --> 00:03:31,767
+On Earth, there's a new point of light in the sky.
 
 54
-00:03:50,500 --> 00:03:53,833
-But the Moon is still here. The oceans settle.
+00:03:32,100 --> 00:03:33,400
+It doesn't twinkle.
 
 55
-00:03:53,833 --> 00:03:57,200
-Life carries on, in a solar system rearranged.
+00:03:36,567 --> 00:03:40,800
+It won't hit anything. It doesn't need to.
 
 56
-00:04:00,867 --> 00:04:02,400
-None of this is happening.
+00:03:41,433 --> 00:03:44,667
+A black hole doesn't have to touch a planet to move it.
 
 57
-00:04:02,400 --> 00:04:06,533
-The nearest black hole we know of is about fifteen hundred light-years
+00:03:44,667 --> 00:03:47,633
+Gravity reaches out across the whole solar system,
 
 58
-00:04:06,533 --> 00:04:06,833
-away.
+00:03:47,633 --> 00:03:50,233
+and the closer it gets, the harder it pulls.
 
 59
-00:04:09,467 --> 00:04:13,667
-A visitor like this is astonishingly unlikely in the lifetime of our
+00:03:52,667 --> 00:03:54,233
+Neptune feels it first.
 
 60
-00:04:13,667 --> 00:04:13,900
-Sun.
+00:03:54,233 --> 00:03:58,200
+Its orbit, steady for billions of years, starts to stretch.
 
 61
-00:04:17,067 --> 00:04:18,567
-But they're out there.
+00:04:00,367 --> 00:04:02,433
+Saturn's rings ripple like a pond.
 
 62
-00:04:18,567 --> 00:04:22,100
-Millions of them, moving silently between the stars.
+00:04:07,867 --> 00:04:11,767
+Jupiter, the biggest planet we have, is dragged off course.
 
 63
-00:04:22,533 --> 00:04:25,133
-And the only way we'll ever see one coming…
+00:04:11,767 --> 00:04:13,767
+The asteroid belt comes apart.
 
 64
-00:04:25,467 --> 00:04:28,233
+00:04:14,400 --> 00:04:16,000
+For the first time in history,
+
+65
+00:04:16,000 --> 00:04:19,100
+the planets aren't where the textbooks say they should be.
+
+66
+00:04:21,767 --> 00:04:25,000
+A week out, it's brighter than the full Moon.
+
+67
+00:04:25,000 --> 00:04:26,867
+And now Earth can feel it.
+
+68
+00:04:29,067 --> 00:04:31,000
+The tides grow, day after day,
+
+69
+00:04:31,000 --> 00:04:34,633
+until the sea comes in several times higher than normal.
+
+70
+00:04:36,767 --> 00:04:40,300
+In coastal towns, the water comes past the sea walls,
+
+71
+00:04:40,300 --> 00:04:43,367
+past the porch steps, and doesn't go back out.
+
+72
+00:04:46,533 --> 00:04:48,533
+Deep down, old faults slip.
+
+73
+00:04:48,533 --> 00:04:52,500
+Volcanoes that have been quiet for centuries wake up.
+
+74
+00:04:55,667 --> 00:04:58,967
+At its closest, the sky itself bends.
+
+75
+00:05:04,600 --> 00:05:08,567
+On every street, people climb onto their roofs and look up.
+
+76
+00:05:08,567 --> 00:05:11,400
+Nobody says much. There isn't much to say.
+
+77
+00:05:15,033 --> 00:05:18,100
+The Moon is yanked one way, then the other.
+
+78
+00:05:18,100 --> 00:05:21,233
+For one long night, it hangs on by a thread.
+
+79
+00:05:23,867 --> 00:05:25,967
+And Earth's path around the Sun,
+
+80
+00:05:25,967 --> 00:05:29,667
+a near-perfect circle for four and a half billion years,
+
+81
+00:05:29,667 --> 00:05:31,200
+is pulled into an oval.
+
+82
+00:05:33,833 --> 00:05:36,700
+Then, just like that, it's leaving.
+
+83
+00:05:42,367 --> 00:05:46,900
+The year is a different length now. Summers burn hotter.
+
+84
+00:05:46,900 --> 00:05:48,533
+Winters last longer.
+
+85
+00:05:51,200 --> 00:05:55,500
+For centuries, comets it knocked loose keep falling toward the Sun.
+
+86
+00:05:58,700 --> 00:06:02,033
+But the Moon is still here. The oceans settle.
+
+87
+00:06:02,033 --> 00:06:05,400
+Life carries on, in a solar system rearranged.
+
+88
+00:06:09,067 --> 00:06:10,600
+None of this is happening.
+
+89
+00:06:10,600 --> 00:06:14,733
+The nearest black hole we know of is about fifteen hundred light-years
+
+90
+00:06:14,733 --> 00:06:15,033
+away.
+
+91
+00:06:15,667 --> 00:06:17,100
+It's called Gaia BH1.
+
+92
+00:06:17,100 --> 00:06:21,933
+Astronomers found it by watching a star just like our Sun swing around
+
+93
+00:06:21,933 --> 00:06:23,867
+something that wasn't there.
+
+94
+00:06:26,533 --> 00:06:30,700
+A visitor like this is astonishingly unlikely in the lifetime of our
+
+95
+00:06:30,700 --> 00:06:30,933
+Sun.
+
+96
+00:06:34,100 --> 00:06:37,900
+Somewhere tonight, someone is checking the same patch of sky.
+
+97
+00:06:38,567 --> 00:06:40,067
+But they're out there.
+
+98
+00:06:40,067 --> 00:06:43,600
+Millions of them, moving silently between the stars.
+
+99
+00:06:44,033 --> 00:06:46,633
+And the only way we'll ever see one coming…
+
+100
+00:06:46,967 --> 00:06:49,733
 …is if somebody's looking up.
 

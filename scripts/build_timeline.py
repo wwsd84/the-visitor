@@ -3,36 +3,48 @@
 import json
 FPS = 30
 seg = json.load(open('story/narration_segments.json'))
+for x in seg: x['src'] = 'old'
+_new = json.load(open('story/narration_new_segments.json'))
+for x in _new: x['src'] = 'new'
+seg += _new  # new lines are indices 35..48
+N = lambda k: 35 + k
 # (scene, lines, lead s, tail s, min s, clock)
 SHOTS = [
-  ('eyeMoved', [0, 1], 1.5, 1.2, 9, ('TONIGHT', '', 'rewind')),
+  ('flash', [], 0, 0, 3.0, None),
+  ('eyeMoved', [0, 1], 1.0, 1.2, 9, ('TONIGHT', '', 'rewind')),
   ('lookup', [2], 2.0, 1.5, 6, None),
-  ('eyeRing', [3], 0.8, 3.0, 10, None),
+  ('eyeRing', [3, N(0)], 0.8, 3.0, 10, None),
   ('title', [], 0, 0, 4.5, ('', '', None)),
-  ('galaxy', [4, 5], 1.2, 2.0, 0, None),
-  ('reveal', [6, 7], 1.0, 4.0, 0, None),
+  ('galaxy', [4], 1.2, 1.0, 0, None),
+  ('hubble', [N(1), N(2)], 0.8, 1.5, 0, None),
+  ('galaxyMany', [5], 0.6, 2.0, 0, None),
+  ('reveal', [6], 1.0, 1.2, 0, None),
+  ('city', [N(3), 7], 1.0, 4.0, 0, None),
   ('spaghetti', [8, 9], 0.8, 4.0, 0, None),
-  ('eyeLine', [10], 1.0, 1.5, 0, ('−38 YEARS', 'UNTIL CLOSEST APPROACH', None)),
-  ('path', [11, 12], 1.5, 2.0, 0, ('−30 YEARS', 'UNTIL CLOSEST APPROACH', None)),
+  ('eyeLine', [10, N(4)], 1.0, 1.5, 0, ('−38 YEARS', 'UNTIL CLOSEST APPROACH', None)),
+  ('path', [11, 12], 1.5, 1.5, 0, ('−30 YEARS', 'UNTIL CLOSEST APPROACH', None)),
+  ('observatory', [N(5), N(6)], 1.0, 2.5, 0, None),
   ('comets', [13], 1.0, 3.0, 0, ('−12 YEARS', 'UNTIL CLOSEST APPROACH', None)),
-  ('newLight', [14, 15], 1.0, 2.5, 0, None),
-  ('system', [16], 1.0, 2.0, 0, ('−1 YEAR', 'UNTIL CLOSEST APPROACH', None)),
+  ('newLight', [N(7), 14, 15], 1.0, 2.5, 0, None),
+  ('system', [16, N(8)], 1.0, 2.0, 0, ('−1 YEAR', 'UNTIL CLOSEST APPROACH', None)),
   ('neptune', [17], 0.8, 1.5, 0, ('−9 MONTHS', 'UNTIL CLOSEST APPROACH', None)),
   ('saturn', [18], 1.0, 2.5, 0, ('−5 MONTHS', 'UNTIL CLOSEST APPROACH', None)),
-  ('jupiter', [19], 1.0, 2.0, 0, ('−2 MONTHS', 'UNTIL CLOSEST APPROACH', None)),
+  ('jupiter', [19, N(9)], 1.0, 2.0, 0, ('−2 MONTHS', 'UNTIL CLOSEST APPROACH', None)),
   ('earthVisitor', [20], 1.0, 1.5, 0, ('−7 DAYS', 'UNTIL CLOSEST APPROACH', 'warn')),
-  ('earthNight', [21], 0.8, 2.0, 0, None),
+  ('earthNight', [21], 0.8, 1.0, 0, None),
+  ('coast', [N(10)], 1.0, 2.5, 0, None),
   ('crust', [22], 1.0, 2.0, 0, ('−1 DAY', 'UNTIL CLOSEST APPROACH', 'warn')),
   ('skyBends', [23], 1.5, 5.0, 0, ('0', 'CLOSEST APPROACH', 'warn')),
+  ('rooftops', [N(11)], 1.0, 3.0, 0, None),
   ('moonOrbit', [24], 1.0, 2.0, 0, None),
   ('earthOrbit', [25], 1.0, 2.0, 0, None),
   ('recede', [26], 1.0, 5.0, 0, ('+1 DAY', 'SINCE CLOSEST APPROACH', None)),
   ('earthOrbitAfter', [27], 1.0, 2.0, 0, ('+1 YEAR', 'SINCE CLOSEST APPROACH', None)),
   ('yardComets', [28], 1.0, 2.0, 0, ('+10 YEARS', 'SINCE CLOSEST APPROACH', None)),
   ('moonrise', [29], 1.0, 2.5, 0, None),
-  ('final', [30], 1.5, 2.0, 0, ('TONIGHT', '', 'rewind')),
+  ('final', [30, N(12)], 1.5, 2.0, 0, ('TONIGHT', '', 'rewind')),
   ('pullBack', [31], 1.0, 2.5, 0, None),
-  ('lookupEnd', [32, 33, 34], 1.0, 4.5, 0, None),
+  ('lookupEnd', [N(13), 32, 33, 34], 1.0, 4.5, 0, None),
   ('credits', [], 0, 0, 12, ('', '', None)),
 ]
 GAP_MIN = 0.7
@@ -43,11 +55,12 @@ for scene, ls, lead, tail, mn, ck in SHOTS:
     for i in ls:
         s = seg[i]
         if prev_end is not None:
-            orig_gap = s['t0'] - seg[i - 1]['t1']
-            cur = prev_end + max(GAP_MIN, orig_gap)
+            prev_i = ls[ls.index(i) - 1]
+            orig_gap = s['t0'] - seg[prev_i]['t1'] if (prev_i == i - 1 and seg[prev_i]['src'] == s['src']) else 1.0
+            cur = prev_end + max(GAP_MIN, min(orig_gap, 1.6))
         dur = s['t1'] - s['t0']
         lines.append({'from': round(cur * FPS), 'to': round((cur + dur + 0.35) * FPS), 'text': s['text']})
-        place.append({'line': i, 'at': round(cur, 3), 't0': s['t0'], 't1': s['t1']})
+        place.append({'line': i, 'at': round(cur, 3), 't0': s['t0'], 't1': s['t1'], 'src': s['src']})
         prev_end = cur + dur
     end = max((prev_end or start) + tail, start + (mn or 7.5))
     shots.append({'id': scene, 'from': round(start * FPS), 'dur': round(end * FPS) - round(start * FPS)})
@@ -99,15 +112,19 @@ def S(i): return shot[i]['from']
 def E(i): return shot[i]['from'] + shot[i]['dur']
 cards = [
   {'type': 'label', 'from': S('galaxy') + 12, 'to': cue('In 2022') - 4, 'text': 'THE MILKY WAY', 'sub': '~100,000 LIGHT-YEARS ACROSS'},
-  {'type': 'file', 'from': cue('In 2022'), 'to': cue('lighting', True) + 10, 'title': 'OGLE-2011-BLG-0462', 'ref': '[1]',
+  {'type': 'file', 'from': cue('In 2022'), 'to': min(cue('lighting', True) + 10, E('galaxy') - 2), 'title': 'OGLE-2011-BLG-0462', 'ref': '[1]',
    'rows': ['FIRST LONE BLACK HOLE {CONFIRMED}', 'SPOTTED 2011 · CONFIRMED {2022}', 'MASS ≈ {7} SOLAR MASSES', 'DISTANCE ≈ 5,000 LIGHT-YEARS', 'COMPANION STAR: {NONE}'],
    'source': 'Source: Sahu et al., Astrophysical Journal, 2022'},
-  {'type': 'stat', 'from': cue('hundred million'), 'to': E('galaxy') - 4, 'value': '~100,000,000', 'text': 'Estimated black holes in our galaxy', 'ref': '[2]'},
-  {'type': 'measure', 'from': cue('Squeeze seven') + 8, 'to': E('reveal') - 8, 'title': 'Event horizon', 'value': '≈ 41 KM',
+  {'type': 'stat', 'from': cue('hundred million'), 'to': E('galaxyMany') - 4, 'value': '~100,000,000', 'text': 'Estimated black holes in our galaxy', 'ref': '[2]'},
+  {'type': 'measure', 'from': cue('Squeeze seven') + 8, 'to': E('reveal') - 2, 'title': 'Event horizon', 'value': '≈ 41 KM',
    'rows': ['MASS ≈ {7} × THE SUN', 'ESCAPE SPEED AT EDGE = {LIGHT}']},
   {'type': 'term', 'from': cue('Astronomers call it'), 'to': E('spaghetti') - 4, 'title': 'Spaghettification', 'kind': 'noun',
    'body': 'Stretching of an object into a long, thin strand by the difference in gravity across it.', 'side': 'right'},
   {'type': 'graph', 'from': cue('For years') + 10, 'to': E('eyeLine') - 4},
+  {'type': 'label', 'from': S('hubble') + 12, 'to': E('hubble') - 10, 'text': 'HUBBLE SPACE TELESCOPE', 'sub': 'OGLE-2011-BLG-0462 · 2011–2017'},
+  {'type': 'file', 'from': cue('The numbers come back'), 'to': E('observatory') - 4, 'title': 'THE VISITOR · ORBIT SOLUTION',
+   'rows': ['MASS ≈ {7} SOLAR MASSES', 'SPEED ≈ {58} KM PER SECOND', 'PATH: THROUGH THE {INNER SOLAR SYSTEM}', 'CAN IT BE STOPPED: {NO}']},
+  {'type': 'label', 'from': S('coast') + 12, 'to': E('coast') - 10, 'text': 'A COASTAL TOWN', 'sub': 'SIX DAYS BEFORE CLOSEST APPROACH'},
   {'type': 'label', 'from': S('path') + 10, 'to': S('path') + 130, 'text': 'THE SOLAR SYSTEM', 'sub': 'VIEWED FROM ABOVE'},
   {'type': 'label', 'from': S('comets') + 14, 'to': cue('The visitor goes') - 4, 'text': 'THE OORT CLOUD', 'sub': 'TRILLIONS OF ICY COMETS, FAR BEYOND NEPTUNE'},
   {'type': 'label', 'from': S('neptune') + 12, 'to': E('neptune') - 10, 'text': 'NEPTUNE', 'sub': '4.5 BILLION KM FROM THE SUN'},

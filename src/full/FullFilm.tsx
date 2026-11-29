@@ -7,6 +7,8 @@ import { SceneReveal, SceneSystem } from '../scenes/Scenes';
 import { ShotLookUp, ShotFinal } from '../film/BoyShots';
 import { DocOverlay } from '../ui/DocOverlay';
 import { SceneCrustDiagram, Credits } from './Diagrams';
+import { FlashForward, GalaxyContinued, HubbleEvidence, SceneCityScale, SceneObservatories, SceneCoast, SceneRooftops } from './NewScenes';
+const DUR_OF = (id: string) => TL.SHOTS.find((s) => s.id === id)?.dur ?? 0;
 import { useAssetsReady } from '../lib/assets';
 
 type SceneFC = React.FC<{ dur: number }>;
@@ -15,7 +17,14 @@ const SCENES: Record<string, SceneFC> = {
   lookup: () => <ShotLookUp />,
   eyeRing: ({ dur }) => <S.EyeLens dur={dur} mode="ring" />,
   title: ({ dur }) => <S.TitleCard dur={dur} />,
-  galaxy: ({ dur }) => <SceneGalaxy dur={dur} />,
+  flash: ({ dur }) => <FlashForward dur={dur} />,
+  galaxy: () => <GalaxyContinued offset={0} total={DUR_OF('galaxy') + DUR_OF('galaxyMany')} />,
+  hubble: ({ dur }) => <HubbleEvidence dur={dur} />,
+  galaxyMany: () => <GalaxyContinued offset={DUR_OF('galaxy')} total={DUR_OF('galaxy') + DUR_OF('galaxyMany')} />,
+  city: ({ dur }) => <SceneCityScale dur={dur} />,
+  observatory: ({ dur }) => <SceneObservatories dur={dur} />,
+  coast: ({ dur }) => <SceneCoast dur={dur} />,
+  rooftops: ({ dur }) => <SceneRooftops dur={dur} />,
   reveal: () => <SceneReveal />,
   spaghetti: ({ dur }) => <S.SceneSpaghetti dur={dur} />,
   eyeLine: ({ dur }) => <S.EyeLens dur={dur} mode="line" />,
