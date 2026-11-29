@@ -485,7 +485,7 @@ export const SceneCrust: React.FC<{ dur: number }> = ({ dur }) => {
 
 // ---------------------------------------------------------------- Back yard variants
 /** A new point of light that doesn't twinkle; the boy looks right at it. */
-const NEW = stage(Math.PI - 0.75);
+const NEW = stage(Math.PI - 0.75, 0.5, 1.55); // he's an adult now: taller, and a larger telescope
 export const ShotNewLight: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
   const pt = NEW.sky;
@@ -493,9 +493,9 @@ export const ShotNewLight: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill>
       <Stage cam={{ pos: sideCam(NEW, 1, 4.2, 3.2, 0.7), target: [pt[0] * 0.09, 3.2, pt[2] * 0.09], fov: 46 }} bloom={0.8} bloomThreshold={0.9} background="#000">
         <Yard f={f}>
-          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={1} anchor={1} plaster lockXZ rotationY={NEW.yaw} relaxHands={0.3} lookAt={{ target: pt, weight: 1 }} audit="newLight" />
+          <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1} anchor={1} plaster lockXZ rotationY={NEW.yaw} relaxHands={0.3} lookAt={{ target: pt, weight: 1 }} audit="newLight" />
           <ContactShadow size={0.9} opacity={0.6} />
-          <Model file="sketchfab/telescope.glb" height={1.3} position={NEW.telePos} rotationY={NEW.teleYaw} />
+          <Model file="sketchfab/telescope.glb" height={NEW.teleH} position={NEW.telePos} rotationY={NEW.teleYaw} />
           <mesh position={pt}><sphereGeometry args={[0.18, 16, 12]} /><meshBasicMaterial color={[4, 3.6, 3.0]} toneMapped={false} /></mesh>
         </Yard>
       </Stage>

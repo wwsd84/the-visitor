@@ -111,6 +111,9 @@ shot = {s['id']: s for s in shots}
 def S(i): return shot[i]['from']
 def E(i): return shot[i]['from'] + shot[i]['dur']
 cards = [
+  {'type': 'label', 'from': S('lookup') + 10, 'to': E('lookup') - 6, 'text': "HE'S 12", 'sub': 'THE NIGHT IT STARTED'},
+  {'type': 'label', 'from': S('newLight') + 10, 'to': E('newLight') - 8, 'text': "HE'S 38", 'sub': 'SAME YARD · SAME PATCH OF SKY'},
+  {'type': 'label', 'from': S('rooftops') + 10, 'to': E('rooftops') - 8, 'text': "HE'S 50", 'sub': 'CENTRE ROOF'},
   {'type': 'label', 'from': S('galaxy') + 12, 'to': cue('In 2022') - 4, 'text': 'THE MILKY WAY', 'sub': '~100,000 LIGHT-YEARS ACROSS'},
   {'type': 'file', 'from': cue('In 2022'), 'to': min(cue('lighting', True) + 10, E('galaxy') - 2), 'title': 'OGLE-2011-BLG-0462', 'ref': '[1]',
    'rows': ['FIRST LONE BLACK HOLE {CONFIRMED}', 'SPOTTED 2011 · CONFIRMED {2022}', 'MASS ≈ {7} SOLAR MASSES', 'DISTANCE ≈ 5,000 LIGHT-YEARS', 'COMPANION STAR: {NONE}'],

@@ -203,7 +203,7 @@ const ROOF_FIGS: { file: string; height: number; x: number; y: number; z: number
   { file: 'sketchfab/toon_boy.glb', height: 1.78, x: -9.2, y: 4.0, z: -6, yaw: 0.4, t: 1.0 },
   { file: 'sketchfab/toon_girl.glb', height: 1.66, x: -3.0, y: 5.0, z: -7.5, yaw: -0.3, t: 2.5 },
   { file: 'sketchfab/toon_boy.glb', height: 1.25, x: -2.2, y: 5.0, z: -7.2, yaw: -0.2, t: 4.0 },
-  { file: 'sketchfab/toon_boy.glb', height: 1.82, x: 3.6, y: 3.6, z: -5.5, yaw: 0.1, t: 3.0 },
+  { file: 'sketchfab/man_rigged.glb', height: 1.8, x: 3.6, y: 3.6, z: -5.5, yaw: 0.1, t: 3.0 },
   { file: 'sketchfab/toon_girl.glb', height: 1.64, x: 9.8, y: 4.6, z: -8, yaw: -0.5, t: 0.5 },
   { file: 'sketchfab/toon_girl.glb', height: 1.2, x: 10.7, y: 4.6, z: -7.6, yaw: -0.4, t: 1.5 },
 ];

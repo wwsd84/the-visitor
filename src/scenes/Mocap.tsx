@@ -32,6 +32,15 @@ const canon = (n: string) => {
   return CMU[c] ?? c;
 };
 const cleanCC = (n: string) => n.replace(/_\d+(_\d+)*$/, '');
+/** Epic/Renderpeople-style rigs (hip, spine_01, upperarm_l …) mapped onto the CC names the retarget uses. */
+const EPIC_TO_CC: Record<string, string> = { hip: 'CC_Base_Hip', spine_01: 'CC_Base_Waist', spine_02: 'CC_Base_Spine01', spine_03: 'CC_Base_Spine02', neck: 'CC_Base_NeckTwist01', head: 'CC_Base_Head' };
+for (const [s, c] of [['l', 'L'], ['r', 'R']]) {
+  Object.assign(EPIC_TO_CC, { [`shoulder_${s}`]: `CC_Base_${c}_Clavicle`, [`upperarm_${s}`]: `CC_Base_${c}_Upperarm`, [`lowerarm_${s}`]: `CC_Base_${c}_Forearm`, [`hand_${s}`]: `CC_Base_${c}_Hand`,
+    [`thigh_${s}`]: `CC_Base_${c}_Thigh`, [`calf_${s}`]: `CC_Base_${c}_Calf`, [`upperleg_${s}`]: `CC_Base_${c}_Thigh`, [`lowerleg_${s}`]: `CC_Base_${c}_Calf`, [`foot_${s}`]: `CC_Base_${c}_Foot`, [`ball_${s}`]: `CC_Base_${c}_ToeBase` });
+  for (const [e, cf] of [['thumb', 'Thumb'], ['index', 'Index'], ['middle', 'Mid'], ['ring', 'Ring'], ['pinky', 'Pinky']])
+    for (const k of [1, 2, 3]) EPIC_TO_CC[`${e}_0${k}_${s}`] = `CC_Base_${c}_${cf}${k}`;
+}
+const targetKey = (n: string) => { const c = cleanCC(n); return EPIC_TO_CC[c] ?? c; };
 
 type Source = { root: THREE.Object3D; bones: Map<string, THREE.Object3D>; clip: THREE.AnimationClip };
 
@@ -95,7 +104,7 @@ export const MocapCharacter: React.FC<{
     });
     kill.forEach((o) => o.removeFromParent());
     const tBones = new Map<string, THREE.Object3D>();
-    tgt.traverse((o) => { if ((o as THREE.Bone).isBone) { const k = cleanCC(o.name); if (!tBones.has(k)) tBones.set(k, o); } });
+    tgt.traverse((o) => { if ((o as THREE.Bone).isBone) { const k = targetKey(o.name); if (!tBones.has(k)) tBones.set(k, o); } });
     tgt.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(tgt);
     const size = box.getSize(new THREE.Vector3());
