@@ -4,6 +4,7 @@ import { useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocessing';
 import { useVideoConfig } from 'remotion';
 import * as THREE from 'three';
+import { LensPass, LensProvider, LensUpdater, useLensMemo } from './Lensing';
 
 export type Cam = { pos: [number, number, number]; target: [number, number, number]; fov?: number; roll?: number };
 
@@ -26,6 +27,7 @@ export const Stage: React.FC<{ cam: Cam; bloom?: number; bloomThreshold?: number
   cam, bloom = 1.1, bloomThreshold = 0.55, children, background = '#020308',
 }) => {
   const { width, height } = useVideoConfig();
+  const lens = useLensMemo();
   return (
     <ThreeCanvas
       width={width}
@@ -37,8 +39,10 @@ export const Stage: React.FC<{ cam: Cam; bloom?: number; bloomThreshold?: number
     >
       <color attach="background" args={[background]} />
       <CameraRig {...cam} />
-      {children}
+      <LensProvider store={lens}>{children}</LensProvider>
+      <LensUpdater store={lens} />
       <EffectComposer multisampling={4}>
+        <LensPass store={lens} />
         <Bloom intensity={bloom} luminanceThreshold={bloomThreshold} luminanceSmoothing={0.25} mipmapBlur radius={0.75} />
         <Noise opacity={0.035} />
         <Vignette offset={0.25} darkness={0.75} />

@@ -1,3 +1,4 @@
+import { useRegisterLens } from './Lensing';
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -163,9 +164,12 @@ void main(){
   gl_FragColor = vec4(col * a * uBoost, a);
 }`;
 
-export const BlackHole: React.FC<{ time: number; scale?: number; tilt?: number; intensity?: number }> = ({
-  time, scale = 1, tilt = 1.35, intensity = 2.2,
+export const BlackHole: React.FC<{ time: number; scale?: number; tilt?: number; intensity?: number; lens?: boolean; lensStrength?: number }> = ({
+  time, scale = 1, tilt = 1.35, intensity = 2.2, lens = true, lensStrength = 1.9,
 }) => {
+  const root = useRef<THREE.Group>(null);
+  // With a lens pass active, the shadow, photon ring and the far side of the disk come from real lensing.
+  const lensed = useRegisterLens(root, 1, { enabled: lens, strength: lensStrength });
   const mk = (inner: number, outer: number, boost: number, doppler: number) =>
     new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 }, uInner: { value: inner }, uOuter: { value: outer }, uBoost: { value: boost }, uDoppler: { value: doppler } },
@@ -182,8 +186,8 @@ export const BlackHole: React.FC<{ time: number; scale?: number; tilt?: number; 
     bb.current?.quaternion.copy(camera.quaternion);
   });
   return (
-    <group scale={scale}>
-      <group ref={bb}>
+    <group scale={scale} ref={root}>
+      <group ref={bb} visible={!lensed}>
       {/* Lensed image of the far side of the disk, wrapped over the shadow (always faces camera via parent billboard). */}
       <mesh material={halo} position={[0, 0, -0.05]} scale={[1, 0.92, 1]}>
         <ringGeometry args={[1.25, 2.6, 256, 8]} />
@@ -194,8 +198,8 @@ export const BlackHole: React.FC<{ time: number; scale?: number; tilt?: number; 
         <meshBasicMaterial color={[3.2, 2.4, 1.6]} toneMapped={false} transparent opacity={0.95} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
       </group>
-      {/* Event horizon shadow */}
-      <mesh>
+      {/* Event horizon shadow (drawn by the lens pass when lensing) */}
+      <mesh visible={!lensed}>
         <sphereGeometry args={[1, 96, 64]} />
         <meshBasicMaterial color="#000000" />
       </mesh>

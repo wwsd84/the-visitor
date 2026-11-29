@@ -558,7 +558,7 @@ export const ShotSkyBends: React.FC<{ dur: number }> = ({ dur }) => {
         <Yard f={f} noStars>
           <LensStars lens={lens} thetaE={thE} time={t} coneDir={lens} coneDeg={70} count={50000} brightness={3.2} sizeK={1.6} />
           <group position={new THREE.Vector3(...lens).normalize().multiplyScalar(300).toArray() as V3}>
-            <BlackHole time={t} scale={interpolate(f, [0, dur], [6, 14])} intensity={0.5} />
+            <BlackHole time={t} scale={interpolate(f, [0, dur], [6, 14])} intensity={0.5} lens={false} />
           </group>
         </Yard>
       </Stage>
