@@ -12,6 +12,11 @@ while read name a b; do
   f=$OUT/$name.mp4
   if [ -s "$f" ]; then echo "skip $name"; continue; fi
   s=$(date +%s)
-  npx remotion render FullFilm "$f.part.mp4" --frames=$a-$b --muted --crf=17 --log=error --timeout=300000 --scale=${SCALE:-1} --concurrency=${CONC:-3} && mv "$f.part.mp4" "$f" && echo "done $name in $(( $(date +%s)-s ))s ($((b-a+1)) frames)"
+  # Retry a crashed shot (browser out of memory) with fewer parallel tabs.
+  for c in ${CONC:-3} 2 1; do
+    npx remotion render FullFilm "$f.part.mp4" --frames=$a-$b --muted --crf=17 --log=error --timeout=300000 --scale=${SCALE:-1} --concurrency=$c \
+      && mv "$f.part.mp4" "$f" && echo "done $name in $(( $(date +%s)-s ))s ($((b-a+1)) frames)" && break
+    echo "retry $name with concurrency below $c"
+  done
 done < $OUT/ranges.txt
 echo ALL_DONE
