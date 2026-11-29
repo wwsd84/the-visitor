@@ -19,7 +19,7 @@ const D2R = Math.PI / 180;
 type V3 = [number, number, number];
 
 // ---------------------------------------------------------------- Eyepiece (lensing)
-const EyeFrame: React.FC<{ children: React.ReactNode; blur?: number; cx?: number }> = ({ children, blur = 0, cx = 50 }) => {
+export const EyeFrame: React.FC<{ children: React.ReactNode; blur?: number; cx?: number }> = ({ children, blur = 0, cx = 50 }) => {
   const { width, height } = useVideoConfig();
   const D = Math.min(width, height) * 0.9;
   return (
@@ -33,7 +33,7 @@ const EyeFrame: React.FC<{ children: React.ReactNode; blur?: number; cx?: number
   );
 };
 
-const EYE_DIR: V3 = [0, 0, -1];
+export const EYE_DIR: V3 = [0, 0, -1];
 /** Through the eyepiece. mode 'moved': lens passes a bright star, which shifts and smears.
  *  'ring': the lens sits in view; a ring of stars shimmers round an empty patch.
  *  'line': the lens crosses a dense field; stars brighten one after another along its path. */
