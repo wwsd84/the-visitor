@@ -38,7 +38,7 @@ const Eyepiece: React.FC = () => (
     <EyeFrame>
       <Stage cam={{ pos: [0, 0, 0], target: [0, 0, -10], fov: 5.2 }} bloom={0.9} bloomThreshold={0.45} background="#000">
         <LensStars lens={offsetDir(EYE_DIR, -0.05, 0.02)} thetaE={1.15 * D2R} time={1} coneDir={EYE_DIR} coneDeg={4.5} count={2300} brightness={5.0} sizeK={3.4}
-          secondaryK={0.02} bright={[{ dir: MOVED, size: 24 }]} />
+          secondaryK={0} bright={[{ dir: MOVED, size: 24 }]} />
       </Stage>
     </EyeFrame>
   </AbsoluteFill>
@@ -53,7 +53,12 @@ const RedRing: React.FC<{ cx: number; cy: number; r: number; w?: number }> = ({ 
   return <polyline points={pts.join(' ')} fill="none" stroke="#e0241b" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 3px 8px rgba(0,0,0,0.8))' }} />;
 };
 // Screen positions (1920x1080, fov 5.2°): true (unlensed) position and lensed image of the star, and the lens centre.
-const GHOST = { x: 1089 + SHIFT, y: 453 }, STAR = { x: 1236 + SHIFT, y: 364 }, LENS = { x: 954 + SHIFT, y: 536 };
+const STAR = { x: 1236 + SHIFT, y: 364 }, LENS = { x: 954 + SHIFT, y: 536 };
+// True position sits on the line from the lens to the image (lensing pushes the image straight outward).
+const GHOST = { x: LENS.x + (STAR.x - LENS.x) * 0.36, y: LENS.y + (STAR.y - LENS.y) * 0.36 };
+const RING_R = 62;
+const UX = (STAR.x - GHOST.x) / Math.hypot(STAR.x - GHOST.x, STAR.y - GHOST.y), UY = (STAR.y - GHOST.y) / Math.hypot(STAR.x - GHOST.x, STAR.y - GHOST.y);
+const A0 = { x: GHOST.x + UX * 36, y: GHOST.y + UY * 36 }, A1 = { x: STAR.x - UX * (RING_R + 40), y: STAR.y - UY * (RING_R + 40) };
 
 const ST = stage(Math.PI - 0.55);
 const BH: [number, number, number] = [7, 14, -26];
@@ -79,8 +84,8 @@ export const Thumbnail: React.FC<ThumbProps> = ({ variant }) => {
           <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
             <defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e0241b" /></marker></defs>
             <circle cx={GHOST.x} cy={GHOST.y} r={24} fill="none" stroke="#ffffff" strokeOpacity={0.95} strokeWidth={6} strokeDasharray="10 8" />
-            <path d={`M ${GHOST.x + 28} ${GHOST.y - 16} Q ${GHOST.x + 60} ${GHOST.y - 100}, ${STAR.x - 62} ${STAR.y + 4}`} stroke="#e0241b" strokeWidth={13} fill="none" strokeLinecap="round" markerEnd="url(#ah)" />
-            <RedRing cx={STAR.x} cy={STAR.y} r={60} w={12} />
+            <line x1={A0.x} y1={A0.y} x2={A1.x} y2={A1.y} stroke="#e0241b" strokeWidth={13} strokeLinecap="round" markerEnd="url(#ah)" style={{ filter: 'drop-shadow(0 3px 8px rgba(0,0,0,0.8))' }} />
+            <RedRing cx={STAR.x} cy={STAR.y} r={RING_R} w={12} />
           </svg>
           <Big style={{ left: 60, top: 320, fontSize: 150 }}>THIS STAR<br /><span style={{ color: '#ff2d20', textShadow: '0 0 30px rgba(255,40,30,0.55), 0 6px 30px rgba(0,0,0,0.95)' }}>MOVED</span></Big>
         </>
