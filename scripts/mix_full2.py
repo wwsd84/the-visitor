@@ -157,7 +157,7 @@ m = subprocess.run(["ffmpeg", "-hide_banner", "-i", pre, "-af", "loudnorm=I=-14:
 J = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
 ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={J['input_i']}:measured_TP={J['input_tp']}:measured_LRA={J['input_lra']}"
       f":measured_thresh={J['input_thresh']}:offset={J['target_offset']}:linear=true")
-gain = -14 - float(J["input_i"]) + 0.9
+gain = -14 - float(J["input_i"]) + 0.5
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", pre, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.89:attack=1:release=60:level=disabled", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", out], check=True)
 os.remove(pre)
 print("wrote", out, round(DUR, 1), "s,", len(ev), "effects")
