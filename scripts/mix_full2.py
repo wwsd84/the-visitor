@@ -70,7 +70,11 @@ for i, p in enumerate(place):
     src_in = f"{N2}:a" if p.get('src') == 'new' else "0:a"
     parts.append(f"[{src_in}]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={b-a-0.06}:d=0.06,adelay={at}|{at}[v{i}]")
     vl.append(f"[v{i}]")
-g = ";".join(parts) + f";{''.join(vl)}amix=inputs={len(vl)}:normalize=0,apad=whole_dur={DUR}[vo];[vo]asplit=3[vo1][vo2][vo3]"
+import os
+if os.environ.get('PLACED'):  # narration already laid out on the timeline (dub tracks)
+    g = f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=whole_dur={DUR}[vo];[vo]asplit=3[vo1][vo2][vo3]"
+else:
+    g = ";".join(parts) + f";{''.join(vl)}amix=inputs={len(vl)}:normalize=0,apad=whole_dur={DUR}[vo];[vo]asplit=3[vo1][vo2][vo3]"
 g += ";[vo1]loudnorm=I=-16:TP=-2:LRA=7[von]"
 # Music: pulled nearly out across closest approach, back for the aftermath.
 a0, b0 = st('skyBends') + 0.4, st('skyBends') + 6.0
