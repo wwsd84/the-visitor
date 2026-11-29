@@ -7,14 +7,14 @@ seg = json.load(open('story/narration_segments.json'))
 SHOTS = [
   ('eyeMoved', [0, 1], 1.5, 1.2, 9, ('TONIGHT', '', 'rewind')),
   ('lookup', [2], 2.0, 1.5, 6, None),
-  ('eyeRing', [3], 0.8, 2.0, 10, None),
+  ('eyeRing', [3], 0.8, 3.0, 10, None),
   ('title', [], 0, 0, 4.5, ('', '', None)),
   ('galaxy', [4, 5], 1.2, 2.0, 0, None),
-  ('reveal', [6, 7], 1.0, 2.0, 0, None),
-  ('spaghetti', [8, 9], 0.8, 2.5, 0, None),
+  ('reveal', [6, 7], 1.0, 4.0, 0, None),
+  ('spaghetti', [8, 9], 0.8, 4.0, 0, None),
   ('eyeLine', [10], 1.0, 1.5, 0, ('−38 YEARS', 'UNTIL CLOSEST APPROACH', None)),
   ('path', [11, 12], 1.5, 2.0, 0, ('−30 YEARS', 'UNTIL CLOSEST APPROACH', None)),
-  ('comets', [13], 1.0, 2.0, 0, ('−12 YEARS', 'UNTIL CLOSEST APPROACH', None)),
+  ('comets', [13], 1.0, 3.0, 0, ('−12 YEARS', 'UNTIL CLOSEST APPROACH', None)),
   ('newLight', [14, 15], 1.0, 2.5, 0, None),
   ('system', [16], 1.0, 2.0, 0, ('−1 YEAR', 'UNTIL CLOSEST APPROACH', None)),
   ('neptune', [17], 0.8, 1.5, 0, ('−9 MONTHS', 'UNTIL CLOSEST APPROACH', None)),
@@ -23,16 +23,17 @@ SHOTS = [
   ('earthVisitor', [20], 1.0, 1.5, 0, ('−7 DAYS', 'UNTIL CLOSEST APPROACH', 'warn')),
   ('earthNight', [21], 0.8, 2.0, 0, None),
   ('crust', [22], 1.0, 2.0, 0, ('−1 DAY', 'UNTIL CLOSEST APPROACH', 'warn')),
-  ('skyBends', [23], 1.5, 3.5, 0, ('0', 'CLOSEST APPROACH', 'warn')),
+  ('skyBends', [23], 1.5, 5.0, 0, ('0', 'CLOSEST APPROACH', 'warn')),
   ('moonOrbit', [24], 1.0, 2.0, 0, None),
   ('earthOrbit', [25], 1.0, 2.0, 0, None),
-  ('recede', [26], 1.0, 3.5, 0, ('+1 DAY', 'SINCE CLOSEST APPROACH', None)),
+  ('recede', [26], 1.0, 5.0, 0, ('+1 DAY', 'SINCE CLOSEST APPROACH', None)),
   ('earthOrbitAfter', [27], 1.0, 2.0, 0, ('+1 YEAR', 'SINCE CLOSEST APPROACH', None)),
   ('yardComets', [28], 1.0, 2.0, 0, ('+10 YEARS', 'SINCE CLOSEST APPROACH', None)),
   ('moonrise', [29], 1.0, 2.5, 0, None),
   ('final', [30], 1.5, 2.0, 0, ('TONIGHT', '', 'rewind')),
   ('pullBack', [31], 1.0, 2.5, 0, None),
   ('lookupEnd', [32, 33, 34], 1.0, 4.5, 0, None),
+  ('credits', [], 0, 0, 12, ('', '', None)),
 ]
 GAP_MIN = 0.7
 t = 0.0
@@ -87,13 +88,54 @@ for l in lines:
         split_lines.append({'from': a0, 'to': a1 if acc < total_c else l['to'], 'text': c})
 lines = split_lines
 for l in lines: l['text'] = hl(l['text'])
+
+def cue(sub, end=False):
+    for l in lines:
+        if sub in l['text'].replace('*', ''):
+            return l['to'] if end else l['from']
+    raise SystemExit('cue not found: ' + sub)
+shot = {s['id']: s for s in shots}
+def S(i): return shot[i]['from']
+def E(i): return shot[i]['from'] + shot[i]['dur']
+cards = [
+  {'type': 'label', 'from': S('galaxy') + 12, 'to': cue('In 2022') - 4, 'text': 'THE MILKY WAY', 'sub': '~100,000 LIGHT-YEARS ACROSS'},
+  {'type': 'file', 'from': cue('In 2022'), 'to': cue('lighting', True) + 10, 'title': 'OGLE-2011-BLG-0462', 'ref': '[1]',
+   'rows': ['FIRST LONE BLACK HOLE {CONFIRMED}', 'SPOTTED 2011 · CONFIRMED {2022}', 'MASS ≈ {7} SOLAR MASSES', 'DISTANCE ≈ 5,000 LIGHT-YEARS', 'COMPANION STAR: {NONE}'],
+   'source': 'Source: Sahu et al., Astrophysical Journal, 2022'},
+  {'type': 'stat', 'from': cue('hundred million'), 'to': E('galaxy') - 4, 'value': '~100,000,000', 'text': 'Estimated black holes in our galaxy', 'ref': '[2]'},
+  {'type': 'measure', 'from': cue('Squeeze seven') + 8, 'to': E('reveal') - 8, 'title': 'Event horizon', 'value': '≈ 41 KM',
+   'rows': ['MASS ≈ {7} × THE SUN', 'ESCAPE SPEED AT EDGE = {LIGHT}']},
+  {'type': 'term', 'from': cue('Astronomers call it'), 'to': E('spaghetti') - 4, 'title': 'Spaghettification', 'kind': 'noun',
+   'body': 'Stretching of an object into a long, thin strand by the difference in gravity across it.', 'side': 'right'},
+  {'type': 'graph', 'from': cue('For years') + 10, 'to': E('eyeLine') - 4},
+  {'type': 'label', 'from': S('path') + 10, 'to': S('path') + 130, 'text': 'THE SOLAR SYSTEM', 'sub': 'VIEWED FROM ABOVE'},
+  {'type': 'label', 'from': S('comets') + 14, 'to': cue('The visitor goes') - 4, 'text': 'THE OORT CLOUD', 'sub': 'TRILLIONS OF ICY COMETS, FAR BEYOND NEPTUNE'},
+  {'type': 'label', 'from': S('neptune') + 12, 'to': E('neptune') - 10, 'text': 'NEPTUNE', 'sub': '4.5 BILLION KM FROM THE SUN'},
+  {'type': 'label', 'from': S('saturn') + 12, 'to': E('saturn') - 10, 'text': 'SATURN', 'sub': 'RINGS 280,000 KM ACROSS'},
+  {'type': 'label', 'from': S('jupiter') + 12, 'to': E('jupiter') - 10, 'text': 'JUPITER', 'sub': 'AND THE ASTEROID BELT'},
+  {'type': 'label', 'from': S('earthVisitor') + 12, 'to': E('earthVisitor') - 10, 'text': 'EARTH AND MOON', 'sub': 'THE VISITOR, UPPER RIGHT'},
+  {'type': 'label', 'from': S('moonOrbit') + 12, 'to': E('moonOrbit') - 10, 'text': "THE MOON'S ORBIT"},
+  {'type': 'label', 'from': S('earthOrbit') + 12, 'to': E('earthOrbit') - 10, 'text': "EARTH'S ORBIT", 'sub': 'AROUND THE SUN'},
+  {'type': 'label', 'from': S('earthOrbitAfter') + 12, 'to': E('earthOrbitAfter') - 10, 'text': "EARTH'S NEW ORBIT"},
+  {'type': 'file', 'from': cue('The nearest black hole'), 'to': E('final') - 4, 'title': 'GAIA BH1', 'ref': '[3]',
+   'rows': ['NEAREST KNOWN BLACK HOLE', 'FOUND {2022}', 'DISTANCE ≈ {1,560} LIGHT-YEARS', 'MASS ≈ 10 SOLAR MASSES'],
+   'source': 'Source: El-Badry et al., MNRAS, 2023'},
+]
+# Subtitles ship as a separate track (no burned-in captions).
+def ts(fr):
+    ms = round(fr / FPS * 1000); h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); sec, ms = divmod(ms, 1000)
+    return f'{h:02d}:{m:02d}:{sec:02d},{ms:03d}'
+with open('story/The_Visitor.en.srt', 'w') as fh:
+    for i, l in enumerate(lines, 1):
+        fh.write(f"{i}\n{ts(l['from'])} --> {ts(l['to'])}\n{l['text'].replace('*', '').strip()}\n\n")
 open('src/full/timeline.ts', 'w').write(
   '// Generated by scripts/build_timeline.py. Do not edit by hand.\n'
   f'export const FPS = {FPS};\nexport const DURATION = {total};\n'
   f'export const SHOTS = {json.dumps(shots)};\n'
   f'export const LINES: {{ from: number; to: number; text: string }}[] = {json.dumps(lines, ensure_ascii=False)};\n'
   f"export const CLOCK: {{ from: number; value: string; sub: string; tone?: 'warn' | 'rewind' }}[] = {json.dumps(clock, ensure_ascii=False)};\n"
-  f'export const CALLOUTS: {{ from: number; to: number; text: string; sub?: string }}[] = {json.dumps(callouts)};\n')
+  f'export const CALLOUTS: {{ from: number; to: number; text: string; sub?: string }}[] = [];\n'
+  f"import type {{ Card }} from '../ui/DocOverlay';\nexport const CARDS: Card[] = {json.dumps(cards, ensure_ascii=False)};\n")
 json.dump(place, open('story/narration_placement.json', 'w'), indent=1)
 print('shots', len(shots), 'total', round(t, 1), 's =', f'{int(t//60)}:{int(t%60):02d}')
 for s in shots: print(f"  {s['id']:16s} {s['from']/FPS:6.1f}s  {s['dur']/FPS:5.1f}s")

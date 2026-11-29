@@ -5,7 +5,8 @@ import * as S from './Scenes2';
 import { SceneGalaxy } from '../scenes/Galaxy';
 import { SceneReveal, SceneSystem } from '../scenes/Scenes';
 import { ShotLookUp, ShotFinal } from '../film/BoyShots';
-import { Overlay } from '../ui/Overlay';
+import { DocOverlay } from '../ui/DocOverlay';
+import { SceneCrustDiagram, Credits } from './Diagrams';
 import { useAssetsReady } from '../lib/assets';
 
 type SceneFC = React.FC<{ dur: number }>;
@@ -27,7 +28,7 @@ const SCENES: Record<string, SceneFC> = {
   jupiter: ({ dur }) => <S.SceneJupiter dur={dur} />,
   earthVisitor: ({ dur }) => <S.SceneEarthVisitor dur={dur} />,
   earthNight: ({ dur }) => <S.SceneEarthNight dur={dur} />,
-  crust: ({ dur }) => <S.SceneCrust dur={dur} />,
+  crust: ({ dur }) => <SceneCrustDiagram dur={dur} />,
   skyBends: ({ dur }) => <S.ShotSkyBends dur={dur} />,
   moonOrbit: ({ dur }) => <S.SceneMoonOrbit dur={dur} />,
   earthOrbit: ({ dur }) => <S.SceneEarthOrbit dur={dur} />,
@@ -38,11 +39,13 @@ const SCENES: Record<string, SceneFC> = {
   final: () => <ShotFinal />,
   pullBack: ({ dur }) => <S.ScenePullBack dur={dur} />,
   lookupEnd: () => <ShotLookUp />,
+  credits: ({ dur }) => <Credits dur={dur} />,
 };
 
 const Fade: React.FC<{ dur: number; children: React.ReactNode; inF: number; outF: number }> = ({ dur, children, inF, outF }) => {
   const f = useCurrentFrame();
-  const o = interpolate(f, [0, inF, dur - outF, dur], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const c = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+  const o = (inF > 0 ? interpolate(f, [0, inF], [0, 1], c) : 1) * (outF > 0 ? interpolate(f, [dur - outF, dur], [1, 0], c) : 1);
   return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
 };
 
@@ -55,16 +58,18 @@ export const FullFilm: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: '#000' }}>
       {TL.SHOTS.map((s, i) => {
         const Scene = SCENES[s.id];
-        const hard = s.id === 'title' || TL.SHOTS[i - 1]?.id === 'title';
+        const next = TL.SHOTS[i + 1]?.id;
+        const inF = i === 0 ? 24 : s.id === 'title' || s.id === 'credits' ? 0 : TL.SHOTS[i - 1]?.id === 'title' ? 12 : 0;
+        const outF = s.id === 'credits' ? 0 : next === 'credits' ? 45 : next === 'title' ? 10 : 0;
         return (
           <Sequence key={i} from={s.from} durationInFrames={s.dur} name={s.id}>
-            <Fade dur={s.dur} inF={i === 0 ? 24 : hard ? 2 : 8} outF={i === TL.SHOTS.length - 1 ? 45 : s.id === 'title' ? 2 : 8}>
+            <Fade dur={s.dur} inF={inF} outF={outF}>
               <Scene dur={s.dur} />
             </Fade>
           </Sequence>
         );
       })}
-      <Overlay data={TL} />
+      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} />
       {has('full_mix.m4a') && <Audio src={staticFile('full_mix.m4a')} />}
     </AbsoluteFill>
   );

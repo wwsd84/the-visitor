@@ -67,6 +67,7 @@ const buildSource = (source: string, clipName?: string): Source => {
  *   and `position` decide where the character faces and stands
  * - CMU data has no finger motion, so hands get a relaxed curl
  */
+const PLASTER = new THREE.MeshStandardMaterial({ color: '#eef1f3', roughness: 0.78, metalness: 0, flatShading: true });
 export const MocapCharacter: React.FC<{
   file: string; height: number; source: string; clip?: string; time: number;
   position?: [number, number, number]; rotationY?: number; hide?: RegExp;
@@ -76,7 +77,9 @@ export const MocapCharacter: React.FC<{
   lookAt?: { target: [number, number, number]; weight: number };
   /** Label for the audit readout (writes measured gaze/body angles into #audit). */
   audit?: string;
-}> = ({ file, height, source, clip, time, anchor = 0, loop = false, lookAt, audit, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, relaxHands = 0.35, lockXZ = false }) => {
+  /** Render as a matte, faceted plaster statue (no textures, flat-shaded). */
+  plaster?: boolean;
+}> = ({ plaster = false, file, height, source, clip, time, anchor = 0, loop = false, lookAt, audit, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, relaxHands = 0.35, lockXZ = false }) => {
   const tgtSrc = gltf(file);
   const rig = useMemo(() => {
     // Target
@@ -87,6 +90,7 @@ export const MocapCharacter: React.FC<{
         (o as THREE.Mesh).frustumCulled = false;
         (o as THREE.Mesh).castShadow = true;
         if (hide.test(o.name)) kill.push(o);
+        if (plaster) (o as THREE.Mesh).material = PLASTER;
       }
     });
     kill.forEach((o) => o.removeFromParent());
@@ -146,7 +150,7 @@ export const MocapCharacter: React.FC<{
     const headBone = tBones.get('CC_Base_Head')!;
     const gazeLocal = new THREE.Vector3(0, 0, 1).applyQuaternion(headBone.getWorldQuaternion(new THREE.Quaternion()).invert());
     return { headBone, gazeLocal, root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot };
-  }, [tgtSrc, source, clip, height, hide, anchor]);
+  }, [tgtSrc, source, clip, height, hide, anchor, plaster]);
 
   useLayoutEffect(() => {
     const { headBone, gazeLocal, root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot } = rig;

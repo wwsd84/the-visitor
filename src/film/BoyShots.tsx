@@ -43,7 +43,11 @@ export const Yard: React.FC<{ f: number; children: React.ReactNode; noStars?: bo
       </mesh>
       <hemisphereLight args={['#4a5f9e', '#0a0c10', 0.4]} />
       <directionalLight position={[-3, 5, -6]} intensity={2.2} color="#a8c0ff" />
-      <pointLight position={[1.4, 1.5, 2.4]} intensity={4} distance={8} decay={2} color="#ffb66e" />
+      {/* Storified-style diorama light: a cool, crisp key on the figure, a cold rim from the sky, teal haze. */}
+      <fog attach="fog" args={['#0c1824', 12, 55]} />
+      <spotLight position={[2.6, 3.8, 3.2]} angle={0.45} penumbra={0.85} intensity={38} distance={14} decay={2} color="#d6e6ff" />
+      <spotLight position={[-2.5, 2.6, -3.5]} angle={0.6} penumbra={0.9} intensity={22} distance={12} decay={2} color="#7fb4d8" />
+      <pointLight position={[1.4, 1.5, 2.4]} intensity={0.8} distance={6} decay={2} color="#ffb66e" />
       {children}
       {bh && (
         <group position={bh.pos ?? [-6, 18, -40]}>
@@ -82,14 +86,13 @@ const LOOK = stage(Math.PI - 0.75);
 export const ShotLookUp: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const up = ease(f, 70, 125, 0, 1);
-  const target = lerp3(LOOK.ep, LOOK.sky, up);
+  const target = LOOK.sky; // held pose: eyes up along the tube
   const tilt = ease(f, 80, 175, 0, 1);
   return (
     <AbsoluteFill>
       <Stage cam={{ pos: lerp3(sideCam(LOOK, 1, 2.3, 0.8, 1.0), sideCam(LOOK, 1, 1.9, 0.9, 0.9), ease(f, 0, 180, 0, 1)), target: lerp3([LOOK.ep[0] * 0.5, 1.05, LOOK.ep[2] * 0.5], [LOOK.sky[0] * 0.03, 1.75, LOOK.sky[2] * 0.03], tilt), fov: 38 }} bloom={0.5} bloomThreshold={1.1} background="#000">
         <Yard f={f}>
-          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={f / fps} loop lockXZ rotationY={LOOK.yaw} relaxHands={0}
+          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={1} plaster lockXZ rotationY={LOOK.yaw} relaxHands={0}
             lookAt={{ target, weight: 1 }} audit="boy" />
           <ContactShadow size={0.9} opacity={0.6} />
           <Model file="sketchfab/telescope.glb" height={1.3} position={LOOK.telePos} rotationY={LOOK.teleYaw} />
@@ -108,7 +111,7 @@ export const ShotKneel: React.FC = () => {
     <AbsoluteFill>
       <Stage cam={{ pos: [keys(f, [0, 180], [-2.2, -1.7]), 0.5, keys(f, [0, 180], [1.9, 1.5])], target: [0.2, 0.62, -0.2], fov: 34 }} bloom={0.5} bloomThreshold={1.1} background="#000">
         <Yard f={f} bh={{ scale: 0.3, intensity: 0.35, pos: [10, 20, -42] }}>
-          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Kneeling.fbx" time={Math.min(f / fps, 4.6)} lockXZ rotationY={0.35} relaxHands={0} />
+          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Kneeling.fbx" time={4.6} plaster lockXZ rotationY={0.35} relaxHands={0} />
           <ContactShadow size={1.0} opacity={0.6} />
           <Model file="sketchfab/telescope.glb" height={1.05} position={[0.55, 0, -0.35]} rotationY={-1.2} />
           <ContactShadow position={[0.55, 0, -0.35]} size={0.7} opacity={0.5} />
@@ -127,7 +130,7 @@ export const ShotFinal: React.FC = () => {
     <AbsoluteFill>
       <Stage cam={{ pos: lerp3(sideCam(FIN, -1, 5.5, 2.0, 0.6), sideCam(FIN, -1, 5.0, 2.4, 1.8), ease(f, 0, 240, 0, 1)), target: [FIN.ep[0] * 0.5, keys(f, [0, 240], [0.95, 3.6]), FIN.ep[2] * 0.5], fov: 40 }} bloom={0.7} bloomThreshold={0.9} background="#000">
         <Yard f={f} starBright={interpolate(f, [60, 220], [1.0, 2.6], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}>
-          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={f / fps + 2} anchor={2} loop lockXZ rotationY={FIN.yaw} relaxHands={0}
+          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={2} anchor={2} plaster lockXZ rotationY={FIN.yaw} relaxHands={0}
             lookAt={{ target: FIN.ep, weight: 1 }} audit="boy" />
           <ContactShadow size={0.9} opacity={0.6} />
           <Model file="sketchfab/telescope.glb" height={1.3} position={FIN.telePos} rotationY={FIN.teleYaw} />

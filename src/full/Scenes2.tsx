@@ -19,16 +19,16 @@ const D2R = Math.PI / 180;
 type V3 = [number, number, number];
 
 // ---------------------------------------------------------------- Eyepiece (lensing)
-const EyeFrame: React.FC<{ children: React.ReactNode; blur?: number }> = ({ children, blur = 0 }) => {
+const EyeFrame: React.FC<{ children: React.ReactNode; blur?: number; cx?: number }> = ({ children, blur = 0, cx = 50 }) => {
   const { width, height } = useVideoConfig();
   const D = Math.min(width, height) * 0.9;
   return (
     <AbsoluteFill style={{ backgroundColor: '#000' }}>
-      <AbsoluteFill style={{ filter: blur > 0.1 ? `blur(${blur}px)` : undefined, WebkitMaskImage: `radial-gradient(circle ${D / 2}px at 50% 50%, #000 93%, transparent 100%)`, maskImage: `radial-gradient(circle ${D / 2}px at 50% 50%, #000 93%, transparent 100%)` }}>
+      <AbsoluteFill style={{ filter: blur > 0.1 ? `blur(${blur}px)` : undefined, WebkitMaskImage: `radial-gradient(circle ${D / 2}px at ${cx}% 50%, #000 93%, transparent 100%)`, maskImage: `radial-gradient(circle ${D / 2}px at ${cx}% 50%, #000 93%, transparent 100%)` }}>
         {children}
       </AbsoluteFill>
       {/* Eyepiece barrel: visible rim with a cool glint so it reads as a telescope view */}
-      <div style={{ position: 'absolute', left: '50%', top: '50%', width: D, height: D, transform: 'translate(-50%,-50%)', borderRadius: '50%', boxShadow: 'inset 0 0 70px 18px rgba(0,0,0,0.9), 0 0 0 3px rgba(140,160,200,0.35), 0 0 24px 4px rgba(90,120,180,0.25)' }} />
+      <div style={{ position: 'absolute', left: `${cx}%`, top: '50%', width: D, height: D, transform: 'translate(-50%,-50%)', borderRadius: '50%', boxShadow: 'inset 0 0 70px 18px rgba(0,0,0,0.9), 0 0 0 3px rgba(140,160,200,0.35), 0 0 24px 4px rgba(90,120,180,0.25)' }} />
     </AbsoluteFill>
   );
 };
@@ -48,7 +48,7 @@ export const EyeLens: React.FC<{ dur: number; mode: 'moved' | 'ring' | 'line' }>
   const thetaE = (mode === 'ring' ? 0.55 : mode === 'moved' ? 0.32 : 0.22) * D2R;
   const blur = mode === 'moved' ? interpolate(f, [0, 35], [10, 0], clamp) : 0;
   return (
-    <EyeFrame blur={blur}>
+    <EyeFrame blur={blur} cx={mode === 'line' ? 38 : 50}>
       <Stage cam={{ pos: [jitter * 8, jitter * 6, 0], target: [jitter * 8, jitter * 6, -10], fov: 5.2 }} bloom={0.7} bloomThreshold={0.5} background="#000">
         <LensStars lens={lens} thetaE={thetaE} time={t} coneDir={EYE_DIR} coneDeg={4.5} count={mode === 'line' ? 9000 : 6000} brightness={4.5} sizeK={2.2} bright={bright} />
       </Stage>
@@ -492,7 +492,7 @@ export const ShotNewLight: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill>
       <Stage cam={{ pos: sideCam(NEW, 1, 4.2, 3.2, 0.7), target: [pt[0] * 0.09, 3.2, pt[2] * 0.09], fov: 46 }} bloom={0.8} bloomThreshold={0.9} background="#000">
         <Yard f={f}>
-          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={f / fps + 1} anchor={1} loop lockXZ rotationY={NEW.yaw} relaxHands={0} lookAt={{ target: pt, weight: 1 }} />
+          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={1} anchor={1} plaster lockXZ rotationY={NEW.yaw} relaxHands={0} lookAt={{ target: pt, weight: 1 }} />
           <ContactShadow size={0.9} opacity={0.6} />
           <Model file="sketchfab/telescope.glb" height={1.3} position={NEW.telePos} rotationY={NEW.teleYaw} />
           <mesh position={pt}><sphereGeometry args={[0.18, 16, 12]} /><meshBasicMaterial color={[4, 3.6, 3.0]} toneMapped={false} /></mesh>

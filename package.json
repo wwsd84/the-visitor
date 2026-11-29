@@ -13,7 +13,10 @@
   },
   "dependencies": {
     "@fontsource/cinzel": "5.2.6",
+    "@fontsource/ibm-plex-mono": "^5.2.6",
     "@fontsource/inter": "5.2.6",
+    "@fontsource/oswald": "^5.2.6",
+    "@fontsource/special-elite": "^5.2.6",
     "@react-three/fiber": "9.3.0",
     "@react-three/postprocessing": "3.0.4",
     "@remotion/cli": "4.0.545",
