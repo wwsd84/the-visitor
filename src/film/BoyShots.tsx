@@ -64,14 +64,15 @@ const EP_LOCAL = new THREE.Vector3(0, 0.88, 0.36);
 const TELESCOPE_ELEV = THREE.MathUtils.degToRad(25);
 const rotY = (v: THREE.Vector3, yaw: number) => v.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
 /** Stage a boy at the origin facing `yaw`, with the telescope's eyepiece `reach` metres in front of him. */
-export const stage = (yaw: number, reach = 0.45) => {
+export const stage = (yaw: number, reach = 0.45, teleH = 1.3) => {
+  const k = teleH / 1.3; const EPL = EP_LOCAL.clone().multiplyScalar(k);
   const fwd = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
-  const ep = fwd.clone().multiplyScalar(reach).setY(EP_LOCAL.y);
+  const ep = fwd.clone().multiplyScalar(reach).setY(EPL.y);
   // Telescope points along the boy's facing direction, 25° up; it rotates about its own origin.
   const teleYaw = Math.atan2(-fwd.x, -fwd.z);
-  const telePos = ep.clone().sub(rotY(EP_LOCAL, teleYaw));
+  const telePos = ep.clone().sub(rotY(EPL, teleYaw));
   const sky = ep.clone().add(new THREE.Vector3(fwd.x * Math.cos(TELESCOPE_ELEV), Math.sin(TELESCOPE_ELEV), fwd.z * Math.cos(TELESCOPE_ELEV)).multiplyScalar(40));
-  return { yaw, ep: ep.toArray() as [number, number, number], sky: sky.toArray() as [number, number, number], telePos: [telePos.x, 0, telePos.z] as [number, number, number], teleYaw };
+  return { yaw, ep: ep.toArray() as [number, number, number], sky: sky.toArray() as [number, number, number], telePos: [telePos.x, 0, telePos.z] as [number, number, number], teleYaw, teleH };
 };
 /** Camera for a staged boy: to his side (`side` = +1 right / -1 left), a little behind, so boy + telescope + eye line all read. */
 export const sideCam = (st: ReturnType<typeof stage>, side: number, dist: number, back: number, h: number): [number, number, number] => {
@@ -92,7 +93,7 @@ export const ShotLookUp: React.FC = () => {
     <AbsoluteFill>
       <Stage cam={{ pos: lerp3(sideCam(LOOK, 1, 2.3, 0.8, 1.0), sideCam(LOOK, 1, 1.9, 0.9, 0.9), ease(f, 0, 180, 0, 1)), target: lerp3([LOOK.ep[0] * 0.5, 1.05, LOOK.ep[2] * 0.5], [LOOK.sky[0] * 0.03, 1.75, LOOK.sky[2] * 0.03], tilt), fov: 38 }} bloom={0.5} bloomThreshold={1.1} background="#000">
         <Yard f={f}>
-          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={1} plaster lockXZ rotationY={LOOK.yaw} relaxHands={0}
+          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={1} plaster lockXZ rotationY={LOOK.yaw} relaxHands={0.3}
             lookAt={{ target, weight: 1 }} audit="boy" />
           <ContactShadow size={0.9} opacity={0.6} />
           <Model file="sketchfab/telescope.glb" height={1.3} position={LOOK.telePos} rotationY={LOOK.teleYaw} />
@@ -122,7 +123,8 @@ export const ShotKneel: React.FC = () => {
 };
 
 /** Closing wide: small boy at his telescope, eyes on the eyepiece; camera cranes up into the stars. */
-const FIN = stage(-2.75);
+const FIN = stage(-2.75, 0.27, 1.06);
+const KNEEL_YAW = 0; // kneeling, body square to the telescope, eye at the eyepiece
 export const ShotFinal: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -130,10 +132,10 @@ export const ShotFinal: React.FC = () => {
     <AbsoluteFill>
       <Stage cam={{ pos: lerp3(sideCam(FIN, -1, 5.5, 2.0, 0.6), sideCam(FIN, -1, 5.0, 2.4, 1.8), ease(f, 0, 240, 0, 1)), target: [FIN.ep[0] * 0.5, keys(f, [0, 240], [0.95, 3.6]), FIN.ep[2] * 0.5], fov: 40 }} bloom={0.7} bloomThreshold={0.9} background="#000">
         <Yard f={f} starBright={interpolate(f, [60, 220], [1.0, 2.6], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}>
-          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Standing_Idle.fbx" time={2} anchor={2} plaster lockXZ rotationY={FIN.yaw} relaxHands={0}
+          <MocapCharacter file="sketchfab/toon_boy.glb" height={1.45} source="mixamo/Kneeling.fbx" time={4.6} plaster lockXZ rotationY={FIN.yaw + KNEEL_YAW} relaxHands={0}
             lookAt={{ target: FIN.ep, weight: 1 }} audit="boy" />
           <ContactShadow size={0.9} opacity={0.6} />
-          <Model file="sketchfab/telescope.glb" height={1.3} position={FIN.telePos} rotationY={FIN.teleYaw} />
+          <Model file="sketchfab/telescope.glb" height={FIN.teleH} position={FIN.telePos} rotationY={FIN.teleYaw} />
           <ContactShadow position={FIN.telePos} size={0.8} opacity={0.5} />
         </Yard>
       </Stage>

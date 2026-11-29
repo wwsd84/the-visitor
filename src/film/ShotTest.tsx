@@ -8,7 +8,7 @@ export const ShotTest: React.FC<{ shot: string }> = ({ shot }) => {
   if (!ok) return null;
   return (
     <>
-      {shot === 'roof' ? <SceneRooftops dur={312} /> : shot === 'newLight' ? <ShotNewLight dur={378} /> : shot === 'kneel' ? <ShotKneel /> : shot === 'final' ? <ShotFinal /> : <ShotLookUp />}
+      {shot === 'kneelEye' ? <ShotKneel /> : shot === 'roof' ? <SceneRooftops dur={312} /> : shot === 'newLight' ? <ShotNewLight dur={378} /> : shot === 'kneel' ? <ShotKneel /> : shot === 'final' ? <ShotFinal /> : <ShotLookUp />}
       <div id="audit" style={{ position: 'absolute', left: 16, bottom: 16, right: 16, color: '#7CFC9A', font: '22px monospace', background: 'rgba(0,0,0,0.6)', padding: 8 }} />
     </>
   );
