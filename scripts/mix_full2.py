@@ -4,9 +4,10 @@ Narration placed per narration_placement.json (-16 LUFS), music bed (-31 LUFS, v
 the voice, and pulled almost out at closest approach), plus an effects bus built from the timeline:
 yard crickets, a sub drone under the visitor, booms on the big beats, quake under the crust diagram,
 surf under the tides, whooshes, and a soft typewriter key as each evidence-card row types on.
-Usage: mix_full2.py narration.mp3 music.mp3 out.m4a"""
+Usage: mix_full2.py narration.mp3 music.mp3 out.m4a [narration_new.mp3]"""
 import json, re, subprocess, sys
 narr, music, out = sys.argv[1:4]
+narr2 = sys.argv[4] if len(sys.argv) > 4 else None
 FPS = 30
 t = open('src/full/timeline.ts').read()
 DUR = int(re.search(r'DURATION = (\d+)', t).group(1)) / FPS
@@ -35,8 +36,12 @@ bed('crickets.mp3', st('pullBack'), st('pullBack') + 2.5, -30, fo=2.0, src=20)
 for sid, g in (('reveal', -19), ('spaghetti', -20), ('comets', -24), ('earthVisitor', -25), ('skyBends', -13), ('recede', -17)):
     bed('drone.mp3', st(sid), en(sid), g, fi=0.8, fo=1.5 if sid != 'recede' else 4.0, src=(st(sid) * 3.1) % 100)
 bed('surf.mp3', st('earthNight'), en('earthNight'), -24, src=12)
+if 'coast' in S: bed('surf.mp3', st('coast'), en('coast'), -18, src=40)
+if 'observatory' in S: bed('crickets.mp3', st('observatory'), en('observatory'), -31, src=70)
+for sid, g in (('city', -22), ('rooftops', -18), ('flash', -16)):
+    if sid in S: bed('drone.mp3', st(sid), en(sid), g, fi=0.3, fo=1.0, src=30, bridge=0 if sid == 'flash' else 0.5)
 bed('quake.mp3', st('crust'), en('crust'), -17, fi=1.2, fo=1.2, src=2)
-for at, g in ((st('title'), -12), (st('reveal'), -14), (cue('At its closest'), -10)):
+for at, g in ((st('title'), -12), (st('reveal'), -14), (cue('At its closest'), -10)) + (((st('flash') + 0.05, -11), (en('flash') - 0.15, -13)) if 'flash' in S else ()):
     ev.append(('boom.mp3', 0, 4.3, at, g, 0.005, 0.8))
 for at, g in ((st('comets') + 0.2, -18), (st('recede') + 0.3, -17)):
     ev.append(('whoosh.mp3', 0, 10.4, at, g, 0.3, 1.5))
@@ -55,13 +60,15 @@ for c in CARDS:
     elif c['type'] == 'graph': key(f0 + 0.15, 0, -24)
 
 files = sorted({e[0] for e in ev})
-inputs = ['-i', narr, '-i', music] + sum((['-i', SFX + f] for f in files), [])
+inputs = ['-i', narr, '-i', music] + sum((['-i', SFX + f] for f in files), []) + (['-i', narr2] if narr2 else [])
+N2 = 2 + len(files)
 idx = {f: i + 2 for i, f in enumerate(files)}
 parts, vl = [], []
 for i, p in enumerate(place):
     a, b = max(0, p['t0'] - 0.06), p['t1'] + 0.18
     at = int(max(0, p['at'] - 0.06) * 1000)
-    parts.append(f"[0:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={b-a-0.06}:d=0.06,adelay={at}|{at}[v{i}]")
+    src_in = f"{N2}:a" if p.get('src') == 'new' else "0:a"
+    parts.append(f"[{src_in}]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={b-a-0.06}:d=0.06,adelay={at}|{at}[v{i}]")
     vl.append(f"[v{i}]")
 g = ";".join(parts) + f";{''.join(vl)}amix=inputs={len(vl)}:normalize=0,apad=whole_dur={DUR}[vo];[vo]asplit=3[vo1][vo2][vo3]"
 g += ";[vo1]loudnorm=I=-16:TP=-2:LRA=7[von]"
