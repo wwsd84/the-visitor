@@ -36,7 +36,7 @@ Chapters
 4:54 Closest approach
 5:41 After
 6:07 Tonight, for real
-6:53 Sources and credits
+6:53 Real vs fiction, sources and credits
 
 Sources
 [1] Sahu, K. C. et al. (2022). An isolated stellar-mass black hole detected through astrometric microlensing. The Astrophysical Journal 933, 83.
@@ -45,7 +45,8 @@ Sources
 
 Hubble image: NASA, ESA, Kailash Sahu (STScI); processing: Joseph DePasquale (STScI).
 
-Music: "Distant Encounter" by Curved Mirror (Epidemic Sound). Sound effects: Epidemic Sound.
+Music: "Distant Encounter" by Curved Mirror, "Blood Money" by Hampus Naeselius, "Holding on to Hope" by Megan Wofford (Epidemic Sound). Sound effects: Epidemic Sound.
+Gaia BH1 artist's concept: International Gemini Observatory/NOIRLab/NSF/AURA/J. da Silva/Spaceengine/M. Zamani.
 
 3D models (CC BY 4.0, via Sketchfab):
 Stylized boy by Canino3d · Rigged man by Renderpeople · Telescope by Francesco Coldesina · Astronaut by Rouker · American House by AleixoAlonso · Suburban House by mbuannoart · LP Americans House Mobile by spaceparmesan · Suburban shabby house by Simlion · Trees by Sereib · Street Lamp by bez_glaza
@@ -61,3 +62,45 @@ black hole, rogue black hole, black hole solar system, gravitational lensing, mi
 ## After 48 hours
 - **Click-through rate under 4%:** switch to the winning thumbnail and try the next title.
 - **Average view duration under 40%:** find the drop in the retention graph and tell me the timestamp, and we'll fix that moment for the next video.
+
+## Pinned comment
+```
+The black hole in this film is fiction, but OGLE-2011-BLG-0462 is real: a black hole about 7 times the Sun's mass, drifting alone about 5,000 light-years away, found only because it bent the light of a star behind it.
+
+Question for you: if astronomers announced one was coming in 38 years, what's the first thing you'd do?
+
+Sources are in the description. Thanks for watching, and keep looking up.
+```
+
+## Translated titles and descriptions
+YouTube Studio: Languages → Add language → Title & description.
+
+### Español
+**Title:** La primera señal sería una estrella que se mueve
+```
+En 2022, los astrónomos confirmaron algo inquietante: un agujero negro de siete masas solares que vaga solo por nuestra galaxia, completamente oscuro. Si uno así viniera hacia nosotros, la primera señal no sería una luz en el cielo. Sería una estrella, en el lugar equivocado.
+
+Un niño, un telescopio y los 38 años que tardaría en llegar. El visitante es ficción. La física y los descubrimientos son reales.
+
+0:00 Esta noche · 0:44 Es real · 2:16 Detectarlo · 3:35 Llegada · 4:54 Máximo acercamiento · 5:41 Después · 6:07 Esta noche, de verdad · 6:53 Realidad vs ficción y créditos
+```
+
+### Português (Brasil)
+**Title:** O primeiro sinal seria uma estrela que se move
+```
+Em 2022, astrônomos confirmaram algo inquietante: um buraco negro com sete vezes a massa do Sol, vagando sozinho pela nossa galáxia, completamente escuro. Se um assim viesse em nossa direção, o primeiro sinal não seria uma luz no céu. Seria uma estrela, no lugar errado.
+
+Um garoto, um telescópio e os 38 anos que levaria para chegar. O visitante é ficção. A física e as descobertas são reais.
+
+0:00 Esta noite · 0:44 É real · 2:16 Detectando · 3:35 Chegada · 4:54 Máxima aproximação · 5:41 Depois · 6:07 Esta noite, de verdade · 6:53 Real vs ficção e créditos
+```
+
+### हिन्दी
+**Title:** पहली चेतावनी होगी: एक तारा जो अपनी जगह से हिल जाए
+```
+2022 में खगोलविदों ने एक चौंकाने वाली खोज की पुष्टि की: सूरज से लगभग सात गुना भारी एक ब्लैक होल, जो हमारी आकाशगंगा में अकेला भटक रहा है, पूरी तरह अंधेरा। अगर ऐसा कोई हमारी ओर आए, तो पहला संकेत आसमान में कोई रोशनी नहीं होगी। बल्कि एक तारा, गलत जगह पर।
+
+एक लड़का, एक दूरबीन, और 38 साल का इंतज़ार। मेहमान काल्पनिक है। विज्ञान और खोजें असली हैं।
+
+0:00 आज रात · 0:44 यह असली है · 2:16 पहचान · 3:35 आगमन · 4:54 सबसे क़रीब · 5:41 उसके बाद · 6:07 आज रात, सच में · 6:53 सच बनाम कल्पना, स्रोत
+```
