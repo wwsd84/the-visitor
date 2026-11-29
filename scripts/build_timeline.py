@@ -171,3 +171,5 @@ open('src/full/timeline.ts', 'w').write(
 json.dump(place, open('story/narration_placement.json', 'w'), indent=1)
 print('shots', len(shots), 'total', round(t, 1), 's =', f'{int(t//60)}:{int(t%60):02d}')
 for s in shots: print(f"  {s['id']:16s} {s['from']/FPS:6.1f}s  {s['dur']/FPS:5.1f}s")
+
+import subprocess as _sp; _sp.run(['python3', 'scripts/reflow_srt.py', 'story/The_Visitor.en.srt'], check=True, stdout=_sp.DEVNULL)

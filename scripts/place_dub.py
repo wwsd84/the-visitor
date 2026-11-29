@@ -50,3 +50,5 @@ def ts(x):
     return f'{h:02d}:{m:02d}:{sec:02d},{ms:03d}'
 with open(f'story/The_Visitor.{lang}.srt', 'w') as fh:
     for i, (a, b, t) in enumerate(cues, 1): fh.write(f"{i}\n{ts(a)} --> {ts(b + 0.3)}\n{t}\n\n")
+
+subprocess.run(['python3', 'scripts/reflow_srt.py', f'story/The_Visitor.{lang}.srt'], check=True, stdout=subprocess.DEVNULL)

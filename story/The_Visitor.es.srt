@@ -1,6 +1,7 @@
 1
 00:00:04,000 --> 00:00:08,147
-Cada noche despejada, revisa el mismo rincón del cielo.
+Cada noche despejada, revisa el mismo
+rincón del cielo.
 
 2
 00:00:08,580 --> 00:00:11,612
@@ -11,186 +12,347 @@ Esta noche, una de las estrellas se movió.
 Las estrellas no hacen eso.
 
 4
-00:00:18,800 --> 00:00:28,337
-Algo está pasando por delante. Algo tan pesado que dobla la luz, y tan oscuro que la única forma de verlo es por lo que le hace a todo lo demás.
+00:00:18,800 --> 00:00:24,202
+Algo está pasando por delante. Algo tan
+pesado que dobla la luz, y tan oscuro que
 
 5
-00:00:28,560 --> 00:00:37,218
-Si alguna vez viniera uno hacia nosotros, así nos enteraríamos. No una luz en el cielo. Una estrella, en el lugar equivocado.
+00:00:24,202 --> 00:00:28,337
+la única forma de verlo es por lo que le
+hace a todo lo demás.
 
 6
-00:00:45,500 --> 00:00:57,709
-Esto no es inventado. En 2022, los astrónomos confirmaron el primer agujero negro que vaga solo por nuestra galaxia. Unas siete veces la masa del Sol, sin nada que lo ilumine.
+00:00:28,560 --> 00:00:34,146
+Si alguna vez viniera uno hacia nosotros,
+así nos enteraríamos. No una luz en el
 
 7
-00:00:59,380 --> 00:01:19,689
-Así lo descubrieron. En 2011, los telescopios que vigilaban el centro de nuestra galaxia vieron una estrella débil brillar de repente, y seguir brillando durante meses. Luego el Hubble notó algo más extraño. La posición de la estrella se había desplazado una fracción de píxel, como si algo invisible tirara de su luz hacia un lado.
+00:00:34,146 --> 00:00:37,218
+cielo. Una estrella, en el lugar
+equivocado.
 
 8
-00:01:20,260 --> 00:01:28,697
-Seis años de mediciones después, solo quedaba una explicación. Algo con la masa de siete soles, que no emite ninguna luz.
+00:00:45,500 --> 00:00:50,793
+Esto no es inventado. En 2022, los
+astrónomos confirmaron el primer agujero
 
 9
-00:01:31,720 --> 00:01:35,685
-Y no es el único. Puede haber cien millones de ellos ahí fuera.
+00:00:50,793 --> 00:00:56,650
+negro que vaga solo por nuestra galaxia.
+Unas siete veces la masa del Sol, sin nada
 
 10
-00:01:39,620 --> 00:01:44,437
-Comprime siete soles en una bola de unos cuarenta kilómetros, y obtienes esto.
+00:00:56,650 --> 00:00:57,709
+que lo ilumine.
 
 11
-00:01:47,120 --> 00:01:52,964
-Ponlo sobre una ciudad, y la parte oscura, de la que nada escapa, apenas cubriría el centro.
+00:00:59,380 --> 00:01:03,838
+Así lo descubrieron. En 2011, los
+telescopios que vigilaban el centro de
 
 12
-00:01:54,360 --> 00:01:58,326
-Lo que cruza ese borde nunca vuelve. Ni siquiera la luz.
+00:01:03,838 --> 00:01:08,791
+nuestra galaxia vieron una estrella débil
+brillar de repente, y seguir brillando
 
 13
-00:02:02,960 --> 00:02:09,474
-A unos miles de kilómetros, la atracción en tus pies sería tanto más fuerte que en tu cabeza que acabarías estirado.
+00:01:08,791 --> 00:01:13,931
+durante meses. Luego el Hubble notó algo
+más extraño. La posición de la estrella se
 
 14
+00:01:13,931 --> 00:01:18,822
+había desplazado una fracción de píxel,
+como si algo invisible tirara de su luz
+
+15
+00:01:18,822 --> 00:01:19,689
+hacia un lado.
+
+16
+00:01:20,260 --> 00:01:25,814
+Seis años de mediciones después, solo
+quedaba una explicación. Algo con la masa
+
+17
+00:01:25,814 --> 00:01:28,697
+de siete soles, que no emite ninguna luz.
+
+18
+00:01:31,720 --> 00:01:35,685
+Y no es el único. Puede haber cien
+millones de ellos ahí fuera.
+
+19
+00:01:39,620 --> 00:01:44,437
+Comprime siete soles en una bola de unos
+cuarenta kilómetros, y obtienes esto.
+
+20
+00:01:47,120 --> 00:01:52,514
+Ponlo sobre una ciudad, y la parte oscura,
+de la que nada escapa, apenas cubriría el
+
+21
+00:01:52,514 --> 00:01:52,964
+centro.
+
+22
+00:01:54,360 --> 00:01:58,326
+Lo que cruza ese borde nunca vuelve. Ni
+siquiera la luz.
+
+23
+00:02:02,960 --> 00:02:07,605
+A unos miles de kilómetros, la atracción
+en tus pies sería tanto más fuerte que en
+
+24
+00:02:07,605 --> 00:02:09,474
+tu cabeza que acabarías estirado.
+
+25
 00:02:10,580 --> 00:02:13,532
 Los astrónomos lo llaman espaguetización.
 
-15
-00:02:17,480 --> 00:02:25,547
-Durante años, la única señal es esta: estrellas que brillan unas semanas y luego se apagan, una tras otra, en línea.
+26
+00:02:17,480 --> 00:02:23,092
+Durante años, la única señal es esta:
+estrellas que brillan unas semanas y luego
 
-16
+27
+00:02:23,092 --> 00:02:25,547
+se apagan, una tras otra, en línea.
+
+28
 00:02:26,700 --> 00:02:32,252
-Un destello puede ser cualquier cosa. Diez seguidos, en línea recta, son un rastro.
+Un destello puede ser cualquier cosa. Diez
+seguidos, en línea recta, son un rastro.
 
-17
+29
 00:02:35,056 --> 00:02:37,070
 Alguien une los puntos.
 
-18
+30
 00:02:37,070 --> 00:02:39,730
 La línea apunta hacia nosotros.
 
-19
-00:02:42,120 --> 00:02:57,528
-Observatorios de todo el mundo apuntan al mismo rincón del cielo. Los números salen iguales, cada vez. Siete veces la masa del Sol. Lo bastante rápido para cruzar la distancia entre la Tierra y el Sol en un mes. Y no hay forma de desviarlo.
+31
+00:02:42,120 --> 00:02:47,493
+Observatorios de todo el mundo apuntan al
+mismo rincón del cielo. Los números salen
 
-20
-00:02:57,920 --> 00:03:05,543
-No hay nada que empujar. Nada que volar. Nada que golpear. Solo se puede observar, medir y prepararse.
+32
+00:02:47,493 --> 00:02:52,737
+iguales, cada vez. Siete veces la masa del
+Sol. Lo bastante rápido para cruzar la
 
-21
-00:03:09,620 --> 00:03:20,517
-Más allá de Neptuno hay una inmensa nube de cometas helados, restos de la formación de los planetas. El visitante la atraviesa, y por primera vez, empieza a brillar.
+33
+00:02:52,737 --> 00:02:57,528
+distancia entre la Tierra y el Sol en un
+mes. Y no hay forma de desviarlo.
 
-22
+34
+00:02:57,920 --> 00:03:04,109
+No hay nada que empujar. Nada que volar.
+Nada que golpear. Solo se puede observar,
+
+35
+00:03:04,109 --> 00:03:05,543
+medir y prepararse.
+
+36
+00:03:09,620 --> 00:03:15,169
+Más allá de Neptuno hay una inmensa nube
+de cometas helados, restos de la formación
+
+37
+00:03:15,169 --> 00:03:19,982
+de los planetas. El visitante la
+atraviesa, y por primera vez, empieza a
+
+38
+00:03:19,982 --> 00:03:20,517
+brillar.
+
+39
 00:03:23,920 --> 00:03:28,363
-Ahora es mayor. Sigue revisando el mismo rincón del cielo.
+Ahora es mayor. Sigue revisando el mismo
+rincón del cielo.
 
-23
+40
 00:03:28,660 --> 00:03:32,087
-En la Tierra, hay un nuevo punto de luz en el cielo.
+En la Tierra, hay un nuevo punto de luz en
+el cielo.
 
-24
+41
 00:03:32,100 --> 00:03:33,340
 No titila.
 
-25
+42
 00:03:36,560 --> 00:03:39,639
 No chocará con nada. No le hace falta.
 
-26
-00:03:41,440 --> 00:03:52,062
-Un agujero negro no necesita tocar un planeta para moverlo. Su gravedad alcanza todo el sistema solar, y cuanto más se acerca, más fuerte tira.
+43
+00:03:41,440 --> 00:03:47,349
+Un agujero negro no necesita tocar un
+planeta para moverlo. Su gravedad alcanza
 
-27
-00:03:52,680 --> 00:04:00,235
-Neptuno lo siente primero. Su órbita, estable durante miles de millones de años, empieza a estirarse.
+44
+00:03:47,349 --> 00:03:52,062
+todo el sistema solar, y cuanto más se
+acerca, más fuerte tira.
 
-28
+45
+00:03:52,680 --> 00:03:58,724
+Neptuno lo siente primero. Su órbita,
+estable durante miles de millones de años,
+
+46
+00:03:58,724 --> 00:04:00,235
+empieza a estirarse.
+
+47
 00:04:00,380 --> 00:04:03,672
-Los anillos de Saturno se ondulan como un estanque.
+Los anillos de Saturno se ondulan como un
+estanque.
 
-29
-00:04:07,217 --> 00:04:14,450
-Júpiter, el planeta más grande que tenemos, es arrastrado fuera de su curso. El cinturón de asteroides se deshace.
+48
+00:04:07,217 --> 00:04:12,082
+Júpiter, el planeta más grande que
+tenemos, es arrastrado fuera de su curso.
 
-30
+49
+00:04:12,082 --> 00:04:14,450
+El cinturón de asteroides se deshace.
+
+50
 00:04:14,450 --> 00:04:19,578
-Por primera vez en la historia, los planetas no están donde dicen los libros.
+Por primera vez en la historia, los
+planetas no están donde dicen los libros.
 
-31
+51
 00:04:21,760 --> 00:04:27,547
-A una semana, brilla más que la luna llena. Y ahora la Tierra lo siente.
+A una semana, brilla más que la luna
+llena. Y ahora la Tierra lo siente.
 
-32
+52
 00:04:29,060 --> 00:04:35,008
-Las mareas crecen, día tras día, hasta que el mar sube varias veces más de lo normal.
+Las mareas crecen, día tras día, hasta que
+el mar sube varias veces más de lo normal.
 
-33
-00:04:36,760 --> 00:04:43,632
-En los pueblos costeros, el agua pasa los rompeolas, pasa los escalones del porche, y no se retira.
+53
+00:04:36,760 --> 00:04:42,580
+En los pueblos costeros, el agua pasa los
+rompeolas, pasa los escalones del porche,
 
-34
-00:04:46,520 --> 00:04:53,251
-En lo profundo, viejas fallas se deslizan. Volcanes dormidos durante siglos despiertan.
+54
+00:04:42,580 --> 00:04:43,632
+y no se retira.
 
-35
+55
+00:04:46,520 --> 00:04:52,390
+En lo profundo, viejas fallas se deslizan.
+Volcanes dormidos durante siglos
+
+56
+00:04:52,390 --> 00:04:53,251
+despiertan.
+
+57
 00:04:55,660 --> 00:04:59,525
-En su punto más cercano, el propio cielo se curva.
+En su punto más cercano, el propio cielo
+se curva.
 
-36
-00:05:04,600 --> 00:05:12,095
-En cada calle, la gente sube a los tejados y mira hacia arriba. Nadie dice mucho. No hay mucho que decir.
+58
+00:05:04,600 --> 00:05:10,654
+En cada calle, la gente sube a los tejados
+y mira hacia arriba. Nadie dice mucho. No
 
-37
-00:05:15,040 --> 00:05:22,358
-La Luna es sacudida hacia un lado, luego hacia el otro. Durante una larga noche, pende de un hilo.
+59
+00:05:10,654 --> 00:05:12,095
+hay mucho que decir.
 
-38
-00:05:23,880 --> 00:05:33,485
-Y la trayectoria de la Tierra alrededor del Sol, un círculo casi perfecto durante cuatro mil quinientos millones de años, se convierte en un óvalo.
+60
+00:05:15,040 --> 00:05:21,075
+La Luna es sacudida hacia un lado, luego
+hacia el otro. Durante una larga noche,
 
-39
+61
+00:05:21,075 --> 00:05:22,358
+pende de un hilo.
+
+62
+00:05:23,880 --> 00:05:29,209
+Y la trayectoria de la Tierra alrededor
+del Sol, un círculo casi perfecto durante
+
+63
+00:05:29,209 --> 00:05:33,485
+cuatro mil quinientos millones de años, se
+convierte en un óvalo.
+
+64
 00:05:33,840 --> 00:05:37,200
 Y entonces, sin más, se aleja.
 
-40
+65
 00:05:42,360 --> 00:05:48,539
-El año dura distinto ahora. Los veranos queman más. Los inviernos duran más.
+El año dura distinto ahora. Los veranos
+queman más. Los inviernos duran más.
 
-41
+66
 00:05:51,200 --> 00:05:55,601
-Durante siglos, los cometas que desvió siguen cayendo hacia el Sol.
+Durante siglos, los cometas que desvió
+siguen cayendo hacia el Sol.
 
-42
-00:05:58,700 --> 00:06:06,211
-Pero la Luna sigue aquí. Los océanos se calman. La vida continúa, en un sistema solar reordenado.
+67
+00:05:58,700 --> 00:06:04,881
+Pero la Luna sigue aquí. Los océanos se
+calman. La vida continúa, en un sistema
 
-43
-00:06:08,387 --> 00:06:15,730
-Nada de esto está pasando. El agujero negro más cercano que conocemos está a unos mil quinientos años luz.
+68
+00:06:04,881 --> 00:06:06,211
+solar reordenado.
 
-44
-00:06:15,730 --> 00:06:24,158
-Se llama Gaia BH1. Lo encontraron observando una estrella como nuestro Sol girar alrededor de algo que no estaba ahí.
+69
+00:06:08,387 --> 00:06:13,702
+Nada de esto está pasando. El agujero
+negro más cercano que conocemos está a
 
-45
+70
+00:06:13,702 --> 00:06:15,730
+unos mil quinientos años luz.
+
+71
+00:06:15,730 --> 00:06:21,106
+Se llama Gaia BH1. Lo encontraron
+observando una estrella como nuestro Sol
+
+72
+00:06:21,106 --> 00:06:24,158
+girar alrededor de algo que no estaba ahí.
+
+73
 00:06:26,520 --> 00:06:31,373
-Un visitante así es increíblemente improbable durante la vida de nuestro Sol.
+Un visitante así es increíblemente
+improbable durante la vida de nuestro Sol.
 
-46
+74
 00:06:33,671 --> 00:06:38,610
-En algún lugar, esta noche, alguien revisa el mismo rincón del cielo.
+En algún lugar, esta noche, alguien revisa
+el mismo rincón del cielo.
 
-47
+75
 00:06:38,610 --> 00:06:43,965
-Pero están ahí fuera. Millones, moviéndose en silencio entre las estrellas.
+Pero están ahí fuera. Millones, moviéndose
+en silencio entre las estrellas.
 
-48
+76
 00:06:44,020 --> 00:06:46,445
 Y la única forma de ver venir a uno…
 
-49
+77
 00:06:46,980 --> 00:06:49,458
 …es que alguien esté mirando hacia arriba.
 
