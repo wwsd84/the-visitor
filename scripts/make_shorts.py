@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Cut three vertical Shorts (1080x1920) and a 20-second teaser (16:9) from the finished film.
+Shorts: the 16:9 frame sits in the middle over a blurred, enlarged copy of itself, with a hook title on top
+and a call to the full film at the bottom. Usage: make_shorts.py film.mp4 mix.m4a outdir"""
+import json, os, re, subprocess, sys
+film, mix, outdir = sys.argv[1:4]
+os.makedirs(outdir, exist_ok=True)
+FPS = 30
+t = open('src/full/timeline.ts').read()
+S = {s['id']: s for s in json.loads(re.search(r'SHOTS = (\[.*?\]);', t).group(1))}
+st = lambda i: S[i]['from'] / FPS
+en = lambda i: (S[i]['from'] + S[i]['dur']) / FPS
+FONT = 'public/fonts/Oswald-600.ttf'
+
+def esc(x): return x.replace(':', r'\:').replace("'", r"’")
+
+def short(name, a, b, title, sub):
+    d = b - a
+    vf = (f"[0:v]split=2[bg][fg];"
+          f"[bg]scale=-2:1920,crop=1080:1920,boxblur=24:2,eq=brightness=-0.12[bgb];"
+          f"[fg]scale=1512:-2,crop=1080:ih[fgs];[bgb][fgs]overlay=(W-w)/2:(H-h)/2,"
+          f"drawtext=fontfile={FONT}:text='{esc(title)}':fontsize=84:fontcolor=white:x=(w-text_w)/2:y=300:shadowcolor=black@0.8:shadowx=0:shadowy=4,"
+          f"drawtext=fontfile={FONT}:text='{esc(sub)}':fontsize=40:fontcolor=0xffb24a:x=(w-text_w)/2:y=h-360,"
+          f"fade=t=in:d=0.3,fade=t=out:st={d - 0.6}:d=0.6[v]")
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(d), '-i', film, '-ss', str(a), '-t', str(d), '-i', mix,
+                    '-filter_complex', vf, '-map', '[v]', '-map', '1:a', '-af', f'afade=t=in:d=0.2,afade=t=out:st={d - 0.8}:d=0.8',
+                    '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
+                    '-movflags', '+faststart', f'{outdir}/{name}.mp4'], check=True)
+    print('short', name, round(d, 1), 's')
+
+short('short1_star_that_moved', st('eyeMoved'), st('title'), 'THIS STAR MOVED', 'FULL FILM ON THE CHANNEL')
+short('short2_spaghettification', st('spaghetti'), en('spaghetti'), 'STRETCHED APART', 'FULL FILM ON THE CHANNEL')
+short('short3_sky_bends', st('skyBends'), en('rooftops'), 'THE SKY ITSELF BENDS', 'FULL FILM ON THE CHANNEL')
+
+# Teaser: six beats, hard cuts, ending on the title.
+beats = [('flash', 0.0, 3.0), ('eyeRing', 3.0, 3.0), ('reveal', 1.5, 3.0), ('city', 2.0, 3.0), ('skyBends', 4.0, 4.0), ('title', 0.5, 4.0)]
+parts, inputs = [], []
+for k, (sid, off, d) in enumerate(beats):
+    a = st(sid) + off
+    inputs += ['-ss', str(a), '-t', str(d), '-i', film, '-ss', str(a), '-t', str(d), '-i', mix]
+    parts.append(f'[{2 * k}:v][{2 * k + 1}:a]')
+g = ''.join(parts) + f'concat=n={len(beats)}:v=1:a=1[v][a]'
+subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', g, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '19',
+                '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', f'{outdir}/teaser.mp4'], check=True)
+print('teaser', sum(b[2] for b in beats), 's')
