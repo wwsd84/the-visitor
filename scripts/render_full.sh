@@ -11,10 +11,11 @@ for i, s in enumerate(json.loads(re.search(r'SHOTS = (\[.*?\]);', t).group(1))):
 PY
 render() { # file first last
   # Retry a crashed render (browser out of memory) with fewer parallel tabs.
-  for c in ${CONC:-3} 2 1; do
-    npx remotion render FullFilm "$1.part.mp4" --frames=$2-$3 --muted --crf=17 --log=error --timeout=300000 --scale=${SCALE:-1} --concurrency=$c \
+  local k
+  for k in ${CONC:-3} 2 1; do
+    npx remotion render FullFilm "$1.part.mp4" --frames=$2-$3 --muted --crf=17 --log=error --timeout=300000 --scale=${SCALE:-1} --concurrency=$k \
       && mv "$1.part.mp4" "$1" && return 0
-    echo "retry $1 with concurrency below $c"
+    echo "retry $1 with concurrency below $k"
   done
   return 1
 }
