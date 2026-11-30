@@ -10,7 +10,7 @@ import { mulberry32 } from '../lib/random';
  */
 type Piece = { file: string; h: number; x: number; z: number; rot: number; lit?: number; porch?: [number, number, number] };
 
-const prep = (file: string, height: number, lit: number, seed: number) => {
+export const prep = (file: string, height: number, lit: number, seed: number) => {
   const src = gltf(`sketchfab/${file}.glb`);
   const m = SkeletonUtils.clone(src.scene) as THREE.Object3D;
   const r = mulberry32(seed);

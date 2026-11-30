@@ -7,7 +7,8 @@ import { SceneReveal, SceneSystem } from '../scenes/Scenes';
 import { ShotLookUp, ShotFinal } from '../film/BoyShots';
 import { DocOverlay } from '../ui/DocOverlay';
 import { SceneCrustDiagram, Credits } from './Diagrams';
-import { FlashForward, GalaxyContinued, HubbleEvidence, SceneCityScale, SceneObservatories, SceneCoast, SceneRooftops } from './NewScenes';
+import { FlashForward, GalaxyContinued, HubbleEvidence } from './NewScenes';
+import { SceneCityScale, SceneObservatories, SceneCoast, SceneRooftops } from './Remake';
 const DUR_OF = (id: string) => TL.SHOTS.find((s) => s.id === id)?.dur ?? 0;
 import { useAssetsReady } from '../lib/assets';
 

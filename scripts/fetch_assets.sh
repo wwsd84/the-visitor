@@ -36,5 +36,7 @@ sk bdd2465e5ff54fe09701cd55b9543b25 house_raised.glb     # spaceparmesan, "LP Am
 sk f4678340de204c829e79a01f216e1be0 house_victorian.glb  # simlion, "Suburban shabby house low poly"
 sk 6fad6d1b2d7e4b2187ea6e6a721606ff trees.glb            # Sereib, "Trees (low-Poly, 4k Tris / Tree)"
 sk 6881aa1e84b047d79860fa9297e05e22 street_lamp.glb      # bez_glaza, "Street Lamp"
+sk a66968728cc44317be7bc3b102deddc8 radio_dish.glb       # somnbody, "Green Bank Telescope"
+sk b0035b8713b048bb8ddf311ee67c28c8 city_skyline.glb     # 99.Miles, "Low Poly Night City Building Skyline"
 curl -sL -o public/assets/evidence/heic2210b.jpg https://esahubble.org/media/archives/images/large/heic2210b.jpg
 curl -sL -o public/assets/evidence/gaia_bh1.jpg https://noirlab.edu/public/media/archives/images/large/noirlab2227a.jpg

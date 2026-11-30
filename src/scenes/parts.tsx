@@ -164,8 +164,8 @@ void main(){
   gl_FragColor = vec4(col * a * uBoost, a);
 }`;
 
-export const BlackHole: React.FC<{ time: number; scale?: number; tilt?: number; intensity?: number; lens?: boolean; lensStrength?: number }> = ({
-  time, scale = 1, tilt = 1.35, intensity = 2.2, lens = true, lensStrength = 1.9,
+export const BlackHole: React.FC<{ time: number; scale?: number; tilt?: number; intensity?: number; lens?: boolean; lensStrength?: number; disk?: boolean }> = ({
+  time, scale = 1, tilt = 1.35, intensity = 2.2, lens = true, lensStrength = 1.9, disk: showDisk = true,
 }) => {
   const root = useRef<THREE.Group>(null);
   // With a lens pass active, the shadow, photon ring and the far side of the disk come from real lensing.
@@ -204,7 +204,7 @@ export const BlackHole: React.FC<{ time: number; scale?: number; tilt?: number; 
         <meshBasicMaterial color="#000000" />
       </mesh>
       {/* Accretion disk, nearly edge-on */}
-      <mesh material={disk} rotation={[tilt, 0, 0.12]}>
+      <mesh material={disk} rotation={[tilt, 0, 0.12]} visible={showDisk}>
         <ringGeometry args={[1.55, 5.2, 384, 24]} />
       </mesh>
     </group>

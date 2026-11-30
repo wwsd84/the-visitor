@@ -124,7 +124,7 @@ export const Credits: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={H}>MUSIC AND SOUND</div>
           <div style={T}>Epidemic Sound · "Distant Encounter" · Curved Mirror · and others listed in the description</div>
           <div style={H}>3D MODELS · CC BY 4.0</div>
-          <div style={T}>Canino3d · Renderpeople · Francesco Coldesina · Rouker · AleixoAlonso<br />mbuannoart · spaceparmesan · Simlion · Sereib · bez_glaza</div>
+          <div style={T}>Canino3d · Renderpeople · Francesco Coldesina · Rouker · AleixoAlonso<br />mbuannoart · spaceparmesan · Simlion · Sereib · bez_glaza · 99.Miles · somnbody</div>
           <div style={H}>IMAGERY</div>
           <div style={T}>Hubble: NASA, ESA, K. Sahu (STScI) · Gaia BH1 concept: International Gemini<br />Observatory/NOIRLab/NSF/AURA/J. da Silva/Spaceengine/M. Zamani · Earth, Moon: NASA</div>
           <div style={{ ...T, marginTop: 26, color: '#6f7680' }}>Made by hand, without AI-generated video.</div>

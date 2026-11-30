@@ -49,7 +49,7 @@ Music: "Distant Encounter" by Curved Mirror, "Blood Money" by Hampus Naeselius, 
 Gaia BH1 artist's concept: International Gemini Observatory/NOIRLab/NSF/AURA/J. da Silva/Spaceengine/M. Zamani.
 
 3D models (CC BY 4.0, via Sketchfab):
-Stylized boy by Canino3d · Rigged man by Renderpeople · Telescope by Francesco Coldesina · Astronaut by Rouker · American House by AleixoAlonso · Suburban House by mbuannoart · LP Americans House Mobile by spaceparmesan · Suburban shabby house by Simlion · Trees by Sereib · Street Lamp by bez_glaza
+Stylized boy by Canino3d · Rigged man by Renderpeople · Telescope by Francesco Coldesina · Astronaut by Rouker · American House by AleixoAlonso · Suburban House by mbuannoart · LP Americans House Mobile by spaceparmesan · Suburban shabby house by Simlion · Trees by Sereib · Street Lamp by bez_glaza · Night City Skyline by 99.Miles · Green Bank Telescope by somnbody
 
 Made by hand, without AI-generated video. Narration voiced with ElevenLabs.
 
