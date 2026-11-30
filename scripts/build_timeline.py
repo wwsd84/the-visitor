@@ -138,7 +138,7 @@ cards = [
   {'type': 'label', 'from': S('hubble') + int(shot['hubble']['dur'] * 0.3), 'to': E('hubble') - 10, 'text': 'HUBBLE SPACE TELESCOPE', 'sub': 'OGLE-2011-BLG-0462 · 2011–2017'},
   {'type': 'file', 'from': cue('The numbers come back'), 'to': E('observatory') - 4, 'title': 'THE VISITOR · ORBIT SOLUTION',
    'rows': ['MASS ≈ {7} SOLAR MASSES', 'SPEED ≈ {58} KM PER SECOND', 'PATH: THROUGH THE {INNER SOLAR SYSTEM}', 'CAN IT BE STOPPED: {NO}']},
-  {'type': 'label', 'from': S('coast') + 12, 'to': E('coast') - 10, 'text': 'A COASTAL TOWN', 'sub': 'SIX DAYS BEFORE CLOSEST APPROACH'},
+  {'type': 'label', 'from': S('coast') + 12, 'to': E('coast') - 10, 'text': 'A COASTAL TOWN', 'sub': 'ONE WEEK BEFORE CLOSEST APPROACH'},
   {'type': 'label', 'from': S('path') + 10, 'to': S('path') + 130, 'text': 'THE SOLAR SYSTEM', 'sub': 'VIEWED FROM ABOVE'},
   {'type': 'label', 'from': S('comets') + 14, 'to': cue('The visitor goes') - 4, 'text': 'THE OORT CLOUD', 'sub': 'TRILLIONS OF ICY COMETS, FAR BEYOND NEPTUNE'},
   {'type': 'label', 'from': S('neptune') + 12, 'to': E('neptune') - 10, 'text': 'NEPTUNE', 'sub': '4.5 BILLION KM FROM THE SUN'},
