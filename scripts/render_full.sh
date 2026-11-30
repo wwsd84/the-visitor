@@ -19,7 +19,7 @@ render() { # file first last
   done
   return 1
 }
-while read name a b; do
+while read -u 3 name a b; do
   f=$OUT/$name.mp4
   if [ -s "$f" ]; then echo "skip $name"; continue; fi
   s=$(date +%s); list=$OUT/$name.chunks.txt; : > "$list"; ok=1
@@ -30,7 +30,7 @@ while read name a b; do
     echo "file '$(basename "$p")'" >> "$list"
   done
   [ $ok = 1 ] || { echo "FAILED $name"; continue; }
-  ffmpeg -v error -y -f concat -safe 0 -i "$list" -c copy "$f.part.mp4" && mv "$f.part.mp4" "$f" \
+  ffmpeg -nostdin -v error -y -f concat -safe 0 -i "$list" -c copy "$f.part.mp4" && mv "$f.part.mp4" "$f" \
     && rm -f $OUT/$name.c*.mp4 "$list" && echo "done $name in $(( $(date +%s)-s ))s ($((b-a+1)) frames)"
-done < $OUT/ranges.txt
+done 3< $OUT/ranges.txt
 echo ALL_DONE
