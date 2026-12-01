@@ -12,6 +12,7 @@ import { Meteor, Plume, ShockShell, Billboards, smokeTex, shake, Puff } from './
 
 /** Video 2's impacts: the 2008 desert trail, Chelyabinsk, glass blowing in, the airburst, the shock front, Tunguska. */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const ease = (x: number) => x * x * (3 - 2 * x);
 type V3 = [number, number, number];
 const V = (a: V3) => new THREE.Vector3(...a);
 
@@ -371,9 +372,17 @@ export const ShotTunguska: React.FC<{ dur: number }> = ({ dur }) => {
     for (let i = 0; i < 160; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 40; o.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrix(); stand.setMatrixAt(i, o.matrix); }
     return { down, stand };
   }, []);
+  // aerial reveal: low over the fallen trunks, rising until the whole radial pattern shows
+  const up = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const camPos: V3 = [60 + 40 * up, 70 + 830 * up, 200 + 260 * up];
+  // archive look: flicker, gate weave, scratches and dust that change every few frames
+  const r = mulberry32(Math.floor(f / 2) + 1); const flick = 0.94 + r() * 0.1; const wx = (r() - 0.5) * 3, wy = (r() - 0.5) * 2;
+  const scratches = Array.from({ length: 3 }, () => ({ x: r() * 1920, o: r() < 0.6 ? 0.25 + r() * 0.3 : 0, w: 1 + r() * 1.5 }));
+  const specks = Array.from({ length: 10 }, () => ({ x: r() * 1920, y: r() * 1080, s: 1 + r() * 4, o: r() < 0.5 ? 0.6 : 0 }));
   return (
-    <AbsoluteFill>
-      <Stage cam={{ pos: [keys(f, [0, dur], [140, 60]), keys(f, [0, dur], [620, 560]), keys(f, [0, dur], [520, 440])], target: [-170, 0, -40], fov: 50 }} bloom={0.6} bloomThreshold={0.8} background="#a7b0b6">
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ filter: `sepia(0.85) saturate(0.55) contrast(1.22) brightness(${0.92 * flick})`, transform: `translate(${wx}px, ${wy}px) scale(1.01)` }}>
+      <Stage cam={{ pos: camPos, target: [-60 * (1 - up), 0, -20], fov: 50 }} bloom={0.6} bloomThreshold={0.8} background="#a7b0b6" far={8000}>
         <Sky dawn={0.85} sun={[0.6, 0.3, -1]} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[4000, 64]} /><meshStandardMaterial color="#4a4836" roughness={1} /></mesh>
         <primitive object={logs.down} />
@@ -383,6 +392,13 @@ export const ShotTunguska: React.FC<{ dur: number }> = ({ dur }) => {
         <hemisphereLight args={['#dfe6ea', '#3a3426', 0.9]} />
         <directionalLight position={[800, 900, -400]} intensity={1.6} color="#fff0dc" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-700} shadow-camera-right={700} shadow-camera-top={700} shadow-camera-bottom={-700} />
       </Stage>
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 45%, rgba(20,12,4,0.75) 100%)' }} />
+      <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+        {scratches.map((q, i) => <line key={i} x1={q.x} y1={0} x2={q.x + 6} y2={1080} stroke="#f4ead6" strokeWidth={q.w} opacity={q.o} />)}
+        {specks.map((q, i) => <circle key={`d${i}`} cx={q.x} cy={q.y} r={q.s} fill="#1a1208" opacity={q.o} />)}
+      </svg>
+      <div style={{ position: 'absolute', left: 120, bottom: 84, fontFamily: "'IBM Plex Mono', monospace", fontSize: 20, letterSpacing: 6, color: 'rgba(244,234,214,0.8)' }}>SIBERIA, 1908 · RECONSTRUCTION</div>
     </AbsoluteFill>
   );
 };
