@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mulberry32 } from '../lib/random';
 
@@ -225,9 +226,16 @@ export const ShockShell: React.FC<{ at: V3; r: number; o: number }> = ({ at, r, 
 );
 
 /** A photographic sky (e.g. the Milky Way) on the inside of a large sphere, dimmed by `k`. */
-export const SkyPhoto: React.FC<{ tex: THREE.Texture; radius: number; k?: number; rotation?: V3 }> = ({ tex, radius, k = 0.4, rotation }) => (
+export const SkyPhoto: React.FC<{ tex: THREE.Texture; radius: number; k?: number; rotation?: V3; toneMapped?: boolean }> = ({ tex, radius, k = 0.4, rotation, toneMapped = false }) => (
   <mesh rotation={rotation}>
     <sphereGeometry args={[radius, 64, 32]} />
-    <meshBasicMaterial map={tex} side={THREE.BackSide} color={new THREE.Color(k, k, k)} toneMapped={false} depthWrite={false} fog={false} />
+    <meshBasicMaterial map={tex} side={THREE.BackSide} color={new THREE.Color(k, k, k)} toneMapped={toneMapped} depthWrite={false} fog={false} />
   </mesh>
 );
+
+/** Image-based lighting: the scene's environment map (an HDRI), set during render so every captured frame has it. */
+export const Env: React.FC<{ tex: THREE.Texture; k?: number; rotY?: number }> = ({ tex, k = 1, rotY = 0 }) => {
+  const scene = useThree((st) => st.scene);
+  scene.environment = tex; scene.environmentIntensity = k; scene.environmentRotation.set(0, rotY, 0);
+  return null;
+};

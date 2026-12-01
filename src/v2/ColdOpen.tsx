@@ -6,7 +6,8 @@ import { keys } from '../lib/ease';
 import { mulberry32 } from '../lib/random';
 import { OSW, MONO } from '../ui/DocOverlay';
 import { Sky } from './Places';
-import { Meteor, meteorHead, shake, V3 } from './Fx';
+import { Meteor, meteorHead, shake, V3, SkyPhoto, Env } from './Fx';
+import { usePHHdri, usePHTex, usePHModel, tiled, fitBase, PBR } from '../lib/ph';
 
 /**
  * The hook (fiction, flash-forward): a phone glows on a nightstand with the alert; the camera rises to the window as the
@@ -58,7 +59,9 @@ const skylineTex = (() => {
   };
 })();
 
-const wall = (color: string) => <meshStandardMaterial color={color} roughness={0.92} />;
+let PLASTER: PBR | null = null; // set by the shot once loaded
+const wall = (color: string, rx = 2, ry = 1.5) => <meshStandardMaterial {...tiled(PLASTER, rx, ry)} color={color} roughness={1} />;
+const Placed: React.FC<{ obj: THREE.Group | null; at: V3; ry?: number }> = ({ obj, at, ry = 0 }) => obj ? <primitive object={obj} position={at} rotation={[0, ry, 0]} /> : null;
 
 /** `alert`: the same bedroom mid-film at 05:52, when the alert arrives (no fireball); the camera rises from the phone to the dark window. */
 export const ShotColdOpen: React.FC<{ dur: number; alert?: boolean }> = ({ dur, alert = false }) => {
@@ -85,14 +88,22 @@ export const ShotColdOpen: React.FC<{ dur: number; alert?: boolean }> = ({ dur, 
   const isBlack = !alert && f >= T.black;
   const dawn = alert ? 0.16 : 0.32 + glow * 0.12;
   const spotTarget = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0.3, 0.2, 0.2); return o; }, []);
+  // photoreal assets (Poly Haven, CC0): the real city outside, scanned surfaces, real furniture
+  const sky = usePHHdri('sunset_jhbcentral'); const floor = usePHTex('wood_floor'); const plaster = usePHTex('painted_plaster_wall');
+  const bedG = usePHModel('old_bed_frame'), nsG = usePHModel('painted_wooden_nightstand'), chairG = usePHModel('WoodenChair_01'), plantG = usePHModel('potted_plant_01'), clockG = usePHModel('alarm_clock_01');
+  const bed = useMemo(() => fitBase(bedG, 0.95), [bedG]); const ns = useMemo(() => fitBase(nsG, 0.55), [nsG]);
+  const chair = useMemo(() => fitBase(chairG, 0.92), [chairG]); const plant = useMemo(() => fitBase(plantG, 1.05), [plantG]); const clock = useMemo(() => fitBase(clockG, 0.075), [clockG]);
+  if (!sky || !floor || !plaster || !bed || !ns || !chair || !plant || !clock) return null;
+  PLASTER = plaster;
+  const skyK = alert ? 0.05 : 0.55 + glow * 0.25;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       {!isBlack && (
         <Stage cam={cam} bloom={1.3} bloomThreshold={0.7} background="#05070c">
-          <Sky dawn={dawn} sun={[0.7, -0.08, -1]} />
-          {/* the street outside, many floors down */}
-          <mesh position={[60, -260, -900]}><planeGeometry args={[2600, 1100]} /><meshBasicMaterial map={skylineTex()} transparent depthWrite={false} toneMapped={false} color={new THREE.Color(1 + glow * 0.4, 1 + glow * 0.35, 1 + glow * 0.3)} /></mesh>
-          {!alert && f >= T.fly0 - 2 && <Meteor from={FROM} to={TO} f={f} f0={T.fly0} f1={T.burst} size={38 + k * k * 150} smoke={30} power={1 + k * 2.4} seed={5} wind={[10, 3, 0]} smokeLit={[1, 0.8, 0.62]} smokeDark={[0.32, 0.33, 0.4]} />}
+          {/* the real city outside (a rooftop capture at dawn), and its light on the room */}
+          <SkyPhoto tex={sky} radius={4500} k={skyK} rotation={[0, 2.4, 0]} toneMapped />
+          <Env tex={sky} k={alert ? 0.04 : 0.22 + glow * 0.05} />
+          {!alert && f >= T.fly0 - 2 && <Meteor from={FROM} to={TO} f={f} f0={T.fly0} f1={T.burst} size={60 + k * k * 220} smoke={34} power={2.2 + k * 3} seed={5} wind={[10, 3, 0]} smokeLit={[0.75, 0.6, 0.5]} smokeDark={[0.16, 0.16, 0.2]} />}
           {/* the room: back wall with the window opening, side walls, floor, ceiling */}
           {[[-1.95, 1.5, 2.3, 3.0], [1.95, 1.5, 2.3, 3.0], [0, 0.42, 1.6, 0.84], [0, 2.74, 1.6, 0.52]].map(([x, y, w, h], i) => (
             <mesh key={i} position={[x, y, -2.1]} castShadow receiveShadow><boxGeometry args={[w, h, 0.45]} />{wall('#a49a8e')}</mesh>
@@ -101,31 +112,28 @@ export const ShotColdOpen: React.FC<{ dur: number; alert?: boolean }> = ({ dur, 
             <mesh key={`f${i}`} position={[x, y, -1.95]} castShadow><boxGeometry args={[w, h, 0.07]} /><meshStandardMaterial color="#d9d4ca" roughness={0.8} /></mesh>
           ))}
           {[-0.39, 0.39].map((x) => <mesh key={x} position={[x, 1.665, -1.96 + rattle]}><planeGeometry args={[0.74, 1.56]} /><meshBasicMaterial color="#cfe0ea" transparent opacity={0.06} depthWrite={false} /></mesh>)}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[8, 8]} /><meshStandardMaterial color="#5c4a3a" roughness={0.85} /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[8, 8]} /><meshStandardMaterial {...tiled(floor, 4, 4)} roughness={1} /></mesh>
           <mesh position={[-2.25, 1.5, 1.0]} castShadow receiveShadow><boxGeometry args={[0.2, 3.2, 6.2]} />{wall('#9a9084')}</mesh>
           <mesh position={[2.25, 1.5, 1.0]} castShadow receiveShadow><boxGeometry args={[0.2, 3.2, 6.2]} />{wall('#9a9084')}</mesh>
           <mesh position={[0, 3.0, 0]} rotation={[Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[8, 8]} />{wall('#8a8278')}</mesh>
           {/* corner posts close the seams where back and side walls meet */}
           {[-2.08, 2.08].map((x) => <mesh key={x} position={[x, 1.5, -1.78]} castShadow receiveShadow><boxGeometry args={[0.2, 3.2, 0.3]} />{wall('#8f867b')}</mesh>)}
-          {/* curtain hanging at the left of the window */}
-          <mesh position={[-1.02, 1.6, -1.8]} castShadow receiveShadow><boxGeometry args={[0.36, 2.6, 0.06]} /><meshStandardMaterial color="#3d4656" roughness={1} /></mesh>
-          {/* a chair by the window */}
-          <group position={[0.75, 0, -1.25]} rotation={[0, -0.5, 0]}>
-            <mesh position={[0, 0.45, 0]} castShadow receiveShadow><boxGeometry args={[0.45, 0.05, 0.45]} /><meshStandardMaterial color="#3c3128" /></mesh>
-            <mesh position={[0, 0.8, -0.21]} castShadow receiveShadow><boxGeometry args={[0.45, 0.7, 0.04]} /><meshStandardMaterial color="#3c3128" /></mesh>
-            {[[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].map(([x, z], i) => <mesh key={i} position={[x, 0.22, z]} castShadow><boxGeometry args={[0.035, 0.45, 0.035]} /><meshStandardMaterial color="#2a221b" /></mesh>)}
-          </group>
-          {/* bed and nightstand with the phone */}
-          <mesh position={[-0.35, 0.26, 0.9]} castShadow receiveShadow><boxGeometry args={[1.5, 0.52, 2.0]} /><meshStandardMaterial color="#c9c3b8" roughness={1} /></mesh>
-          <mesh position={[-0.35, 0.6, 0.15]} castShadow receiveShadow><boxGeometry args={[1.2, 0.16, 0.42]} /><meshStandardMaterial color="#e3ded4" roughness={1} /></mesh>
-          <mesh position={[0.74, 0.27, 0.42]} castShadow receiveShadow><boxGeometry args={[0.46, 0.54, 0.4]} /><meshStandardMaterial color="#4a3a2c" roughness={0.6} /></mesh>
+          {/* a chair and a plant by the window */}
+          <Placed obj={chair} at={[0.78, 0, -1.25]} ry={-0.5 + Math.PI} />
+          <Placed obj={plant} at={[-1.55, 0, -1.45]} />
+          {/* the bed (real frame, made-up mattress), the nightstand with the phone and a clock */}
+          <Placed obj={bed} at={[-0.45, 0, 1.0]} ry={Math.PI / 2} />
+          <mesh position={[-0.45, 0.5, 1.0]} castShadow receiveShadow><boxGeometry args={[1.35, 0.2, 1.9]} /><meshStandardMaterial color="#d8d3ca" roughness={1} /></mesh>
+          <mesh position={[-0.45, 0.66, 0.2]} castShadow receiveShadow><boxGeometry args={[1.0, 0.13, 0.38]} /><meshStandardMaterial color="#ebe6dc" roughness={1} /></mesh>
+          <mesh position={[-0.45, 0.62, 1.25]} castShadow receiveShadow><boxGeometry args={[1.42, 0.07, 1.3]} /><meshStandardMaterial color="#5b6576" roughness={1} /></mesh>
+          <Placed obj={ns} at={[0.74, 0, 0.42]} ry={Math.PI} />
+          <Placed obj={clock} at={[0.93, 0.55, 0.24]} ry={-0.9} />
           <group position={[0.7 + buzz, 0.546, 0.39]} rotation={[0, 0.22, 0]}>
             <mesh castShadow><boxGeometry args={[0.075, 0.009, 0.158]} /><meshStandardMaterial color="#101114" roughness={0.3} metalness={0.4} /></mesh>
             <mesh position={[0, 0.0047, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.069, 0.148]} /><meshBasicMaterial map={phoneTex(alert)} toneMapped={false} color={new THREE.Color(0.95, 0.95, 0.95)} /></mesh>
-            <pointLight position={[0, 0.08, 0]} intensity={0.7} distance={2.2} color="#b8c8ff" />
+            <pointLight position={[0, 0.12, 0]} intensity={0.22} distance={2.4} color="#b8c8ff" />
           </group>
-          <ambientLight intensity={0.05 + glow * 0.12} color="#ffd2a0" />
-          <hemisphereLight args={['#3a4a6a', '#120e0a', 0.12]} />
+          <ambientLight intensity={0.02 + glow * 0.1} color="#ffd2a0" />
           <pointLight position={[0, 1.7, -1.2]} intensity={glow * 1.4} distance={7} decay={1.2} color="#ffc890" />
           {/* the fireball's light through the window: its shadows sweep across the room as it moves */}
           <spotLight position={[ldir.x * 4, 1.66 + ldir.y * 4, -2 + ldir.z * 4]} target={spotTarget} angle={0.42} penumbra={0.25} decay={0} distance={0} intensity={glow * 22} color="#ffe2b8" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-near={0.5} shadow-camera-far={20} shadow-bias={-0.0015} />

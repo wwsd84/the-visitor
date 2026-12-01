@@ -13,12 +13,18 @@ const done = new Map<string, unknown>();
 
 function useAsset<T>(key: string, load: () => Promise<T>): T | null {
   const [v, setV] = useState<T | null>((done.get(key) as T) ?? null);
+  // hold the frame until the asset is loaded AND the shot has re-rendered with it (two animation frames later),
+  // so the capture never lands between "loaded" and "the 3D canvas has mounted and drawn"
+  const [h] = useState(() => (done.has(key) ? null : delayRender(`ph:${key}`, { timeoutInMilliseconds: 180000 })));
   useEffect(() => {
     if (v) return;
-    const h = delayRender(`ph:${key}`, { timeoutInMilliseconds: 180000 });
     if (!cache.has(key)) cache.set(key, load().then((x) => { done.set(key, x); return x; }));
-    (cache.get(key) as Promise<T>).then((x) => { setV(x); continueRender(h); });
+    (cache.get(key) as Promise<T>).then((x) => setV(x));
   }, [key, v]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!v || h === null) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => continueRender(h)));
+  }, [v, h]);
   return v;
 }
 
@@ -35,11 +41,14 @@ export const usePHTex = (id: string) =>
     const [map, normalMap, roughnessMap] = await Promise.all([loadTex(`${b}/diff.jpg`, true), loadTex(`${b}/nor.jpg`, false), loadTex(`${b}/rough.jpg`, false)]);
     return { map, normalMap, roughnessMap };
   });
-/** A PBR set with its own tiling (textures are cloned so different surfaces can repeat differently). */
+/** A PBR set with its own tiling (cached clones, so each surface gets its own repeat without re-uploading every frame). */
+const tileCache = new WeakMap<PBR, Map<string, Partial<PBR>>>();
 export const tiled = (p: PBR | null, rx: number, ry: number): Partial<PBR> => {
   if (!p) return {};
+  let m = tileCache.get(p); if (!m) { m = new Map(); tileCache.set(p, m); }
+  const key = `${rx}:${ry}`; const hit = m.get(key); if (hit) return hit;
   const c = (t: THREE.Texture) => { const k = t.clone(); k.repeat.set(rx, ry); k.needsUpdate = true; return k; };
-  return { map: c(p.map), normalMap: c(p.normalMap), roughnessMap: c(p.roughnessMap) };
+  const v = { map: c(p.map), normalMap: c(p.normalMap), roughnessMap: c(p.roughnessMap) }; m.set(key, v); return v;
 };
 
 export const usePHHdri = (id: string) =>
@@ -67,3 +76,13 @@ export const fitModel = (g: GLTF | null, r: number, opts: { dielectric?: boolean
 
 /** Any texture file under public/ (e.g. 'assets/milky_way.jpg'). Load OUTSIDE the canvas and pass it in. */
 export const useTexFile = (path: string, srgb = true) => useAsset<THREE.Texture>(`f:${path}`, () => loadTex(staticFile(path), srgb));
+
+/** A loaded glTF scene, cloned and scaled to height `h` (metres), centred in x/z with its base on y = 0. */
+export const fitBase = (g: GLTF | null, h: number) => {
+  if (!g) return null;
+  const s = g.scene.clone(true);
+  const box = new THREE.Box3().setFromObject(s); const size = box.getSize(new THREE.Vector3()); const k = h / Math.max(1e-6, size.y);
+  s.scale.setScalar(k); s.position.set(-(box.min.x + size.x / 2) * k, -box.min.y * k, -(box.min.z + size.z / 2) * k);
+  s.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  const wrap = new THREE.Group(); wrap.add(s); return wrap;
+};
