@@ -6,7 +6,8 @@ import json, os, re, subprocess, sys
 film, mix, outdir = sys.argv[1:4]
 os.makedirs(outdir, exist_ok=True)
 FPS = 30
-t = open('src/full/timeline.ts').read()
+VIDEO = os.environ.get('VIDEO', 'v1')  # v1: The Visitor, v2: Six Hours
+t = open('src/v2/timeline.ts' if VIDEO == 'v2' else 'src/full/timeline.ts').read()
 S = {s['id']: s for s in json.loads(re.search(r'SHOTS = (\[.*?\]);', t).group(1))}
 st = lambda i: S[i]['from'] / FPS
 en = lambda i: (S[i]['from'] + S[i]['dur']) / FPS
@@ -42,12 +43,18 @@ def short(name, a, b, title, sub):
     norm(f'{outdir}/{name}.mp4')
     print('short', name, round(d, 1), 's')
 
-short('short1_star_that_moved', st('eyeMoved'), st('title'), 'THIS STAR MOVED', 'FULL FILM ON THE CHANNEL')
-short('short2_spaghettification', st('spaghetti'), en('spaghetti'), 'STRETCHED APART', 'FULL FILM ON THE CHANNEL')
-short('short3_sky_bends', st('skyBends'), en('rooftops'), 'THE SKY ITSELF BENDS', 'FULL FILM ON THE CHANNEL')
+if VIDEO == 'v2':
+    short('short1_nobody_saw_it', st('chelyabinsk'), en('blindSun'), 'THE ONE NOBODY SAW', 'FULL FILM ON THE CHANNEL')
+    short('short2_looked_like_a_star', st('headOn'), en('okMiss'), 'IT LOOKED LIKE A STAR', 'FULL FILM ON THE CHANNEL')
+    short('short3_nothing_to_send', st('dartCompare'), en('phoneAlert'), 'NOTHING TO SEND', 'FULL FILM ON THE CHANNEL')
+else:
+    short('short1_star_that_moved', st('eyeMoved'), st('title'), 'THIS STAR MOVED', 'FULL FILM ON THE CHANNEL')
+    short('short2_spaghettification', st('spaghetti'), en('spaghetti'), 'STRETCHED APART', 'FULL FILM ON THE CHANNEL')
+    short('short3_sky_bends', st('skyBends'), en('rooftops'), 'THE SKY ITSELF BENDS', 'FULL FILM ON THE CHANNEL')
 
 # Teaser: six beats, hard cuts, ending on the title.
-beats = [('flash', 0.0, 3.0), ('eyeRing', 3.0, 3.0), ('reveal', 1.5, 3.0), ('city', 2.0, 3.0), ('skyBends', 4.0, 4.0), ('title', 0.5, 4.0)]
+beats = ([('blink', 2.0, 3.0), ('chelyabinsk', 8.0, 3.0), ('corridor', 1.0, 3.0), ('airburst', 0.6, 3.5), ('tunguska', 3.0, 3.0), ('title', 0.5, 4.0)] if VIDEO == 'v2'
+         else [('flash', 0.0, 3.0), ('eyeRing', 3.0, 3.0), ('reveal', 1.5, 3.0), ('city', 2.0, 3.0), ('skyBends', 4.0, 4.0), ('title', 0.5, 4.0)])
 parts, inputs = [], []
 for k, (sid, off, d) in enumerate(beats):
     a = st(sid) + off
