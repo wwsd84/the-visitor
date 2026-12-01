@@ -1,0 +1,173 @@
+import React, { useLayoutEffect, useRef } from 'react';
+import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { mulberry32 } from '../lib/random';
+import { AMBER, MONO, OSW } from '../ui/DocOverlay';
+
+/**
+ * Survey frames: the grainy black-and-white exposures a sky survey takes several times a night.
+ * Software blinks them; anything that moves between exposures gets flagged.
+ */
+
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+export type Mover = { x: number; y: number; dx: number; dy: number; mag: number };
+export type FieldOpts = {
+  seed?: number; k: number; t: number; movers?: Mover[]; twilight?: number; zoom?: number; cx?: number; cy?: number;
+};
+
+type Star = { x: number; y: number; m: number };
+const fields = new Map<number, Star[]>();
+const starsFor = (seed: number) => {
+  if (!fields.has(seed)) {
+    const r = mulberry32(seed); const s: Star[] = [];
+    for (let i = 0; i < 1100; i++) s.push({ x: r(), y: r(), m: Math.pow(r(), 6) });
+    fields.set(seed, s);
+  }
+  return fields.get(seed)!;
+};
+let grain: HTMLCanvasElement | null = null;
+const grainTile = () => {
+  if (grain) return grain;
+  const N = 256; grain = document.createElement('canvas'); grain.width = grain.height = N;
+  const g = grain.getContext('2d')!; const img = g.createImageData(N, N); const r = mulberry32(5);
+  for (let i = 0; i < N * N; i++) { const v = 128 + (r() + r() + r() - 1.5) * 70; img.data.set([v, v, v, 255], i * 4); }
+  g.putImageData(img, 0, 0); return grain;
+};
+
+/** Draw one survey exposure. k = exposure index (movers step by dx,dy each exposure); t = time, for grain. */
+export const drawField = (g: CanvasRenderingContext2D, w: number, h: number, o: FieldOpts) => {
+  const { seed = 7, k, t, movers = [], twilight = 0, zoom = 1, cx = 0.5, cy = 0.5 } = o;
+  g.save();
+  g.fillStyle = '#121212'; g.fillRect(0, 0, w, h);
+  if (twilight > 0) { // dawn glow along the bottom edge: the telescope is looking low, toward the Sun
+    const gr = g.createLinearGradient(0, h, 0, h * 0.25);
+    gr.addColorStop(0, `rgba(120,120,120,${0.85 * twilight})`); gr.addColorStop(1, 'rgba(18,18,18,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }
+  const px = (x: number) => ((x - cx) * zoom + 0.5) * w;
+  const py = (y: number) => ((y - cy) * zoom + 0.5) * h;
+  const blob = (x: number, y: number, m: number) => {
+    const rad = (0.7 + m * 3.4) * Math.sqrt(zoom) * (w / 1920);
+    const a = 0.22 + m * 0.78;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad * 2.4);
+    gr.addColorStop(0, `rgba(240,240,240,${a})`); gr.addColorStop(0.3, `rgba(215,215,215,${a * 0.55})`); gr.addColorStop(1, 'rgba(200,200,200,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad * 2.4, 0, Math.PI * 2); g.fill();
+  };
+  // seeing: stars wobble very slightly between exposures
+  const jr = mulberry32(seed * 31 + k);
+  // the field tiles, so zooming out never shows an edge
+  for (let tx = -2; tx <= 2; tx++) for (let ty = -2; ty <= 2; ty++) {
+    for (const s of starsFor(seed)) {
+      const x = px(s.x + tx) + (jr() - 0.5) * 0.8, y = py(s.y + ty) + (jr() - 0.5) * 0.8;
+      if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
+      blob(x, y, s.m * (1 - twilight * 0.5 * (s.y)));
+    }
+  }
+  for (const m of movers) blob(px(m.x + m.dx * k), py(m.y + m.dy * k), m.mag);
+  // sensor grain, re-rolled each exposure
+  g.globalAlpha = 0.16; g.globalCompositeOperation = 'overlay';
+  const tile = grainTile(); const ox = (k * 97 + Math.floor(t / 3) * 31) % 256, oy = (k * 53) % 256;
+  g.translate(-ox, -oy); g.fillStyle = g.createPattern(tile, 'repeat')!; g.fillRect(0, 0, w + 256, h + 256);
+  g.restore();
+};
+
+/** Full-screen canvas that redraws from a draw callback every frame. */
+const Canvas: React.FC<{ draw: (g: CanvasRenderingContext2D, w: number, h: number) => void; w?: number; h?: number }> = ({ draw, w = 1920, h = 1080 }) => {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => { const c = ref.current!; draw(c.getContext('2d')!, w, h); });
+  return <canvas ref={ref} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />;
+};
+
+const BLINK = 14; // frames per exposure
+const Hud: React.FC<{ k: number; n: number; time: string; label?: string }> = ({ k, n, time, label }) => (
+  <>
+    <div style={{ position: 'absolute', top: 120, right: 70, fontFamily: MONO, fontSize: 20, color: 'rgba(230,230,230,0.75)', textAlign: 'right', lineHeight: 1.6 }}>
+      <div>EXPOSURE {k + 1} / {n}</div><div>{time}</div>
+    </div>
+    {label && <div style={{ position: 'absolute', bottom: 90, left: 70, fontFamily: MONO, fontSize: 20, color: 'rgba(230,230,230,0.6)' }}>{label}</div>}
+  </>
+);
+const times = (base: [number, number, number], k: number) => {
+  const s = base[0] * 3600 + base[1] * 60 + base[2] + k * 196;
+  const p = (v: number) => String(v).padStart(2, '0');
+  return `${p(Math.floor(s / 3600) % 24)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)} LOCAL`;
+};
+
+/** A ring that draws itself around a flagged object, with a label. */
+const Flag: React.FC<{ x: number; y: number; on: number; text: string; color?: string; r?: number }> = ({ x, y, on, text, color = AMBER, r = 34 }) => {
+  if (on <= 0) return null;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg style={{ position: 'absolute', inset: 0 }} width={1920} height={1080} viewBox="0 0 1920 1080">
+      <circle cx={x} cy={y} r={r} fill="none" stroke={color} strokeWidth={2.5} strokeDasharray={`${c * Math.min(1, on * 1.6)} ${c}`} transform={`rotate(-90 ${x} ${y})`} />
+      <line x1={x + r * 0.72} y1={y - r * 0.72} x2={x + r * 0.72 + 46} y2={y - r * 0.72 - 46} stroke={color} strokeWidth={1.5} opacity={on > 0.4 ? 1 : 0} />
+      <text x={x + r * 0.72 + 54} y={y - r * 0.72 - 52} fill={color} fontFamily={OSW} fontSize={26} letterSpacing={4} opacity={interpolate(on, [0.4, 0.8], [0, 1], clamp)}>{text}</text>
+    </svg>
+  );
+};
+
+/** Cold open (and its twin at −6:00): exposures blink, one dot jumps, software flags it. */
+export const ShotBlink: React.FC<{ dur: number; twilight?: boolean }> = ({ dur, twilight = false }) => {
+  const f = useCurrentFrame();
+  const k = Math.floor(f / BLINK) % 4;
+  const zoom = interpolate(f, [0, dur], [1.0, 1.18]);
+  const mover: Mover = { x: 0.56, y: 0.47, dx: 0.016, dy: -0.006, mag: 0.55 };
+  const flagAt = twilight ? 50 : 80;
+  const on = interpolate(f, [flagAt, flagAt + 24], [0, 1], clamp);
+  const cx = 0.5, cy = 0.5;
+  const pos = (x: number, y: number) => [((x - cx) * zoom + 0.5) * 1920, ((y - cy) * zoom + 0.5) * 1080];
+  const [mx, my] = pos(mover.x + mover.dx * k, mover.y + mover.dy * k);
+  return (
+    <AbsoluteFill style={{ background: '#111' }}>
+      <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: twilight ? 19 : 7, k, t: f, movers: [mover], twilight: twilight ? 1 : 0, zoom, cx, cy })} />
+      <Hud k={k} n={4} time={times([4, 41 + (twilight ? 0 : 0), 12], k)} label={twilight ? 'TWILIGHT SWEEP · 12° ABOVE THE HORIZON' : 'SURVEY FIELD 2207 · 4 EXPOSURES'} />
+      <Flag x={mx} y={my} on={on} text="MOVING OBJECT" />
+    </AbsoluteFill>
+  );
+};
+
+/** "This one doesn't." The dot's track is extended forward until it meets Earth. */
+export const ShotTrajectory: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const zoom = interpolate(f, [0, 40], [1.18, 0.55], { ...clamp, easing: (x) => 1 - Math.pow(1 - x, 3) });
+  const mover: Mover = { x: 0.56, y: 0.47, dx: 0.016, dy: -0.006, mag: 0.55 };
+  const k = 3;
+  const P = (x: number, y: number) => [((x - 0.5) * zoom + 0.5) * 1920, ((y - 0.5) * zoom + 0.5) * 1080];
+  const pts = [0, 1, 2, 3].map((i) => P(mover.x + mover.dx * i, mover.y + mover.dy * i));
+  const [ex, ey] = [1560, 700]; // Earth marker, off the field to the lower right
+  const [ax, ay] = pts[0];
+  const grow = interpolate(f, [34, 80], [0, 1], { ...clamp, easing: (x) => x * x * (3 - 2 * x) });
+  const lx = ax + (ex - ax) * grow, ly = ay + (ey - ay) * grow;
+  const earthOn = interpolate(f, [70, 90], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ background: '#111' }}>
+      <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 7, k, t: f, movers: [mover], zoom })} />
+      <svg style={{ position: 'absolute', inset: 0 }} width={1920} height={1080} viewBox="0 0 1920 1080">
+        {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={6} fill="none" stroke={AMBER} strokeWidth={1.5} opacity={0.4 + i * 0.2} />)}
+        <line x1={ax} y1={ay} x2={lx} y2={ly} stroke={AMBER} strokeWidth={2} strokeDasharray="10 8" />
+        <circle cx={ex} cy={ey} r={26 * earthOn} fill="#2a6fd6" opacity={0.9} />
+        <circle cx={ex} cy={ey} r={40 * earthOn} fill="none" stroke="#7fb2ff" strokeWidth={1.5} opacity={0.6 * earthOn} />
+        <text x={ex} y={ey + 78} textAnchor="middle" fill="#cfe0ff" fontFamily={OSW} fontSize={28} letterSpacing={6} opacity={earthOn}>EARTH</text>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/** The second blind spot: one dot slides across and gets flagged; the one heading straight at us barely moves. */
+export const ShotHeadOn: React.FC<{ dur: number; only?: 'static' }> = ({ dur, only }) => {
+  const f = useCurrentFrame();
+  const k = Math.floor(f / BLINK) % 4;
+  const side: Mover = { x: 0.34, y: 0.42, dx: 0.02, dy: 0.004, mag: 0.5 };
+  const head: Mover = { x: 0.66, y: 0.55, dx: 0.0006, dy: -0.0002, mag: 0.5 };
+  const movers = only ? [head] : [side, head];
+  const P = (m: Mover) => [m.x * 1920 + m.dx * k * 1920, m.y * 1080 + m.dy * k * 1080];
+  const [sx, sy] = P(side), [hx, hy] = P(head);
+  const on1 = interpolate(f, [40, 64], [0, 1], clamp), on2 = interpolate(f, [only ? 70 : 80, (only ? 70 : 80) + 24], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ background: '#111' }}>
+      <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 23, k, t: f, movers })} />
+      <Hud k={k} n={4} time={times([2, 12, 40], k)} label={only ? 'JULY 2019 · SURVEY ARCHIVE' : undefined} />
+      {!only && <Flag x={sx} y={sy} on={on1} text="MOVING · FLAGGED" />}
+      <Flag x={hx} y={hy} on={on2} text={only ? 'LOOKS LIKE A STAR' : 'NOT MOVING · IGNORED'} color="#9aa4b2" />
+    </AbsoluteFill>
+  );
+};

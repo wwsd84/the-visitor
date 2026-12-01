@@ -1,0 +1,69 @@
+import React from 'react';
+import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, Audio, staticFile, getStaticFiles } from 'remotion';
+import * as TL from './timeline';
+import { DocOverlay, MONO, OSW } from '../ui/DocOverlay';
+import { useAssetsReady } from '../lib/assets';
+import { SCENES } from './scenes';
+
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+
+/** Stand-in for a shot that isn't built yet: shot name and what it will show. */
+const Placeholder: React.FC<{ id: string; dur: number }> = ({ id, dur }) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 40%, #141a26 0%, #05070b 75%)', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ fontFamily: OSW, fontSize: 64, letterSpacing: 8, color: '#5d6a80' }}>{id.toUpperCase()}</div>
+      <div style={{ fontFamily: MONO, fontSize: 22, color: '#3d4656', marginTop: 16 }}>{PLAN[id] ?? ''}</div>
+      <div style={{ position: 'absolute', bottom: 40, left: 60, right: 60, height: 2, background: '#1c2230' }}>
+        <div style={{ width: `${(f / dur) * 100}%`, height: 2, background: '#3d4656' }} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+const PLAN: Record<string, string> = {
+  blink: 'survey frames blink; one dot jumps', controlRoom: 'observer leans to the monitors', trajectory: 'line through the dot runs to Earth',
+  title: 'SIX HOURS', tc3: 'desert at dawn, smoke trail · 2008 TC3 card', impactMap: 'world map: 13 dots with warning times',
+  scale: 'all of them beside a person and a car', chelyabinsk: 'snowy city, light crosses the sky', window: 'window bows, glass blows in',
+  blindSun: 'Sun glare cone: CAN\'T SEE HERE', headOn: 'two dots: one slides, one stays', ok2019: '2019 OK path inside the Moon\'s orbit',
+  staticDot: 'the dot that looks like a star', okMiss: 'missed by 70,000 km', controlRoom2: 'back in the control room',
+  size60: '60 m vs 18 m vs football pitch', sunApproach: 'path out of the Sun', dawnDomes: 'domes at dawn, slit toward the glow',
+  blink2: 'twilight frames; the dot is flagged', neocp: 'NEO confirmation list', probability: 'impact probability climbs',
+  nightEarth: 'domes open across the night side', corridor: 'impact corridor narrows on a map', dartCompare: '10 months vs 3 hours',
+  cityPhones: 'phones light up across the city', phoneAlert: 'EMERGENCY ALERT on a phone', observerWatch: 'observer watches the corridor',
+  airburst: 'sky turns white over farmland', tunguska: 'Tunguska card, flattened forest', shockwave: 'shock wave crosses the fields',
+  emptyRoom: 'window shatters into an empty room', rubin: 'Rubin Observatory, sky full of streaks', atlas: 'ATLAS sites around the world',
+  surveyor: 'NEO Surveyor looking near the Sun', percent: '≈ 40 % found', dart: 'DART and Dimorphos, orbit 33 min shorter',
+  dawnNormal: 'a normal dawn; nothing moves', domesClose: 'domes close; pull back to Earth', credits: 'REAL / FICTION · credits',
+};
+
+const Fade: React.FC<{ dur: number; children: React.ReactNode; inF: number; outF: number }> = ({ dur, children, inF, outF }) => {
+  const f = useCurrentFrame();
+  const o = (inF > 0 ? interpolate(f, [0, inF], [0, 1], clamp) : 1) * (outF > 0 ? interpolate(f, [dur - outF, dur], [1, 0], clamp) : 1);
+  return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
+};
+
+const has = (n: string) => getStaticFiles().some((x) => x.name === n);
+
+export const SixHours: React.FC = () => {
+  const ready = useAssetsReady();
+  if (!ready) return null;
+  return (
+    <AbsoluteFill style={{ backgroundColor: '#000' }}>
+      {TL.SHOTS.map((s, i) => {
+        const Scene = SCENES[s.id];
+        const prev = TL.SHOTS[i - 1]?.id, next = TL.SHOTS[i + 1]?.id;
+        const inF = i === 0 ? 24 : s.id === 'title' || s.id === 'credits' ? 0 : prev === 'title' ? 12 : 0;
+        const outF = s.id === 'credits' ? 0 : next === 'credits' ? 45 : next === 'title' ? 10 : 0;
+        return (
+          <Sequence key={i} from={s.from} durationInFrames={s.dur} name={s.id}>
+            <Fade dur={s.dur} inF={inF} outF={outF}>
+              {Scene ? <Scene dur={s.dur} /> : <Placeholder id={s.id} dur={s.dur} />}
+            </Fade>
+          </Sequence>
+        );
+      })}
+      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} />
+      {has('six_hours_mix.m4a') && <Audio src={staticFile('six_hours_mix.m4a')} />}
+    </AbsoluteFill>
+  );
+};
