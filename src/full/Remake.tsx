@@ -27,7 +27,7 @@ const W = 1920, H = 1080;
 // ---------------------------------------------------------------- shared helpers
 
 /** Tileable water normal map, built from integer-frequency waves so it repeats seamlessly. */
-const waterNormals = (() => {
+export const waterNormals = (() => {
   let t: THREE.Texture | null = null;
   return () => {
     if (t) return t;
@@ -51,7 +51,7 @@ const waterNormals = (() => {
 })();
 
 /** Reflective water (three.js Water: real planar reflection, rippled, with a glitter path toward `sun`). */
-const Sea: React.FC<{ t: number; y: number; w: number; d: number; at?: [number, number]; size: number; sun: V3; sunColor: string; color: string; distortion: number; res?: number }> = (p) => {
+export const Sea: React.FC<{ t: number; y: number; w: number; d: number; at?: [number, number]; size: number; sun: V3; sunColor: string; color: string; distortion: number; res?: number }> = (p) => {
   const water = useMemo(() => {
     const m = new Water(new THREE.PlaneGeometry(p.w, p.d), {
       textureWidth: p.res ?? 1536, textureHeight: p.res ?? 1536, waterNormals: waterNormals(),
@@ -79,13 +79,13 @@ const fitModel = (file: string, o: { height?: number; width?: number; tweak?: (m
   const wrap = new THREE.Group(); wrap.add(inner);
   return wrap;
 };
-const Model: React.FC<{ file: string; height?: number; width?: number; position?: V3; rotationY?: number; tweak?: (m: THREE.Mesh) => void; k?: string }> = ({ file, height, width, position = [0, 0, 0], rotationY = 0, tweak, k = '' }) => {
+export const Model: React.FC<{ file: string; height?: number; width?: number; position?: V3; rotationY?: number; tweak?: (m: THREE.Mesh) => void; k?: string }> = ({ file, height, width, position = [0, 0, 0], rotationY = 0, tweak, k = '' }) => {
   const obj = useMemo(() => fitModel(file, { height, width, tweak }), [file, height, width, k]); // eslint-disable-line react-hooks/exhaustive-deps
   return <group position={position} rotation={[0, rotationY, 0]}><primitive object={obj} /></group>;
 };
 
 /** Soft round sprite texture. */
-const blob = (() => {
+export const blob = (() => {
   let t: THREE.CanvasTexture | null = null;
   return () => {
     if (t) return t;
@@ -96,7 +96,7 @@ const blob = (() => {
     t = new THREE.CanvasTexture(c); return t;
   };
 })();
-const Glow: React.FC<{ position: V3; scale: [number, number]; color: string; opacity: number }> = ({ position, scale, color, opacity }) => (
+export const Glow: React.FC<{ position: V3; scale: [number, number]; color: string; opacity: number }> = ({ position, scale, color, opacity }) => (
   <sprite position={position} scale={[scale[0], scale[1], 1]}>
     <spriteMaterial map={blob()} color={color} transparent opacity={opacity} depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
   </sprite>
@@ -139,7 +139,7 @@ const windowTex = (() => {
 })();
 
 /** Sprawl around downtown: instanced blocks with lit windows, plus a carpet of sodium street lights. */
-const Sprawl: React.FC<{ t: number }> = ({ t }) => {
+export const Sprawl: React.FC<{ t: number }> = ({ t }) => {
   const { blocks, lights, beacons } = useMemo(() => {
     const r = mulberry32(21); const N = 1700;
     const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
@@ -242,7 +242,7 @@ export const SceneCityScale: React.FC<{ dur: number }> = ({ dur }) => {
 // ---------------------------------------------------------------- 2. Observatories around the world
 
 /** Rolling terrain: a displaced plane. `fn` gives height at (x, z). */
-const Terrain: React.FC<{ size: [number, number]; seg?: number; at?: V3; color: string; fn: (x: number, z: number) => number; rough?: number }> = ({ size, seg = 200, at = [0, 0, 0], color, fn, rough = 1 }) => {
+export const Terrain: React.FC<{ size: [number, number]; seg?: number; at?: V3; color: string; fn: (x: number, z: number) => number; rough?: number }> = ({ size, seg = 200, at = [0, 0, 0], color, fn, rough = 1 }) => {
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(size[0], size[1], seg, seg); g.rotateX(-Math.PI / 2);
     const p = g.getAttribute('position') as THREE.BufferAttribute;
@@ -251,10 +251,10 @@ const Terrain: React.FC<{ size: [number, number]; seg?: number; at?: V3; color: 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <mesh geometry={geo} position={[at[0], at[1], at[2]]} receiveShadow><meshStandardMaterial color={color} roughness={rough} /></mesh>;
 };
-const n2 = (x: number, z: number, s: number) => Math.sin(x * 0.013 * s + 1.3) * Math.cos(z * 0.011 * s + 0.4) + 0.5 * Math.sin(x * 0.031 * s - z * 0.024 * s + 2.1) + 0.25 * Math.sin(x * 0.07 * s + z * 0.061 * s);
+export const n2 = (x: number, z: number, s: number) => Math.sin(x * 0.013 * s + 1.3) * Math.cos(z * 0.011 * s + 0.4) + 0.5 * Math.sin(x * 0.031 * s - z * 0.024 * s + 2.1) + 0.25 * Math.sin(x * 0.07 * s + z * 0.061 * s);
 
 /** Panel seams for dome metal. */
-const seamTex = (() => {
+export const seamTex = (() => {
   let t: THREE.CanvasTexture | null = null;
   return () => {
     if (t) return t;
@@ -269,7 +269,7 @@ const seamTex = (() => {
 })();
 
 /** A proper telescope enclosure: panelled drum, catwalk, dome with a narrow shutter slit, red-lit interior, truss telescope. */
-const Enclosure: React.FC<{ r?: number; az: number; alt: number; open: number }> = ({ r = 6, az, alt, open }) => {
+export const Enclosure: React.FC<{ r?: number; az: number; alt: number; open: number }> = ({ r = 6, az, alt, open }) => {
   const gap = 0.05 + open * 0.13;
   const metal = <meshStandardMaterial map={seamTex()} color="#f2f4f6" roughness={0.38} metalness={0.15} side={THREE.DoubleSide} />;
   const drumH = r * 1.15;
@@ -332,13 +332,13 @@ const SiteLabel: React.FC<{ f: number; dur: number; title: string; sub: string }
 const TARGET: V3 = [0.48, 0.37, -0.79]; // the patch of sky, same in every shot
 const aim = (d: V3) => ({ az: Math.atan2(d[0], d[2]), alt: Math.asin(new THREE.Vector3(...d).normalize().y) });
 
-const CloudSea: React.FC<{ t: number; y: number }> = ({ t, y }) => {
+export const CloudSea: React.FC<{ t: number; y: number }> = ({ t, y }) => {
   const puffs = useMemo(() => { const r = mulberry32(12); return Array.from({ length: 160 }, () => ({ x: (r() - 0.5) * 3000, z: -180 - r() * 1500, s: 160 + r() * 300, v: r() * 2 })); }, []);
   const mat = useMemo(() => new THREE.SpriteMaterial({ map: blob(), color: '#a3b1cc', transparent: true, opacity: 0.5, depthWrite: false, fog: true }), []);
   return <group>{puffs.map((p, i) => <sprite key={i} material={mat} position={[p.x + t * p.v, y + Math.sin(i) * 6, p.z]} scale={[p.s, p.s * 0.28, 1]} />)}</group>;
 };
 
-const Forest: React.FC<{ ground: (x: number, z: number) => number; n: number; area: [number, number, number, number]; avoid?: [number, number, number] }> = ({ ground, n, area, avoid }) => {
+export const Forest: React.FC<{ ground: (x: number, z: number) => number; n: number; area: [number, number, number, number]; avoid?: [number, number, number] }> = ({ ground, n, area, avoid }) => {
   const mesh = useMemo(() => {
     const tiers = [[1.0, 0.45, 0.0], [0.78, 0.4, 0.28], [0.55, 0.36, 0.52], [0.32, 0.3, 0.72]].map(([w, h, y]) => { const c = new THREE.ConeGeometry(w, h, 8); c.translate(0, y + h / 2, 0); return c; });
     const trunk = new THREE.CylinderGeometry(0.05, 0.07, 0.2, 5); trunk.translate(0, 0.1, 0);

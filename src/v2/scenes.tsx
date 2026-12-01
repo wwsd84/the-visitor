@@ -2,6 +2,7 @@ import React from 'react';
 import { ShotBlink, ShotTrajectory, ShotHeadOn } from './Survey';
 import { ShotControlRoom } from './ControlRoom';
 import * as D from './Diagrams';
+import { ShotDomes, ShotRubin, ShotCityPhones } from './Places';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
@@ -31,4 +32,8 @@ export const SCENES: Record<string, SceneFC> = {
   atlas: ({ dur }) => <D.ShotAtlas dur={dur} />,
   percent: ({ dur }) => <D.ShotPercent dur={dur} />,
   credits: ({ dur }) => <D.ShotCredits dur={dur} />,
+  dawnDomes: ({ dur }) => <ShotDomes dur={dur} mode="open" />,
+  domesClose: ({ dur }) => <ShotDomes dur={dur} mode="close" />,
+  rubin: ({ dur }) => <ShotRubin dur={dur} />,
+  cityPhones: ({ dur }) => <ShotCityPhones dur={dur} />,
 };
