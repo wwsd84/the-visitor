@@ -68,3 +68,30 @@ Sources are in the description. Thanks for watching, and keep looking up.
 ## Before upload
 - Recheck the count of asteroids caught before impact (ESA's list said 13 on 24 Sept 2026; it may have grown).
 - Music: the scratch mix reuses The Visitor's three tracks. New tracks were blocked because Epidemic Sound refused every download, even ones that worked before. Once that's sorted, swap them in with `python3 scripts/v2_mix.py act1.mp3 act3.mp3 act4.mp3` and update this description and the credits.
+
+## Translated titles and descriptions
+In YouTube Studio: Languages → Add language → Title & description. Paste the chapters, sources and credits from the English description under each one.
+
+### Español
+**Título:** El asteroide que veríamos seis horas demasiado tarde
+```
+Desde 2008 hemos detectado 13 asteroides antes de que chocaran con la Tierra. Todos eran diminutos. El que sí hirió a personas, en Cheliábinsk en 2013, nunca lo vimos: llegó desde la dirección del Sol.
+
+¿Y si uno más grande hiciera lo mismo y solo lo viéramos seis horas antes? Un astrónomo de guardia nocturna, un punto que se movió y una cuenta atrás sin nada que enviar. La cuenta atrás es ficción. Los puntos ciegos, los casi impactos y las soluciones son reales.
+```
+
+### Português (Brasil)
+**Título:** O asteroide que veríamos seis horas tarde demais
+```
+Desde 2008, detectamos 13 asteroides antes de atingirem a Terra. Todos eram minúsculos. O que feriu pessoas, em Tcheliabinsk em 2013, nós nunca vimos: ele veio da direção do Sol.
+
+E se um maior fizesse o mesmo e só o víssemos seis horas antes? Um observador no turno da noite, um ponto que se moveu e uma contagem regressiva sem nada para enviar. A contagem regressiva é ficção. Os pontos cegos, os quase impactos e as soluções são reais.
+```
+
+### हिन्दी
+**शीर्षक:** वह क्षुद्रग्रह जिसे हम छह घंटे देर से देखेंगे
+```
+2008 से अब तक हमने 13 क्षुद्रग्रहों को धरती से टकराने से पहले पकड़ा है। सभी बहुत छोटे थे। जिसने लोगों को घायल किया, 2013 में चेल्याबिंस्क वाला, उसे हमने कभी देखा ही नहीं: वह सूरज की दिशा से आया था।
+
+अगर कोई बड़ा क्षुद्रग्रह भी ऐसा ही करे, और हम उसे सिर्फ़ छह घंटे पहले देख पाएँ तो? रात की ड्यूटी पर एक खगोलविद, एक बिंदु जो हिला, और एक उलटी गिनती जिसमें भेजने को कुछ नहीं। उलटी गिनती काल्पनिक है। अंधे कोने, बाल-बाल बचे मामले और समाधान असली हैं।
+```
