@@ -17,9 +17,48 @@ export const cueIn = (shot: string, text: string, dflt = 0) => {
   return l ? l.from - s.from : dflt;
 };
 
-const Bg: React.FC<{ children: React.ReactNode; tint?: string }> = ({ children, tint = '#05070b' }) => (
-  <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, #0d1118 0%, ${tint} 70%)` }}>{children}</AbsoluteFill>
-);
+/** Deep-space backdrop textures, generated once: a soft nebula, three star layers and a grain tile (data URLs). */
+const mulb = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const tex = (() => {
+  let v: { neb: string; stars: string[]; grain: string } | null = null;
+  return () => {
+    if (v) return v;
+    const mk = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!); return c.toDataURL('image/png'); };
+    const neb = mk(1280, 720, (g) => {
+      const r = mulb(5); g.fillStyle = '#000'; g.fillRect(0, 0, 1280, 720);
+      const cols = ['60,80,140', '120,70,60', '40,90,110', '90,60,120'];
+      for (let i = 0; i < 70; i++) {
+        const x = r() * 1280, y = 200 + (r() - 0.5) * 600, rad = 80 + r() * 260; const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+        gr.addColorStop(0, `rgba(${cols[i % 4]},${0.09 + r() * 0.12})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+      }
+    });
+    const stars = [0, 1, 2].map((k) => mk(1920, 1080, (g) => {
+      const r = mulb(11 + k); const n = [900, 260, 60][k];
+      for (let i = 0; i < n; i++) {
+        const x = r() * 1920, y = r() * 1080, s = [0.6, 1.0, 1.6][k] * (0.6 + r() * 0.8), a = [0.35, 0.55, 0.8][k] * (0.5 + r() * 0.5);
+        g.fillStyle = `rgba(${215 + r() * 40},${220 + r() * 35},255,${a})`; g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill();
+        if (k === 2) { const gr = g.createRadialGradient(x, y, 0, x, y, s * 6); gr.addColorStop(0, `rgba(200,220,255,${a * 0.25})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - s * 6, y - s * 6, s * 12, s * 12); }
+      }
+    }));
+    const grain = mk(256, 256, (g) => { const r = mulb(3); const im = g.createImageData(256, 256); for (let i = 0; i < im.data.length; i += 4) { const v = r() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 22; } g.putImageData(im, 0, 0); });
+    v = { neb, stars, grain }; return v;
+  };
+})();
+
+/** Diagram backdrop: drifting nebula, parallax star layers, animated grain, and a slow push-in on the content. */
+const Bg: React.FC<{ children: React.ReactNode; tint?: string }> = ({ children, tint = '#05070b' }) => {
+  const f = useCurrentFrame(); const t = tex();
+  const layer = (src: string, k: number): React.CSSProperties => ({ position: 'absolute', inset: -60, backgroundImage: `url(${src})`, backgroundSize: '1920px 1080px', transform: `translate(${-f * 0.06 * (k + 1)}px, ${-f * 0.015 * (k + 1)}px)` });
+  const gx = Math.floor(mulb(f + 1)() * 256), gy = Math.floor(mulb(f + 7)() * 256);
+  return (
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, #0d1118 0%, ${tint} 70%)`, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', inset: -120, backgroundImage: `url(${t.neb})`, backgroundSize: 'cover', opacity: 0.85, transform: `translate(${-f * 0.04}px, 0) scale(${1.05 + f * 0.0001})`, mixBlendMode: 'screen' }} />
+      {t.stars.map((s, k) => <div key={k} style={{ ...layer(s, k), opacity: 0.55 }} />)}
+      <AbsoluteFill style={{ transform: `scale(${1 + Math.min(f, 600) * 0.00008})`, transformOrigin: '50% 50%' }}>{children}</AbsoluteFill>
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: `url(${t.grain})`, backgroundPosition: `${gx}px ${gy}px`, opacity: 0.7, mixBlendMode: 'overlay' }} />
+    </AbsoluteFill>
+  );
+};
 const T: React.FC<{ x: number; y: number; s?: number; c?: string; a?: 'start' | 'middle' | 'end'; o?: number; f?: string; ls?: number; children: React.ReactNode }> = ({ x, y, s = 26, c = WHITE, a = 'start', o = 1, f = OSW, ls = 4, children }) => (
   <text x={x} y={y} fill={c} fontFamily={f} fontSize={s} letterSpacing={ls} textAnchor={a} opacity={o}>{children}</text>
 );

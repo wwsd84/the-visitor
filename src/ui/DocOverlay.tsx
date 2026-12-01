@@ -21,7 +21,8 @@ export type Card =
   | { type: 'graph'; from: number; to: number }
   | { type: 'hook'; from: number; to: number; text: string }
   | { type: 'quote'; from: number; to: number; text: string; who: string; cite: string; ref?: string }
-  | { type: 'chapter'; from: number; to: number; num: string; title: string };
+  | { type: 'chapter'; from: number; to: number; num: string; title: string }
+  | { type: 'pop'; from: number; to: number; value: string; label: string; sub?: string; side?: 'left' | 'right' | 'center'; count?: number; icons?: number; tone?: 'warn' };
 export type Clock = { from: number; value: string; sub: string; tone?: 'warn' | 'rewind'; slam?: boolean };
 /** Frames a slammed countdown value spends full-screen before settling into the corner. */
 export const SLAM = 30;
@@ -109,6 +110,29 @@ const Stat: React.FC<{ c: Extract<Card, { type: 'stat' }>; f: number }> = ({ c, 
         <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 92, letterSpacing: 6, color: '#f6f5f1', lineHeight: 1 }}>{c.value}</div>
         <Typed text={c.text} start={c.from + 10} f={f} style={{ fontFamily: MONO, fontSize: 20, letterSpacing: 2, color: '#c9ced5', marginTop: 16, textTransform: 'uppercase' }} />
       </Panel>
+    </div>
+  );
+};
+
+/** A big number slammed in on the spoken word: punch-in scale, optional count-up, optional row of flash marks. */
+const Pop: React.FC<{ c: Extract<Card, { type: 'pop' }>; f: number }> = ({ c, f }) => {
+  const t = f - c.from; const len = c.to - c.from;
+  const inn = interpolate(t, [0, 5], [0, 1], clamp); const out = interpolate(t, [len - 10, len], [1, 0], clamp);
+  const sc = 1.35 - 0.35 * ease(interpolate(t, [0, 8], [0, 1], clamp)) + t * 0.0012;
+  const col = c.tone === 'warn' ? '#ff5a3c' : AMBER;
+  const shown = c.count !== undefined ? c.value.replace(/[\d,]+/, Math.round(c.count * ease(interpolate(t, [0, 26], [0, 1], clamp))).toLocaleString('en-US')) : c.value;
+  const pos: React.CSSProperties = c.side === 'left' ? { left: 70, alignItems: 'flex-start' } : c.side === 'center' ? { left: 0, right: 0, alignItems: 'center' } : { right: 70, alignItems: 'flex-end' };
+  return (
+    <div style={{ position: 'absolute', top: '50%', display: 'flex', flexDirection: 'column', transform: 'translateY(-50%)', opacity: inn * out, padding: '40px 50px', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 72%)', ...pos }}>
+      <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 168, letterSpacing: 6, lineHeight: 1, color: '#f6f5f1', transform: `scale(${sc})`, transformOrigin: c.side === 'left' ? 'left center' : c.side === 'center' ? 'center' : 'right center', textShadow: `0 0 50px ${col}44, 0 8px 40px rgba(0,0,0,0.9)` }}>{shown}</div>
+      <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 30, letterSpacing: 8, color: col, marginTop: 10, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)' }}>{c.label}</div>
+      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 20, letterSpacing: 4, color: '#e3e6ea', marginTop: 8, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)' }}>{c.sub}</div>}
+      {c.icons && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 22px)', gap: 8, marginTop: 18 }}>
+          {Array.from({ length: c.icons }, (_, i) => { const a = interpolate(t, [6 + i * 1.2, 9 + i * 1.2], [0, 1], clamp); return (
+            <div key={i} style={{ width: 22, height: 22, borderRadius: 11, background: `radial-gradient(circle, #fff6e0 0%, ${col} 45%, rgba(0,0,0,0) 72%)`, opacity: a, transform: `scale(${0.4 + a * 0.6 + (a < 1 ? 0.6 * a : 0)})` }} />); })}
+        </div>
+      )}
     </div>
   );
 };
@@ -230,7 +254,7 @@ const Slam: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const g = t < 7 ? 1 - t / 7 : 0; // glitch strength
   const j = (a: number) => Math.round(Math.sin(t * 12.9898 + a) * 43758.5453 % 1 * 22 * g);
   const fly = ease(interpolate(t, [17, SLAM - 2], [0, 1], clamp));
-  const scale = (1 - fly) * 1 + fly * 0.16; const x = -fly * 620; const y = -fly * 420;
+  const scale = (1 - fly) * 1 + fly * 0.16; const x = -fly * 784; const y = -fly * 436;
   const o = interpolate(t, [0, 2, SLAM - 4, SLAM], [0, 1, 1, 0], clamp) * (g > 0 && t % 2 === 1 ? 0.7 : 1);
   const col = c.tone === 'warn' ? '#ff5a3c' : AMBER;
   const big: React.CSSProperties = { position: 'absolute', fontFamily: OSW, fontWeight: 600, fontSize: 280, letterSpacing: 18, lineHeight: 1, whiteSpace: 'nowrap' };
@@ -305,6 +329,7 @@ export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [
           case 'graph': return <Graph key={i} c={c} f={f} />;
           case 'hook': return <Hook key={i} c={c} f={f} />;
           case 'quote': return <Quote key={i} c={c} f={f} />;
+          case 'pop': return <Pop key={i} c={c} f={f} />;
           case 'chapter': return <Chapter key={i} c={c} f={f} />;
         }
       })}

@@ -93,6 +93,9 @@ def sfx():
     # countdown slams: a glitch tick and a low hit on each jump
     for ck in json.loads(re.search(r'CLOCK: Clock\[\] = (\[.*?\]);', t).group(1)):
         if ck.get('slam'): put(out, ck['from'] / FPS, hit(1.6) * 0.8); put(out, ck['from'] / FPS, tick() * 1.5)
+    # number pops: a soft thump on each
+    for cd in json.loads(re.search(r'CARDS: Card\[\] = (\[.*?\]);\n', t, re.S).group(1)):
+        if cd['type'] == 'pop': put(out, cd['from'] / FPS, hit(1.0) * 0.45)
     # Act I/II impacts
     put(out, cue('It exploded'), hit(2.6))
     put(out, cue('Around fifteen') - 18 / FPS, shatter(), pan=-0.15)
