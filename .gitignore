@@ -13,3 +13,5 @@ public/*.m4a
 audio/v2/music/
 audio/v2/sfx/
 public/assets/ph/
+public/assets/archive/*
+!public/assets/archive/manifest.json
