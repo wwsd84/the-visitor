@@ -5,10 +5,14 @@ import * as D from './Diagrams';
 import { ShotDomes, ShotRubin, ShotCityPhones } from './Places';
 import * as I from './Impact';
 import { ShotDart } from './Dart';
+import { ShotColdOpen } from './ColdOpen';
+import { ShotDashcam } from './Dashcam';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
 export const SCENES: Record<string, SceneFC> = {
+  coldOpen: ({ dur }) => <ShotColdOpen dur={dur} />,
+  dashcam: ({ dur }) => <ShotDashcam dur={dur} />,
   blink: ({ dur }) => <ShotBlink dur={dur} />,
   trajectory: ({ dur }) => <ShotTrajectory dur={dur} />,
   headOn: ({ dur }) => <ShotHeadOn dur={dur} />,

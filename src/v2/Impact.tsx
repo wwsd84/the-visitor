@@ -108,7 +108,7 @@ const blockTex = (() => {
     t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
   };
 })();
-const Blocks: React.FC<{ seed?: number; n: number; area: [number, number, number, number] }> = ({ seed = 5, n, area }) => {
+export const Blocks: React.FC<{ seed?: number; n: number; area: [number, number, number, number] }> = ({ seed = 5, n, area }) => {
   const list = useMemo(() => { const r = mulberry32(seed); return Array.from({ length: n }, () => ({ x: area[0] + r() * (area[1] - area[0]), z: area[2] + r() * (area[3] - area[2]), w: 14 + r() * 40, d: 12, fl: 5 + Math.floor(r() * 12), rot: r() < 0.5 ? 0 : Math.PI / 2 })); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <group>

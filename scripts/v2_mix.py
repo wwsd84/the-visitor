@@ -17,6 +17,63 @@ def load(path):
     return np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).copy()
 
 N = int(DUR * SR) + SR
+rng = np.random.default_rng(7)
+
+def lp(x, hz):  # one-pole low-pass
+    a = np.exp(-2 * np.pi * hz / SR); y = np.empty_like(x); acc = 0.0
+    for i in range(len(x)): acc = a * acc + (1 - a) * x[i]; y[i] = acc
+    return y
+def lpf(x, hz):  # faster low-pass for long signals (FFT brick-wall with a soft knee)
+    X = np.fft.rfft(x); fr = np.fft.rfftfreq(len(x), 1 / SR); X *= 1 / (1 + (fr / hz) ** 4); return np.fft.irfft(X, len(x))
+def shape(n, pts):  # piecewise-linear envelope over n samples, pts = [(t_seconds, gain), ...]
+    t = np.arange(n) / SR; return np.interp(t, [p[0] for p in pts], [p[1] for p in pts])
+def put(buf, at, mono, pan=0.0):
+    i = int(at * SR); m = mono[: max(0, len(buf) - i)]
+    buf[i:i + len(m), 0] += m * (1 - pan) ; buf[i:i + len(m), 1] += m * (1 + pan)
+
+def buzz(d=0.45):  # a phone vibrating on a wooden nightstand
+    n = int(d * SR); t = np.arange(n) / SR
+    m = (np.sign(np.sin(2 * np.pi * 168 * t)) * 0.5 + np.sin(2 * np.pi * 336 * t) * 0.3) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t))
+    return lpf(m, 1400) * shape(n, [(0, 0), (0.02, 1), (d - 0.04, 1), (d, 0)]) * 0.045
+def rumble(d, rise=2.0):  # deep, growing rumble
+    n = int(d * SR); x = lpf(rng.standard_normal(n), 70) * 3.2 + lpf(rng.standard_normal(n), 260) * 0.5
+    return x * shape(n, [(0, 0), (d * 0.5, 0.25), (d, 1.0)]) ** rise * 0.55
+def rattle(d):  # window glass buzzing in its frame
+    n = int(d * SR); t = np.arange(n) / SR; x = rng.standard_normal(n) * (np.sin(2 * np.pi * 47 * t) > 0.6)
+    return (x - lpf(x, 2500)) * shape(n, [(0, 0), (d, 1)]) * 0.09
+def boom(d=3.5):  # the burst: crack + falling sub
+    n = int(d * SR); t = np.arange(n) / SR; ph = 2 * np.pi * np.cumsum(70 * np.exp(-t * 1.1) + 24) / SR
+    sub = np.sin(ph) * np.exp(-t * 1.3) * 1.0
+    crack = rng.standard_normal(n) * np.exp(-t * 9) * 0.6
+    return np.tanh((sub + lpf(crack, 3000)) * 1.6) * 0.6
+def tick():
+    n = int(0.06 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * 2200 * t) * np.exp(-t * 120) * 0.25 + rng.standard_normal(n) * np.exp(-t * 300) * 0.08
+def rewind(d=0.9):  # tape spinning backwards: a rising, wobbling squeal
+    n = int(d * SR); t = np.arange(n) / SR; f = 300 + 1800 * (t / d) ** 2
+    x = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.04 * np.sin(2 * np.pi * 13 * t))) / SR)
+    return (x * 0.5 + lpf(rng.standard_normal(n), 3000) * 0.25) * shape(n, [(0, 0), (0.1, 0.6), (d - 0.05, 0.8), (d, 0)]) * 0.08
+def road(d):  # tyres on a cold road, heard from inside the car
+    n = int(d * SR); return (lpf(rng.standard_normal(n), 380) * 1.6 + lpf(rng.standard_normal(n), 90) * 2.5) * shape(n, [(0, 0), (0.15, 1), (d - 0.1, 1), (d, 0)]) * 0.11
+def hit(d=2.2):  # low cinematic hit for the title
+    n = int(d * SR); t = np.arange(n) / SR; return np.tanh(np.sin(2 * np.pi * np.cumsum(55 * np.exp(-t * 2) + 30) / SR) * np.exp(-t * 2.2) * 1.4) * 0.5
+
+def sfx():
+    out = np.zeros((N, 2), np.float32); c = S['coldOpen']; F = 1 / FPS
+    # cold open (frame numbers match src/v2/ColdOpen.tsx: fly0 50, burst 172, black 180, line1 184, line2 228, rewind 268)
+    put(out, c + 0 * F, buzz()); put(out, c + 30 * F, buzz())
+    put(out, c + 50 * F, rumble((172 - 50) * F), pan=-0.1)
+    put(out, c + 120 * F, rattle((172 - 120) * F), pan=0.2)
+    put(out, c + 171 * F, boom())
+    # hard cut to silence at black: kill everything from the cold open (the boom included) for the text beats
+    i0 = int((c + 180 * F) * SR); i1 = int((c + 184 * F) * SR); out[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 3
+    out[i1:int(S['blink'] * SR)] = 0
+    for at, fn in ((184, tick), (228, tick)):
+        put(out, c + at * F, fn())
+    put(out, c + 262 * F, rewind())
+    # dashcam: only road noise; the flash is silent
+    put(out, S['dashcam'], road(S['title'] - S['dashcam']))
+    put(out, S['title'], hit())
+    return out
 voice = np.zeros((N, 2), np.float32)
 src = {'a': load('audio/v2/narration_a.mp3'), 'b': load('audio/v2/narration_b.mp3')}
 for p in json.load(open(D + 'placement.json')):
@@ -27,7 +84,7 @@ for p in json.load(open(D + 'placement.json')):
 
 # music arc: discovery → countdown → closing the gap, with crossfades
 bed = np.zeros((N, 2), np.float32)
-parts = [(music[0], 0.0, S['controlRoom2'] + 1.5, 0.0), (music[1], S['controlRoom2'] - 1.5, S['rubin'] + 1.5, 4.0), (music[2], S['rubin'] - 1.5, DUR, 0.0)]
+parts = [(music[0], S['blink'], S['controlRoom2'] + 1.5, 0.0), (music[1], S['controlRoom2'] - 1.5, S['rubin'] + 1.5, 4.0), (music[2], S['rubin'] - 1.5, DUR, 0.0)]
 for path, a, b, off in parts:
     m = load(path); n = int((b - a) * SR); i = int(off * SR)
     seg = m[i:i + n]
@@ -35,16 +92,24 @@ for path, a, b, off in parts:
     seg = seg.copy(); fi, fo = int(3 * SR), int(3 * SR)
     seg[:fi] *= np.linspace(0, 1, fi)[:, None]; seg[-fo:] *= np.linspace(1, 0, fo)[:, None]
     seg /= max(1e-6, np.sqrt(np.mean(seg ** 2)))  # equal loudness per part
-    bed[int(a * SR):int(a * SR) + n] += seg * 0.06
+    bed[int(a * SR):int(a * SR) + n] += seg * 0.045  # ≈2.5 dB under the first cut
 # silence the bed for the airburst beat, then let it return
 for c, w in ((S['airburst'] - 0.3, 2.5),):
     i0, i1 = int(c * SR), int((c + w) * SR); bed[i0:i1] *= np.linspace(0.05, 1, i1 - i0)[:, None] ** 2
+# the dashcam jolt plays without music (the real flash was silent); the music comes back on the title
+i0, i1, i2 = int((S['dashcam'] - 0.25) * SR), int(S['dashcam'] * SR), int(S['title'] * SR)
+bed[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None]; bed[i1:i2] = 0
 # duck under the voice (smoothed envelope)
 env = np.abs(voice).max(axis=1); win = int(0.25 * SR)
 env = np.convolve(env, np.ones(win) / win, mode='same'); duck = 1 - 0.55 * np.clip(env / (env.max() * 0.15 + 1e-6), 0, 1)
-mix = voice + bed * duck[:, None]
+mix = voice + bed * duck[:, None] + sfx()
 mix = mix[: int(DUR * SR)]
 open('out/v2_mix_raw.f32', 'wb').write(mix.astype(np.float32).tobytes())
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', 'out/v2_mix_raw.f32',
-                '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', str(SR), '-c:a', 'aac', '-b:a', '256k', 'public/six_hours_mix.m4a'], check=True)
+# two-pass loudnorm in linear mode: one fixed gain for the whole film, so quiet moments (the hook's phone buzz) stay quiet
+RAW = ['-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', 'out/v2_mix_raw.f32']
+m = subprocess.run(['ffmpeg', '-hide_banner', '-y', *RAW, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=20:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+M = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
+af = (f"loudnorm=I=-14:TP=-1.5:LRA=20:linear=true:measured_I={M['input_i']}:measured_TP={M['input_tp']}:"
+      f"measured_LRA={M['input_lra']}:measured_thresh={M['input_thresh']}:offset={M['target_offset']}")
+subprocess.run(['ffmpeg', '-v', 'error', '-y', *RAW, '-af', af, '-ar', str(SR), '-c:a', 'aac', '-b:a', '256k', 'public/six_hours_mix.m4a'], check=True)
 print('wrote public/six_hours_mix.m4a', round(DUR, 2), 's')

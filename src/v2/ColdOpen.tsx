@@ -1,0 +1,153 @@
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { Stage } from '../scenes/Stage';
+import { keys } from '../lib/ease';
+import { mulberry32 } from '../lib/random';
+import { OSW, MONO } from '../ui/DocOverlay';
+import { Sky } from './Places';
+import { Meteor, meteorHead, shake, V3 } from './Fx';
+
+/**
+ * The hook (fiction, flash-forward): a phone glows on a nightstand with the alert; the camera rises to the window as the
+ * fireball crosses the dawn sky and its light swings the window's shadow across the room; white-out; black; two lines; rewind.
+ */
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const ease = (x: number) => x * x * (3 - 2 * x);
+
+export const T = { fly0: 50, burst: 172, black: 180, line1: 184, line2: 228, rewind: 268 };
+const FROM: V3 = [-820, 300, -1900], TO: V3 = [160, 70, -1500];
+
+const phoneTex = (() => {
+  let t: THREE.CanvasTexture | null = null;
+  return () => {
+    if (t) return t;
+    const W = 450, H = 960; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!;
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1b2333'); bg.addColorStop(1, '#07090e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#e8edf6'; g.textAlign = 'center'; g.font = '300 132px Oswald, sans-serif'; g.fillText('07:51', W / 2, 250);
+    g.font = '500 26px "IBM Plex Mono", monospace'; g.fillStyle = 'rgba(232,237,246,0.7)'; g.fillText('SATURDAY', W / 2, 300);
+    // the alert card
+    const x = 22, y = 360, w = W - 44, h = 330, r = 30;
+    g.fillStyle = 'rgba(238,240,246,0.97)'; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill();
+    g.textAlign = 'left'; g.fillStyle = '#b3261e'; g.font = '700 25px "IBM Plex Mono", monospace'; g.fillText('⚠ EMERGENCY ALERT', x + 26, y + 52);
+    g.fillStyle = '#6b6f78'; g.font = '400 22px "IBM Plex Mono", monospace'; g.textAlign = 'right'; g.fillText('2h ago', x + w - 26, y + 52); g.textAlign = 'left';
+    g.fillStyle = '#111'; g.font = '700 38px Inter, sans-serif';
+    ['Asteroid impact', 'expected 07:52.'].forEach((l, i) => g.fillText(l, x + 26, y + 112 + i * 46));
+    g.font = '400 30px Inter, sans-serif';
+    ['Go to an inner room.', 'Stay away from windows.'].forEach((l, i) => g.fillText(l, x + 26, y + 222 + i * 40));
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  };
+})();
+
+/** The far side of the street from a high floor: dark towers with a scatter of lit windows, as a texture on a distant plane. */
+const skylineTex = (() => {
+  let t: THREE.CanvasTexture | null = null;
+  return () => {
+    if (t) return t;
+    const W = 2048, H = 1024; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!; const r = mulberry32(9);
+    g.clearRect(0, 0, W, H); const hz = g.createLinearGradient(0, 200, 0, 560); hz.addColorStop(0, 'rgba(60,52,58,0)'); hz.addColorStop(0.3, 'rgba(38,34,42,0.95)'); hz.addColorStop(1, '#07090d'); g.fillStyle = hz; g.fillRect(0, 200, W, H - 200);
+    for (let x = -30; x < W;) {
+      const w = 40 + r() * 110, h = 60 + r() * 270; const top = 560 - h; g.fillStyle = `rgb(${14 + r() * 8},${17 + r() * 8},${24 + r() * 10})`; g.fillRect(x, top, w, H - top);
+      for (let wy = top + 10; wy < H - 8; wy += 14) for (let wx = x + 8; wx < x + w - 8; wx += 11) {
+        const v = r(); if (v < 0.11) { g.fillStyle = v < 0.035 ? 'rgba(170,200,255,0.9)' : 'rgba(255,200,130,0.85)'; g.fillRect(wx, wy, 5, 6); }
+      }
+      x += w + 6 + r() * 30;
+    }
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(5, 1); return t;
+  };
+})();
+
+const wall = (color: string) => <meshStandardMaterial color={color} roughness={0.92} />;
+
+export const ShotColdOpen: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const head = meteorHead(FROM, TO, f, T.fly0, T.burst);
+  const k = interpolate(f, [T.fly0, T.burst], [0, 1], clamp);
+  // fireball light: grows as it nears, peaks at the burst
+  const glow = interpolate(f, [T.fly0, T.fly0 + 30, T.burst - 30, T.burst - 4, T.burst], [0, 0.25, 0.9, 2.2, 6], clamp);
+  const rumble = interpolate(f, [T.fly0 + 30, T.burst], [0, 1], { ...clamp, easing: (x) => x * x });
+  // the phone buzzes twice
+  const buzz = (f < 14 || (f > 30 && f < 44)) ? Math.sin(f * 9.1) * 0.0012 : 0;
+  // camera: on the phone, then up to the window
+  const m = ease(interpolate(f, [34, 118], [0, 1], clamp));
+  const push = interpolate(f, [118, T.burst], [0, 1], clamp);
+  const sh = shake(f, rumble * 0.012 + (f > T.burst - 10 ? 0.02 : 0), 3);
+  const P0: V3 = [0.71, 0.8, 0.6], P1: V3 = [0.55, 1.72, 1.5 - push * 0.4];
+  const L0: V3 = [0.7, 0.55, 0.39], L1: V3 = [-0.1, 1.45, -2];
+  const lerp3 = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const cp = lerp3(P0, P1, m); const ct = lerp3(L0, L1, m);
+  const cam = { pos: [cp[0] + sh.o[0], cp[1] + sh.o[1], cp[2] + sh.o[2]] as V3, target: ct, fov: keys(f, [34, 118], [42, 50]), roll: sh.roll };
+  const ldir = head.clone().normalize();
+  const rattle = rumble > 0.4 ? Math.sin(f * 7.3) * 0.004 * rumble : 0;
+  const white = interpolate(f, [T.burst - 3, T.burst, T.black - 1], [0, 1, 1], clamp);
+  const isBlack = f >= T.black;
+  const dawn = 0.32 + glow * 0.12;
+  const spotTarget = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0.3, 0.2, 0.2); return o; }, []);
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      {!isBlack && (
+        <Stage cam={cam} bloom={1.3} bloomThreshold={0.7} background="#05070c">
+          <Sky dawn={dawn} sun={[0.7, -0.08, -1]} />
+          {/* the street outside, many floors down */}
+          <mesh position={[60, -260, -900]}><planeGeometry args={[2600, 1100]} /><meshBasicMaterial map={skylineTex()} transparent depthWrite={false} toneMapped={false} color={new THREE.Color(1 + glow * 0.4, 1 + glow * 0.35, 1 + glow * 0.3)} /></mesh>
+          {f >= T.fly0 - 2 && <Meteor from={FROM} to={TO} f={f} f0={T.fly0} f1={T.burst} size={38 + k * k * 150} smoke={30} power={1 + k * 2.4} seed={5} wind={[10, 3, 0]} smokeLit={[1, 0.8, 0.62]} smokeDark={[0.32, 0.33, 0.4]} />}
+          {/* the room: back wall with the window opening, side walls, floor, ceiling */}
+          {[[-1.95, 1.5, 2.3, 3.0], [1.95, 1.5, 2.3, 3.0], [0, 0.42, 1.6, 0.84], [0, 2.74, 1.6, 0.52]].map(([x, y, w, h], i) => (
+            <mesh key={i} position={[x, y, -2.1]} castShadow receiveShadow><boxGeometry args={[w, h, 0.45]} />{wall('#a49a8e')}</mesh>
+          ))}
+          {[[-0.79, 1.66, 0.05, 1.66], [0.79, 1.66, 0.05, 1.66], [0, 1.66, 0.045, 1.66], [0, 0.86, 1.62, 0.05], [0, 2.47, 1.62, 0.05]].map(([x, y, w, h], i) => (
+            <mesh key={`f${i}`} position={[x, y, -1.95]} castShadow><boxGeometry args={[w, h, 0.07]} /><meshStandardMaterial color="#d9d4ca" roughness={0.8} /></mesh>
+          ))}
+          {[-0.39, 0.39].map((x) => <mesh key={x} position={[x, 1.665, -1.96 + rattle]}><planeGeometry args={[0.74, 1.56]} /><meshBasicMaterial color="#cfe0ea" transparent opacity={0.06} depthWrite={false} /></mesh>)}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[8, 8]} /><meshStandardMaterial color="#5c4a3a" roughness={0.85} /></mesh>
+          <mesh position={[-2.25, 1.5, 1.0]} castShadow receiveShadow><boxGeometry args={[0.2, 3.2, 6.2]} />{wall('#9a9084')}</mesh>
+          <mesh position={[2.25, 1.5, 1.0]} castShadow receiveShadow><boxGeometry args={[0.2, 3.2, 6.2]} />{wall('#9a9084')}</mesh>
+          <mesh position={[0, 3.0, 0]} rotation={[Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[8, 8]} />{wall('#8a8278')}</mesh>
+          {/* corner posts close the seams where back and side walls meet */}
+          {[-2.08, 2.08].map((x) => <mesh key={x} position={[x, 1.5, -1.78]} castShadow receiveShadow><boxGeometry args={[0.2, 3.2, 0.3]} />{wall('#8f867b')}</mesh>)}
+          {/* curtain hanging at the left of the window */}
+          <mesh position={[-1.02, 1.6, -1.8]} castShadow receiveShadow><boxGeometry args={[0.36, 2.6, 0.06]} /><meshStandardMaterial color="#3d4656" roughness={1} /></mesh>
+          {/* a chair by the window */}
+          <group position={[0.75, 0, -1.25]} rotation={[0, -0.5, 0]}>
+            <mesh position={[0, 0.45, 0]} castShadow receiveShadow><boxGeometry args={[0.45, 0.05, 0.45]} /><meshStandardMaterial color="#3c3128" /></mesh>
+            <mesh position={[0, 0.8, -0.21]} castShadow receiveShadow><boxGeometry args={[0.45, 0.7, 0.04]} /><meshStandardMaterial color="#3c3128" /></mesh>
+            {[[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].map(([x, z], i) => <mesh key={i} position={[x, 0.22, z]} castShadow><boxGeometry args={[0.035, 0.45, 0.035]} /><meshStandardMaterial color="#2a221b" /></mesh>)}
+          </group>
+          {/* bed and nightstand with the phone */}
+          <mesh position={[-0.35, 0.26, 0.9]} castShadow receiveShadow><boxGeometry args={[1.5, 0.52, 2.0]} /><meshStandardMaterial color="#c9c3b8" roughness={1} /></mesh>
+          <mesh position={[-0.35, 0.6, 0.15]} castShadow receiveShadow><boxGeometry args={[1.2, 0.16, 0.42]} /><meshStandardMaterial color="#e3ded4" roughness={1} /></mesh>
+          <mesh position={[0.74, 0.27, 0.42]} castShadow receiveShadow><boxGeometry args={[0.46, 0.54, 0.4]} /><meshStandardMaterial color="#4a3a2c" roughness={0.6} /></mesh>
+          <group position={[0.7 + buzz, 0.546, 0.39]} rotation={[0, 0.22, 0]}>
+            <mesh castShadow><boxGeometry args={[0.075, 0.009, 0.158]} /><meshStandardMaterial color="#101114" roughness={0.3} metalness={0.4} /></mesh>
+            <mesh position={[0, 0.0047, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.069, 0.148]} /><meshBasicMaterial map={phoneTex()} toneMapped={false} color={new THREE.Color(0.95, 0.95, 0.95)} /></mesh>
+            <pointLight position={[0, 0.08, 0]} intensity={0.7} distance={2.2} color="#b8c8ff" />
+          </group>
+          <ambientLight intensity={0.05 + glow * 0.12} color="#ffd2a0" />
+          <hemisphereLight args={['#3a4a6a', '#120e0a', 0.12]} />
+          <pointLight position={[0, 1.7, -1.2]} intensity={glow * 1.4} distance={7} decay={1.2} color="#ffc890" />
+          {/* the fireball's light through the window: its shadows sweep across the room as it moves */}
+          <spotLight position={[ldir.x * 4, 1.66 + ldir.y * 4, -2 + ldir.z * 4]} target={spotTarget} angle={0.42} penumbra={0.25} decay={0} distance={0} intensity={glow * 22} color="#ffe2b8" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-near={0.5} shadow-camera-far={20} shadow-bias={-0.0015} />
+          <primitive object={spotTarget} />
+        </Stage>
+      )}
+      <AbsoluteFill style={{ background: '#fffaf0', opacity: isBlack ? 0 : white }} />
+      {!isBlack && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 17, letterSpacing: 4, color: 'rgba(240,236,228,0.55)', opacity: 1 - white }}>DRAMATIZATION</div>}
+      {isBlack && <Lines f={f} dur={dur} />}
+    </AbsoluteFill>
+  );
+};
+
+const Lines: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
+  const show = (a: number, b: number) => interpolate(f, [a, a + 5, b - 6, b], [0, 1, 1, 0], clamp);
+  const big = { fontFamily: OSW, fontWeight: 600, fontSize: 92, letterSpacing: 6, color: '#f4f1ea', textAlign: 'center' as const };
+  const o1 = show(T.line1, T.line2 - 2), o2 = show(T.line2, T.rewind - 2), o3 = interpolate(f, [T.rewind, T.rewind + 4, dur - 4, dur], [0, 1, 1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ ...big, position: 'absolute', opacity: o1, transform: `scale(${1 + (f - T.line1) * 0.0012})` }}>WE SAW IT SIX HOURS AWAY.</div>
+      <div style={{ ...big, position: 'absolute', opacity: o2, color: '#ff5a3c', transform: `scale(${1 + (f - T.line2) * 0.0012})` }}>WE STILL COULDN'T STOP IT.</div>
+      <div style={{ position: 'absolute', opacity: o3, textAlign: 'center' }}>
+        <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 64, letterSpacing: 12, color: '#ffb24a' }}>◀◀ 6 HOURS EARLIER</div>
+      </div>
+    </AbsoluteFill>
+  );
+};

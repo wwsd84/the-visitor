@@ -11,10 +11,11 @@ B = lambda k: 21 + k  # second narration half starts at line 21
 
 # (shot id, narration lines, lead s, tail s, min s, clock (value, sub, tone) or None)
 SHOTS = [
-  ('coldOpen',     [],             0,   0,   7,   None),  # VFX flash-forward: the fictional rock over the city, no narration
+  ('coldOpen',     [],             0,   0,   10,  None),  # VFX flash-forward: the fictional rock over the city, no narration
   ('blink',        [0],            1.2, 1.0, 0,   ('04:52', 'LOCAL TIME', 'rewind')),
   ('controlRoom',  [1],            0.8, 0.8, 0,   None),
   ('trajectory',   [2],            1.0, 2.2, 6,   None),
+  ('dashcam',      [],             0,   0,   3.5, ('', '', None)),  # real-event jolt: Chelyabinsk dashcam reconstruction
   ('title',        [],             0,   0,   4.5, ('', '', None)),
   ('tc3',          [3, 4, 5],      1.2, 1.5, 0,   None),
   ('impactMap',    [6, 7],         0.8, 1.5, 0,   None),
@@ -83,7 +84,7 @@ def L(i):  # frames of narration line i
     return next(l for l, p in zip(lines, place) if p['line'] == i)
 
 cards = [
-  {'type': 'hook', 'from': S('blink') + 8, 'to': S('blink') + 92, 'text': 'HOW MUCH WARNING WOULD WE GET?'},
+  {'type': 'hook', 'from': S('blink') + 8, 'to': S('blink') + 92, 'text': 'WOULD WE EVEN SEE IT COMING?'},
   {'type': 'chapter', 'from': S('tc3') + 6, 'to': S('tc3') + 72, 'num': 'I', 'title': 'CAUGHT IN TIME'},
   {'type': 'file', 'from': L(4)['from'], 'to': E('tc3') - 6, 'title': '2008 TC3', 'ref': '[1]',
    'rows': ['FIRST ASTEROID SPOTTED {BEFORE IMPACT}', 'SIZE ≈ {4} METRES', 'WARNING: {19} HOURS', 'FELL: NUBIAN DESERT, SUDAN', 'METEORITES: {RECOVERED}'],
