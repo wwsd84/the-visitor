@@ -421,3 +421,67 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------- −4:30: telescopes further west take their turn
+/** Night-side map: dawn has reached the discovery site; observatories still in darkness to the west join in, one by one. */
+export const ShotNightEarth: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const lon: [number, number] = [-175, 60], lat: [number, number] = [-58, 66];
+  const X = (lo: number) => ((lo - lon[0]) * 1920) / (lon[1] - lon[0]);
+  const term = X(24); // the dawn line
+  const step = Math.max(28, Math.floor((dur - 60) / 5));
+  return (
+    <AbsoluteFill>
+      <MapView f={f} night ring lon={lon} lat={lat} sites={[
+        { lat: 38, lon: 23, label: 'DISCOVERY · DAWN', sub: 'FICTION', at: 4, color: AMBER },
+        { lat: 28.76, lon: -17.89, label: 'LA PALMA', sub: 'CANARY ISLANDS', at: 4 + step, color: BLUE },
+        { lat: 32.44, lon: -110.79, label: 'MOUNT LEMMON', sub: 'ARIZONA', at: 4 + step * 2, color: BLUE },
+        { lat: -30.24, lon: -70.74, label: 'CERRO PACHÓN', sub: 'CHILE', at: 4 + step * 3, color: BLUE },
+        { lat: 20.71, lon: -156.25, label: 'HALEAKALĀ', sub: 'HAWAIʻI', at: 4 + step * 4, color: BLUE },
+      ]} />
+      <div style={{ position: 'absolute', top: 0, bottom: 0, left: term, right: 0, background: 'linear-gradient(90deg, rgba(120,150,200,0.0) 0%, rgba(150,170,210,0.22) 12%, rgba(150,170,210,0.28) 100%)', mixBlendMode: 'screen' }} />
+      <div style={{ position: 'absolute', top: 0, bottom: 0, left: term - 1, width: 2, background: 'rgba(255,200,140,0.5)' }} />
+      <div style={{ position: 'absolute', top: 960, left: term + 18, fontFamily: MONO, fontSize: 18, letterSpacing: 2, color: '#ffd2a0' }}>DAYLIGHT →</div>
+      <div style={{ position: 'absolute', top: 960, left: term - 18, transform: 'translateX(-100%)', fontFamily: MONO, fontSize: 18, letterSpacing: 2, color: '#9fb8e8' }}>← STILL DARK</div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- NEO Surveyor
+/** Where we can look: telescopes on the ground see the night sky; a space telescope between Earth and the Sun can look much closer to the Sun's glare. */
+export const ShotSurveyor: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const S = [200, 540], E = [1520, 540], L1 = [1240, 540];
+  const g1 = ramp(f, 10, 40), g2 = ramp(f, 70, 110);
+  const wedge = (c: number[], a0: number, a1: number, r: number) => {
+    // angles measured from the Sun direction (pointing left), in degrees
+    const p = (a: number) => [c[0] - Math.cos((a * Math.PI) / 180) * r, c[1] - Math.sin((a * Math.PI) / 180) * r];
+    const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${c[0]},${c[1]} L${x0},${y0} A${r},${r} 0 0,1 ${x1},${y1} Z`;
+  };
+  return (
+    <Bg tint="#04060a">
+      <Svg>
+        <defs><radialGradient id="sun2"><stop offset="0" stopColor="#fff4d6" /><stop offset="0.25" stopColor="#ffd27a" /><stop offset="1" stopColor="#ff9a3c" stopOpacity={0} /></radialGradient></defs>
+        <circle cx={S[0]} cy={S[1]} r={220} fill="url(#sun2)" opacity={0.85} />
+        <circle cx={S[0]} cy={S[1]} r={56} fill="#fff1cc" />
+        <T x={S[0]} y={S[1] + 110} s={24} a="middle" c="#ffe2a8">THE SUN</T>
+        {/* ground telescopes: the night side only */}
+        <path d={wedge(E, 100, 260, 420)} fill={BLUE} opacity={0.14 * g1} />
+        <T x={E[0] + 180} y={E[1] - 330} s={22} c={BLUE} a="middle" o={g1}>TELESCOPES ON THE GROUND</T>
+        {/* NEO Surveyor: wide bands that reach in toward the Sun */}
+        <path d={wedge(L1, 45, 125, 900)} fill={AMBER} opacity={0.12 * g2} />
+        <path d={wedge(L1, 235, 315, 900)} fill={AMBER} opacity={0.12 * g2} />
+        <T x={L1[0] - 330} y={L1[1] - 360} s={22} c={AMBER} a="middle" o={g2}>NEO SURVEYOR · INFRARED</T>
+        <T x={L1[0] - 330} y={L1[1] - 332} s={18} c={AMBER} a="middle" f={MONO} ls={1} o={g2}>LOOKS MUCH CLOSER TO THE SUN</T>
+        <circle cx={E[0]} cy={E[1]} r={28} fill="#2a6fd6" />
+        <T x={E[0]} y={E[1] + 70} s={24} a="middle">EARTH</T>
+        <g opacity={g2}>
+          <rect x={L1[0] - 8} y={L1[1] - 8} width={16} height={16} fill={WHITE} />
+          <line x1={L1[0] - 30} y1={L1[1]} x2={L1[0] + 30} y2={L1[1]} stroke={WHITE} strokeWidth={2} />
+          <T x={L1[0]} y={L1[1] + 46} s={18} c={WHITE} a="middle" f={MONO} ls={1}>SPACE TELESCOPE</T>
+        </g>
+        <T x={1800} y={1000} s={16} c={DIM} a="end" f={MONO} ls={1}>NOT TO SCALE</T>
+      </Svg>
+    </Bg>
+  );
+};

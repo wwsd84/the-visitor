@@ -4,6 +4,7 @@ import { ShotControlRoom } from './ControlRoom';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin, ShotCityPhones } from './Places';
 import * as I from './Impact';
+import { ShotDart } from './Dart';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
@@ -44,4 +45,7 @@ export const SCENES: Record<string, SceneFC> = {
   airburst: ({ dur }) => <I.ShotAirburst dur={dur} />,
   shockwave: ({ dur }) => <I.ShotShockwave dur={dur} />,
   tunguska: ({ dur }) => <I.ShotTunguska dur={dur} />,
+  nightEarth: ({ dur }) => <D.ShotNightEarth dur={dur} />,
+  surveyor: ({ dur }) => <D.ShotSurveyor dur={dur} />,
+  dart: ({ dur }) => <ShotDart dur={dur} />,
 };
