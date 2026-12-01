@@ -155,6 +155,25 @@ export const ShotChelyabinsk: React.FC<{ dur: number }> = ({ dur }) => {
 
 // ---------------------------------------------------------------- 3. the window
 /** A window from inside. Light floods in; then the shock wave bows the glass and blows it into the room. */
+/** A pale February morning seen through a window: sky gradient, low blocks on the horizon, and the fading trail. */
+const winterSky = (() => {
+  let t: THREE.CanvasTexture | null = null;
+  return () => {
+    if (t) return t;
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 683; const g = c.getContext('2d')!; const r = mulberry32(44);
+    const sky = g.createLinearGradient(0, 0, 0, 683); sky.addColorStop(0, '#7f94ab'); sky.addColorStop(0.55, '#c3c6c6'); sky.addColorStop(0.72, '#e6d6bd'); sky.addColorStop(1, '#d9cbb6');
+    g.fillStyle = sky; g.fillRect(0, 0, 1024, 683);
+    // the trail, drifting and spreading
+    g.save(); g.translate(120, 120); g.rotate(0.2);
+    for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(250,246,238,${0.05 + r() * 0.04})`; g.beginPath(); g.ellipse(k * 22, (r() - 0.5) * 6, 30 + k * 0.8, 9 + k * 0.5, 0, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+    // the far side of the street
+    for (let x = -20; x < 1024;) { const w = 50 + r() * 110, h = 50 + r() * 140; g.fillStyle = `rgb(${92 + r() * 14},${96 + r() * 12},${104 + r() * 10})`; g.fillRect(x, 683 - 150 - h, w, h + 150);
+      g.fillStyle = 'rgba(40,44,52,0.35)'; for (let wy = 683 - 140 - h; wy < 683 - 160; wy += 16) for (let wx = x + 6; wx < x + w - 8; wx += 14) g.fillRect(wx, wy, 6, 8); x += w + 4 + r() * 10; }
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+})();
+
 export const ShotWindow: React.FC<{ dur: number; empty?: boolean }> = ({ dur, empty = false }) => {
   const f = useCurrentFrame();
   const blast = empty ? 26 : (cueIn('window', 'Around fifteen', Math.round(dur * 0.45)) - 18);
@@ -178,17 +197,19 @@ export const ShotWindow: React.FC<{ dur: number; empty?: boolean }> = ({ dur, em
     });
     m.instanceMatrix.needsUpdate = true;
   });
-  const outside = new THREE.Color(1.6 * light, 1.5 * light, 1.35 * light);
+  // the sky outside: blazing at the flash, then an ordinary winter morning so the room and the breaking glass read
+  const m = 0.9 + (light - 1.15) * 1.5;
+  const outside = new THREE.Color(m, m, m);
   return (
     <AbsoluteFill>
       <Stage cam={{ pos: [keys(f, [0, dur], [0.9, 0.6]), 1.45, keys(f, [0, dur], [2.6, 2.3])], target: [-0.1, 1.4, -2], fov: 46 }} bloom={1.2} bloomThreshold={0.7} background="#000">
         {/* back wall with the window opening; the bright sky beyond */}
-        <mesh position={[0, 1.5, -2.6]}><planeGeometry args={[6, 4]} /><meshBasicMaterial color={outside} toneMapped={false} /></mesh>
+        <mesh position={[0, 1.5, -2.6]}><planeGeometry args={[6, 4]} /><meshBasicMaterial map={winterSky()} color={outside} toneMapped={false} /></mesh>
         {[[-1.95, 1.75, 2.4, 3.5], [1.95, 1.75, 2.4, 3.5], [0, 0.42, 1.6, 0.84], [0, 3.0, 1.6, 1.0]].map(([x, y, w, h], i) => (
           <mesh key={i} position={[x, y, -2.0]} receiveShadow><boxGeometry args={[w, h, 0.25]} /><meshStandardMaterial color={empty ? '#b8b2a8' : '#c9b9a0'} roughness={0.9} /></mesh>
         ))}
         {[[-0.79, 1.65, 0.05, 1.67], [0.79, 1.65, 0.05, 1.67], [0, 1.65, 0.04, 1.67], [0, 0.86, 1.62, 0.05], [0, 2.48, 1.62, 0.05]].map(([x, y, w, h], i) => (
-          <mesh key={`f${i}`} position={[x, y, -1.96]}><boxGeometry args={[w, h, 0.06]} /><meshStandardMaterial color="#e8e4dc" roughness={0.6} /></mesh>
+          <mesh key={`f${i}`} position={[x, y, -1.96]}><boxGeometry args={[w, h, 0.06]} /><meshStandardMaterial color="#e8e4dc" roughness={0.9} /></mesh>
         ))}
         {t <= 0 && [-0.39, 0.39].map((x) => (
           <mesh key={x} position={[x, 1.67, -1.98 + bow * 0.06]} scale={[1, 1, 1]}><planeGeometry args={[0.74, 1.58]} /><meshStandardMaterial color="#cfe0ea" transparent opacity={0.18} roughness={0.05} metalness={0.6} /></mesh>
@@ -215,7 +236,7 @@ export const ShotWindow: React.FC<{ dur: number; empty?: boolean }> = ({ dur, em
         )}
         <ambientLight intensity={0.15} />
         <directionalLight position={[-0.6, 3, -5]} intensity={1.6 * light} color="#fff2e0" castShadow shadow-mapSize={[2048, 2048]} />
-        <pointLight position={[0, 1.6, -1.6]} intensity={1.5 * light} distance={5} color="#fff0dc" />
+        <pointLight position={[0, 1.6, -0.9]} intensity={1.2 * light} distance={5} color="#fff0dc" />
       </Stage>
     </AbsoluteFill>
   );
