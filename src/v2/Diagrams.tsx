@@ -412,8 +412,10 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
         {line('[1] Jenniskens et al. (2009), Nature 458, 485. [2] ESA NEO Coordination Centre, past impactors.')}
         {line('[3] Popova et al. (2013), Science 342, 1069. [4] ESA Planetary Defence Office (2019).')}
         {line('[5] Encyclopaedia Britannica, Tunguska event. [6] NASA / JPL CNEOS. [7] Thomas et al. (2023), Nature 616, 448.')}
-        {head('3D MODELS · CC BY 4.0')}
-        {line('Sketchfab artists credited in the description')}
+        {head('MUSIC AND SOUND')}
+        {line('Epidemic Sound · "Distant Encounter" · Curved Mirror · "Blood Money" · Hampus Naeselius · "Holding on to Hope" · Megan Wofford')}
+        {head('3D MODEL · CC BY 4.0')}
+        {line('Renderpeople · "Eric Rigged 001" (Sketchfab) · animation: Mixamo')}
         {head('IMAGERY')}
         {line('Earth: NASA Visible Earth / Blue Marble')}
         <div style={{ fontFamily: MONO, fontSize: 15, color: '#59606b', marginTop: 30 }}>Made by hand, without AI-generated video.</div>

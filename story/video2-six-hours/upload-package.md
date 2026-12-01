@@ -1,0 +1,70 @@
+# Six Hours: upload package
+
+## Files
+| File | What it is |
+|---|---|
+| `Six_Hours_1440p.mp4` | The film: 1440p, English mix |
+| `Six_Hours.en.srt` | English subtitles |
+| thumbnails (to come) | Options for Test & Compare |
+
+## Upload steps (YouTube Studio)
+1. **Upload the film** (English audio is built in).
+2. **Title.** Pick one, then test others later:
+   - **The Asteroid We'd See Six Hours Too Late** (recommended: The Visitor's end screen already promises it)
+   - Six Hours: What We'd Do If an Asteroid Came Out of the Sun
+   - The Blind Spot Where Asteroids Hide
+3. **Thumbnail:** under Thumbnail, choose **Test & compare** and add the options.
+4. **Description:** paste the text below.
+5. **Subtitles:** in Subtitles, choose Add language and upload `Six_Hours.en.srt`.
+6. **End screen:** link The Visitor as the "watch next" video, and add this video to The Visitor's end screen.
+7. **Visibility:** Public. Pick a release time when your audience is usually online.
+
+## Description
+```
+Since 2008, we've caught 13 asteroids before they hit Earth. Every one of them was tiny. The one that hurt people, in Chelyabinsk in 2013, we never saw at all: it came out of the Sun.
+
+So what if a bigger one did the same, and we only spotted it six hours out? One night-shift observer, one dot that moved, and a countdown with nothing to send. The countdown is fiction. The blind spots, the near misses and the fixes are real.
+
+Chapters
+0:00 04:52
+0:24 Caught in time
+1:27 The blind spots
+2:55 Six hours
+5:16 Closing the gap
+6:26 Today
+6:52 Real vs fiction, sources and credits
+
+Sources
+[1] Jenniskens, P. et al. (2009). The impact and recovery of asteroid 2008 TC3. Nature 458, 485.
+[2] ESA NEO Coordination Centre, list of past impactors (13 objects detected before impact).
+[3] Popova, O. P. et al. (2013). Chelyabinsk airburst, damage assessment, meteorite recovery, and characterization. Science 342, 1069.
+[4] ESA Planetary Defence Office (2019). Asteroid 2019 OK's surprise close approach.
+[5] Encyclopaedia Britannica, Tunguska event.
+[6] NASA / JPL Center for Near-Earth Object Studies; NEO Surveyor mission (JPL).
+[7] Thomas, C. A. et al. (2023). Orbital period change of Dimorphos due to the DART kinetic impact. Nature 616, 448.
+Also: Rubin Observatory First Look (2025); ATLAS (University of Hawaiʻi).
+
+Music: "Distant Encounter" by Curved Mirror, "Blood Money" by Hampus Naeselius, "Holding on to Hope" by Megan Wofford (Epidemic Sound).
+3D model (CC BY 4.0, via Sketchfab): Eric Rigged 001 by Renderpeople. Animation: Mixamo.
+Earth imagery: NASA.
+
+Made by hand, without AI-generated video. Narration voiced with ElevenLabs.
+
+#asteroid #space #astronomy
+```
+
+## Tags
+asteroid, asteroid impact, Chelyabinsk meteor, 2008 TC3, 2019 OK, Tunguska, planetary defense, DART mission, NEO Surveyor, Rubin Observatory, ATLAS, space documentary, astronomy, what if
+
+## Pinned comment
+```
+The six-hour countdown is fiction, but every case in this video is real: 2008 TC3 (19 hours of warning), Chelyabinsk (none), and 2019 OK, a 100-metre asteroid that passed inside the Moon's orbit a day after we found it.
+
+Question for you: if your phone said "stay away from windows" at 5:52 in the morning, would you look outside first?
+
+Sources are in the description. Thanks for watching, and keep looking up.
+```
+
+## Before upload
+- Recheck the count of asteroids caught before impact (ESA's list said 13 on 24 Sept 2026; it may have grown).
+- Music: the scratch mix reuses The Visitor's three tracks. New tracks were blocked because Epidemic Sound refused every download, even ones that worked before. Once that's sorted, swap them in with `python3 scripts/v2_mix.py act1.mp3 act3.mp3 act4.mp3` and update this description and the credits.
