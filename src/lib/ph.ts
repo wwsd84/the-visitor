@@ -78,10 +78,11 @@ export const fitModel = (g: GLTF | null, r: number, opts: { dielectric?: boolean
 export const useTexFile = (path: string, srgb = true) => useAsset<THREE.Texture>(`f:${path}`, () => loadTex(staticFile(path), srgb));
 
 /** A loaded glTF scene, cloned and scaled to height `h` (metres), centred in x/z with its base on y = 0. */
-export const fitBase = (g: GLTF | null, h: number) => {
+export const fitBase = (g: GLTF | null, h: number, by: 'height' | 'max' = 'height') => {
   if (!g) return null;
   const s = g.scene.clone(true);
-  const box = new THREE.Box3().setFromObject(s); const size = box.getSize(new THREE.Vector3()); const k = h / Math.max(1e-6, size.y);
+  const box = new THREE.Box3().setFromObject(s); const size = box.getSize(new THREE.Vector3());
+  const k = h / Math.max(1e-6, by === 'max' ? Math.max(size.x, size.y, size.z) : size.y);
   s.scale.setScalar(k); s.position.set(-(box.min.x + size.x / 2) * k, -box.min.y * k, -(box.min.z + size.z / 2) * k);
   s.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   const wrap = new THREE.Group(); wrap.add(s); return wrap;

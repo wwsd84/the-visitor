@@ -4,9 +4,10 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { Stage, Cam } from '../scenes/Stage';
 import { PhotoEarth, PhotoMoon } from '../scenes/photoPlanets';
 import { useAssetsReady } from '../lib/assets';
-import { usePHModel, useTexFile, fitModel } from '../lib/ph';
+import { usePHModel, useTexFile, fitModel, usePHTex, usePHHdri, tiled, fitBase } from '../lib/ph';
+import { MocapCharacter } from '../scenes/Mocap';
 import { AMBER, MONO, OSW } from '../ui/DocOverlay';
-import { SkyPhoto, Billboards, softTex } from './Fx';
+import { SkyPhoto, Billboards, softTex, Env } from './Fx';
 import { cueIn } from './Diagrams';
 
 /**
@@ -154,6 +155,76 @@ export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur
         {miss && <Label cam={cam} at={[0.35, d * 0.55, 0]} text="≈ 70,000 KM" o={ramp(f, 20, 45)} align="left" />}
         {miss && <Label cam={cam} at={[R * 0.75, 0, R * 0.75]} text="MOON ≈ 384,000 KM" color="#8a93a3" o={ramp(f, 20, 45)} />}
         <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- size lineups: real scanned rocks next to a person, a car, a pitch
+
+const pitchTex = (() => {
+  let t: THREE.CanvasTexture | null = null;
+  return () => {
+    if (t) return t;
+    const c = document.createElement('canvas'); c.width = 1050; c.height = 680; const g = c.getContext('2d')!;
+    for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#2f5a2a' : '#356630'; g.fillRect(i * 75, 0, 75, 680); }
+    g.strokeStyle = 'rgba(240,240,240,0.9)'; g.lineWidth = 6; g.strokeRect(10, 10, 1030, 660); g.beginPath(); g.moveTo(525, 10); g.lineTo(525, 670); g.stroke();
+    g.beginPath(); g.arc(525, 340, 92, 0, Math.PI * 2); g.stroke(); g.strokeRect(10, 140, 165, 400); g.strokeRect(875, 140, 165, 400);
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  };
+})();
+
+export const ShotLineup: React.FC<{ dur: number; big?: boolean }> = ({ dur, big = false }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const floor = usePHTex('concrete_floor_02'), env = usePHHdri('kloofendal_48d_partly_cloudy_puresky');
+  const r1 = usePHModel('moon_rock_01'), r4 = usePHModel('moon_rock_04'), r7 = usePHModel('moon_rock_07'), r2 = usePHModel('moon_rock_02'), r5 = usePHModel('moon_rock_05'), car = usePHModel('covered_car');
+  const objs = useMemo(() => (r1 && r4 && r7 && r2 && r5 && car ? {
+    tc3: fitBase(r1, 4, 'max')!, cx1: fitBase(r4, 1, 'max')!, bx1: fitBase(r7, 1, 'max')!, car: fitBase(car, 1.5)!, rock60: fitBase(r2, 60, 'max')!, chel: fitBase(r5, 18, 'max')!,
+  } : null), [r1, r4, r7, r2, r5, car]);
+  if (!ready || !floor || !env || !objs) return null;
+  const pop = (a: number) => ease(interpolate(f, [a, a + 18], [0, 1], clamp));
+  // small lineup: person, three caught asteroids, a car. Big lineup: the fiction rock, Chelyabinsk, a football pitch, a person.
+  const cam: Cam = big
+    ? { pos: [interpolate(f, [0, dur], [-10, 4]), 30, interpolate(f, [0, dur], [175, 158])], target: [22, 16, 10], fov: 40 }
+    : { pos: [interpolate(f, [0, dur], [1.5, 2.4]), 1.9, interpolate(f, [0, dur], [13.5, 12.4])], target: [2.2, 1.3, 0], fov: 40 };
+  const a = { tc3: pop(20), cx1: pop(50), bx1: pop(70), rock60: pop(10), chel: pop(30) };
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={0.6} bloomThreshold={0.85} background="#05070a" far={20000}>
+        <Env tex={env} k={0.35} />
+        <fog attach="fog" args={['#05070a', big ? 160 : 14, big ? 420 : 40]} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[2000, 2000]} /><meshStandardMaterial {...tiled(floor, big ? 400 : 400, big ? 400 : 400)} color="#6a6e74" roughness={1} /></mesh>
+        {!big && (<>
+          <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ position={[-3.2, 0, 0]} rotationY={0.35} relaxHands={0.35} />
+          <primitive object={objs.tc3} position={[0, 0, 0]} scale={a.tc3} />
+          <primitive object={objs.cx1} position={[3.6, 0, 0.4]} scale={a.cx1} />
+          <primitive object={objs.bx1} position={[5.2, 0, 0.2]} scale={a.bx1} />
+          <primitive object={objs.car} position={[8.6, 0, -0.4]} rotation={[0, -1.35, 0]} />
+        </>)}
+        {big && (<>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[52, 0.03, 30]}><planeGeometry args={[105, 68]} /><meshStandardMaterial map={pitchTex()} roughness={1} /></mesh>
+          <primitive object={objs.rock60} position={[-6, 0, 0]} scale={a.rock60} />
+          <primitive object={objs.chel} position={[40, 0, -4]} scale={a.chel} />
+          <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ position={[56, 0, 4]} rotationY={0.2} relaxHands={0.35} />
+        </>)}
+        <hemisphereLight args={['#9fb2cc', '#15130f', 0.25]} />
+        <directionalLight position={big ? [-120, 160, 120] : [-8, 12, 9]} intensity={2.6} color="#fff2e0" castShadow shadow-mapSize={[2048, 2048]}
+          shadow-camera-left={big ? -150 : -15} shadow-camera-right={big ? 150 : 15} shadow-camera-top={big ? 150 : 15} shadow-camera-bottom={big ? -150 : -15} shadow-camera-far={big ? 600 : 60} />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        {!big && (<>
+          <Label cam={cam} at={[-3.2, 2.25, 0]} text="PERSON" sub="1.8 M" o={ramp(f, 4, 24)} />
+          <Label cam={cam} at={[0, 2.5, 0]} text="2008 TC3" sub="≈ 4 M" color={AMBER} o={a.tc3} />
+          <Label cam={cam} at={[3.6, 1.3, 0.4]} text="2023 CX1" sub="≈ 1 M" color={AMBER} o={a.cx1} />
+          <Label cam={cam} at={[5.2, 1.3, 0.2]} text="2024 BX1" sub="≈ 1 M" color={AMBER} o={a.bx1} />
+          <Label cam={cam} at={[8.6, 2.1, -0.4]} text="CAR" sub="4.5 M" o={ramp(f, 4, 24)} />
+        </>)}
+        {big && (<>
+          <Label cam={cam} at={[-6, 50, 0]} text="THE ROCK · 60 M" sub="FICTION" color={AMBER} o={a.rock60} />
+          <Label cam={cam} at={[40, 17, -4]} text="CHELYABINSK" sub="≈ 18 M · 2013" o={a.chel} />
+          <Label cam={cam} at={[52, -1, 70]} text="FOOTBALL PITCH · 105 M" color="#9aa4b2" o={ramp(f, 4, 24)} />
+          <Label cam={cam} at={[56, 6, 4]} text="PERSON" sub="1.8 M" color="#9aa4b2" o={ramp(f, 40, 60)} />
+        </>)}
       </AbsoluteFill>
     </AbsoluteFill>
   );

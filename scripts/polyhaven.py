@@ -11,10 +11,10 @@ WANT = {
     'models': ['moon_rock_01', 'moon_rock_02', 'moon_rock_03', 'moon_rock_04', 'moon_rock_05', 'moon_rock_06', 'moon_rock_07',
                'painted_wooden_nightstand', 'old_bed_frame', 'WoodenChair_01', 'desk_lamp_arm_01',
                'alarm_clock_01', 'metal_office_desk', 'potted_plant_01', 'book_encyclopedia_set_01', 'mounted_fluorescent_lights',
-               'classic_laptop', 'modern_arm_chair_01'],
+               'classic_laptop', 'modern_arm_chair_01', 'covered_car'],
     'tex': ['wood_floor', 'painted_plaster_wall', 'snow_02', 'asphalt_snow', 'concrete_floor_02', 'brushed_concrete', 'dirty_carpet',
             'rock_face', 'aerial_asphalt_01'],
-    'hdri': ['modern_buildings', 'modern_buildings_night', 'rural_winter_roadside', 'winter_sky', 'snowy_park_01', 'kloofendal_48d_partly_cloudy_puresky'],
+    'hdri': ['sunset_jhbcentral', 'modern_buildings', 'modern_buildings_night', 'rural_winter_roadside', 'winter_sky', 'snowy_park_01', 'kloofendal_48d_partly_cloudy_puresky'],
 }
 ROOT = 'public/assets/ph'
 UA = {'User-Agent': 'video-render-pipeline/1.0'}
