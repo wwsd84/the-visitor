@@ -19,7 +19,7 @@ About 8–9 minutes · 16:9 · one narrator (same voice as The Visitor) · music
 `04:52`
 **At 4:52 in the morning, a computer flags a dot that moved.**
 
-*The observer in the control room, lit by monitors. She leans toward the screen.*
+*The observer in the control room, lit by monitors. He leans toward the screen.*
 **Every night, telescopes find dots like this. Almost all of them miss us by millions of kilometres.**
 
 *The dot again, now with a thin line drawn through it, extended forward. The line runs off the frame toward a small blue circle labelled EARTH.*
@@ -121,7 +121,7 @@ About 8–9 minutes · 16:9 · one narrator (same voice as The Visitor) · music
 **The message is the lesson of Chelyabinsk: don't go to the window. Go to the middle of the building, and stay there.**
 
 `−0:10`
-*The observer alone in the control room, looking up at a screen showing the corridor. She doesn't move.*
+*The observer alone in the control room, looking up at a screen showing the corridor. He doesn't move.*
 **For the person who found it, there's nothing left to do but watch.**
 
 `0`
@@ -163,7 +163,7 @@ About 8–9 minutes · 16:9 · one narrator (same voice as The Visitor) · music
 ## Ending · 8:15–8:45
 
 `REAL`
-*Back in the control room, but now it's simply a normal dawn. The observer at her desk; the survey images blink; nothing moves.*
+*Back in the control room, but now it's simply a normal dawn. The observer at his desk; the survey images blink; nothing moves.*
 **None of this has happened. The thirteen asteroids we've caught before impact were all harmless.**
 **The next one will probably be harmless too.**
 

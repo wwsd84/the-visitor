@@ -40,7 +40,11 @@ for (const [s, c] of [['l', 'L'], ['r', 'R']]) {
   for (const [e, cf] of [['thumb', 'Thumb'], ['index', 'Index'], ['middle', 'Mid'], ['ring', 'Ring'], ['pinky', 'Pinky']])
     for (const k of [1, 2, 3]) EPIC_TO_CC[`${e}_0${k}_${s}`] = `CC_Base_${c}_${cf}${k}`;
 }
-const targetKey = (n: string) => { const c = cleanCC(n); return EPIC_TO_CC[c] ?? c; };
+const targetKey = (n: string) => {
+  // Mixamo rigs (mixamorig:Hips, or mixamorigHips once three.js sanitises the name) map through the canonical names.
+  if (/^mixamorig/.test(n)) { const m = n.replace(/^mixamorig:?/, ''); return TO_CC[m] ?? m; }
+  const c = cleanCC(n); return EPIC_TO_CC[c] ?? c;
+};
 
 type Source = { root: THREE.Object3D; bones: Map<string, THREE.Object3D>; clip: THREE.AnimationClip };
 
