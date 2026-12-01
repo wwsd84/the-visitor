@@ -55,7 +55,7 @@ const Verge: React.FC = () => {
 
 export const ShotDashcam: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const snow = usePHTex('snow_02'), road = usePHTex('asphalt_snow'), env = usePHHdri('snowy_park_01');
+  const snow = usePHTex('snow_02'), road = usePHTex('asphalt_snow'), env = usePHHdri('snowy_park_01'), conc = usePHTex('brushed_concrete');
   const k = interpolate(f, [F0, F1], [0, 1], clamp);
   const head = meteorHead(FROM, TO, f, F0, F1);
   // brightness: it outshines the Sun near the end of its flight
@@ -67,7 +67,7 @@ export const ShotDashcam: React.FC<{ dur: number }> = ({ dur }) => {
   const ldir = head.clone().normalize();
   const sec = 26 + Math.floor(f / 30);
   const caption = interpolate(f, [F1 + 10, F1 + 16], [0, 1], clamp);
-  if (!snow || !road || !env) return null;
+  if (!snow || !road || !env || !conc) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ filter: `contrast(1.12) saturate(0.72) blur(0.5px) brightness(${1 + wash * 0.6})` }}>
@@ -79,7 +79,7 @@ export const ShotDashcam: React.FC<{ dur: number }> = ({ dur }) => {
           {[-3.5, 0, 3.5].map((x) => <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.02, -200]} receiveShadow><planeGeometry args={[0.16, 600]} /><meshStandardMaterial color="#c3c8cf" roughness={0.9} /></mesh>)}
           <Lamps />
           <Verge />
-          <group position={[0, 0, -120]}><Blocks n={36} area={[-260, 260, -420, -40]} seed={8} /></group>
+          <group position={[0, 0, -120]}><Blocks n={36} area={[-260, 260, -420, -40]} seed={8} pbr={conc} /></group>
           <fog attach="fog" args={['#b8c4d2', 80, 900]} />
           <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={60 + k * 120} smoke={40} power={pw} seed={13} wind={[4, 1, 0]} smokeLit={[1, 0.95, 0.88]} smokeDark={[0.75, 0.76, 0.8]} />
           <hemisphereLight args={['#c6d4e6', '#7d8796', 0.75 + pw * 0.25]} />

@@ -9,7 +9,7 @@ import { mulberry32 } from '../lib/random';
 import { Sky } from './Places';
 import { cueIn } from './Diagrams';
 import { Meteor, Plume, ShockShell, Billboards, smokeTex, shake, Puff, Env } from './Fx';
-import { usePHTex, usePHHdri, tiled } from '../lib/ph';
+import { usePHTex, usePHHdri, tiled, PBR } from '../lib/ph';
 
 /** Video 2's impacts: the 2008 desert trail, Chelyabinsk, glass blowing in, the airburst, the shock front, Tunguska. */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -111,15 +111,20 @@ const blockTex = (() => {
     t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
   };
 })();
-export const Blocks: React.FC<{ seed?: number; n: number; area: [number, number, number, number] }> = ({ seed = 5, n, area }) => {
-  const list = useMemo(() => { const r = mulberry32(seed); return Array.from({ length: n }, () => ({ x: area[0] + r() * (area[1] - area[0]), z: area[2] + r() * (area[3] - area[2]), w: 14 + r() * 40, d: 12, fl: 5 + Math.floor(r() * 12), rot: r() < 0.5 ? 0 : Math.PI / 2 })); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+export const Blocks: React.FC<{ seed?: number; n: number; area: [number, number, number, number]; pbr?: PBR | null }> = ({ seed = 5, n, area, pbr = null }) => {
+  // Soviet-era panel blocks in faded pastels; per-building window textures are made once, not every frame
+  const PAL = ['#d8d2c4', '#c9ccd0', '#d6cbb8', '#b9c3cc', '#d9c9b6', '#c4c8c0'];
+  const list = useMemo(() => { const r = mulberry32(seed); return Array.from({ length: n }, () => {
+    const w = 14 + r() * 40, fl = 5 + Math.floor(r() * 12); const tex = blockTex().clone(); tex.repeat.set(w / 32, fl / 16); tex.needsUpdate = true;
+    return { x: area[0] + r() * (area[1] - area[0]), z: area[2] + r() * (area[3] - area[2]), w, d: 12, fl, rot: r() < 0.5 ? 0 : Math.PI / 2, tex, col: PAL[Math.floor(r() * PAL.length)] };
+  }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <group>
       {list.map((b, i) => {
-        const h = b.fl * 2.9; const tex = blockTex().clone(); tex.repeat.set(b.w / 32, b.fl / 16); tex.needsUpdate = true;
+        const h = b.fl * 2.9; const detail = pbr ? tiled(pbr, Math.max(1, Math.round(b.w / 6)), Math.max(1, Math.round(h / 6))) : {};
         return (
           <group key={i} position={[b.x, 0, b.z]} rotation={[0, b.rot, 0]}>
-            <mesh position={[0, h / 2, 0]} castShadow receiveShadow><boxGeometry args={[b.w, h, b.d]} /><meshStandardMaterial map={tex} roughness={0.9} /></mesh>
+            <mesh position={[0, h / 2, 0]} castShadow receiveShadow><boxGeometry args={[b.w, h, b.d]} /><meshStandardMaterial map={b.tex} normalMap={detail.normalMap} roughnessMap={detail.roughnessMap} color={b.col} roughness={0.95} /></mesh>
             <mesh position={[0, h + 0.15, 0]}><boxGeometry args={[b.w + 0.4, 0.3, b.d + 0.4]} /><meshStandardMaterial color="#f2f4f7" roughness={0.8} /></mesh>
           </group>
         );
@@ -129,7 +134,7 @@ export const Blocks: React.FC<{ seed?: number; n: number; area: [number, number,
 };
 export const ShotChelyabinsk: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const snow = usePHTex('snow_02'), env = usePHHdri('snowy_park_01');
+  const snow = usePHTex('snow_02'), env = usePHHdri('snowy_park_01'), conc = usePHTex('brushed_concrete');
   const boom = cueIn('chelyabinsk', 'It exploded', Math.round(dur * 0.55));
   const k = interpolate(f, [boom - 140, boom], [0, 1], clamp);
   const A: V3 = [-2200, 1500, -2400], B: V3 = [900, 620, -2100];
@@ -139,7 +144,7 @@ export const ShotChelyabinsk: React.FC<{ dur: number }> = ({ dur }) => {
   const age = interpolate(f, [boom, dur], [0.05, 0.5], clamp);
   // the fireball outshines the Sun: its light swings the shadows across the snow
   const fl = head.clone();
-  if (!snow || !env) return null;
+  if (!snow || !env || !conc) return null;
   return (
     <AbsoluteFill>
       <Stage cam={{ pos: [keys(f, [0, dur], [-6, 4]), 1.7, 30], target: [keys(f, [0, dur], [-200, 60]), 260, -1200], fov: 52 }} bloom={1.4} bloomThreshold={0.62} background="#9fb3c9">
@@ -147,7 +152,7 @@ export const ShotChelyabinsk: React.FC<{ dur: number }> = ({ dur }) => {
         <Env tex={env!} k={0.4} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -600]} receiveShadow><planeGeometry args={[5000, 3000]} /><meshStandardMaterial {...tiled(snow, 500, 300)} color="#e6ebf1" roughness={1} /></mesh>
         {[-60, 60].map((x) => <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x * 0.4, 0.02, -300]}><planeGeometry args={[9, 700]} /><meshStandardMaterial color="#6d7178" roughness={0.9} /></mesh>)}
-        <Blocks n={40} area={[-420, 420, -900, -60]} />
+        <Blocks n={40} area={[-420, 420, -900, -60]} pbr={conc} />
         <fog attach="fog" args={['#b8c4d2', 200, 2600]} />
         <Meteor from={A} to={B} f={f} f0={boom - 140} f1={boom} size={95 + k * 60} smoke={46} power={0.9 + k * 1.6} seed={4} wind={[9, 3, 2]} smokeLit={[1.05, 1.0, 0.94]} smokeDark={[0.72, 0.74, 0.78]} puffs={300} sparks={180} />
         <Fireball at={head} size={240} power={peak * 2} />
