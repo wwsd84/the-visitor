@@ -79,39 +79,61 @@ def whoosh(d=0.7):  # air rushing past: band-passed noise swelling and falling
     n = int(d * SR); x = rng.standard_normal(n); x = lpf(x, 1800) - lpf(x, 250)
     return x * shape(n, [(0, 0), (d * 0.55, 1), (d, 0)]) ** 2 * 0.12
 
+# ---------------------------------------------------------------- recorded sound effects (Epidemic Sound; files kept out of git, licensed)
+SFX = 'audio/v2/sfx/'
+_cache = {}
+def clip(name, start=0.0, dur=None, fin=0.005, fout=0.08):
+    """A stereo slice of a recorded effect, peak-normalised to 0 dBFS, with short fades."""
+    if name not in _cache: _cache[name] = load(SFX + name + '.mp3')
+    a = _cache[name]; i0 = int(start * SR); i1 = len(a) if dur is None else min(len(a), i0 + int(dur * SR))
+    x = a[i0:i1].copy(); x /= max(1e-6, np.abs(x).max())
+    fi, fo = max(1, int(fin * SR)), max(1, int(fout * SR))
+    x[:fi] *= np.linspace(0, 1, fi)[:, None]; x[-fo:] *= np.linspace(1, 0, fo)[:, None]
+    return x
+def place(buf, at, x, db, swell=None):
+    """Add stereo clip x at time `at` (s) with peak level `db` dBFS; `swell` = (start_gain, end_gain) linear ramp across the clip."""
+    i = int(at * SR)
+    if i < 0: x = x[-i:]; i = 0
+    x = x[: max(0, len(buf) - i)] * 10 ** (db / 20)
+    if swell: x = x * np.linspace(swell[0], swell[1], len(x))[:, None] ** 2
+    buf[i:i + len(x)] += x
+
 def sfx():
     out = np.zeros((N, 2), np.float32); c = S['coldOpen']; F = 1 / FPS
-    # cold open (frame numbers match src/v2/ColdOpen.tsx: fly0 50, burst 172, black 180, line1 184, line2 228, rewind 268)
-    put(out, c + 0 * F, buzz()); put(out, c + 30 * F, buzz())
-    put(out, c + 50 * F, rumble((172 - 50) * F), pan=-0.1)
-    put(out, c + 120 * F, rattle((172 - 120) * F), pan=0.2)
-    put(out, c + 171 * F, boom())
-    # hard cut to silence at black: kill everything from the cold open (the boom included) for the text beats
-    i0 = int((c + 180 * F) * SR); i1 = int((c + 184 * F) * SR); out[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 3
+    # ---- the hook (frames match src/v2/ColdOpen.tsx: fly0 50, burst 172, black 180, line1 184, line2 228, rewind 268)
+    place(out, c - 0.36, clip('buzz', 0.0, 1.75), -30)                       # two buzzes on the nightstand
+    place(out, c + 50 * F, clip('rumble', 3.0, (172 - 50) * F + 0.3, fin=0.5), -5, swell=(0.15, 1.0))
+    place(out, c + 172 * F - 0.25 - 2.76, clip('pass', 0.0, 2.76 + 0.25, fin=0.3), -5)  # the fireball's roar peaks just before the burst
+    place(out, c + 120 * F, clip('rattle', 17.21 - 1.0, (172 - 120) * F, fin=0.4), -14, swell=(0.3, 1.0))
+    place(out, c + 172 * F, clip('boom', 0.0, 3.0), -1)
+    # hard cut to silence at black, then the text beats and the rewind
+    i0, i1 = int((c + 180 * F) * SR), int((c + 184 * F) * SR); out[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 3
     out[i1:int(S['blink'] * SR)] = 0
-    for at, fn in ((184, tick), (228, tick)):
-        put(out, c + at * F, fn())
-    put(out, c + 262 * F, rewind())
-    # dashcam: only road noise; the flash is silent
-    put(out, S['dashcam'], road(S['title'] - S['dashcam']))
-    put(out, S['title'], hit())
-    # countdown slams: a glitch tick and a low hit on each jump
+    place(out, c + 184 * F, clip('glitch_thud'), -12); place(out, c + 228 * F, clip('glitch_thud'), -12)
+    place(out, c + 266 * F - 0.15, clip('rewind', 0.0, 1.2), -9)
+    # ---- dashcam: tyres on the road only; the flash is silent. Then the title hit, peaking as the meteor passes the words.
+    place(out, S['dashcam'], clip('road', 20.0, S['title'] - S['dashcam'], fin=0.15, fout=0.25), -13)
+    place(out, S['title'] + 1.0 - 0.93, clip('impact15'), -3)
+    # ---- countdown slams: a glitch and a trailer hit on each jump
     for ck in json.loads(re.search(r'CLOCK: Clock\[\] = (\[.*?\]);', t).group(1)):
-        if ck.get('slam'): put(out, ck['from'] / FPS, hit(1.6) * 0.8); put(out, ck['from'] / FPS, tick() * 1.5)
-    # B-roll cutaways: a whoosh into each
-    for b in json.loads(re.search(r'INSERTS: .*?= (\[.*?\]);', t).group(1)):
-        put(out, b['from'] / FPS - 0.35, whoosh(), pan=0.3)
-    # number pops: a soft thump on each
+        if ck.get('slam'):
+            at = ck['from'] / FPS; place(out, at, clip('glitch'), -9); place(out, at - 0.22, clip('trailer_hit'), -7)
+    # ---- B-roll cutaways: a whoosh peaking on the cut; number pops: a soft glitch thud
+    for b2 in json.loads(re.search(r'INSERTS: .*?= (\[.*?\]);', t).group(1)):
+        place(out, b2['from'] / FPS - 0.57, clip('whoosh'), -13)
     for cd in json.loads(re.search(r'CARDS: Card\[\] = (\[.*?\]);\n', t, re.S).group(1)):
-        if cd['type'] == 'pop': put(out, cd['from'] / FPS, hit(1.0) * 0.45)
-    # Act I/II impacts
-    put(out, cue('It exploded'), hit(2.6))
-    put(out, cue('Around fifteen') - 18 / FPS, shatter(), pan=-0.15)
-    # the fiction's airburst: a felt pressure swell under the white-out; the roar of the front; the hit as it reaches us
-    put(out, S['airburst'] + 24 / FPS, swell())
+        if cd['type'] == 'pop': place(out, cd['from'] / FPS, clip('glitch_thud'), -16)
+    # ---- Act I/II: Chelyabinsk's explosion, then the window
+    place(out, cue('It exploded'), clip('boom', 0.0, 4.0), -9)
+    place(out, cue('Around fifteen') - 18 / FPS, clip('glass_large'), -5)
+    # ---- the fiction's airburst: a felt rumble under the white-out; the front's wind building; the hit as it reaches us
+    place(out, S['airburst'] + 24 / FPS, clip('rumble', 3.0, 6.0, fin=0.2, fout=1.5), -6)
     sw = S['shockwave']; fpass = (np.hypot(400, 6580) - 5200) / 1500 * DURS['shockwave']
-    put(out, sw, roar(fpass)); put(out, sw + fpass - 0.05, boom(2.5))
-    put(out, S['emptyRoom'] + 26 / FPS, shatter(2.4), pan=0.1)
+    place(out, sw, clip('wind', 55.86 - fpass, fpass + 0.6, fin=0.5), -6, swell=(0.2, 1.0))
+    place(out, sw + fpass - 0.05, clip('debris', 16.3, 3.0), -2); place(out, sw + fpass - 0.05, clip('boom', 0.0, 2.5), -4)
+    place(out, S['emptyRoom'] + 26 / FPS, clip('glass', 0.0, 4.5), -4)
+    # ---- the −2:00 bedroom: the alert buzzes three times (frames match the alert variant)
+    place(out, S['phoneAlert'] - 0.36, clip('buzz', 0.0, 2.6), -30)
     return out
 voice = np.zeros((N, 2), np.float32)
 src = {'a': load('audio/v2/narration_a.mp3'), 'b': load('audio/v2/narration_b.mp3')}
@@ -148,7 +170,8 @@ open('out/v2_mix_raw.f32', 'wb').write(mix.astype(np.float32).tobytes())
 RAW = ['-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', 'out/v2_mix_raw.f32']
 m = subprocess.run(['ffmpeg', '-hide_banner', '-y', *RAW, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=20:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
 M = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
-af = (f"loudnorm=I=-14:TP=-1.5:LRA=20:linear=true:measured_I={M['input_i']}:measured_TP={M['input_tp']}:"
-      f"measured_LRA={M['input_lra']}:measured_thresh={M['input_thresh']}:offset={M['target_offset']}")
+# one fixed gain to −14 LUFS (never dynamic, so quiet moments stay quiet), then a limiter so the booms can't clip
+gain = -14.0 - float(M['input_i']) + 2.5  # what the limiter takes off the peaks
+af = f"volume={gain:.2f}dB,alimiter=limit=0.6:attack=5:release=120:level=false"
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *RAW, '-af', af, '-ar', str(SR), '-c:a', 'aac', '-b:a', '256k', 'public/six_hours_mix.m4a'], check=True)
 print('wrote public/six_hours_mix.m4a', round(DUR, 2), 's')
