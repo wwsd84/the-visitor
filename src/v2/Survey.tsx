@@ -78,8 +78,34 @@ const Canvas: React.FC<{ draw: (g: CanvasRenderingContext2D, w: number, h: numbe
 };
 
 const BLINK = 14; // frames per exposure
+/** The camera's own artefacts: hot pixels, a faint bad column, and a readout line sweeping down as each exposure comes in. */
+const HOT = Array.from({ length: 26 }, (_, i) => [((i * 7919) % 1913) + 3, ((i * 104729) % 1071) + 4, (i % 3) + 1]);
+const Ccd: React.FC = () => {
+  const f = useCurrentFrame(); const t = f % BLINK; const y = (t / 9) * 1080;
+  return (
+    <svg style={{ position: 'absolute', inset: 0 }} width={1920} height={1080} viewBox="0 0 1920 1080">
+      <rect x={1337} y={0} width={1} height={1080} fill="#fff" opacity={0.05} />
+      {HOT.map(([x, yy, s], i) => <rect key={i} x={x} y={yy} width={s} height={s} fill={i % 5 ? '#fff' : '#ff6a5a'} opacity={0.55} />)}
+      {t < 9 && <rect x={0} y={y} width={1920} height={2} fill="#bfe0ff" opacity={0.18} />}
+      {t < 9 && <rect x={0} y={y} width={1920} height={1080 - y} fill="#000" opacity={0.12} />}
+    </svg>
+  );
+};
+/** The pipeline's detection readout, typed out beside a flagged object. */
+const Readout: React.FC<{ x: number; y: number; on: number; lines: string[] }> = ({ x, y, on, lines }) => {
+  const f = useCurrentFrame(); if (on < 0.8) return null;
+  const total = lines.join('').length; const n = Math.floor((on - 0.8) / 0.2 * 18 + (f % 1000) * 0) ; void n;
+  const shown = Math.min(total, Math.floor(interpolate(on, [0.8, 1], [0, 1], clamp) * total + 0));
+  let left = shown;
+  return (
+    <div style={{ position: 'absolute', left: x, top: y, fontFamily: MONO, fontSize: 18, lineHeight: 1.55, color: 'rgba(255,200,120,0.9)', textShadow: '0 0 6px #000', whiteSpace: 'pre' }}>
+      {lines.map((l, i) => { const v = l.slice(0, Math.max(0, left)); left -= l.length; return <div key={i}>{v}</div>; })}
+    </div>
+  );
+};
 const Hud: React.FC<{ k: number; n: number; time: string; label?: string }> = ({ k, n, time, label }) => (
   <>
+    <Ccd />
     <div style={{ position: 'absolute', top: 120, right: 70, fontFamily: MONO, fontSize: 20, color: 'rgba(230,230,230,0.75)', textAlign: 'right', lineHeight: 1.6 }}>
       <div>EXPOSURE {k + 1} / {n}</div><div>{time}</div>
     </div>
@@ -113,6 +139,7 @@ export const ShotBlink: React.FC<{ dur: number; twilight?: boolean }> = ({ dur, 
   const mover: Mover = { x: 0.56, y: 0.47, dx: 0.016, dy: -0.006, mag: 0.55 };
   const flagAt = twilight ? 50 : 80;
   const on = interpolate(f, [flagAt, flagAt + 24], [0, 1], clamp);
+  const typed = interpolate(f, [flagAt + 20, flagAt + 66], [0.8, 1], clamp);
   const cx = 0.5, cy = 0.5;
   const pos = (x: number, y: number) => [((x - cx) * zoom + 0.5) * 1920, ((y - cy) * zoom + 0.5) * 1080];
   const [mx, my] = pos(mover.x + mover.dx * k, mover.y + mover.dy * k);
@@ -121,6 +148,7 @@ export const ShotBlink: React.FC<{ dur: number; twilight?: boolean }> = ({ dur, 
       <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: twilight ? 19 : 7, k, t: f, movers: [mover], twilight: twilight ? 1 : 0, zoom, cx, cy })} />
       <Hud k={k} n={4} time={times([4, 41 + (twilight ? 0 : 0), 12], k)} label={twilight ? 'TWILIGHT SWEEP · 12° ABOVE THE HORIZON' : 'SURVEY FIELD 2207 · 4 EXPOSURES'} />
       <Flag x={mx} y={my} on={on} text="MOVING OBJECT" />
+      <Readout x={mx + 60} y={my + 10} on={f > flagAt + 20 ? typed : 0} lines={['P21kR1x  NEW', 'RA  03h14m22.6s', 'DEC +18°41′07″', 'MAG 19.2', 'MOTION 14.8″/MIN']} />
     </AbsoluteFill>
   );
 };
