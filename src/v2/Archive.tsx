@@ -45,9 +45,14 @@ export const ArchiveVideo: React.FC<{ src: string; startSec: number; rate?: numb
 const C = {
   rubin: 'NSF–DOE VERA C. RUBIN OBSERVATORY · CC BY 4.0',
   esoSacchetti: 'ENRICO SACCHETTI / ESO · CC BY 4.0', esoClaro: 'ESO / M. CLARO · CC BY 4.0',
+  uragan: 'URAGAN. TT · CC BY-SA 3.0 (CROPPED)', plekhanov: 'NIKITA PLEKHANOV · CC BY-SA 3.0 (CROPPED)', kulik: 'LEONID KULIK, 1929 · PUBLIC DOMAIN', jenniskens: 'NASA / SETI INSTITUTE / P. JENNISKENS',
   iss: 'NASA JOHNSON SPACE CENTER · EARTH SCIENCE AND REMOTE SENSING UNIT', jpl: 'NASA / JPL-CALTECH', apl: 'NASA / JOHNS HOPKINS APL',
 };
 export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
+  chelTrail1: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_over_city.jpg" from={{ x: 0.45, y: 0.45, s: 1.05 }} to={{ x: 0.55, y: 0.4, s: 1.22 }} credit={C.uragan} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
+  chelTrail2: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_from_drama_theatre.jpg" from={{ x: 0.3, y: 0.45, s: 1.12 }} to={{ x: 0.7, y: 0.5, s: 1.12 }} credit={C.plekhanov} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
+  tunguskaKulik: ({ dur }) => <ArchiveStill dur={dur} src="tunguska_kulik_1929_flattened_forest.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.4, y: 0.6, s: 1.25 }} credit={C.kulik} kind="REAL PHOTO · TUNGUSKA, 21 YEARS AFTER" grade="contrast(1.08)" />,
+  tc3Fragment: ({ dur }) => <ArchiveStill dur={dur} src="almahata_sitta_fragment_in_desert.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.5, y: 0.45, s: 1.18 }} credit={C.jenniskens} kind="REAL PHOTO · A PIECE OF 2008 TC3, NUBIAN DESERT" />,
   rubinFirst: ({ dur }) => <ArchiveStill dur={dur} src="rubin_trifid_lagoon_10k.jpg" from={{ x: 0.35, y: 0.45, s: 1.0 }} to={{ x: 0.3, y: 0.42, s: 1.35 }} credit={C.rubin} kind="REAL IMAGE · RUBIN'S FIRST LOOK, 2025" />,
   rubinSwarm: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={8} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
   domesTwilight: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_auxiliary_telescope_domes_twilight.jpg" from={{ x: 0.5, y: 0.55, s: 1.12 }} to={{ x: 0.55, y: 0.5, s: 1.0 }} credit={C.esoSacchetti} kind="REAL PHOTO · PARANAL, CHILE" />,

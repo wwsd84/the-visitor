@@ -146,6 +146,11 @@ if WORDS:
                 {'from': two, 'dur': E('rubin') - two, 'kind': 'rubinSwarm'},
                 {'from': S('dawnDomes'), 'dur': E('dawnDomes') - S('dawnDomes'), 'kind': 'domesTwilight'},
                 {'from': S('domesClose'), 'dur': E('domesClose') - S('domesClose'), 'kind': 'domesClosing'}]
+    # the real thing, right after each reconstruction: Chelyabinsk's trail over the city, a TC3 fragment where it fell, Tunguska in 1929
+    ex = L(11)['from'] + 40; hp = W(11, 'hiroshima')
+    inserts += [{'from': ex, 'dur': hp - ex, 'kind': 'chelTrail1'}, {'from': hp, 'dur': E('chelyabinsk') - hp, 'kind': 'chelTrail2'},
+                {'from': W(5, 'students'), 'dur': E('tc3') - W(5, 'students'), 'kind': 'tc3Fragment'},
+                {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'}]
 # light-based transitions at chosen cuts: white (fireball into the window), dust (shock front into the room), glow (monitor light), dip (chapter breaks)
 trans = [{'at': S('window'), 'kind': 'white'}, {'at': S('emptyRoom'), 'kind': 'dust'}, {'at': S('controlRoom'), 'kind': 'glow'}, {'at': S('controlRoom2'), 'kind': 'glow'},
          {'at': S('chelyabinsk'), 'kind': 'dip'}, {'at': S('rubin'), 'kind': 'dip'}, {'at': S('tc3'), 'kind': 'dip'}]
