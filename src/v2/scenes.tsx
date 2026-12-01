@@ -9,7 +9,7 @@ import { ShotColdOpen } from './ColdOpen';
 import { ShotDashcam } from './Dashcam';
 import { ShotTitleFx } from './Title';
 import { ShotRelayGlobe, ShotCorridorGlobe, ShotImpactGlobe, ShotAtlasGlobe } from './Globe';
-import { ShotBlindSun3D, ShotEarthMoon3D, ShotLineup } from './Space3D';
+import { ShotBlindSun3D, ShotEarthMoon3D, ShotLineup, ShotSurveyor3D } from './Space3D';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
@@ -53,6 +53,6 @@ export const SCENES: Record<string, SceneFC> = {
   shockwave: ({ dur }) => <I.ShotShockwave dur={dur} />,
   tunguska: ({ dur }) => <I.ShotTunguska dur={dur} />,
   nightEarth: ({ dur }) => <ShotRelayGlobe dur={dur} />,
-  surveyor: ({ dur }) => <D.ShotSurveyor dur={dur} />,
+  surveyor: ({ dur }) => <ShotSurveyor3D dur={dur} />,
   dart: ({ dur }) => <ShotDart dur={dur} />,
 };

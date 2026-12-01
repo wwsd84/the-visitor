@@ -229,3 +229,41 @@ export const ShotLineup: React.FC<{ dur: number; big?: boolean }> = ({ dur, big 
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------- NEO Surveyor: an infrared telescope sunward of Earth sees close to the Sun's glare
+export const ShotSurveyor3D: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady(); const mw = useTexFile('assets/milky_way.jpg');
+  const SUN: V3 = [-14, 0, 0], EARTH: V3 = [3.8, 0, 0], L1: V3 = [1.2, 0, 0];
+  const g1 = ramp(f, 10, 40), g2 = ramp(f, 70, 110);
+  const cam: Cam = { pos: [interpolate(f, [0, dur], [-1.2, 0.4]), 5.2, interpolate(f, [0, dur], [15.5, 14])], target: [-3, -0.4, 0], fov: 42 };
+  if (!ready || !mw) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={1.3} bloomThreshold={0.7} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={500} k={0.18} rotation={[0.3, 0.8, 0]} />
+        <SunBody at={SUN} r={2.2} f={f} />
+        <group position={EARTH}><PhotoEarth radius={0.7} spin={f * 0.002} tilt={0.41} sunDir={[-1, 0, 0]} /></group>
+        {/* ground telescopes: the night side only */}
+        <Cone apex={EARTH} dir={[1, 0, 0]} len={6} angle={0.75} color="#5d8cff" o={g1 * 0.75} />
+        {/* NEO Surveyor: two wide infrared fields swept around the Sun line, far closer to the glare */}
+        <Cone apex={L1} dir={[-0.35, 0.94, 0]} len={7} angle={0.5} color="#ffb24a" o={g2 * 0.9} />
+        <Cone apex={L1} dir={[-0.35, -0.94, 0]} len={7} angle={0.5} color="#ffb24a" o={g2 * 0.9} />
+        {/* the spacecraft: a telescope tube behind a sunshade */}
+        <group position={L1} rotation={[0, 0, 0]}>
+          <mesh position={[0.05, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.06, 0.06, 0.22, 16]} /><meshStandardMaterial color="#c9ccd2" metalness={0.6} roughness={0.35} /></mesh>
+          <mesh position={[-0.1, 0, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.34, 0.3]} /><meshStandardMaterial color="#d8c07a" metalness={0.8} roughness={0.25} side={THREE.DoubleSide} /></mesh>
+        </group>
+        <ambientLight intensity={0.03} />
+        <directionalLight position={[-20, 0, 0]} intensity={3.2} color="#fff1dc" />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        <Label cam={cam} at={[SUN[0], SUN[1] - 3.2, 0]} text="THE SUN" color="#ffe2a8" />
+        <Label cam={cam} at={[EARTH[0], -1.3, 0]} text="EARTH" />
+        <Label cam={cam} at={[EARTH[0], 1.75, 0]} text="TELESCOPES ON THE GROUND" color={BLUE} o={g1} />
+        <Label cam={cam} at={[L1[0], -0.45, 0]} text="SPACE TELESCOPE" color={WHITE} o={g2} />
+        <Label cam={cam} at={[-1.8, 4.3, 0]} text="NEO SURVEYOR · INFRARED" sub="LOOKS MUCH CLOSER TO THE SUN" color={AMBER} o={g2} />
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
