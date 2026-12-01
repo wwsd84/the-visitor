@@ -2,10 +2,10 @@
 # Render the full film shot by shot (resumable): $OUT/NN_id.mp4
 # Each shot is rendered in chunks of $CHUNK frames, so a killed run loses at most one chunk.
 cd "$(dirname "$0")/.."
-OUT=${OUT:-out/full}; CHUNK=${CHUNK:-120}; mkdir -p $OUT
+OUT=${OUT:-out/full}; CHUNK=${CHUNK:-120}; COMP=${COMP:-FullFilm}; export TL=${TL:-src/full/timeline.ts}; mkdir -p $OUT
 python3 - <<'PY' > $OUT/ranges.txt
 import re, json
-t = open('src/full/timeline.ts').read()
+import os; t = open(os.environ['TL']).read()
 for i, s in enumerate(json.loads(re.search(r'SHOTS = (\[.*?\]);', t).group(1))):
     print(f"{i:02d}_{s['id']} {s['from']} {s['from'] + s['dur'] - 1}")
 PY
@@ -13,7 +13,7 @@ render() { # file first last
   # Retry a crashed render (browser out of memory) with fewer parallel tabs.
   local k
   for k in ${CONC:-3} 2 1; do
-    npx remotion render FullFilm "$1.part.mp4" --frames=$2-$3 --muted --crf=17 --log=error --timeout=300000 --scale=${SCALE:-1} --concurrency=$k \
+    npx remotion render $COMP "$1.part.mp4" --frames=$2-$3 --muted --crf=17 --log=error --timeout=300000 --scale=${SCALE:-1} --concurrency=$k \
       && mv "$1.part.mp4" "$1" && return 0
     echo "retry $1 with concurrency below $k"
   done
