@@ -124,8 +124,9 @@ const Windows: React.FC<{ t: number }> = ({ t }) => {
       const cols = Math.floor(w / 4.2); const wave = r();
       for (let c = 0; c < cols; c++) for (let k = 0; k < fl; k++) {
         const m = new THREE.Matrix4().makeTranslation(x - w / 2 + 2.1 + c * 4.2, 3 + k * 3.2, z + 0.05);
-        // a few windows light first; then the alert spreads through whole buildings
-        const at = r() < 0.05 ? r() * 0.3 : 0.25 + wave * 0.5 + r() * 0.25;
+        // the alert arrives everywhere at once: a wave of lit screens sweeps out from the near-left across the city
+        const d = Math.hypot(x + 450, z + 80) / 1100; void wave;
+        const at = r() < 0.04 ? r() * 0.15 : 0.12 + d * 0.6 + r() * 0.06;
         items.push({ m, at, warm: r() < 0.15 });
       }
     }
@@ -136,7 +137,8 @@ const Windows: React.FC<{ t: number }> = ({ t }) => {
     data.items.forEach((it, i) => {
       mesh.setMatrixAt(i, it.m);
       const on = THREE.MathUtils.clamp((t - it.at) * 12, 0, 1);
-      col.setRGB(0.012, 0.014, 0.02).lerp(it.warm ? new THREE.Color(2.2, 1.5, 0.8) : new THREE.Color(0.9, 1.3, 2.4), on);
+      const flare = 1 + 1.6 * Math.exp(-Math.max(0, t - it.at) * 40) * on; // each screen flares as the alert lands
+      col.setRGB(0.012, 0.014, 0.02).lerp(it.warm ? new THREE.Color(2.2, 1.5, 0.8) : new THREE.Color(0.9 * flare, 1.3 * flare, 2.4 * flare), on);
       mesh.setColorAt(i, col);
     });
     mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

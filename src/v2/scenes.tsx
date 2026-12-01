@@ -36,7 +36,7 @@ export const SCENES: Record<string, SceneFC> = {
   probability: ({ dur }) => <D.ShotProbability dur={dur} />,
   corridor: ({ dur }) => <ShotCorridorGlobe dur={dur} />,
   dartCompare: ({ dur }) => <D.ShotDartCompare dur={dur} />,
-  phoneAlert: ({ dur }) => <D.ShotPhoneAlert dur={dur} />,
+  phoneAlert: ({ dur }) => <ShotColdOpen dur={dur} alert />,
   atlas: ({ dur }) => <D.ShotAtlas dur={dur} />,
   percent: ({ dur }) => <D.ShotPercent dur={dur} />,
   credits: ({ dur }) => <D.ShotCredits dur={dur} />,
