@@ -22,6 +22,7 @@ import { SceneTest } from './film/SceneTest';
 import { FullFilm } from './full/FullFilm';
 import * as FULL from './full/timeline';
 import { SixHours } from './v2/SixHours';
+import { SixThumb } from './v2/Thumb';
 import * as V2 from './v2/timeline';
 import { TelescopeProbe } from './film/TelescopeProbe';
 import { Visitor } from './film/Visitor';
@@ -37,6 +38,7 @@ export const Root: React.FC = () => (
     <Composition id="Visitor" component={Visitor} durationInFrames={VSTORY.DURATION} fps={VSTORY.FPS} width={1920} height={1080} />
     <Composition id="TelescopeProbe" component={TelescopeProbe} durationInFrames={2} fps={FPS} width={960} height={540} />
     <Composition id="FullFilm" component={FullFilm} durationInFrames={FULL.DURATION} fps={FULL.FPS} width={1920} height={1080} />
+    <Composition id="SixThumb" component={SixThumb} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ variant: "A" as const }} />
     <Composition id="SixHours" component={SixHours} durationInFrames={V2.DURATION} fps={V2.FPS} width={1920} height={1080} />
     <Composition id="SceneTest" component={SceneTest} durationInFrames={600} fps={FPS} width={1920} height={1080} defaultProps={{ scene: 'galaxy' }} />
     <Composition id="ShotTest" component={ShotTest} durationInFrames={240} fps={FPS} width={1920} height={1080} defaultProps={{ shot: 'lookup' }} />
