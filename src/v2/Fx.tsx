@@ -223,3 +223,11 @@ export const ShockShell: React.FC<{ at: V3; r: number; o: number }> = ({ at, r, 
     <meshBasicMaterial color={new THREE.Color(1.2 * o, 1.1 * o, 1.0 * o)} transparent opacity={o * 0.18} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.BackSide} toneMapped={false} />
   </mesh>
 );
+
+/** A photographic sky (e.g. the Milky Way) on the inside of a large sphere, dimmed by `k`. */
+export const SkyPhoto: React.FC<{ tex: THREE.Texture; radius: number; k?: number; rotation?: V3 }> = ({ tex, radius, k = 0.4, rotation }) => (
+  <mesh rotation={rotation}>
+    <sphereGeometry args={[radius, 64, 32]} />
+    <meshBasicMaterial map={tex} side={THREE.BackSide} color={new THREE.Color(k, k, k)} toneMapped={false} depthWrite={false} fog={false} />
+  </mesh>
+);

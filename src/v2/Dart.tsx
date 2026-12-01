@@ -7,12 +7,21 @@ import { keys } from '../lib/ease';
 import { mulberry32 } from '../lib/random';
 import { AMBER, MONO, OSW } from '../ui/DocOverlay';
 import { cueIn } from './Diagrams';
+import { usePHModel, fitModel, useTexFile } from '../lib/ph';
+import { SkyPhoto } from './Fx';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+/** A photoscanned rock (Poly Haven, CC0) standing in for an asteroid, fitted to radius r (metres). Load `g` with usePHModel OUTSIDE the canvas. */
+export const ScanRock: React.FC<{ g: GLTF; r: number; position?: THREE.Vector3 | [number, number, number]; rotation?: [number, number, number] }> = ({ g, r, position, rotation }) => {
+  const obj = useMemo(() => fitModel(g, r), [g, r]);
+  return obj ? <primitive object={obj} position={position} rotation={rotation} /> : null;
+};
 
 /** DART, 26 September 2022: a spacecraft flies into Dimorphos and shortens its orbit around Didymos by about 33 minutes. */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 /** A rubble-pile asteroid: a noisy, slightly squashed sphere. Units: metres. */
-const rockGeo = (r: number, seed: number, squash = 0.85, ridge = 0) => {
+export const rockGeo = (r: number, seed: number, squash = 0.85, ridge = 0) => {
   const g = new THREE.IcosahedronGeometry(1, 6); const p = g.getAttribute('position') as THREE.BufferAttribute; const v = new THREE.Vector3();
   const R = mulberry32(seed); const ph = Array.from({ length: 9 }, () => [R() * 6, R() * 6, R() * 6, 1.5 + R() * 4]);
   for (let i = 0; i < p.count; i++) {
@@ -52,10 +61,9 @@ const Ring: React.FC<{ r: number; color: string; dashed?: boolean; o: number }> 
 
 export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
+  const didyG = usePHModel('moon_rock_03'), dimoG = usePHModel('moon_rock_05'); const mw = useTexFile('assets/milky_way.jpg');
   const hit = cueIn('dart', 'In 2022', 24) + 226; // lands on "…into an asteroid" (word-aligned)
   const ORBIT = 1190; // Dimorphos's distance from Didymos, metres (approx.)
-  const didy = useMemo(() => rockGeo(390, 3, 0.82, 0.08), []);
-  const dimo = useMemo(() => rockGeo(80, 9, 0.7), []);
   const ang = -0.9 + f * 0.0018; const mpos = new THREE.Vector3(Math.cos(ang) * ORBIT, 0, Math.sin(ang) * ORBIT);
   // the spacecraft comes in from behind the camera's side
   const k = interpolate(f, [hit - 70, hit], [0, 1], clamp);
@@ -67,16 +75,17 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
   const lab = interpolate(f, [hit + 100, hit + 130], [0, 1], clamp);
   const zoom = interpolate(f, [hit + 40, dur], [0, 1], { ...clamp, easing: (x) => x * x * (3 - 2 * x) });
   const cam = {
-    pos: [keys(f, [0, hit], [1200, 700]) * (1 - zoom) + 300 * zoom, keys(f, [0, hit], [420, 300]) * (1 - zoom) + 2400 * zoom, keys(f, [0, hit], [3100, 2600]) * (1 - zoom) + 2600 * zoom] as [number, number, number],
+    pos: [keys(f, [0, hit], [880, 520]) * (1 - zoom) + 300 * zoom, keys(f, [0, hit], [300, 210]) * (1 - zoom) + 2400 * zoom, keys(f, [0, hit], [2250, 1880]) * (1 - zoom) + 2600 * zoom] as [number, number, number],
     // aim left of the pair once zoomed out, so the file card on the left doesn't cover Didymos
-    target: [mpos.x * 0.5 * (1 - zoom) - interpolate(f, [hit, dur], [720, 480], { ...clamp, easing: (x) => x * x * (3 - 2 * x) }), 0, mpos.z * 0.5 * (1 - zoom)] as [number, number, number], fov: 40,
+    target: [mpos.x * 0.5 * (1 - zoom) - interpolate(f, [hit, dur], [520, 420], { ...clamp, easing: (x) => x * x * (3 - 2 * x) }), 0, mpos.z * 0.5 * (1 - zoom)] as [number, number, number], fov: 40,
   };
+  if (!didyG || !dimoG || !mw) return null;
   return (
     <AbsoluteFill>
-      <Stage cam={cam} bloom={1.2} bloomThreshold={0.6} background="#000">
-        <Starfield radius={30000} time={f / 30} />
-        <mesh geometry={didy} rotation={[0.2, f * 0.01, 0]}><meshStandardMaterial color="#8d8478" roughness={1} flatShading /></mesh>
-        <mesh geometry={dimo} position={mpos} rotation={[0.3, f * 0.004, 0.1]}><meshStandardMaterial color="#7c7368" roughness={1} flatShading /></mesh>
+      <Stage cam={cam} bloom={1.2} bloomThreshold={0.6} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={40000} k={0.32} rotation={[0.4, 1.2, 0.2]} />
+        <ScanRock g={didyG} r={390} rotation={[0.2, f * 0.01, 0]} />
+        <ScanRock g={dimoG} r={80} position={mpos} rotation={[0.3, f * 0.004, 0.1]} />
         {k < 1 && (
           <group position={craft} rotation={[0, 0, 0.3]}>
             <mesh><boxGeometry args={[2, 2, 2]} /><meshStandardMaterial color="#d8d2c4" metalness={0.5} roughness={0.4} /></mesh>
@@ -88,8 +97,9 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
         <Ejecta at={mpos} t={ej} />
         <Ring r={ORBIT} color="#cfd5de" dashed o={rings * 0.7} />
         <group scale={[1 - 0.045 * after, 1, 1 - 0.045 * after]}><Ring r={ORBIT} color={AMBER} o={after} /></group>
-        <ambientLight intensity={0.03} />
-        <directionalLight position={[-5000, 1200, 2500]} intensity={3.2} color="#fff4e6" />
+        {/* space light: one hard sun, black shadows, a faint blue bounce */}
+        <ambientLight intensity={0.006} color="#8fa6d8" />
+        <directionalLight position={[-5000, 900, 1500]} intensity={4.5} color="#fff4e6" />
       </Stage>
       <div style={{ position: 'absolute', right: 120, top: 110, textAlign: 'right', opacity: lab }}>
         <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 6, color: '#f2f2f0' }}>DIMORPHOS'S ORBIT</div>
