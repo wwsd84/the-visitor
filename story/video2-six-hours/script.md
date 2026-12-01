@@ -1,4 +1,4 @@
-# Six Hours (video #2, draft 1)
+# Six Hours (video #2, draft 2)
 
 YouTube title: **The Asteroid We'd See Six Hours Too Late** (the title The Visitor's end screen already promises).
 About 8–9 minutes · 16:9 · one narrator (same voice as The Visitor) · music bed under narration · same visual language.
@@ -49,7 +49,7 @@ About 8–9 minutes · 16:9 · one narrator (same voice as The Visitor) · music
 
 ---
 
-## Act 2 · The blind spot · 2:30–3:45
+## Act 2 · The blind spots · 2:30–4:30
 
 `REAL`
 *Chelyabinsk, February 2013 (recreated in 3D, morning): a snowy city of apartment blocks. A light brighter than the Sun crosses the sky; long shadows swing across the snow.*
@@ -65,6 +65,16 @@ About 8–9 minutes · 16:9 · one narrator (same voice as The Visitor) · music
 *Diagram: Earth, the Sun, and the rock's path coming in from almost directly sunward. A cone of glare around the Sun is shaded: CAN'T SEE HERE.*
 **Nobody saw it coming, because it came from the direction of the Sun.**
 **Telescopes can't look there. The sky is too bright. Anything coming at us out of the daytime sky is invisible until it's here.**
+
+*Diagram: two dots on a star field over three frames. One slides sideways: flagged. The other, heading almost straight for the camera, stays put among the stars: not flagged.*
+**There's a second blind spot, and it's stranger.**
+
+`REAL`
+*Evidence card: 2019 OK. Its path drawn inside the Moon's orbit.*
+**In July 2019, an asteroid about a hundred metres across, big enough to wreck a city, passed between the Earth and the Moon.**
+**We found it one day before it passed. Telescopes had photographed it before that, but nobody noticed.**
+**It barely moved across the sky. To software looking for dots that move, it looked like a star.**
+**It missed us by about seventy thousand kilometres. A fifth of the way to the Moon.**
 
 ---
 
@@ -184,5 +194,6 @@ About 8–9 minutes · 16:9 · one narrator (same voice as The Visitor) · music
 | ATLAS: days to weeks of warning (≈ 1 week for 45 m, ≈ 3 weeks for 120 m, except from near the Sun) | Real | [ATLAS](https://www.wikiwand.com/en/articles/Asteroid_Terrestrial-impact_Last_Alert_System) |
 | NEO Surveyor: infrared, launch no earlier than Sept 2027 | Real | [JPL](https://www.jpl.nasa.gov/missions/near-earth-object-surveyor), [Planetary Society](https://www.planetary.org/space-missions/neosm) |
 | ~40% of 140 m+ near-Earth asteroids found | Real (estimates 40–43%) | [JPL](https://www.jpl.nasa.gov/news/nasa-approves-asteroid-hunting-space-telescope-to-continue-development), [Planetary Society](https://www.planetary.org/space-missions/neosm) |
+| 2019 OK: ~100 m (estimates 57–130 m), found ~1 day before close approach on 24 July 2019, ~65,000–72,000 km (≈ 1/5 lunar distance); earlier survey images existed but weren't recognised; slow apparent motion | Real | [ESA](https://esa.int/Space_Safety/Asteroid_s_surprise_close_approach_illustrates_need_for_more_eyes_on_the_sky), [NASA](https://science.nasa.gov/solar-system/asteroids/2019-ok/), [Wikipedia](https://en.wikipedia.org/wiki/2019_OK) |
 | More than a million near-Earth asteroids under 100 m, most undiscovered; ~20,500 over 100 m | Real (NEOWISE estimates) | [JPL](https://www.jpl.nasa.gov/news/nasa-space-telescope-finds-fewer-asteroids-near-earth/), [NASA](https://science.nasa.gov/science-research/planetary-science/planetary-defense/near-earth-asteroids) |
 | The 60 m rock, the six-hour countdown, the city, the observer | Fiction | — |
