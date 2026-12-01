@@ -52,7 +52,7 @@ const Ring: React.FC<{ r: number; color: string; dashed?: boolean; o: number }> 
 
 export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const hit = cueIn('dart', 'In 2022', 60) + 90;
+  const hit = cueIn('dart', 'In 2022', 24) + 226; // lands on "…into an asteroid" (word-aligned)
   const ORBIT = 1190; // Dimorphos's distance from Didymos, metres (approx.)
   const didy = useMemo(() => rockGeo(390, 3, 0.82, 0.08), []);
   const dimo = useMemo(() => rockGeo(80, 9, 0.7), []);
@@ -67,8 +67,9 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
   const lab = interpolate(f, [hit + 100, hit + 130], [0, 1], clamp);
   const zoom = interpolate(f, [hit + 40, dur], [0, 1], { ...clamp, easing: (x) => x * x * (3 - 2 * x) });
   const cam = {
-    pos: [keys(f, [0, hit], [900, 500]) * (1 - zoom) + 300 * zoom, keys(f, [0, hit], [300, 200]) * (1 - zoom) + 2400 * zoom, keys(f, [0, hit], [2300, 1900]) * (1 - zoom) + 2600 * zoom] as [number, number, number],
-    target: [mpos.x * 0.5 * (1 - zoom), 0, mpos.z * 0.5 * (1 - zoom)] as [number, number, number], fov: 40,
+    pos: [keys(f, [0, hit], [1200, 700]) * (1 - zoom) + 300 * zoom, keys(f, [0, hit], [420, 300]) * (1 - zoom) + 2400 * zoom, keys(f, [0, hit], [3100, 2600]) * (1 - zoom) + 2600 * zoom] as [number, number, number],
+    // aim left of the pair once zoomed out, so the file card on the left doesn't cover Didymos
+    target: [mpos.x * 0.5 * (1 - zoom) - interpolate(f, [hit, dur], [720, 480], { ...clamp, easing: (x) => x * x * (3 - 2 * x) }), 0, mpos.z * 0.5 * (1 - zoom)] as [number, number, number], fov: 40,
   };
   return (
     <AbsoluteFill>
@@ -83,14 +84,14 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
             <pointLight intensity={2} distance={200} color="#ffe2b0" />
           </group>
         )}
-        {flash > 0 && <mesh position={mpos}><sphereGeometry args={[60 + flash * 120, 24, 16]} /><meshBasicMaterial color={new THREE.Color(4 * flash, 3.6 * flash, 3 * flash)} transparent opacity={flash} toneMapped={false} /></mesh>}
+        {flash > 0 && <mesh position={mpos}><sphereGeometry args={[25 + flash * 55, 24, 16]} /><meshBasicMaterial color={new THREE.Color(3 * flash, 2.7 * flash, 2.3 * flash)} transparent opacity={flash * 0.8} toneMapped={false} /></mesh>}
         <Ejecta at={mpos} t={ej} />
         <Ring r={ORBIT} color="#cfd5de" dashed o={rings * 0.7} />
         <group scale={[1 - 0.045 * after, 1, 1 - 0.045 * after]}><Ring r={ORBIT} color={AMBER} o={after} /></group>
         <ambientLight intensity={0.03} />
         <directionalLight position={[-5000, 1200, 2500]} intensity={3.2} color="#fff4e6" />
       </Stage>
-      <div style={{ position: 'absolute', right: 120, bottom: 150, textAlign: 'right', opacity: lab }}>
+      <div style={{ position: 'absolute', right: 120, top: 110, textAlign: 'right', opacity: lab }}>
         <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 6, color: '#f2f2f0' }}>DIMORPHOS'S ORBIT</div>
         <div style={{ fontFamily: MONO, fontSize: 22, color: '#a7afba', marginTop: 10 }}>BEFORE · 11 H 55 MIN</div>
         <div style={{ fontFamily: MONO, fontSize: 22, color: AMBER, marginTop: 6 }}>AFTER · 11 H 22 MIN</div>

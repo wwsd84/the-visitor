@@ -177,26 +177,24 @@ const winterSky = (() => {
 export const ShotWindow: React.FC<{ dur: number; empty?: boolean }> = ({ dur, empty = false }) => {
   const f = useCurrentFrame();
   const blast = empty ? 26 : (cueIn('window', 'Around fifteen', Math.round(dur * 0.45)) - 18);
-  const light = empty ? interpolate(f, [0, 6, 40], [3, 1.6, 1.1], clamp) : interpolate(f, [0, 10, 70, 110], [3.2, 2.4, 1.6, 1.15], clamp);
+  const light = empty ? 1.1 : interpolate(f, [0, 10, 70, 110], [3.2, 2.4, 1.6, 1.15], clamp);
   const bow = interpolate(f, [blast - 6, blast], [0, 1], clamp);
   const t = Math.max(0, (f - blast) / 30);
   const shards = useMemo(() => {
     const r = mulberry32(empty ? 8 : 6); return Array.from({ length: 260 }, () => {
       const x = (r() - 0.5) * 1.5, y = 0.9 + r() * 1.3;
-      return { p: new THREE.Vector3(x, y, -1.98), v: new THREE.Vector3(x * 1.0 + (r() - 0.5) * 1.2, (r() - 0.1) * 1.0, 0.8 + r() * 1.8), s: 0.015 + r() * 0.05, w: new THREE.Vector3(r() * 9, r() * 9, r() * 9) };
+      return { p: new THREE.Vector3(x, y, -1.98), v: new THREE.Vector3(x * 1.0 + (r() - 0.5) * 1.2, (r() - 0.1) * 1.0, 0.6 + r() * 1.1), s: 0.015 + r() * 0.05, w: new THREE.Vector3(r() * 9, r() * 9, r() * 9) };
     });
   }, [empty]);
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const m = ref.current; if (!m) return; const o = new THREE.Object3D();
-    shards.forEach((s, i) => {
-      // time to reach the floor: y0 + vy t - 4.9 t² = 0; after that the shard lies still
-      const tl = (s.v.y + Math.sqrt(s.v.y * s.v.y + 19.6 * s.p.y)) / 9.8; const tt = Math.min(t, tl);
-      const p = s.p.clone().addScaledVector(s.v, tt); p.y -= 4.9 * tt * tt; if (p.y < 0.02) p.y = 0.02;
-      o.position.copy(p); o.rotation.set(s.w.x * tt, s.w.y * tt, s.w.z * tt); o.scale.setScalar(s.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
-    });
-    m.instanceMatrix.needsUpdate = true;
+  // shard poses are computed during render (not in an effect) so every captured frame has them
+  const poses = shards.map((s) => {
+    // time to reach the floor: y0 + vy t - 4.9 t² = 0; after that the shard lies still
+    const tl = (s.v.y + Math.sqrt(s.v.y * s.v.y + 19.6 * s.p.y)) / 9.8; const tt = Math.min(t, tl);
+    const p = s.p.clone().addScaledVector(s.v, tt); p.y -= 4.9 * tt * tt; if (p.y < 0.02) p.y = 0.02;
+    return { p, r: [s.w.x * tt, s.w.y * tt, s.w.z * tt] as [number, number, number], s: s.s };
   });
+  const shardGeo = useMemo(() => new THREE.TetrahedronGeometry(1, 0), []);
+  const shardMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#dceaf2', roughness: 0.05, metalness: 0.8, emissive: '#9fc4dc', emissiveIntensity: 0.25 }), []);
   // the sky outside: blazing at the flash, then an ordinary winter morning so the room and the breaking glass read
   const m = 0.9 + (light - 1.15) * 1.5;
   const outside = new THREE.Color(m, m, m);
@@ -214,10 +212,7 @@ export const ShotWindow: React.FC<{ dur: number; empty?: boolean }> = ({ dur, em
         {t <= 0 && [-0.39, 0.39].map((x) => (
           <mesh key={x} position={[x, 1.67, -1.98 + bow * 0.06]} scale={[1, 1, 1]}><planeGeometry args={[0.74, 1.58]} /><meshStandardMaterial color="#cfe0ea" transparent opacity={0.18} roughness={0.05} metalness={0.6} /></mesh>
         ))}
-        <instancedMesh ref={ref} args={[undefined, undefined, shards.length]} visible={t > 0}>
-          <tetrahedronGeometry args={[1, 0]} />
-          <meshStandardMaterial color="#dceaf2" roughness={0.05} metalness={0.8} emissive="#9fc4dc" emissiveIntensity={0.25} />
-        </instancedMesh>
+        {t > 0 && poses.map((q, i) => <mesh key={i} geometry={shardGeo} material={shardMat} position={q.p} rotation={q.r} scale={q.s} />)}
         {/* the room */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow><planeGeometry args={[8, 8]} /><meshStandardMaterial color={empty ? '#7a6f63' : '#6b5642'} roughness={0.8} /></mesh>
         <mesh position={[-2.2, 1.5, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[8, 3]} /><meshStandardMaterial color="#a89e90" roughness={0.9} /></mesh>
