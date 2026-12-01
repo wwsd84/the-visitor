@@ -10,6 +10,9 @@ t = open('src/v2/timeline.ts').read()
 DUR = int(re.search(r'DURATION = (\d+)', t).group(1)) / FPS
 SHOTS = json.loads(re.search(r'SHOTS = (\[.*?\]);', t).group(1))
 S = {s['id']: s['from'] / FPS for s in SHOTS}
+DURS = {s['id']: s['dur'] / FPS for s in SHOTS}
+LINES = json.loads(re.search(r'LINES: .*?= (\[.*?\]);', t).group(1))
+cue = lambda text: next(l['from'] for l in LINES if text in l['text']) / FPS
 music = sys.argv[1:4] if len(sys.argv) >= 4 else ['audio/music.mp3', 'audio/music_tension.mp3', 'audio/music_hope.mp3']
 
 def load(path):
@@ -57,6 +60,20 @@ def road(d):  # tyres on a cold road, heard from inside the car
 def hit(d=2.2):  # low cinematic hit for the title
     n = int(d * SR); t = np.arange(n) / SR; return np.tanh(np.sin(2 * np.pi * np.cumsum(55 * np.exp(-t * 2) + 30) / SR) * np.exp(-t * 2.2) * 1.4) * 0.5
 
+def shatter(d=2.0):  # glass: a sharp crack, then a spray of tinkles settling
+    n = int(d * SR); t = np.arange(n) / SR; x = rng.standard_normal(n)
+    crack = (x - lpf(x, 3000)) * np.exp(-t * 18) * 0.7
+    tk = np.zeros(n)
+    for _ in range(90):
+        i = int(min(d - 0.1, rng.exponential(0.35)) * SR); fr = 2500 + rng.random() * 6000; m = int(0.05 * SR)
+        tt = np.arange(m) / SR; tk[i:i + m] += np.sin(2 * np.pi * fr * tt) * np.exp(-tt * 90) * (0.05 + rng.random() * 0.12)
+    return (crack + tk) * 0.6
+def roar(d):  # an approaching blast front: broadband noise swelling, darkening low end
+    n = int(d * SR); x = lpf(rng.standard_normal(n), 400) * 2.0 + lpf(rng.standard_normal(n), 90) * 3.0
+    return x * shape(n, [(0, 0), (d * 0.6, 0.25), (d, 1)]) ** 1.6 * 0.4
+def swell(d=3.0):  # a felt, sub-bass pressure swell
+    n = int(d * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * 32 * t) * shape(n, [(0, 0), (0.4, 1), (d, 0)]) * 0.35
+
 def sfx():
     out = np.zeros((N, 2), np.float32); c = S['coldOpen']; F = 1 / FPS
     # cold open (frame numbers match src/v2/ColdOpen.tsx: fly0 50, burst 172, black 180, line1 184, line2 228, rewind 268)
@@ -73,6 +90,17 @@ def sfx():
     # dashcam: only road noise; the flash is silent
     put(out, S['dashcam'], road(S['title'] - S['dashcam']))
     put(out, S['title'], hit())
+    # countdown slams: a glitch tick and a low hit on each jump
+    for ck in json.loads(re.search(r'CLOCK: Clock\[\] = (\[.*?\]);', t).group(1)):
+        if ck.get('slam'): put(out, ck['from'] / FPS, hit(1.6) * 0.8); put(out, ck['from'] / FPS, tick() * 1.5)
+    # Act I/II impacts
+    put(out, cue('It exploded'), hit(2.6))
+    put(out, cue('Around fifteen') - 18 / FPS, shatter(), pan=-0.15)
+    # the fiction's airburst: a felt pressure swell under the white-out; the roar of the front; the hit as it reaches us
+    put(out, S['airburst'] + 24 / FPS, swell())
+    sw = S['shockwave']; fpass = (np.hypot(400, 6580) - 5200) / 1500 * DURS['shockwave']
+    put(out, sw, roar(fpass)); put(out, sw + fpass - 0.05, boom(2.5))
+    put(out, S['emptyRoom'] + 26 / FPS, shatter(2.4), pan=0.1)
     return out
 voice = np.zeros((N, 2), np.float32)
 src = {'a': load('audio/v2/narration_a.mp3'), 'b': load('audio/v2/narration_b.mp3')}

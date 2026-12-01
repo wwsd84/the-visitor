@@ -22,7 +22,9 @@ export type Card =
   | { type: 'hook'; from: number; to: number; text: string }
   | { type: 'quote'; from: number; to: number; text: string; who: string; cite: string; ref?: string }
   | { type: 'chapter'; from: number; to: number; num: string; title: string };
-export type Clock = { from: number; value: string; sub: string; tone?: 'warn' | 'rewind' };
+export type Clock = { from: number; value: string; sub: string; tone?: 'warn' | 'rewind'; slam?: boolean };
+/** Frames a slammed countdown value spends full-screen before settling into the corner. */
+export const SLAM = 30;
 
 const ease = (x: number) => x * x * (3 - 2 * x);
 const inOut = (f: number, from: number, to: number, a = 12, b = 10) =>
@@ -220,13 +222,42 @@ const Chapter: React.FC<{ c: Extract<Card, { type: 'chapter' }>; f: number }> = 
 /** Where on the −38 years → 0 line a countdown value sits (0..1), or null when it has no place on it. */
 const PROGRESS: Record<string, number> = { '−38 YEARS': 0, '−30 YEARS': 0.21, '−12 YEARS': 0.68, '−1 YEAR': 0.9, '−9 MONTHS': 0.925, '−5 MONTHS': 0.95, '−2 MONTHS': 0.97, '−7 DAYS': 0.985, '−1 DAY': 0.995, '0': 1 };
 
+/** A countdown jump, slammed full-screen with a glitch, then flown into the corner. Opt-in via Clock.slam. */
+const Slam: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
+  const c = CLOCK.find((k) => k.slam && f >= k.from && f < k.from + SLAM);
+  if (!c) return null;
+  const t = f - c.from;
+  const g = t < 7 ? 1 - t / 7 : 0; // glitch strength
+  const j = (a: number) => Math.round(Math.sin(t * 12.9898 + a) * 43758.5453 % 1 * 22 * g);
+  const fly = ease(interpolate(t, [17, SLAM - 2], [0, 1], clamp));
+  const scale = (1 - fly) * 1 + fly * 0.16; const x = -fly * 620; const y = -fly * 420;
+  const o = interpolate(t, [0, 2, SLAM - 4, SLAM], [0, 1, 1, 0], clamp) * (g > 0 && t % 2 === 1 ? 0.7 : 1);
+  const col = c.tone === 'warn' ? '#ff5a3c' : AMBER;
+  const big: React.CSSProperties = { position: 'absolute', fontFamily: OSW, fontWeight: 600, fontSize: 280, letterSpacing: 18, lineHeight: 1, whiteSpace: 'nowrap' };
+  return (
+    <div style={{ position: 'absolute', inset: 0 }}>
+      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)', opacity: 1 - fly }} />
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: o }}>
+        <div style={{ position: 'relative' }}>
+          {g > 0 && <div style={{ ...big, left: j(1), top: j(2), color: 'rgba(255,0,60,0.7)', mixBlendMode: 'screen' }}>{c.value}</div>}
+          {g > 0 && <div style={{ ...big, left: -j(3), top: -j(4), color: 'rgba(0,220,255,0.6)', mixBlendMode: 'screen' }}>{c.value}</div>}
+          <div style={{ ...big, position: 'relative', color: col, textShadow: `0 0 60px ${col}55, 0 6px 30px rgba(0,0,0,0.9)` }}>{c.value}</div>
+        </div>
+        {c.sub && <div style={{ fontFamily: MONO, fontSize: 34, letterSpacing: 16, color: '#e9e6df', marginTop: 10, opacity: 1 - fly }}>{c.sub}</div>}
+      </div>
+      {g > 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: 300 + j(5) * 10, height: 6 + j(6), background: 'rgba(255,255,255,0.12)' }} />}
+    </div>
+  );
+};
+
 const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const idx = CLOCK.reduce((acc, c, i) => (f >= c.from ? i : acc), -1);
   if (idx < 0) return null;
   const c = CLOCK[idx];
   if (!c.value) return null;
   const prev = idx > 0 ? CLOCK[idx - 1] : null;
-  const s = interpolate(f, [c.from + 2, c.from + 14], [0, 1], clamp);
+  const d0 = c.slam ? SLAM - 4 : 0; // a slammed value arrives in the corner as the full-screen one lands there
+  const s = interpolate(f, [c.from + 2 + d0, c.from + 14 + d0], [0, 1], clamp);
   const roll = prev && prev.value ? s : 1; // the old value rolls up and out, the new one rolls in
   const color = c.tone === 'rewind' ? '#f4f4f1' : AMBER;
   const pr = PROGRESS[c.value];
@@ -263,6 +294,7 @@ export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       {!clockOff && <Countdown f={f} CLOCK={CLOCK} />}
+      {!clockOff && <Slam f={f} CLOCK={CLOCK} />}
       {cards.map((c, i) => {
         switch (c.type) {
           case 'file': return <FileCard key={i} c={c} f={f} />;

@@ -23,8 +23,8 @@ const CameraRig: React.FC<Cam> = ({ pos, target, fov = 40, roll = 0 }) => {
 };
 
 /** One 3D shot: camera + cinematic post-processing. */
-export const Stage: React.FC<{ cam: Cam; bloom?: number; bloomThreshold?: number; children: React.ReactNode; background?: string }> = ({
-  cam, bloom = 1.1, bloomThreshold = 0.55, children, background = '#020308',
+export const Stage: React.FC<{ cam: Cam; bloom?: number; bloomThreshold?: number; children: React.ReactNode; background?: string; far?: number }> = ({
+  cam, bloom = 1.1, bloomThreshold = 0.55, children, background = '#020308', far = 5000,
 }) => {
   const { width, height } = useVideoConfig();
   const lens = useLensMemo();
@@ -35,7 +35,7 @@ export const Stage: React.FC<{ cam: Cam; bloom?: number; bloomThreshold?: number
       style={{ backgroundColor: background }}
       shadows
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
-      camera={{ fov: cam.fov ?? 40, near: 0.1, far: 5000, position: cam.pos }}
+      camera={{ fov: cam.fov ?? 40, near: 0.1, far, position: cam.pos }}
     >
       <color attach="background" args={[background]} />
       <CameraRig {...cam} />

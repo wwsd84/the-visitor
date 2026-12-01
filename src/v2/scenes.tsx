@@ -7,6 +7,7 @@ import * as I from './Impact';
 import { ShotDart } from './Dart';
 import { ShotColdOpen } from './ColdOpen';
 import { ShotDashcam } from './Dashcam';
+import { ShotTitleFx } from './Title';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
@@ -22,7 +23,7 @@ export const SCENES: Record<string, SceneFC> = {
   controlRoom2: ({ dur }) => <ShotControlRoom dur={dur} mode="act3" />,
   observerWatch: ({ dur }) => <ShotControlRoom dur={dur} mode="watch" />,
   dawnNormal: ({ dur }) => <ShotControlRoom dur={dur} mode="dawn" />,
-  title: ({ dur }) => <D.ShotTitle dur={dur} />,
+  title: ({ dur }) => <ShotTitleFx dur={dur} />,
   impactMap: ({ dur }) => <D.ShotImpactMap dur={dur} />,
   scale: ({ dur }) => <D.ShotScale dur={dur} />,
   blindSun: ({ dur }) => <D.ShotBlindSun dur={dur} />,

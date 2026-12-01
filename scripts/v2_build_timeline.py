@@ -74,7 +74,8 @@ for sid, ls, lead, tail, mn, ck in SHOTS:
     end = max((prev_end or start) + tail, start + (mn or 5.0))
     shots.append({'id': sid, 'from': round(start * FPS), 'dur': round(end * FPS) - round(start * FPS)})
     if ck is not None:
-        clock.append({'from': round(start * FPS), 'value': ck[0], 'sub': ck[1], **({'tone': ck[2]} if ck[2] else {})})
+        clock.append({'from': round(start * FPS), 'value': ck[0], 'sub': ck[1], **({'tone': ck[2]} if ck[2] else {}),
+                      **({'slam': True} if ck[2] == 'warn' and ck[0] != '0' else {})})  # countdown jumps slam full-screen
     t = end
 total = round(t * FPS)
 shot = {s['id']: s for s in shots}
@@ -97,7 +98,7 @@ cards = [
   {'type': 'file', 'from': L(18)['from'], 'to': E('ok2019') - 6, 'title': '2019 OK', 'ref': '[4]',
    'rows': ['SIZE ≈ {57–130} METRES', 'FOUND ≈ {1 DAY} BEFORE ITS PASS', 'CLOSEST ≈ {70,000} KM', '{1/5} OF THE WAY TO THE MOON'],
    'source': 'Source: ESA Planetary Defence Office, 2019'},
-  {'type': 'chapter', 'from': S('controlRoom2') + 6, 'to': S('controlRoom2') + 72, 'num': 'III', 'title': 'SIX HOURS'},
+  {'type': 'chapter', 'from': S('controlRoom2') + 34, 'to': S('controlRoom2') + 100, 'num': 'III', 'title': 'SIX HOURS'},
   {'type': 'measure', 'from': L(B(1))['from'] + 30, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['ENERGY ≈ {15} MEGATONS', '≈ {1,000} × HIROSHIMA']},
   {'type': 'label', 'from': S('dawnDomes') + 12, 'to': E('dawnDomes') - 8, 'text': 'TWILIGHT SURVEY', 'sub': 'LOOKING LOW, TOWARD THE SUN'},
   {'type': 'file', 'from': L(B(16))['from'] + 30, 'to': E('tunguska') - 6, 'title': 'TUNGUSKA, SIBERIA', 'ref': '[5]',

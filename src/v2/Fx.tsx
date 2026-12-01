@@ -199,3 +199,27 @@ export const shake = (f: number, amt: number, seed = 1): { o: V3; roll: number }
   const n = (a: number, b: number) => Math.sin(f * a + seed * b) * Math.sin(f * a * 0.37 + seed * b * 1.7);
   return { o: [n(1.9, 1) * amt, n(2.3, 2) * amt, n(1.7, 3) * amt * 0.5], roll: n(1.3, 4) * amt * 0.02 };
 };
+
+/** A rising fireball plume after an airburst: hot and glowing at first, then a churning grey column with a spreading cap. */
+export const Plume: React.FC<{ at: V3; age: number; scale: number; seed?: number; n?: number }> = ({ at, age, scale, seed = 3, n = 160 }) => {
+  const R = useMemo(() => { const r = mulberry32(seed * 31); return Array.from({ length: n }, () => ({ u: r(), a: r() * Math.PI * 2, d: Math.sqrt(r()), rot: r() * 6.28, g: 0.7 + r() * 0.6 })); }, [seed, n]);
+  if (age <= 0) return null;
+  const C = new THREE.Vector3(...at);
+  const h = scale * 1.6 * Math.sqrt(age / 8); // column height grows, slowing
+  const puffs: Puff[] = R.map((q) => {
+    const cap = q.u > 0.72; const y = q.u * h + (cap ? (q.u - 0.72) * h * 0.4 : 0);
+    const w = scale * (cap ? 0.55 + (q.u - 0.72) * 1.8 : 0.22 + q.u * 0.25) * Math.min(1, 0.3 + age / 4);
+    const p = C.clone().add(new THREE.Vector3(Math.cos(q.a) * q.d * w, y, Math.sin(q.a) * q.d * w * 0.7));
+    const hot = Math.exp(-age / 2.2) * (1 - q.u * 0.4);
+    return { p, size: scale * (0.28 + q.u * 0.25) * q.g * Math.min(1, 0.25 + age / 3), c: [0.52 + hot * 2.2, 0.46 + hot * 1.0, 0.44 + hot * 0.25], a: Math.min(0.85, 0.3 + age / 4) * (cap ? 0.8 : 0.65), rot: q.rot + age * 0.05 };
+  });
+  return <Billboards puffs={puffs} max={n} map={smokeTex()} renderOrder={1} />;
+};
+
+/** An expanding shock shell: a faint, fast bright sphere edge (additive). */
+export const ShockShell: React.FC<{ at: V3; r: number; o: number }> = ({ at, r, o }) => o <= 0 ? null : (
+  <mesh position={at}>
+    <sphereGeometry args={[r, 48, 24]} />
+    <meshBasicMaterial color={new THREE.Color(1.2 * o, 1.1 * o, 1.0 * o)} transparent opacity={o * 0.18} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.BackSide} toneMapped={false} />
+  </mesh>
+);
