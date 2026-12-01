@@ -8,6 +8,7 @@ import { ShotDart } from './Dart';
 import { ShotColdOpen } from './ColdOpen';
 import { ShotDashcam } from './Dashcam';
 import { ShotTitleFx } from './Title';
+import { ShotRelayGlobe, ShotCorridorGlobe } from './Globe';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
@@ -33,7 +34,7 @@ export const SCENES: Record<string, SceneFC> = {
   sunApproach: ({ dur }) => <D.ShotBlindSun dur={dur} fiction />,
   neocp: ({ dur }) => <D.ShotNeocp dur={dur} />,
   probability: ({ dur }) => <D.ShotProbability dur={dur} />,
-  corridor: ({ dur }) => <D.ShotCorridor dur={dur} />,
+  corridor: ({ dur }) => <ShotCorridorGlobe dur={dur} />,
   dartCompare: ({ dur }) => <D.ShotDartCompare dur={dur} />,
   phoneAlert: ({ dur }) => <D.ShotPhoneAlert dur={dur} />,
   atlas: ({ dur }) => <D.ShotAtlas dur={dur} />,
@@ -50,7 +51,7 @@ export const SCENES: Record<string, SceneFC> = {
   airburst: ({ dur }) => <I.ShotAirburst dur={dur} />,
   shockwave: ({ dur }) => <I.ShotShockwave dur={dur} />,
   tunguska: ({ dur }) => <I.ShotTunguska dur={dur} />,
-  nightEarth: ({ dur }) => <D.ShotNightEarth dur={dur} />,
+  nightEarth: ({ dur }) => <ShotRelayGlobe dur={dur} />,
   surveyor: ({ dur }) => <D.ShotSurveyor dur={dur} />,
   dart: ({ dur }) => <ShotDart dur={dur} />,
 };
