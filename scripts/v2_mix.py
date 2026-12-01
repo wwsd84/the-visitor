@@ -74,6 +74,10 @@ def roar(d):  # an approaching blast front: broadband noise swelling, darkening 
 def swell(d=3.0):  # a felt, sub-bass pressure swell
     n = int(d * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * 32 * t) * shape(n, [(0, 0), (0.4, 1), (d, 0)]) * 0.35
 
+def whoosh(d=0.7):  # air rushing past: band-passed noise swelling and falling
+    n = int(d * SR); x = rng.standard_normal(n); x = lpf(x, 1800) - lpf(x, 250)
+    return x * shape(n, [(0, 0), (d * 0.55, 1), (d, 0)]) ** 2 * 0.12
+
 def sfx():
     out = np.zeros((N, 2), np.float32); c = S['coldOpen']; F = 1 / FPS
     # cold open (frame numbers match src/v2/ColdOpen.tsx: fly0 50, burst 172, black 180, line1 184, line2 228, rewind 268)
@@ -93,6 +97,9 @@ def sfx():
     # countdown slams: a glitch tick and a low hit on each jump
     for ck in json.loads(re.search(r'CLOCK: Clock\[\] = (\[.*?\]);', t).group(1)):
         if ck.get('slam'): put(out, ck['from'] / FPS, hit(1.6) * 0.8); put(out, ck['from'] / FPS, tick() * 1.5)
+    # B-roll cutaways: a whoosh into each
+    for b in json.loads(re.search(r'INSERTS: .*?= (\[.*?\]);', t).group(1)):
+        put(out, b['from'] / FPS - 0.35, whoosh(), pan=0.3)
     # number pops: a soft thump on each
     for cd in json.loads(re.search(r'CARDS: Card\[\] = (\[.*?\]);\n', t, re.S).group(1)):
         if cd['type'] == 'pop': put(out, cd['from'] / FPS, hit(1.0) * 0.45)

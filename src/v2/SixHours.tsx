@@ -4,6 +4,7 @@ import * as TL from './timeline';
 import { DocOverlay, MONO, OSW } from '../ui/DocOverlay';
 import { useAssetsReady } from '../lib/assets';
 import { SCENES } from './scenes';
+import { BROLL } from './Broll';
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
@@ -42,6 +43,18 @@ const Fade: React.FC<{ dur: number; children: React.ReactNode; inF: number; outF
   return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
 };
 
+/** Light-based transitions laid over chosen cuts. */
+const Transitions: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = TL.TRANS.find((x) => f >= x.at - 8 && f < x.at + 16);
+  if (!t) return null;
+  const d = f - t.at;
+  if (t.kind === 'white') return <AbsoluteFill style={{ background: '#fff8ec', opacity: interpolate(d, [-4, 0, 14], [0, 0.95, 0], clamp) }} />;
+  if (t.kind === 'dust') return <AbsoluteFill style={{ background: '#6e5f50', opacity: interpolate(d, [-2, 0, 10], [1, 1, 0], clamp) }} />;
+  if (t.kind === 'glow') return <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 55%, rgba(140,180,255,0.55), rgba(20,30,60,0.0) 70%)', opacity: interpolate(d, [-6, 0, 12], [0, 1, 0], clamp), mixBlendMode: 'screen' }} />;
+  return <AbsoluteFill style={{ background: '#000', opacity: interpolate(d, [-7, -1, 1, 7], [0, 1, 1, 0], clamp) }} />;
+};
+
 const has = (n: string) => getStaticFiles().some((x) => x.name === n);
 
 export const SixHours: React.FC = () => {
@@ -52,7 +65,7 @@ export const SixHours: React.FC = () => {
       {TL.SHOTS.map((s, i) => {
         const Scene = SCENES[s.id];
         const prev = TL.SHOTS[i - 1]?.id, next = TL.SHOTS[i + 1]?.id;
-        const inF = i === 0 ? 24 : s.id === 'title' || s.id === 'credits' ? 0 : prev === 'title' ? 12 : 0;
+        const inF = i === 0 ? 0 : s.id === 'title' || s.id === 'credits' ? 0 : prev === 'title' ? 12 : 0;
         const outF = s.id === 'credits' ? 0 : next === 'credits' ? 45 : next === 'title' ? 10 : 0;
         return (
           <Sequence key={i} from={s.from} durationInFrames={s.dur} name={s.id}>
@@ -62,6 +75,10 @@ export const SixHours: React.FC = () => {
           </Sequence>
         );
       })}
+      {TL.INSERTS.map((b, i) => { const B = BROLL[b.kind]; return B ? (
+        <Sequence key={`b${i}`} from={b.from} durationInFrames={b.dur} name={`broll:${b.kind}`}><Fade dur={b.dur} inF={5} outF={5}><B dur={b.dur} /></Fade></Sequence>
+      ) : null; })}
+      <Transitions />
       <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} />
       {has('six_hours_mix.m4a') && <Audio src={staticFile('six_hours_mix.m4a')} />}
     </AbsoluteFill>
