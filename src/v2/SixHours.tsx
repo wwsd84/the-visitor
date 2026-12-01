@@ -5,6 +5,8 @@ import { DocOverlay, MONO, OSW } from '../ui/DocOverlay';
 import { useAssetsReady } from '../lib/assets';
 import { SCENES } from './scenes';
 import { BROLL } from './Broll';
+import { ARCHIVE } from './Archive';
+const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCHIVE };
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
@@ -75,7 +77,7 @@ export const SixHours: React.FC = () => {
           </Sequence>
         );
       })}
-      {TL.INSERTS.map((b, i) => { const B = BROLL[b.kind]; return B ? (
+      {TL.INSERTS.map((b, i) => { const B = INSERT_FX[b.kind]; return B ? (
         <Sequence key={`b${i}`} from={b.from} durationInFrames={b.dur} name={`broll:${b.kind}`}><Fade dur={b.dur} inF={5} outF={5}><B dur={b.dur} /></Fade></Sequence>
       ) : null; })}
       <Transitions />

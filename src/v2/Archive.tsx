@@ -1,0 +1,60 @@
+import React from 'react';
+import { AbsoluteFill, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { MONO } from '../ui/DocOverlay';
+
+/**
+ * Real archive material (public domain / CC BY; see story/video2-six-hours/archive_manifest.json):
+ * stills get a slow Ken Burns move, videos play as recorded; both carry a small "real" tag and the credit.
+ */
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const ease = (x: number) => x * x * (3 - 2 * x);
+type KB = { x: number; y: number; s: number }; // pan centre (0..1) and zoom
+
+const Tag: React.FC<{ kind: string; credit: string }> = ({ kind, credit }) => (
+  <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
+    <div style={{ fontSize: 17, color: 'rgba(255,214,150,0.92)' }}>● {kind}</div>
+    <div style={{ fontSize: 15, color: 'rgba(235,235,230,0.7)', marginTop: 4 }}>{credit}</div>
+  </div>
+);
+const Finish: React.FC = () => <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%)' }} />;
+
+export const ArchiveStill: React.FC<{ dur: number; src: string; from: KB; to: KB; credit: string; kind?: string; grade?: string }> = ({ dur, src, from, to, credit, kind = 'REAL IMAGE', grade }) => {
+  const f = useCurrentFrame(); const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const s = from.s + (to.s - from.s) * t, x = from.x + (to.x - from.x) * t, y = from.y + (to.y - from.y) * t;
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <Img src={staticFile(`assets/archive/use/${src}`)} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: `${x * 100}% ${y * 100}%`, transform: `scale(${s})`, filter: grade }} />
+      <Finish /><Tag kind={kind} credit={credit} />
+    </AbsoluteFill>
+  );
+};
+
+export const ArchiveVideo: React.FC<{ src: string; startSec: number; rate?: number; credit: string; kind?: string; zoom?: KB; dur?: number; grade?: string }> = ({ src, startSec, rate = 1, credit, kind = 'REAL FOOTAGE', zoom, dur = 1, grade }) => {
+  const f = useCurrentFrame(); const t = interpolate(f, [0, dur], [0, 1], clamp);
+  const s = zoom ? 1 + (zoom.s - 1) * t : 1;
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <OffthreadVideo src={staticFile(`assets/archive/use/${src}`)} startFrom={Math.round(startSec * 30)} playbackRate={rate} muted
+        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: zoom ? `${zoom.x * 100}% ${zoom.y * 100}%` : '50% 50%', transform: `scale(${s})`, filter: grade }} />
+      <Finish /><Tag kind={kind} credit={credit} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- the inserts used in the film
+const C = {
+  rubin: 'NSF–DOE VERA C. RUBIN OBSERVATORY · CC BY 4.0',
+  esoSacchetti: 'ENRICO SACCHETTI / ESO · CC BY 4.0', esoClaro: 'ESO / M. CLARO · CC BY 4.0',
+  iss: 'NASA JOHNSON SPACE CENTER · EARTH SCIENCE AND REMOTE SENSING UNIT', jpl: 'NASA / JPL-CALTECH', apl: 'NASA / JOHNS HOPKINS APL',
+};
+export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
+  rubinFirst: ({ dur }) => <ArchiveStill dur={dur} src="rubin_trifid_lagoon_10k.jpg" from={{ x: 0.35, y: 0.45, s: 1.0 }} to={{ x: 0.3, y: 0.42, s: 1.35 }} credit={C.rubin} kind="REAL IMAGE · RUBIN'S FIRST LOOK, 2025" />,
+  rubinSwarm: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={8} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
+  domesTwilight: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_auxiliary_telescope_domes_twilight.jpg" from={{ x: 0.5, y: 0.55, s: 1.12 }} to={{ x: 0.55, y: 0.5, s: 1.0 }} credit={C.esoSacchetti} kind="REAL PHOTO · PARANAL, CHILE" />,
+  domesClosing: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_vlt_twilight_moon.jpg" from={{ x: 0.5, y: 0.6, s: 1.0 }} to={{ x: 0.5, y: 0.45, s: 1.22 }} credit={C.esoClaro} kind="REAL PHOTO · PARANAL, CHILE" />,
+  issSunrise: () => <ArchiveVideo dur={1} zoom={{ x: 0.3, y: 0.3, s: 1.28 }} src="iss_aurora_australis_to_sunrise.mp4" startSec={70} rate={1} credit={C.iss} kind="REAL FOOTAGE · FROM THE INTERNATIONAL SPACE STATION" />,
+  surveyorRender: ({ dur }) => <ArchiveStill dur={dur} src="neo_surveyor_artist_concept.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.55, y: 0.5, s: 1.15 }} credit={C.jpl} kind="NASA ILLUSTRATION · NEO SURVEYOR" />,
+};
+export const DracoApproach: React.FC<{ dur: number }> = ({ dur }) => (
+  <ArchiveVideo dur={dur} src="dart_draco_final_approach.mp4" startSec={35.1 - (dur / 30) * 1.25} rate={1.25} credit={C.apl} kind="REAL FOOTAGE · DART'S CAMERA, 26 SEPTEMBER 2022" />
+);

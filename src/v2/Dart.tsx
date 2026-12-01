@@ -9,6 +9,8 @@ import { AMBER, MONO, OSW } from '../ui/DocOverlay';
 import { cueIn } from './Diagrams';
 import { usePHModel, fitModel, useTexFile } from '../lib/ph';
 import { SkyPhoto } from './Fx';
+import { DracoApproach } from './Archive';
+import { Sequence } from 'remotion';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** A photoscanned rock (Poly Haven, CC0) standing in for an asteroid, fitted to radius r (metres). Load `g` with usePHModel OUTSIDE the canvas. */
@@ -101,6 +103,8 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
         <ambientLight intensity={0.006} color="#8fa6d8" />
         <directionalLight position={[-5000, 900, 1500]} intensity={4.5} color="#fff4e6" />
       </Stage>
+      {/* the real approach, from DART's own camera, up to the moment of impact */}
+      {f < hit && <Sequence durationInFrames={hit}><DracoApproach dur={hit} /></Sequence>}
       <div style={{ position: 'absolute', right: 120, top: 110, textAlign: 'right', opacity: lab }}>
         <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 6, color: '#f2f2f0' }}>DIMORPHOS'S ORBIT</div>
         <div style={{ fontFamily: MONO, fontSize: 22, color: '#a7afba', marginTop: 10 }}>BEFORE · 11 H 55 MIN</div>

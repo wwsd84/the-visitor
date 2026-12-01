@@ -38,7 +38,7 @@ const Label: React.FC<{ cam: Cam; at: V3; text: string; sub?: string; color?: st
 };
 
 /** The Sun: a limb-darkened, granulated disc with layered glow. */
-const SunBody: React.FC<{ at: V3; r: number; f: number }> = ({ at, r, f }) => {
+const SunBody: React.FC<{ at: V3; r: number; f: number; photo?: THREE.Texture }> = ({ at, r, f, photo }) => {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { uT: { value: 0 } },
     vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -58,7 +58,9 @@ const SunBody: React.FC<{ at: V3; r: number; f: number }> = ({ at, r, f }) => {
   const glow = [{ s: 3.2, a: 0.55, c: [1.6, 1.1, 0.6] }, { s: 7, a: 0.28, c: [1.2, 0.7, 0.35] }, { s: 14, a: 0.12, c: [1.0, 0.55, 0.25] }];
   return (
     <group>
-      <mesh position={at} material={mat}><sphereGeometry args={[r, 64, 48]} /></mesh>
+      {photo ? (
+        <sprite position={at} scale={[r * 2.04, r * 2.04, 1]}><spriteMaterial map={photo} color={new THREE.Color(1.9, 1.25, 0.75)} toneMapped={false} depthWrite={false} /></sprite>
+      ) : <mesh position={at} material={mat}><sphereGeometry args={[r, 64, 48]} /></mesh>}
       <Billboards puffs={glow.map((g) => ({ p: new THREE.Vector3(...at), size: r * g.s, c: g.c as [number, number, number], a: g.a }))} max={3} map={softTex()} additive toneMapped={false} />
     </group>
   );
@@ -87,19 +89,19 @@ const PathLine: React.FC<{ a: THREE.Vector3; b: THREE.Vector3; color: string; o:
 // ---------------------------------------------------------------- the blind spot: Sun, glare, Earth, the rock out of the glare
 export const ShotBlindSun3D: React.FC<{ dur: number; fiction?: boolean }> = ({ dur, fiction = false }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
-  const rockG = usePHModel('moon_rock_02'); const mw = useTexFile('assets/milky_way.jpg');
+  const rockG = usePHModel('moon_rock_02'); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_hmi.jpg');
   const rock = useMemo(() => fitModel(rockG, 0.16), [rockG]);
   const SUN: V3 = [-14, 0, 0], EARTH: V3 = [3.8, 0, 0];
   const coneO = fiction ? ramp(f, 0, 20) : ramp(f, cueIn('blindSun', "can't look", 120) - 10, cueIn('blindSun', "can't look", 120) + 20);
   const path = ramp(f, fiction ? 10 : 20, fiction ? 100 : 120);
   const A = new THREE.Vector3(-7.5, 1.1, 0.6), B = new THREE.Vector3(3.05, 0.1, 0.05); const P = A.clone().lerp(B, path);
   const cam: Cam = { pos: [interpolate(f, [0, dur], [-1.5, -0.5]), 4.2, interpolate(f, [0, dur], [15.5, 14.2])], target: [-3.2, -0.3, 0], fov: 42 };
-  if (!ready || !rock || !mw) return null;
+  if (!ready || !rock || !mw || !sdo) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={cam} bloom={1.3} bloomThreshold={0.7} background="#000" far={100000}>
         <SkyPhoto tex={mw} radius={500} k={0.18} rotation={[0.3, 0.8, 0]} />
-        <SunBody at={SUN} r={2.2} f={f} />
+        <SunBody at={SUN} r={2.2} f={f} photo={sdo} />
         <group position={EARTH}><PhotoEarth radius={0.7} spin={f * 0.002} tilt={0.41} sunDir={[-1, 0, 0]} /></group>
         {/* where telescopes can look (night side) and where they can't (toward the Sun) */}
         <Cone apex={EARTH} dir={[1, 0, 0]} len={6} angle={0.75} color="#5d8cff" o={ramp(f, 0, 30) * 0.75} />
@@ -232,16 +234,16 @@ export const ShotLineup: React.FC<{ dur: number; big?: boolean }> = ({ dur, big 
 
 // ---------------------------------------------------------------- NEO Surveyor: an infrared telescope sunward of Earth sees close to the Sun's glare
 export const ShotSurveyor3D: React.FC<{ dur: number }> = ({ dur }) => {
-  const f = useCurrentFrame(); const ready = useAssetsReady(); const mw = useTexFile('assets/milky_way.jpg');
+  const f = useCurrentFrame(); const ready = useAssetsReady(); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_hmi.jpg');
   const SUN: V3 = [-14, 0, 0], EARTH: V3 = [3.8, 0, 0], L1: V3 = [1.2, 0, 0];
   const g1 = ramp(f, 10, 40), g2 = ramp(f, 70, 110);
   const cam: Cam = { pos: [interpolate(f, [0, dur], [-1.2, 0.4]), 5.2, interpolate(f, [0, dur], [15.5, 14])], target: [-3, -0.4, 0], fov: 42 };
-  if (!ready || !mw) return null;
+  if (!ready || !mw || !sdo) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={cam} bloom={1.3} bloomThreshold={0.7} background="#000" far={100000}>
         <SkyPhoto tex={mw} radius={500} k={0.18} rotation={[0.3, 0.8, 0]} />
-        <SunBody at={SUN} r={2.2} f={f} />
+        <SunBody at={SUN} r={2.2} f={f} photo={sdo} />
         <group position={EARTH}><PhotoEarth radius={0.7} spin={f * 0.002} tilt={0.41} sunDir={[-1, 0, 0]} /></group>
         {/* ground telescopes: the night side only */}
         <Cone apex={EARTH} dir={[1, 0, 0]} len={6} angle={0.75} color="#5d8cff" o={g1 * 0.75} />

@@ -137,8 +137,15 @@ if WORDS:
 # B-roll cutaways over long diagram stretches, each on its word
 inserts = []
 if WORDS:
-    for i, word, kind, d in ((7, 'hungarian', 'dome', 54), (B(6), 'numbers', 'data', 60), (B(20), 'switched', 'mirror', 54), (B(21), 'sweeps', 'dome', 54)):
+    for i, word, kind, d in ((7, 'hungarian', 'dome', 54), (B(6), 'numbers', 'data', 60), (B(21), 'sweeps', 'dome', 54), (B(22), 'building', 'surveyorRender', 80)):
         inserts.append({'from': W(i, word, lead=0.3), 'dur': d, 'kind': kind})
+    # real archive material replacing whole CG shots: Act IV opens on the ISS at sunrise, then Rubin's first image and its asteroid swarm;
+    # the twilight survey and the closing shot are ESO photographs of Paranal
+    sw, two = W(B(20), 'switched', lead=0.2), W(B(20), 'two', lead=0.2)
+    inserts += [{'from': S('rubin'), 'dur': sw - S('rubin'), 'kind': 'issSunrise'}, {'from': sw, 'dur': two - sw, 'kind': 'rubinFirst'},
+                {'from': two, 'dur': E('rubin') - two, 'kind': 'rubinSwarm'},
+                {'from': S('dawnDomes'), 'dur': E('dawnDomes') - S('dawnDomes'), 'kind': 'domesTwilight'},
+                {'from': S('domesClose'), 'dur': E('domesClose') - S('domesClose'), 'kind': 'domesClosing'}]
 # light-based transitions at chosen cuts: white (fireball into the window), dust (shock front into the room), glow (monitor light), dip (chapter breaks)
 trans = [{'at': S('window'), 'kind': 'white'}, {'at': S('emptyRoom'), 'kind': 'dust'}, {'at': S('controlRoom'), 'kind': 'glow'}, {'at': S('controlRoom2'), 'kind': 'glow'},
          {'at': S('chelyabinsk'), 'kind': 'dip'}, {'at': S('rubin'), 'kind': 'dip'}, {'at': S('tc3'), 'kind': 'dip'}]

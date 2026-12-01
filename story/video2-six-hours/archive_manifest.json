@@ -1,0 +1,342 @@
+{
+  "project": "Six Hours (asteroid warning times) - archive imagery",
+  "generated": "2026-12-01",
+  "blocked": [],
+  "skipped": [
+    {
+      "wanted": "LICIACube raw press images of the DART ejecta plume (dart.jhuapl.edu, credit ASI/NASA)",
+      "reason": "Images are Italian Space Agency (ASI) works; no ASI reuse licence found, and the Commons copy tagged PD-USGov-NASA looks mis-tagged (ASI is not a US agency). Used the CC BY 4.0 Farnham et al. 2025 figure instead."
+    },
+    {
+      "wanted": "Pan-STARRS Observatory photo (Commons 'Pan-STARRS Observatory (2019-12-4315).jpg')",
+      "reason": "Photo by R. Ratkowski (private photographer) tagged PD-Hubble; STScI releases do not put third-party photos in the public domain, so the licence is unclear."
+    },
+    {
+      "wanted": "ATLAS telescope or dome photo",
+      "reason": "No ATLAS facility photo with a confirmable commercial-use licence found on NASA's image library or Commons in the time allowed."
+    },
+    {
+      "wanted": "Chelyabinsk dashcam videos",
+      "reason": "Not attempted: no explicitly CC-licensed dashcam footage; stills used instead, as the brief allows."
+    },
+    {
+      "wanted": "JPL CNEOS discovery-statistics graphics",
+      "reason": "CNEOS stats pages (cneos.jpl.nasa.gov/stats) draw charts live in the browser, so there is no static image file to download. Used the NASA PDCO NEA infographic (July 2023) and JPL's PIA14734 NEA census instead."
+    },
+    {
+      "wanted": "ISS night-side city-lights video at 1920 px or wider",
+      "reason": "The NASA JSC Crew Earth Observations night time-lapses offered as video are 1080x720. The 4K 'Earth Views' reel (jsc2021m000138) has no night segments; sampled frames every 60 s were all daytime."
+    }
+  ],
+  "items": [
+    {
+      "file": "dart_draco_final_approach.mp4",
+      "subject": "DART DRACO camera impact replay: final 5.5 minutes of real images of Didymos and Dimorphos up to impact, 26 Sept 2022 (10x speed, last 6 frames real-time)",
+      "kind": "video",
+      "width": 1920,
+      "height": 1080,
+      "duration_s": 39.36,
+      "source_url": "https://svs.gsfc.nasa.gov/31194",
+      "license": "Public domain (NASA)",
+      "credit": "NASA/Johns Hopkins APL",
+      "bytes": 24431885,
+      "notes": "Same file is also offered at https://dart.jhuapl.edu/Gallery/media/videos/dart_impact_replay.mp4. No audio track. Native DRACO frames are low-res, upscaled in the 1080p replay."
+    },
+    {
+      "file": "dart_dimorphos_final10_composite.png",
+      "subject": "Dimorphos: composite of the final 10 full-frame DRACO images, north up (16-bit greyscale)",
+      "kind": "image",
+      "width": 3840,
+      "height": 2400,
+      "source_url": "https://dart.jhuapl.edu/Gallery/",
+      "license": "Public domain (NASA)",
+      "credit": "NASA/Johns Hopkins APL",
+      "bytes": 10604295,
+      "notes": "File: dart.jhuapl.edu/Gallery/media/photos/lg/02_dimorphos_compillation_HD.png. DART gallery links to NASA media usage guidelines; Commons copy tagged PD-USGov-NASA."
+    },
+    {
+      "file": "dart_draco_final_frame_1s.png",
+      "subject": "DART final DRACO image, ~1 s before impact, ~6 km from Dimorphos (partial frame: transmission cut off by impact)",
+      "kind": "image",
+      "width": 762,
+      "height": 764,
+      "source_url": "https://dart.jhuapl.edu/Gallery/",
+      "license": "Public domain (NASA)",
+      "credit": "NASA/Johns Hopkins APL",
+      "bytes": 73556,
+      "notes": "Native resolution only (762x764); mostly black by nature."
+    },
+    {
+      "file": "dart_draco_penultimate_frame_2s.png",
+      "subject": "Last complete DRACO image of Dimorphos, ~2 s before impact, ~12 km away (boulder field)",
+      "kind": "image",
+      "width": 1020,
+      "height": 1020,
+      "source_url": "https://dart.jhuapl.edu/Gallery/",
+      "license": "Public domain (NASA)",
+      "credit": "NASA/Johns Hopkins APL",
+      "bytes": 540445,
+      "notes": "Native resolution only."
+    },
+    {
+      "file": "dart_draco_last_full_dimorphos_11s.png",
+      "subject": "Last DRACO image containing all of Dimorphos, 11 s before impact, 68 km away (raw)",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "source_url": "https://dart.jhuapl.edu/Gallery/",
+      "license": "Public domain (NASA)",
+      "credit": "NASA/Johns Hopkins APL",
+      "bytes": 134846,
+      "notes": "Native resolution only."
+    },
+    {
+      "file": "dart_draco_didymos_dimorphos_2p5min.png",
+      "subject": "Last DRACO image showing both Didymos and Dimorphos, ~2.5 min before impact",
+      "kind": "image",
+      "width": 760,
+      "height": 762,
+      "source_url": "https://dart.jhuapl.edu/Gallery/",
+      "license": "Public domain (NASA)",
+      "credit": "NASA/Johns Hopkins APL",
+      "bytes": 54876,
+      "notes": "Native resolution only."
+    },
+    {
+      "file": "dart_didymos_dimorphos_northup_hd.png",
+      "subject": "Didymos and Dimorphos side by side, north up, to scale (DRACO-derived product)",
+      "kind": "image",
+      "width": 2438,
+      "height": 1629,
+      "source_url": "https://dart.jhuapl.edu/Gallery/",
+      "license": "Public domain (NASA)",
+      "credit": "NASA/Johns Hopkins APL",
+      "bytes": 1149258
+    },
+    {
+      "file": "rubin_trifid_lagoon_10k.jpg",
+      "subject": "Rubin First Look (June 2025): Trifid (M20) and Lagoon (M8) nebulae, 678 exposures",
+      "kind": "image",
+      "width": 10000,
+      "height": 6131,
+      "source_url": "https://rubinobservatory.org/gallery/collections/first-look-gallery/n4kvj0cemd5pbdqgtjdgp2jg2t",
+      "license": "CC BY 4.0",
+      "credit": "NSF–DOE Vera C. Rubin Observatory",
+      "bytes": 59116822,
+      "notes": "Converted from the 10k TIFF (lm4-Trifid-10k.tif) to JPEG q92; no other changes. Policy default credit if needed: \"NSF-DOE Vera C. Rubin Observatory/NOIRLab/SLAC/AURA\" (https://rubinobservatory.org/gallery/media-policy)."
+    },
+    {
+      "file": "rubin_virgo_cluster_cosmic_treasure_chest_10k.jpg",
+      "subject": "Rubin First Look: \"The Cosmic Treasure Chest\", wide Virgo Cluster field (~10 million galaxies, 1100+ exposures)",
+      "kind": "image",
+      "width": 10000,
+      "height": 5262,
+      "source_url": "https://rubinobservatory.org/gallery/collections/first-look-gallery/mlis3sriah6pn6nfr5ecp46h3i",
+      "license": "CC BY 4.0",
+      "credit": "NSF–DOE Vera C. Rubin Observatory",
+      "bytes": 37561607,
+      "notes": "Converted from the 10k TIFF (Im1-10k.tif) to JPEG q92."
+    },
+    {
+      "file": "rubin_virgo_cluster_portion_with_asteroids.jpg",
+      "subject": "Rubin First Look: portion of the Virgo Cluster (NGC 4301, M61) with asteroid trails shown as tri-coloured streaks",
+      "kind": "image",
+      "width": 2380,
+      "height": 1810,
+      "source_url": "https://rubinobservatory.org/gallery/collections/first-look-gallery/1a0p7a4t8l2rl7f4eg3gco3d1i",
+      "license": "CC BY 4.0",
+      "credit": "NSF–DOE Vera C. Rubin Observatory",
+      "bytes": 4226844,
+      "notes": "Converted from IM6a.tif to JPEG q95. Companion \"without asteroids\" version exists at https://rubinobservatory.org/gallery/collections/first-look-gallery/q4pl0rghhp5epcb0ig4ll6pp3h."
+    },
+    {
+      "file": "rubin_swarm_of_new_asteroids_4k.mp4",
+      "subject": "Rubin First Look video \"A Swarm of New Asteroids\": 2104 new asteroids (7 NEAs) found in ~10 hours",
+      "kind": "video",
+      "width": 3840,
+      "height": 2160,
+      "duration_s": 66.7,
+      "source_url": "https://rubinobservatory.org/gallery/collections/first-look-gallery/5iqj02kcs14lt24j845a58n15p",
+      "license": "CC BY 4.0",
+      "credit": "NSF–DOE Vera C. Rubin Observatory",
+      "bytes": 139477252,
+      "notes": "Modified: original V3.mp4 (969 MB, 116 Mbit/s) re-encoded to H.264 CRF 20 at the same 3840x2160/30 fps to fit under 200 MB; audio (music) track removed. CC BY requires noting changes."
+    },
+    {
+      "file": "iss_night_pass_europe_city_lights.mp4",
+      "subject": "ISS time-lapse night pass from the UK across Europe (Amsterdam, Berlin, Prague, Kyiv) to Tehran and the Persian Gulf, Expedition 61, 23 Jan 2020",
+      "kind": "video",
+      "width": 1080,
+      "height": 720,
+      "duration_s": 73.34,
+      "source_url": "https://eol.jsc.nasa.gov/BeyondThePhotography/CrewEarthObservationsVideos/#Europe-at-Night_ISS061_2020-01",
+      "license": "Public domain (NASA)",
+      "credit": "Video courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "bytes": 87288392,
+      "notes": "Only 1080x720 available as video (largest offered). Full-res stills ISS061-E-139294 to -141590 exist as a zip on the same page if a sharper rebuild is needed. No audio."
+    },
+    {
+      "file": "iss_aurora_australis_to_sunrise.mp4",
+      "subject": "ISS time-lapse: night pass over the Indian Ocean with Aurora Australis, ending in a sunrise over the limb above Australia, Expedition 55, 20 Apr 2018",
+      "kind": "video",
+      "width": 1920,
+      "height": 1280,
+      "duration_s": 107.04,
+      "source_url": "https://eol.jsc.nasa.gov/BeyondThePhotography/CrewEarthObservationsVideos/#SouthernHemisphere_2018-04",
+      "license": "Public domain (NASA)",
+      "credit": "Video courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+      "bytes": 128768354,
+      "notes": "Has a burned-in locator map in the lower-right corner; crop if needed. Sunrise is in the last ~15 s. No audio."
+    },
+    {
+      "file": "iss_night_north_america_airglow.jpg",
+      "subject": "Earth night side from the ISS: North American city lights under green airglow and stars, 10 Jan 2024 (iss070e062746)",
+      "kind": "image",
+      "width": 5568,
+      "height": 3712,
+      "source_url": "https://images.nasa.gov/details/iss070e062746",
+      "license": "Public domain (NASA)",
+      "credit": "NASA",
+      "bytes": 8610795
+    },
+    {
+      "file": "iss_night_limb_sunrise_glow_seasia.jpg",
+      "subject": "Earth night side from the ISS: city lights of southern Thailand, Malaysia and Vietnam with the bright limb of an approaching sunrise, 15 Aug 2024 (iss071e604388)",
+      "kind": "image",
+      "width": 8256,
+      "height": 5504,
+      "source_url": "https://images.nasa.gov/details/iss071e604388",
+      "license": "Public domain (NASA)",
+      "credit": "NASA",
+      "bytes": 8437975
+    },
+    {
+      "file": "eso_paranal_vlt_twilight_moon.jpg",
+      "subject": "ESO Paranal: VLT Unit Telescopes at twilight with the Moon (\"A Twilight Tour of Paranal\", potw1915a)",
+      "kind": "image",
+      "width": 7762,
+      "height": 3847,
+      "source_url": "https://www.eso.org/public/images/potw1915a/",
+      "license": "CC BY 4.0",
+      "credit": "ESO/M. Claro",
+      "bytes": 8064809
+    },
+    {
+      "file": "eso_paranal_auxiliary_telescope_domes_twilight.jpg",
+      "subject": "ESO Paranal: VLT Auxiliary Telescope domes at twilight (vlt_014-cc)",
+      "kind": "image",
+      "width": 7288,
+      "height": 4242,
+      "source_url": "https://www.eso.org/public/images/vlt_014-cc/",
+      "license": "CC BY 4.0",
+      "credit": "Enrico Sacchetti/ESO",
+      "bytes": 10104466
+    },
+    {
+      "file": "eso_paranal_unit_telescope_twilight.jpg",
+      "subject": "ESO Paranal: a VLT Unit Telescope enclosure at twilight (jml_pna_eso_10-cc)",
+      "kind": "image",
+      "width": 5472,
+      "height": 3648,
+      "source_url": "https://www.eso.org/public/images/jml_pna_eso_10-cc/",
+      "license": "CC BY 4.0",
+      "credit": "Jean-Marc Lecleire/PNA/ESO",
+      "bytes": 3231036
+    },
+    {
+      "file": "eso_paranal_vlt_control_room.jpg",
+      "subject": "ESO Paranal: astronomers at work in the VLT control room (iced_moment_11204-CC)",
+      "kind": "image",
+      "width": 5472,
+      "height": 3549,
+      "source_url": "https://www.eso.org/public/images/iced_moment_11204-CC/",
+      "license": "CC BY 4.0",
+      "credit": "L. Honnorat/ESO",
+      "bytes": 4223672,
+      "notes": "Identifiable people."
+    },
+    {
+      "file": "eso_la_silla_control_building.jpg",
+      "subject": "ESO La Silla at dusk: control building and telescope domes (ESO title \"La Silla control room\", but the photo shows the buildings from outside)",
+      "kind": "image",
+      "width": 4101,
+      "height": 2733,
+      "source_url": "https://www.eso.org/public/images/lso_nov2007-8280/",
+      "license": "CC BY 4.0",
+      "credit": "ESO/H.H.Heyer",
+      "bytes": 2824853
+    },
+    {
+      "file": "neo_surveyor_artist_concept.png",
+      "subject": "NASA NEO Surveyor in deep space, official artist's concept (PIA26388)",
+      "kind": "image",
+      "width": 2295,
+      "height": 1291,
+      "source_url": "https://photojournal.jpl.nasa.gov/catalog/PIA26388",
+      "license": "Public domain (NASA/JPL)",
+      "credit": "NASA/JPL-Caltech",
+      "bytes": 1954627,
+      "notes": "Converted from the PIA26388 TIFF (largest available, 2295x1291) to PNG."
+    },
+    {
+      "file": "sdo_aia304_full_disc_2024-05-10.jpg",
+      "subject": "The Sun, SDO AIA 304 Å full disc, 2024-05-10 12:08:54 UT (giant active region 3664 during the May 2024 storms)",
+      "kind": "image",
+      "width": 4096,
+      "height": 4096,
+      "source_url": "https://sdo.gsfc.nasa.gov/assets/img/browse/2024/05/10/",
+      "license": "Public domain (NASA/SDO)",
+      "credit": "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.",
+      "bytes": 5267066,
+      "notes": "File 20240510_120854_4096_0304.jpg. Small burned-in instrument/timestamp label at the bottom. SDO states its images are not copyrighted unless noted (https://sdo.gsfc.nasa.gov/gallery/copyright/)."
+    },
+    {
+      "file": "sdo_aia171_full_disc_2024-05-10.jpg",
+      "subject": "The Sun, SDO AIA 171 Å full disc (coronal loops), 2024-05-10 12:07:10 UT",
+      "kind": "image",
+      "width": 4096,
+      "height": 4096,
+      "source_url": "https://sdo.gsfc.nasa.gov/assets/img/browse/2024/05/10/",
+      "license": "Public domain (NASA/SDO)",
+      "credit": "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.",
+      "bytes": 2806359,
+      "notes": "File 20240510_120710_4096_0171.jpg. Burned-in label at the bottom."
+    },
+    {
+      "file": "sdo_hmi_continuum_2024-05-10.jpg",
+      "subject": "The Sun, SDO HMI colourised continuum (visible light, sunspot group AR3664), 2024-05-10 12:00 UT",
+      "kind": "image",
+      "width": 4096,
+      "height": 4096,
+      "source_url": "https://sdo.gsfc.nasa.gov/assets/img/browse/2024/05/10/",
+      "license": "Public domain (NASA/SDO)",
+      "credit": "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.",
+      "bytes": 3279880,
+      "notes": "File 20240510_120000_4096_HMIIC.jpg."
+    },
+    {
+      "file": "pdco_near_earth_asteroids_infographic_2023-07.jpg",
+      "subject": "NASA Planetary Defense infographic \"Near-Earth Asteroids: July 2023\" (known NEA counts, PDCO / NEO Observations Program)",
+      "kind": "image",
+      "width": 4500,
+      "height": 10622,
+      "source_url": "https://images.nasa.gov/details/English%20July%20NASA%20Planetary%20Defense%20Infographic",
+      "license": "Public domain (NASA)",
+      "credit": "NASA",
+      "bytes": 1934488,
+      "notes": "Tall portrait poster (4500x10622); numbers are as of July 2023."
+    },
+    {
+      "file": "jpl_wise_nea_population_2011.jpg",
+      "subject": "\"A Near-Earth Asteroid Census\": known vs predicted NEAs by size from NEOWISE (PIA14734, 2011)",
+      "kind": "image",
+      "width": 3300,
+      "height": 2550,
+      "source_url": "https://images.nasa.gov/details/PIA14734",
+      "license": "Public domain (NASA/JPL)",
+      "credit": "NASA/JPL-Caltech",
+      "bytes": 854011,
+      "notes": "Numbers are as of 2011."
+    }
+  ]
+}
