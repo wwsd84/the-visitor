@@ -79,7 +79,7 @@ const MapView: React.FC<{ lon: [number, number]; lat: [number, number]; sites: S
           return (
             <g key={i} opacity={p}>
               <circle cx={x} cy={y} r={7} fill={c} />
-              <circle cx={x} cy={y} r={7 + (ring ? pulse * 40 : 18 * (1 - p) + 12)} fill="none" stroke={c} strokeWidth={1.5} opacity={ring ? 1 - pulse : 0.6} />
+              <circle cx={x} cy={y} r={7 + (ring ? pulse * 28 : 18 * (1 - p) + 12)} fill="none" stroke={c} strokeWidth={1.5} opacity={ring ? 1 - pulse : 0.6} />
               <line x1={x + (s.left ? -9 : 9)} y1={y - 9} x2={x + (s.left ? -40 : 40)} y2={y - 40} stroke={c} strokeWidth={1.2} />
               <T x={x + (s.left ? -46 : 46)} y={y - 44} s={26} c={WHITE} a={s.left ? 'end' : 'start'}>{s.label}</T>
               {s.sub && <T x={x + (s.left ? -46 : 46)} y={y - 16} s={18} c={c} f={MONO} ls={1} a={s.left ? 'end' : 'start'}>{s.sub}</T>}
