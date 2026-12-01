@@ -3,6 +3,7 @@ import { AbsoluteFill, Sequence } from 'remotion';
 import { useAssetsReady } from '../lib/assets';
 import { ShotControlRoom } from './ControlRoom';
 import { ShotChelyabinsk } from './Impact';
+import { ShotColdOpen } from './ColdOpen';
 import { cueIn } from './Diagrams';
 import { OSW } from '../ui/DocOverlay';
 
@@ -23,9 +24,16 @@ const Arrow: React.FC<{ x1: number; y1: number; x2: number; y2: number; color: s
   );
 };
 
-export const SixThumb: React.FC<{ variant: 'A' | 'B' }> = ({ variant }) => {
+export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' }> = ({ variant }) => {
   const ready = useAssetsReady();
   if (!ready) return null;
+  if (variant === 'C') return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Sequence from={-158}><ShotColdOpen dur={300} /></Sequence>
+      <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0) 60%)' }} />
+      <Caption big="6 HOURS" small="AND NOTHING TO SEND" color="#ff7a3a" x={80} y={330} />
+    </AbsoluteFill>
+  );
   if (variant === 'A') return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Sequence from={-160}><ShotControlRoom dur={222} mode="watch" /></Sequence>

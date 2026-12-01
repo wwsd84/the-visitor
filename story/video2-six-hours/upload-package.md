@@ -5,7 +5,8 @@
 |---|---|
 | `Six_Hours_1440p.mp4` | The film: 1440p, English mix |
 | `Six_Hours.en.srt` | English subtitles |
-| thumbnails (to come) | Options for Test & Compare |
+| `thumbnail_A.jpg`, `thumbnail_B.jpg`, `thumbnail_C.jpg` | Options for Test & Compare (C: the fireball through the bedroom window, recommended to lead) |
+| `shorts/` | Four Shorts (incl. *If your phone said this*, cut from the hook) and a 20-second teaser |
 
 ## Upload steps (YouTube Studio)
 1. **Upload the film** (English audio is built in).
@@ -26,13 +27,14 @@ Since 2008, we've caught 13 asteroids before they hit Earth. Every one of them w
 So what if a bigger one did the same, and we only spotted it six hours out? One night-shift observer, one dot that moved, and a countdown with nothing to send. The countdown is fiction. The blind spots, the near misses and the fixes are real.
 
 Chapters
-0:00 04:52
-0:24 Caught in time
-1:27 The blind spots
-2:55 Six hours
-5:16 Closing the gap
-6:26 Today
-6:52 Real vs fiction, sources and credits
+0:00 The alert
+0:10 04:52
+0:38 Caught in time
+1:41 The blind spots
+3:08 Six hours
+5:29 Closing the gap
+6:40 Today
+7:05 Real vs fiction, sources and credits
 
 Sources
 [1] Jenniskens, P. et al. (2009). The impact and recovery of asteroid 2008 TC3. Nature 458, 485.
@@ -48,7 +50,7 @@ Music: "Distant Encounter" by Curved Mirror, "Blood Money" by Hampus Naeselius, 
 3D model (CC BY 4.0, via Sketchfab): Eric Rigged 001 by Renderpeople. Animation: Mixamo.
 Earth imagery: NASA.
 
-Made by hand, without AI-generated video. Narration voiced with ElevenLabs.
+Made by hand, without AI-generated video. Narration voiced with ElevenLabs. The opening alert, the countdown and the city are fiction; the Chelyabinsk dashcam and Tunguska sequences are reconstructions.
 
 #asteroid #space #astronomy
 ```

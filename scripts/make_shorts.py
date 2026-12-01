@@ -47,13 +47,14 @@ if VIDEO == 'v2':
     short('short1_nobody_saw_it', st('chelyabinsk'), en('blindSun'), 'THE ONE NOBODY SAW', 'FULL FILM ON THE CHANNEL')
     short('short2_looked_like_a_star', st('headOn'), en('okMiss'), 'IT LOOKED LIKE A STAR', 'FULL FILM ON THE CHANNEL')
     short('short3_nothing_to_send', st('dartCompare'), en('phoneAlert'), 'NOTHING TO SEND', 'FULL FILM ON THE CHANNEL')
+    short('short4_if_your_phone_said_this', st('coldOpen'), en('dashcam'), 'IF YOUR PHONE SAID THIS', 'FULL FILM ON THE CHANNEL')
 else:
     short('short1_star_that_moved', st('eyeMoved'), st('title'), 'THIS STAR MOVED', 'FULL FILM ON THE CHANNEL')
     short('short2_spaghettification', st('spaghetti'), en('spaghetti'), 'STRETCHED APART', 'FULL FILM ON THE CHANNEL')
     short('short3_sky_bends', st('skyBends'), en('rooftops'), 'THE SKY ITSELF BENDS', 'FULL FILM ON THE CHANNEL')
 
 # Teaser: six beats, hard cuts, ending on the title.
-beats = ([('blink', 2.0, 3.0), ('chelyabinsk', 8.0, 3.0), ('corridor', 1.0, 3.0), ('airburst', 0.6, 3.5), ('tunguska', 3.0, 3.0), ('title', 0.5, 4.0)] if VIDEO == 'v2'
+beats = ([('coldOpen', 0.1, 2.4), ('coldOpen', 3.6, 2.2), ('dashcam', 1.2, 2.6), ('airburst', 0.4, 2.8), ('shockwave', 5.0, 2.4), ('tunguska', 4.0, 2.6), ('title', 0.2, 4.5)] if VIDEO == 'v2'
          else [('flash', 0.0, 3.0), ('eyeRing', 3.0, 3.0), ('reveal', 1.5, 3.0), ('city', 2.0, 3.0), ('skyBends', 4.0, 4.0), ('title', 0.5, 4.0)])
 parts, inputs = [], []
 for k, (sid, off, d) in enumerate(beats):
