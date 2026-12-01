@@ -269,3 +269,44 @@ export const ShotSurveyor3D: React.FC<{ dur: number }> = ({ dur }) => {
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------- impact probability: a fan of possible orbits closing on a photoreal Earth
+export const ShotProbability3D: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady(); const mw = useTexFile('assets/milky_way.jpg');
+  const hit = cueIn('probability', 'might hit', dur - 60);
+  const steps: [number, number][] = [[0, 0], [30, 2], [90, 11], [hit - 20, 38]];
+  let v = 0; for (const [t, val] of steps) if (f >= t) v = val;
+  const spread = interpolate(f, [0, dur], [1, 0.4]);
+  const N = 31;
+  const lines = useMemo(() => Array.from({ length: N }, () => new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ transparent: true, toneMapped: false }))), []);
+  lines.forEach((l, i) => {
+    const k = (i - (N - 1) / 2) / ((N - 1) / 2); const off = k * 3.2 * spread; // where this solution crosses Earth's distance
+    const through = Math.abs(off) < 0.62;
+    // misses sweep on past Earth; hits end at the planet
+    const tEnd = through ? 0.98 : 1.25;
+    const pts = Array.from({ length: 70 }, (_, j) => { const t = (j / 69) * tEnd; return new THREE.Vector3(-16 + t * 17.5, off * t * t + (1 - t) * 0.4 * k, -off * 0.3 * t); });
+    l.geometry.setFromPoints(pts);
+    const m = l.material as THREE.LineBasicMaterial;
+    m.color.set(through ? '#ff5a3c' : '#dfe6f2'); m.opacity = through ? 0.95 : 0.22;
+  });
+  const cam: Cam = { pos: [interpolate(f, [0, dur], [-5, -3]), 2.6, interpolate(f, [0, dur], [10.5, 9])], target: [-3.5, 0, 0], fov: 42 };
+  if (!ready || !mw) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={1.1} bloomThreshold={0.75} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={500} k={0.18} rotation={[0.1, 2.6, 0]} />
+        <group position={[1.5, 0, 0]}><PhotoEarth radius={0.6} spin={f * 0.003} tilt={0.41} sunDir={[0.3, 0.2, 1]} /></group>
+        {lines.map((l, i) => <primitive key={i} object={l} />)}
+        <ambientLight intensity={0.02} />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        <Label cam={cam} at={[1.5, -1.05, 0]} text="EARTH" />
+        <div style={{ position: 'absolute', left: 130, top: 230, textShadow: '0 2px 16px rgba(0,0,0,0.9)' }}>
+          <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 6, color: '#8a93a3' }}>IMPACT PROBABILITY</div>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, letterSpacing: 2, color: v >= 38 ? RED : WHITE, lineHeight: 1.1 }}>{v}%</div>
+        </div>
+        <div style={{ position: 'absolute', left: 130, bottom: 120, fontFamily: MONO, fontSize: 18, letterSpacing: 2, color: '#6f7784' }}>EACH LINE: ONE POSSIBLE ORBIT · RED: IT HITS · NASA · ESA</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
