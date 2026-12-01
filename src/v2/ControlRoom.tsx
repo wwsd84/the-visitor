@@ -5,7 +5,11 @@ import { Stage, Cam } from '../scenes/Stage';
 import { MocapCharacter } from '../scenes/Mocap';
 import { keys } from '../lib/ease';
 import { drawField, Mover } from './Survey';
-import { Billboards, softTex, Puff } from './Fx';
+import { Billboards, softTex, Puff, Env } from './Fx';
+import { usePHHdri, usePHTex, usePHModel, tiled, fitBase, PBR } from '../lib/ph';
+
+type Kit = { floor: PBR; wall: PBR; sky: THREE.Texture; desk: THREE.Group; desk2: THREE.Group; lamp: THREE.Group; laptop: THREE.Group; books: THREE.Group };
+const Put: React.FC<{ o: THREE.Group; at: [number, number, number]; ry?: number }> = ({ o, at, ry = 0 }) => <primitive object={o} position={at} rotation={[0, ry, 0]} />;
 import { mulberry32 } from '../lib/random';
 
 /**
@@ -121,7 +125,7 @@ const Dust: React.FC<{ f: number; warm: number }> = ({ f, warm }) => {
   return <Billboards puffs={puffs} max={220} map={softTex()} additive toneMapped={false} renderOrder={3} />;
 };
 
-const Room: React.FC<{ mode: RoomMode; f: number; dur: number }> = ({ mode, f, dur }) => {
+const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ mode, f, dur, kit }) => {
   const mon = useCanvasTex(960, 540), list = useCanvasTex(480, 300), chart = useCanvasTex(480, 300), wall = useCanvasTex(1280, 720), win = useCanvasTex(512, 640);
   const alert = mode !== 'dawn';
   const dawn = mode === 'dawn' ? interpolate(f, [0, dur], [0.75, 1], clamp) : mode === 'watch' ? 0.45 : 0.08;
@@ -138,9 +142,10 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number }> = ({ mode, f, d
   return (
     <group>
       {/* floor, walls, ceiling */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[12, 12]} /><meshStandardMaterial color="#15171b" roughness={0.85} /></mesh>
-      <mesh position={[0, 1.5, -2.6]} receiveShadow><planeGeometry args={[12, 3]} /><meshStandardMaterial color="#1a1d22" roughness={0.9} /></mesh>
-      <mesh position={[-3.2, 1.5, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[8, 3]} /><meshStandardMaterial color="#16191d" roughness={0.9} /></mesh>
+      <Env tex={kit.sky} k={mode === 'dawn' ? 0.35 : 0.08} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[12, 12]} /><meshStandardMaterial {...tiled(kit.floor, 5, 5)} color="#8a8e94" roughness={1} /></mesh>
+      <mesh position={[0, 1.5, -2.6]} receiveShadow><planeGeometry args={[12, 3]} /><meshStandardMaterial {...tiled(kit.wall, 4, 1)} color={mode === 'dawn' ? '#6f747c' : '#383b41'} roughness={1} /></mesh>
+      <mesh position={[-3.2, 1.5, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow><planeGeometry args={[8, 3]} /><meshStandardMaterial {...tiled(kit.wall, 3, 1)} color={mode === 'dawn' ? '#6a6f77' : '#34373c'} roughness={1} /></mesh>
       <mesh position={[0, 3, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[12, 12]} /><meshStandardMaterial color="#0c0d10" /></mesh>
       {/* window in the right part of the back wall */}
       <mesh position={[2.35, 1.65, -2.58]}><planeGeometry args={[1.3, 1.62]} /><meshBasicMaterial map={win.t} toneMapped={false} color={new THREE.Color(1.3 + sun, 1.3 + sun * 0.8, 1.3 + sun * 0.5)} /></mesh>
@@ -154,15 +159,19 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number }> = ({ mode, f, d
       {/* wall display */}
       <Screen tex={wall.t} size={[2.3, 1.29]} pos={[-0.55, 1.95, -2.55]} glow={wallGlow} tint={mode === 'watch' ? '#ff6a50' : '#7fa6ff'} />
       {/* desk and monitors */}
-      <mesh position={[0, 0.74, -1.25]} castShadow receiveShadow><boxGeometry args={[3.0, 0.05, 0.8]} /><meshStandardMaterial color="#22252b" roughness={0.5} metalness={0.2} /></mesh>
-      <mesh position={[0, 0.37, -1.6]}><boxGeometry args={[3.0, 0.74, 0.06]} /><meshStandardMaterial color="#14161a" /></mesh>
+      {/* two real office desks under the monitors, a lamp, a laptop and books */}
+      <Put o={kit.desk} at={[-0.72, 0, -1.28]} />
+      <Put o={kit.desk2} at={[0.72, 0, -1.28]} />
+      <Put o={kit.lamp} at={[1.22, 0.75, -1.45]} ry={-2.4} />
+      <Put o={kit.laptop} at={[-1.18, 0.75, -1.12]} ry={0.5} />
+      <Put o={kit.books} at={[1.3, 0.75, -1.5]} ry={0.2} />
       <Screen tex={list.t} size={[0.56, 0.35]} pos={[-0.72, 1.06, -1.38]} rotY={0.32} glow={1.2} />
       <Screen tex={mon.t} size={[0.72, 0.405]} pos={[0, 1.1, -1.5]} glow={(mode === 'dawn' ? 1.0 : 1.5) * (1 + 0.05 * Math.sin(f * 1.7) * Math.sin(f * 0.43))} />
       <Screen tex={chart.t} size={[0.56, 0.35]} pos={[0.72, 1.06, -1.38]} rotY={-0.32} glow={1.2} />
       <mesh position={[0, 0.775, -1.02]}><boxGeometry args={[0.46, 0.02, 0.15]} /><meshStandardMaterial color="#2c2f35" /></mesh>
       <mesh position={[0.4, 0.78, -1.0]}><cylinderGeometry args={[0.04, 0.035, 0.1, 16]} /><meshStandardMaterial color="#d8d2c4" roughness={0.4} /></mesh>
       {/* the observer: plaster, at the desk, eyes on the centre monitor (or the wall display) */}
-      <MocapCharacter file="sketchfab/man_rigged.glb" height={1.78} source="mixamo/Standing_Idle.fbx" time={1.2} plaster lockXZ
+      <MocapCharacter file="sketchfab/man_rigged.glb" height={1.78} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ
         position={[0.12, 0, -0.62]} rotationY={Math.PI + (mode === 'watch' ? 0.25 : 0.05)} relaxHands={0.35}
         lookAt={{ target: mode === 'watch' ? [-0.55, 1.95, -2.55] : [0, 1.1, -1.5], weight: 1 }} />
       {/* light */}
@@ -186,10 +195,16 @@ const CAMS: Record<RoomMode, (f: number, d: number) => Cam> = {
 
 export const ShotControlRoom: React.FC<{ dur: number; mode: RoomMode }> = ({ dur, mode }) => {
   const f = useCurrentFrame();
+  const floor = usePHTex('concrete_floor_02'), wall = usePHTex('brushed_concrete'), sky = usePHHdri('winter_sky');
+  const deskG = usePHModel('metal_office_desk'), lampG = usePHModel('desk_lamp_arm_01'), lapG = usePHModel('classic_laptop'), bookG = usePHModel('book_encyclopedia_set_01');
+  const kit = useMemo(() => (floor && wall && sky && deskG && lampG && lapG && bookG ? {
+    floor, wall, sky, desk: fitBase(deskG, 0.75)!, desk2: fitBase(deskG, 0.75)!, lamp: fitBase(lampG, 0.48)!, laptop: fitBase(lapG, 0.24)!, books: fitBase(bookG, 0.2)!,
+  } : null), [floor, wall, sky, deskG, lampG, lapG, bookG]);
+  if (!kit) return null;
   return (
     <AbsoluteFill>
       <Stage cam={CAMS[mode](f, dur)} bloom={0.9} bloomThreshold={0.6} background="#030406">
-        <Room mode={mode} f={f} dur={dur} />
+        <Room mode={mode} f={f} dur={dur} kit={kit} />
       </Stage>
     </AbsoluteFill>
   );
