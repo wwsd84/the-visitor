@@ -5,6 +5,8 @@ import { Stage, Cam } from '../scenes/Stage';
 import { MocapCharacter } from '../scenes/Mocap';
 import { keys } from '../lib/ease';
 import { drawField, Mover } from './Survey';
+import { Billboards, softTex, Puff } from './Fx';
+import { mulberry32 } from '../lib/random';
 
 /**
  * The observatory control room, at night and at dawn. One plaster figure (the observer) at a desk of monitors.
@@ -82,6 +84,43 @@ const Screen: React.FC<{ tex: THREE.Texture; size: [number, number]; pos: V3; ro
   </group>
 );
 
+/** Volumetric light through the window: an open frustum swept from the window opening into the room, fading with distance. */
+const SHAFT_DIR = new THREE.Vector3(-1.1, -0.75, 1.6).normalize();
+const Shaft: React.FC<{ strength: number }> = ({ strength }) => {
+  const { geo, mat } = useMemo(() => {
+    const c = [[1.7, 0.84], [3.0, 0.84], [3.0, 2.48], [1.7, 2.48]].map(([x, y]) => new THREE.Vector3(x, y, -2.55));
+    const L = 3.6; const far = c.map((p) => p.clone().addScaledVector(SHAFT_DIR, L));
+    const pos: number[] = []; const fade: number[] = []; const idx: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const a = c[i], b = c[(i + 1) % 4], a2 = far[i], b2 = far[(i + 1) % 4]; const o = pos.length / 3;
+      [a, b, b2, a2].forEach((p) => pos.push(p.x, p.y, p.z)); fade.push(1, 1, 0, 0);
+      idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('fade', new THREE.Float32BufferAttribute(fade, 1)); g.setIndex(idx);
+    const m = new THREE.ShaderMaterial({
+      uniforms: { uS: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: 'attribute float fade; varying float vF; void main(){ vF = fade; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'uniform float uS; varying float vF; void main(){ gl_FragColor = vec4(vec3(1.0,0.72,0.45) * uS * vF * vF, 1.0); }',
+    });
+    return { geo: g, mat: m };
+  }, []);
+  mat.uniforms.uS.value = strength;
+  return strength > 0 ? <mesh geometry={geo} material={mat} /> : null;
+};
+/** Dust drifting in the room's air; it only shows where light catches it. */
+const Dust: React.FC<{ f: number; warm: number }> = ({ f, warm }) => {
+  const motes = useMemo(() => { const r = mulberry32(88); return Array.from({ length: 220 }, () => ({ p: new THREE.Vector3(-1 + r() * 4, 0.3 + r() * 2.4, -2.4 + r() * 3.2), ph: r() * 6.28, s: 0.004 + r() * 0.01 })); }, []);
+  const puffs: Puff[] = motes.map((m) => {
+    const p = m.p.clone().add(new THREE.Vector3(Math.sin(f * 0.01 + m.ph) * 0.12, Math.sin(f * 0.007 + m.ph * 2) * 0.08 - ((f * 0.0008) % 0.3), Math.cos(f * 0.009 + m.ph) * 0.1));
+    // brighter inside the window's beam
+    const rel = p.clone().sub(new THREE.Vector3(2.35, 1.65, -2.55)); const along = rel.dot(SHAFT_DIR); const off = rel.clone().addScaledVector(SHAFT_DIR, -along).length();
+    const inBeam = along > 0 && along < 3.6 ? Math.max(0, 1 - off / (0.85 + along * 0.05)) * (1 - along / 3.6) : 0;
+    const lit = (warm > 0 ? 0.06 : 0.035) + inBeam * 2.5 * warm;
+    return { p, size: m.s, c: warm > 0 ? [lit * 1.4, lit * 1.05, lit * 0.7] : [lit * 0.7, lit * 0.85, lit * 1.3], a: 0.8 };
+  });
+  return <Billboards puffs={puffs} max={220} map={softTex()} additive toneMapped={false} renderOrder={3} />;
+};
+
 const Room: React.FC<{ mode: RoomMode; f: number; dur: number }> = ({ mode, f, dur }) => {
   const mon = useCanvasTex(960, 540), list = useCanvasTex(480, 300), chart = useCanvasTex(480, 300), wall = useCanvasTex(1280, 720), win = useCanvasTex(512, 640);
   const alert = mode !== 'dawn';
@@ -110,13 +149,15 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number }> = ({ mode, f, d
       {[[2.35, 2.48, 1.42, 0.06], [2.35, 0.82, 1.42, 0.06], [1.67, 1.65, 0.06, 1.72], [3.03, 1.65, 0.06, 1.72], [2.35, 1.65, 0.04, 1.62]].map(([x, y, w, h], i) => (
         <mesh key={i} position={[x, y, -2.56]}><boxGeometry args={[w, h, 0.05]} /><meshStandardMaterial color="#0d0e11" /></mesh>
       ))}
+      <Shaft strength={sun * 0.1} />
+      <Dust f={f} warm={sun} />
       {/* wall display */}
       <Screen tex={wall.t} size={[2.3, 1.29]} pos={[-0.55, 1.95, -2.55]} glow={wallGlow} tint={mode === 'watch' ? '#ff6a50' : '#7fa6ff'} />
       {/* desk and monitors */}
       <mesh position={[0, 0.74, -1.25]} castShadow receiveShadow><boxGeometry args={[3.0, 0.05, 0.8]} /><meshStandardMaterial color="#22252b" roughness={0.5} metalness={0.2} /></mesh>
       <mesh position={[0, 0.37, -1.6]}><boxGeometry args={[3.0, 0.74, 0.06]} /><meshStandardMaterial color="#14161a" /></mesh>
       <Screen tex={list.t} size={[0.56, 0.35]} pos={[-0.72, 1.06, -1.38]} rotY={0.32} glow={1.2} />
-      <Screen tex={mon.t} size={[0.72, 0.405]} pos={[0, 1.1, -1.5]} glow={mode === 'dawn' ? 1.0 : 1.5} />
+      <Screen tex={mon.t} size={[0.72, 0.405]} pos={[0, 1.1, -1.5]} glow={(mode === 'dawn' ? 1.0 : 1.5) * (1 + 0.05 * Math.sin(f * 1.7) * Math.sin(f * 0.43))} />
       <Screen tex={chart.t} size={[0.56, 0.35]} pos={[0.72, 1.06, -1.38]} rotY={-0.32} glow={1.2} />
       <mesh position={[0, 0.775, -1.02]}><boxGeometry args={[0.46, 0.02, 0.15]} /><meshStandardMaterial color="#2c2f35" /></mesh>
       <mesh position={[0.4, 0.78, -1.0]}><cylinderGeometry args={[0.04, 0.035, 0.1, 16]} /><meshStandardMaterial color="#d8d2c4" roughness={0.4} /></mesh>
