@@ -1,0 +1,149 @@
+[
+ {
+  "text": "At four fifty-two in the morning, a computer flags a dot that moved.",
+  "t0": 0.0,
+  "t1": 4.2,
+  "heard": "At 4 .52 in the morning, a computer flags a dot that moved.",
+  "src": "a"
+ },
+ {
+  "text": "Every night, telescopes find dots like this. Almost all of them miss us by millions of kilometres.",
+  "t0": 6.04,
+  "t1": 12.44,
+  "heard": "Every night, telescopes find dots like this. Almost all of them miss us by millions of kilometers.",
+  "src": "a"
+ },
+ {
+  "text": "This one doesn't.",
+  "t0": 13.78,
+  "t1": 15.18,
+  "heard": "This one doesn't.",
+  "src": "a"
+ },
+ {
+  "text": "This isn't made up. In October 2008, a telescope in Arizona spotted a boulder about four metres across, heading straight for us.",
+  "t0": 16.28,
+  "t1": 25.48,
+  "heard": "This isn't made up. In October 2008, a telescope in Arizona spotted a boulder about four meters across, heading straight for us.",
+  "src": "a"
+ },
+ {
+  "text": "For the first time in history, we knew exactly where an asteroid would hit before it hit.",
+  "t0": 26.3,
+  "t1": 31.76,
+  "heard": "For the first time in history, we knew exactly where an asteroid would hit",
+  "src": "a"
+ },
+ {
+  "text": "Nineteen hours later, it exploded over the desert of northern Sudan. Students and scientists walked the sand and picked up its pieces.",
+  "t0": 32.84,
+  "t1": 41.18,
+  "heard": "before it hit. 19 hours later, it exploded over the desert of northern Sudan. Students and scientists walked the sand and picked up its pieces.",
+  "src": "a"
+ },
+ {
+  "text": "Since then, the count of asteroids caught before they hit has reached thirteen.",
+  "t0": 42.32,
+  "t1": 47.0,
+  "heard": "Since then, the count of asteroids caught before they hit has reached 13.",
+  "src": "a"
+ },
+ {
+  "text": "In 2023, a Hungarian astronomer found one seven hours before it lit up the sky over Normandy. In 2024, another gave Berlin three hours' warning.",
+  "t0": 48.08,
+  "t1": 59.2,
+  "heard": "In 2023, a Hungarian astronomer found one seven hours before it lit up the sky over Normandy. In 2024, another gave Berlin three hours warning.",
+  "src": "a"
+ },
+ {
+  "text": "Every one of them was tiny. A few metres across at most. They burn up high in the sky and leave a few small rocks on the ground, if anything.",
+  "t0": 60.44,
+  "t1": 69.36,
+  "heard": "Every one of them was tiny, a few meters across at most. They burn up high in the sky and leave a few small rocks on the ground, if anything.",
+  "src": "a"
+ },
+ {
+  "text": "But the one that hurt people, we never saw at all.",
+  "t0": 70.26,
+  "t1": 73.6,
+  "heard": "But the one that hurt people, we never saw at all.",
+  "src": "a"
+ },
+ {
+  "text": "February 2013. Chelyabinsk, Russia. Just after sunrise, a rock about eighteen metres across hit the atmosphere at nineteen kilometres per second.",
+  "t0": 75.08,
+  "t1": 85.94,
+  "heard": "February 2013, Chelyabinsk, Russia. Just after sunrise, a rock about 18 meters across hit the atmosphere at 19 kilometers per second.",
+  "src": "a"
+ },
+ {
+  "text": "It exploded thirty kilometres up, with the energy of about thirty Hiroshima bombs.",
+  "t0": 86.8,
+  "t1": 91.86,
+  "heard": "It exploded 30 kilometers up, with the energy of about 30 Hiroshima bombs.",
+  "src": "a"
+ },
+ {
+  "text": "People went to their windows to look at the light. One to two minutes later, the shock wave arrived.",
+  "t0": 93.04,
+  "t1": 98.7,
+  "heard": "People went to their windows to look at the light. One to two minutes later, the shockwave arrived.",
+  "src": "a"
+ },
+ {
+  "text": "Around fifteen hundred people were hurt, almost all by flying glass.",
+  "t0": 99.82,
+  "t1": 104.5,
+  "heard": "Around 1500 people were hurt, almost all by flying glass.",
+  "src": "a"
+ },
+ {
+  "text": "Nobody saw it coming, because it came from the direction of the Sun.",
+  "t0": 105.62,
+  "t1": 109.52,
+  "heard": "Nobody saw it coming, because it came from the direction of the sun.",
+  "src": "a"
+ },
+ {
+  "text": "Telescopes can't look there. The sky is too bright. Anything coming at us out of the daytime sky is invisible until it's here.",
+  "t0": 110.9,
+  "t1": 118.66,
+  "heard": "Telescopes can't look there. The sky is too bright. Anything coming at us out of the daytime sky is invisible until it's here.",
+  "src": "a"
+ },
+ {
+  "text": "There's a second blind spot, and it's stranger.",
+  "t0": 119.62,
+  "t1": 122.4,
+  "heard": "There's a second blind spot, and it's stranger.",
+  "src": "a"
+ },
+ {
+  "text": "In July 2019, an asteroid about a hundred metres across, big enough to wreck a city, passed between the Earth and the Moon.",
+  "t0": 123.48,
+  "t1": 131.46,
+  "heard": "In July 2019, an asteroid about 100 meters across, big enough to wreck a city, passed between the earth and the moon.",
+  "src": "a"
+ },
+ {
+  "text": "We found it one day before it passed. Telescopes had photographed it before that, but nobody noticed.",
+  "t0": 132.48,
+  "t1": 138.84,
+  "heard": "We found it one day before it passed. Telescopes had photographed it before that, but nobody noticed.",
+  "src": "a"
+ },
+ {
+  "text": "It barely moved across the sky. To software looking for dots that move, it looked like a star.",
+  "t0": 139.56,
+  "t1": 146.08,
+  "heard": "It barely moved across the sky. To software looking for dots that move, it looked like a star.",
+  "src": "a"
+ },
+ {
+  "text": "It missed us by about seventy thousand kilometres. A fifth of the way to the Moon.",
+  "t0": 147.1,
+  "t1": 152.1,
+  "heard": "It missed us by about 70 ,000 kilometers, a fifth of the way to the moon.",
+  "src": "a"
+ }
+]

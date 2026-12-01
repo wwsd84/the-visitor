@@ -38,11 +38,11 @@ About 8–9 minutes · 16:9 · one narrator (same voice as The Visitor) · music
 **Nineteen hours later, it exploded over the desert of northern Sudan. Students and scientists walked the sand and picked up its pieces.**
 
 *A map: dots appear one by one with dates and warning times. Sudan 19 h. France 7 h. Berlin 3 h. Others.*
-**Since then we've caught thirteen asteroids before they hit Earth.**
+**Since then, the count of asteroids caught before they hit has reached thirteen.**
 **In 2023, a Hungarian astronomer found one seven hours before it lit up the sky over Normandy. In 2024, another gave Berlin three hours' warning.**
 
 *The dots shrink to scale beside a human figure for comparison: all of them about the size of a person, or a car.*
-**Every one of them was tiny. A metre or two across. They burn up high in the sky and leave, at most, a few rocks on the ground.**
+**Every one of them was tiny. A few metres across at most. They burn up high in the sky and leave a few small rocks on the ground, if anything.**
 
 *Beat. Black.*
 **But the one that hurt people, we never saw at all.**
@@ -133,7 +133,7 @@ About 8–9 minutes · 16:9 · one narrator (same voice as The Visitor) · music
 **That has happened before, too. In 1908, a rock about this size exploded over Siberia and flattened eighty million trees.**
 
 *The shock wave crosses the fields toward the city. Inside an empty room, a window bows and shatters across an empty floor.*
-**The shock wave reaches the city a minute later. Windows break for tens of kilometres.**
+**The shock wave reaches the city a couple of minutes later. Windows break for tens of kilometres.**
 **But the rooms behind them are empty.**
 
 ---

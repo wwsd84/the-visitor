@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Video 2 (Six Hours): build the timeline from the aligned narration.
+Writes src/v2/timeline.ts (shots, caption lines, clock, cards), story/video2-six-hours/placement.json (for the mix)
+and story/video2-six-hours/Six_Hours.en.srt."""
+import json, re
+FPS = 30
+D = 'story/video2-six-hours/'
+seg = json.load(open(D + 'segments_a.json')) + json.load(open(D + 'segments_b.json'))
+assert len(seg) == 51, len(seg)
+B = lambda k: 21 + k  # second narration half starts at line 21
+
+# (shot id, narration lines, lead s, tail s, min s, clock (value, sub, tone) or None)
+SHOTS = [
+  ('blink',        [0],            1.2, 1.0, 0,   ('04:52', 'LOCAL TIME', 'rewind')),
+  ('controlRoom',  [1],            0.8, 0.8, 0,   None),
+  ('trajectory',   [2],            1.0, 2.2, 6,   None),
+  ('title',        [],             0,   0,   4.5, ('', '', None)),
+  ('tc3',          [3, 4, 5],      1.2, 1.5, 0,   None),
+  ('impactMap',    [6, 7],         0.8, 1.5, 0,   None),
+  ('scale',        [8, 9],         0.8, 2.0, 0,   None),
+  ('chelyabinsk',  [10, 11],       1.2, 1.5, 0,   None),
+  ('window',       [12, 13],       0.8, 2.0, 0,   None),
+  ('blindSun',     [14, 15],       0.8, 1.5, 0,   None),
+  ('headOn',       [16],           0.6, 0.8, 0,   None),
+  ('ok2019',       [17, 18],       0.8, 1.0, 0,   None),
+  ('staticDot',    [19],           0.6, 1.0, 0,   None),
+  ('okMiss',       [20],           0.8, 2.5, 0,   None),
+  ('controlRoom2', [B(0)],         1.2, 0.8, 0,   ('−6:00', 'UNTIL IMPACT', 'warn')),
+  ('size60',       [B(1)],         0.6, 1.2, 0,   None),
+  ('sunApproach',  [B(2)],         0.6, 1.0, 0,   None),
+  ('dawnDomes',    [B(3)],         0.8, 0.8, 0,   None),
+  ('blink2',       [B(4)],         0.6, 1.2, 0,   None),
+  ('neocp',        [B(5)],         0.6, 0.6, 0,   ('−5:40', 'UNTIL IMPACT', 'warn')),
+  ('probability',  [B(6), B(7)],   0.6, 1.8, 0,   None),
+  ('nightEarth',   [B(8)],         0.8, 1.2, 0,   ('−4:30', 'UNTIL IMPACT', 'warn')),
+  ('corridor',     [B(9)],         0.8, 1.2, 0,   ('−3:00', 'UNTIL IMPACT', 'warn')),
+  ('dartCompare',  [B(10), B(11)], 0.8, 1.5, 0,   None),
+  ('cityPhones',   [B(12)],        0.8, 1.0, 0,   ('−2:00', 'UNTIL IMPACT', 'warn')),
+  ('phoneAlert',   [B(13)],        0.6, 1.0, 0,   None),
+  ('observerWatch',[B(14)],        1.0, 2.5, 0,   ('−0:10', 'UNTIL IMPACT', 'warn')),
+  ('airburst',     [B(15)],        2.0, 2.0, 0,   ('0', 'IMPACT', 'warn')),
+  ('tunguska',     [B(16)],        0.8, 1.2, 0,   None),
+  ('shockwave',    [B(17)],        0.8, 0.6, 0,   None),
+  ('emptyRoom',    [B(18)],        0.4, 3.0, 0,   None),
+  ('rubin',        [B(19), B(20)], 1.2, 1.2, 0,   ('', '', None)),
+  ('atlas',        [B(21)],        0.6, 1.0, 0,   None),
+  ('surveyor',     [B(22)],        0.6, 1.0, 0,   None),
+  ('percent',      [B(23)],        0.6, 1.0, 0,   None),
+  ('dart',         [B(24), B(25)], 0.8, 2.5, 0,   None),
+  ('dawnNormal',   [B(26), B(27)], 1.5, 1.0, 0,   ('TODAY', '', 'rewind')),
+  ('domesClose',   [B(28), B(29)], 0.8, 5.0, 0,   None),
+  ('credits',      [],             0,   0,   20,  ('', '', None)),
+]
+used = [i for s in SHOTS for i in s[1]]
+assert used == list(range(51)), 'every line exactly once, in order'
+
+GAP_MIN = 0.7
+t = 0.0
+shots, lines, clock, place = [], [], [], []
+for sid, ls, lead, tail, mn, ck in SHOTS:
+    start = t; cur = start + lead; prev_end = None
+    for k, i in enumerate(ls):
+        s = seg[i]
+        if prev_end is not None:
+            p = seg[ls[k - 1]]
+            gap = s['t0'] - p['t1'] if (ls[k - 1] == i - 1 and p['src'] == s['src']) else 1.0
+            cur = prev_end + max(GAP_MIN, min(gap, 1.6))
+        dur = s['t1'] - s['t0']
+        lines.append({'from': round(cur * FPS), 'to': round((cur + dur + 0.35) * FPS), 'text': s['text']})
+        place.append({'line': i, 'at': round(cur, 3), 't0': s['t0'], 't1': s['t1'], 'src': s['src']})
+        prev_end = cur + dur
+    end = max((prev_end or start) + tail, start + (mn or 5.0))
+    shots.append({'id': sid, 'from': round(start * FPS), 'dur': round(end * FPS) - round(start * FPS)})
+    if ck is not None:
+        clock.append({'from': round(start * FPS), 'value': ck[0], 'sub': ck[1], **({'tone': ck[2]} if ck[2] else {})})
+    t = end
+total = round(t * FPS)
+shot = {s['id']: s for s in shots}
+S = lambda i: shot[i]['from']
+E = lambda i: shot[i]['from'] + shot[i]['dur']
+def L(i):  # frames of narration line i
+    return next(l for l, p in zip(lines, place) if p['line'] == i)
+
+cards = [
+  {'type': 'hook', 'from': 8, 'to': 92, 'text': 'HOW MUCH WARNING WOULD WE GET?'},
+  {'type': 'chapter', 'from': S('tc3') + 6, 'to': S('tc3') + 72, 'num': 'I', 'title': 'CAUGHT IN TIME'},
+  {'type': 'file', 'from': L(4)['from'], 'to': E('tc3') - 6, 'title': '2008 TC3', 'ref': '[1]',
+   'rows': ['FIRST ASTEROID SPOTTED {BEFORE IMPACT}', 'SIZE ≈ {4} METRES', 'WARNING: {19} HOURS', 'FELL: NUBIAN DESERT, SUDAN', 'METEORITES: {RECOVERED}'],
+   'source': 'Source: Jenniskens et al., Nature, 2009'},
+  {'type': 'stat', 'from': L(6)['from'], 'to': L(6)['to'] + 20, 'value': '13', 'text': 'Asteroids spotted before impact, 2008 to today', 'ref': '[2]'},
+  {'type': 'chapter', 'from': S('chelyabinsk') + 6, 'to': S('chelyabinsk') + 72, 'num': 'II', 'title': 'THE BLIND SPOTS'},
+  {'type': 'file', 'from': L(11)['from'], 'to': E('chelyabinsk') - 6, 'title': 'CHELYABINSK, RUSSIA', 'ref': '[3]',
+   'rows': ['15 FEBRUARY {2013}', 'SIZE ≈ {18} METRES', 'SPEED ≈ {19} KM PER SECOND', 'ENERGY ≈ {500} KILOTONS', 'SEEN BEFORE IMPACT: {NO}'],
+   'source': 'Source: Popova et al., Science, 2013'},
+  {'type': 'file', 'from': L(18)['from'], 'to': E('ok2019') - 6, 'title': '2019 OK', 'ref': '[4]',
+   'rows': ['SIZE ≈ {57–130} METRES', 'FOUND ≈ {1 DAY} BEFORE ITS PASS', 'CLOSEST ≈ {70,000} KM', '{1/5} OF THE WAY TO THE MOON'],
+   'source': 'Source: ESA Planetary Defence Office, 2019'},
+  {'type': 'chapter', 'from': S('controlRoom2') + 6, 'to': S('controlRoom2') + 72, 'num': 'III', 'title': 'SIX HOURS'},
+  {'type': 'measure', 'from': L(B(1))['from'] + 30, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['ENERGY ≈ {15} MEGATONS', '≈ {1,000} × HIROSHIMA']},
+  {'type': 'label', 'from': S('dawnDomes') + 12, 'to': E('dawnDomes') - 8, 'text': 'TWILIGHT SURVEY', 'sub': 'LOOKING LOW, TOWARD THE SUN'},
+  {'type': 'file', 'from': L(B(16))['from'] + 30, 'to': E('tunguska') - 6, 'title': 'TUNGUSKA, SIBERIA', 'ref': '[5]',
+   'rows': ['30 JUNE {1908}', 'SIZE ≈ {50–100} METRES', 'FOREST FLATTENED ≈ {2,150} KM²', 'TREES DOWN ≈ {80 MILLION}', 'CRATER: {NONE}'],
+   'source': 'Source: Encyclopaedia Britannica'},
+  {'type': 'chapter', 'from': S('rubin') + 6, 'to': S('rubin') + 72, 'num': 'IV', 'title': 'CLOSING THE GAP'},
+  {'type': 'stat', 'from': L(B(23))['from'], 'to': E('percent') - 4, 'value': '≈ 40%', 'text': 'Near-Earth asteroids over 140 m found so far', 'ref': '[6]'},
+  {'type': 'file', 'from': L(B(24))['from'] + 20, 'to': L(B(25))['from'] - 4, 'title': 'DART', 'ref': '[7]',
+   'rows': ['IMPACT: 26 SEPTEMBER {2022}', 'TARGET: DIMORPHOS, {160} M', 'FLIGHT TIME ≈ {10} MONTHS', 'ORBIT CHANGED BY {33} MINUTES'],
+   'source': 'Source: Thomas et al., Nature, 2023'},
+]
+
+ts_out = f"""// Generated by scripts/v2_build_timeline.py. Do not edit by hand.
+import type {{ Card, Clock }} from '../ui/DocOverlay';
+export const FPS = {FPS};
+export const DURATION = {total};
+export const SHOTS = {json.dumps(shots)};
+export const LINES: {{ from: number; to: number; text: string }}[] = {json.dumps(lines, ensure_ascii=False)};
+export const CLOCK: Clock[] = {json.dumps(clock, ensure_ascii=False)};
+export const CARDS: Card[] = {json.dumps(cards, ensure_ascii=False)};
+"""
+import os
+os.makedirs('src/v2', exist_ok=True)
+open('src/v2/timeline.ts', 'w').write(ts_out)
+json.dump(place, open(D + 'placement.json', 'w'), indent=1)
+
+def tc(fr):
+    ms = round(fr / FPS * 1000); h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)
+    return f'{h:02d}:{m:02d}:{s:02d},{ms:03d}'
+def chunks(txt, maxc=84):
+    parts = [p for p in re.split(r'(?<=[.:?!])\s+', txt) if p]; out = []
+    for p in parts:
+        if out and len(out[-1]) + len(p) + 1 <= maxc: out[-1] += ' ' + p
+        else: out.append(p)
+    return out
+n = 0; srt = []
+for l in lines:
+    cs = chunks(l['text']); tot = sum(len(c) for c in cs); acc = 0; span = l['to'] - l['from']
+    for c in cs:
+        a = l['from'] + round(span * acc / tot); acc += len(c); b = l['from'] + round(span * acc / tot)
+        n += 1; srt.append(f'{n}\n{tc(a)} --> {tc(b)}\n{c}\n')
+open(D + 'Six_Hours.en.srt', 'w').write('\n'.join(srt))
+print(f'{len(shots)} shots, {total} frames = {total / FPS / 60:.0f}:{total / FPS % 60:04.1f}')
+for s in shots: print(f"  {s['id']:14s} {s['from'] / FPS:6.1f}s  {s['dur'] / FPS:5.1f}s")
