@@ -455,8 +455,13 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
         {line('Epidemic Sound · "Question Mark" · Dream Cave · "Mystical Tension" · Dream Cave · "Never the End" · Stefan Ekström')}
         {head('3D MODEL · CC BY 4.0')}
         {line('Renderpeople · "Eric Rigged 001" (Sketchfab) · animation: Mixamo')}
-        {head('IMAGERY')}
-        {line('Earth: NASA Visible Earth / Blue Marble')}
+        {head('ARCHIVE IMAGERY')}
+        {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · ISS: NASA JSC Earth Science and Remote Sensing Unit')}
+        {line('NEO Surveyor: NASA/JPL-Caltech · Earth: NASA Visible Earth · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0)')}
+        {line('Paranal: Enrico Sacchetti/ESO, ESO/M. Claro (CC BY 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik')}
+        {line('Chelyabinsk: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped) · Rubin video re-encoded, images cropped and graded')}
+        {head('3D ASSETS · SOUND')}
+        {line('Models, textures and HDRIs: Poly Haven (CC0) · Sound effects: Epidemic Sound')}
         <div style={{ fontFamily: MONO, fontSize: 15, color: '#59606b', marginTop: 30 }}>Made by hand, without AI-generated video.</div>
       </AbsoluteFill>
     </AbsoluteFill>
