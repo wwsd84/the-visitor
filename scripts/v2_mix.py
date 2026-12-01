@@ -13,7 +13,8 @@ S = {s['id']: s['from'] / FPS for s in SHOTS}
 DURS = {s['id']: s['dur'] / FPS for s in SHOTS}
 LINES = json.loads(re.search(r'LINES: .*?= (\[.*?\]);', t).group(1))
 cue = lambda text: next(l['from'] for l in LINES if text in l['text']) / FPS
-music = sys.argv[1:4] if len(sys.argv) >= 4 else ['audio/music.mp3', 'audio/music_tension.mp3', 'audio/music_hope.mp3']
+# Epidemic Sound: 'Question Mark' (Dream Cave), 'Mystical Tension' (Dream Cave), 'Never the End' (Stefan Ekström); kept out of git (licensed)
+music = sys.argv[1:4] if len(sys.argv) >= 4 else ['audio/v2/music/question_mark.mp3', 'audio/v2/music/mystical_tension.mp3', 'audio/v2/music/never_the_end.mp3']
 
 def load(path):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
@@ -122,7 +123,7 @@ for p in json.load(open(D + 'placement.json')):
 
 # music arc: discovery → countdown → closing the gap, with crossfades
 bed = np.zeros((N, 2), np.float32)
-parts = [(music[0], S['blink'], S['controlRoom2'] + 1.5, 0.0), (music[1], S['controlRoom2'] - 1.5, S['rubin'] + 1.5, 4.0), (music[2], S['rubin'] - 1.5, DUR, 0.0)]
+parts = [(music[0], S['blink'], S['controlRoom2'] + 1.5, 0.0), (music[1], S['controlRoom2'] - 1.5, S['rubin'] + 1.5, 0.0), (music[2], S['rubin'] - 1.5, DUR, 60.0)]  # act IV: the build peaks on DART, the outro sits under the credits
 for path, a, b, off in parts:
     m = load(path); n = int((b - a) * SR); i = int(off * SR)
     seg = m[i:i + n]

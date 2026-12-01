@@ -46,7 +46,7 @@ Sources
 [7] Thomas, C. A. et al. (2023). Orbital period change of Dimorphos due to the DART kinetic impact. Nature 616, 448.
 Also: Rubin Observatory First Look (2025); ATLAS (University of Hawaiʻi).
 
-Music: "Distant Encounter" by Curved Mirror, "Blood Money" by Hampus Naeselius, "Holding on to Hope" by Megan Wofford (Epidemic Sound).
+Music: "Question Mark" and "Mystical Tension" by Dream Cave, "Never the End" by Stefan Ekström (Epidemic Sound).
 3D model (CC BY 4.0, via Sketchfab): Eric Rigged 001 by Renderpeople. Animation: Mixamo.
 Earth imagery: NASA.
 
@@ -69,7 +69,7 @@ Sources are in the description. Thanks for watching, and keep looking up.
 
 ## Before upload
 - Recheck the count of asteroids caught before impact (ESA's list said 13 on 24 Sept 2026; it may have grown).
-- Music: the scratch mix reuses The Visitor's three tracks. New tracks were blocked because Epidemic Sound refused every download, even ones that worked before. Once that's sorted, swap them in with `python3 scripts/v2_mix.py act1.mp3 act3.mp3 act4.mp3` and update this description and the credits.
+- Music: Six Hours has its own three Epidemic Sound tracks (see credits). The MP3s are kept out of git (licensed); `python3 scripts/v2_mix.py` rebuilds the mix once they're in `audio/v2/music/`.
 
 ## Translated titles and descriptions
 In YouTube Studio: Languages → Add language → Title & description. Paste the chapters, sources and credits from the English description under each one.

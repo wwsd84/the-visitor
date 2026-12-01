@@ -452,7 +452,7 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
         {line('[3] Popova et al. (2013), Science 342, 1069. [4] ESA Planetary Defence Office (2019).')}
         {line('[5] Encyclopaedia Britannica, Tunguska event. [6] NASA / JPL CNEOS. [7] Thomas et al. (2023), Nature 616, 448.')}
         {head('MUSIC AND SOUND')}
-        {line('Epidemic Sound · "Distant Encounter" · Curved Mirror · "Blood Money" · Hampus Naeselius · "Holding on to Hope" · Megan Wofford')}
+        {line('Epidemic Sound · "Question Mark" · Dream Cave · "Mystical Tension" · Dream Cave · "Never the End" · Stefan Ekström')}
         {head('3D MODEL · CC BY 4.0')}
         {line('Renderpeople · "Eric Rigged 001" (Sketchfab) · animation: Mixamo')}
         {head('IMAGERY')}
