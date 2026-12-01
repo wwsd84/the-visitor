@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShotBlink, ShotTrajectory, ShotHeadOn } from './Survey';
 import { ShotControlRoom } from './ControlRoom';
+import * as D from './Diagrams';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
@@ -14,4 +15,20 @@ export const SCENES: Record<string, SceneFC> = {
   controlRoom2: ({ dur }) => <ShotControlRoom dur={dur} mode="act3" />,
   observerWatch: ({ dur }) => <ShotControlRoom dur={dur} mode="watch" />,
   dawnNormal: ({ dur }) => <ShotControlRoom dur={dur} mode="dawn" />,
+  title: ({ dur }) => <D.ShotTitle dur={dur} />,
+  impactMap: ({ dur }) => <D.ShotImpactMap dur={dur} />,
+  scale: ({ dur }) => <D.ShotScale dur={dur} />,
+  blindSun: ({ dur }) => <D.ShotBlindSun dur={dur} />,
+  ok2019: ({ dur }) => <D.ShotEarthMoon dur={dur} />,
+  okMiss: ({ dur }) => <D.ShotEarthMoon dur={dur} miss />,
+  size60: ({ dur }) => <D.ShotSize60 dur={dur} />,
+  sunApproach: ({ dur }) => <D.ShotBlindSun dur={dur} fiction />,
+  neocp: ({ dur }) => <D.ShotNeocp dur={dur} />,
+  probability: ({ dur }) => <D.ShotProbability dur={dur} />,
+  corridor: ({ dur }) => <D.ShotCorridor dur={dur} />,
+  dartCompare: ({ dur }) => <D.ShotDartCompare dur={dur} />,
+  phoneAlert: ({ dur }) => <D.ShotPhoneAlert dur={dur} />,
+  atlas: ({ dur }) => <D.ShotAtlas dur={dur} />,
+  percent: ({ dur }) => <D.ShotPercent dur={dur} />,
+  credits: ({ dur }) => <D.ShotCredits dur={dur} />,
 };
