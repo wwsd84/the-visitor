@@ -8,7 +8,8 @@ import { keys } from '../lib/ease';
 import { mulberry32 } from '../lib/random';
 import { Sky } from './Places';
 import { cueIn } from './Diagrams';
-import { Meteor, Plume, ShockShell, Billboards, smokeTex, shake, Puff } from './Fx';
+import { Meteor, Plume, ShockShell, Billboards, smokeTex, shake, Puff, Env } from './Fx';
+import { usePHTex, usePHHdri, tiled } from '../lib/ph';
 
 /** Video 2's impacts: the 2008 desert trail, Chelyabinsk, glass blowing in, the airburst, the shock front, Tunguska. */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -128,6 +129,7 @@ export const Blocks: React.FC<{ seed?: number; n: number; area: [number, number,
 };
 export const ShotChelyabinsk: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
+  const snow = usePHTex('snow_02'), env = usePHHdri('snowy_park_01');
   const boom = cueIn('chelyabinsk', 'It exploded', Math.round(dur * 0.55));
   const k = interpolate(f, [boom - 140, boom], [0, 1], clamp);
   const A: V3 = [-2200, 1500, -2400], B: V3 = [900, 620, -2100];
@@ -137,11 +139,13 @@ export const ShotChelyabinsk: React.FC<{ dur: number }> = ({ dur }) => {
   const age = interpolate(f, [boom, dur], [0.05, 0.5], clamp);
   // the fireball outshines the Sun: its light swings the shadows across the snow
   const fl = head.clone();
+  if (!snow || !env) return null;
   return (
     <AbsoluteFill>
       <Stage cam={{ pos: [keys(f, [0, dur], [-6, 4]), 1.7, 30], target: [keys(f, [0, dur], [-200, 60]), 260, -1200], fov: 52 }} bloom={1.4} bloomThreshold={0.62} background="#9fb3c9">
         <Sky dawn={0.7 + power * 0.25} sun={[0.6, 0.05, -1]} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -600]} receiveShadow><planeGeometry args={[5000, 3000]} /><meshStandardMaterial color="#dfe4ea" roughness={0.95} /></mesh>
+        <Env tex={env!} k={0.4} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -600]} receiveShadow><planeGeometry args={[5000, 3000]} /><meshStandardMaterial {...tiled(snow, 500, 300)} color="#e6ebf1" roughness={1} /></mesh>
         {[-60, 60].map((x) => <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x * 0.4, 0.02, -300]}><planeGeometry args={[9, 700]} /><meshStandardMaterial color="#6d7178" roughness={0.9} /></mesh>)}
         <Blocks n={40} area={[-420, 420, -900, -60]} />
         <fog attach="fog" args={['#b8c4d2', 200, 2600]} />

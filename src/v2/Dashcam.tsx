@@ -6,7 +6,8 @@ import { mulberry32 } from '../lib/random';
 import { OSW, MONO } from '../ui/DocOverlay';
 import { Sky } from './Places';
 import { Blocks } from './Impact';
-import { Meteor, meteorHead, V3 } from './Fx';
+import { Meteor, meteorHead, V3, Env } from './Fx';
+import { usePHTex, usePHHdri, tiled } from '../lib/ph';
 
 /**
  * The real-event jolt: a reconstruction of a Chelyabinsk dashcam, 15 February 2013, 09:20.
@@ -54,6 +55,7 @@ const Verge: React.FC = () => {
 
 export const ShotDashcam: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
+  const snow = usePHTex('snow_02'), road = usePHTex('asphalt_snow'), env = usePHHdri('snowy_park_01');
   const k = interpolate(f, [F0, F1], [0, 1], clamp);
   const head = meteorHead(FROM, TO, f, F0, F1);
   // brightness: it outshines the Sun near the end of its flight
@@ -65,13 +67,15 @@ export const ShotDashcam: React.FC<{ dur: number }> = ({ dur }) => {
   const ldir = head.clone().normalize();
   const sec = 26 + Math.floor(f / 30);
   const caption = interpolate(f, [F1 + 10, F1 + 16], [0, 1], clamp);
+  if (!snow || !road || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ filter: `contrast(1.12) saturate(0.72) blur(0.5px) brightness(${1 + wash * 0.6})` }}>
         <Stage cam={cam} bloom={1.5} bloomThreshold={0.65} background="#a9b8c8">
           <Sky dawn={0.75 + pw * 0.08} sun={[0.75, 0.06, -1]} />
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -200]} receiveShadow><planeGeometry args={[600, 600]} /><meshStandardMaterial color="#dde3ea" roughness={0.95} /></mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -200]} receiveShadow><planeGeometry args={[14, 600]} /><meshStandardMaterial color="#5d6168" roughness={0.85} /></mesh>
+          <Env tex={env} k={0.45} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -200]} receiveShadow><planeGeometry args={[600, 600]} /><meshStandardMaterial {...tiled(snow, 120, 120)} color="#e8edf3" roughness={1} /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -200]} receiveShadow><planeGeometry args={[14, 600]} /><meshStandardMaterial {...tiled(road, 3, 130)} color="#b4b8bf" roughness={1} /></mesh>
           {[-3.5, 0, 3.5].map((x) => <mesh key={x} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.02, -200]} receiveShadow><planeGeometry args={[0.16, 600]} /><meshStandardMaterial color="#c3c8cf" roughness={0.9} /></mesh>)}
           <Lamps />
           <Verge />

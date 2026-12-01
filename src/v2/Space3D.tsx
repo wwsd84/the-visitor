@@ -1,0 +1,160 @@
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { Stage, Cam } from '../scenes/Stage';
+import { PhotoEarth, PhotoMoon } from '../scenes/photoPlanets';
+import { useAssetsReady } from '../lib/assets';
+import { usePHModel, useTexFile, fitModel } from '../lib/ph';
+import { AMBER, MONO, OSW } from '../ui/DocOverlay';
+import { SkyPhoto, Billboards, softTex } from './Fx';
+import { cueIn } from './Diagrams';
+
+/**
+ * The space diagrams as real 3D scenes (not to scale): the Sun and its glare, the photoreal Earth and Moon,
+ * a photoscanned rock on its path, labels pinned to the 3D positions.
+ */
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const ease = (x: number) => x * x * (3 - 2 * x);
+const ramp = (f: number, a: number, b: number) => ease(interpolate(f, [a, b], [0, 1], clamp));
+type V3 = [number, number, number];
+const RED = '#ff5a3c', BLUE = '#7fb0ff', WHITE = '#eef1f4';
+
+/** Project a world point to screen pixels for a camera like Stage's. */
+const project = (cam: Cam, p: V3, w = 1920, h = 1080) => {
+  const c = new THREE.PerspectiveCamera(cam.fov ?? 40, w / h, 0.1, 100000);
+  c.position.set(...cam.pos); c.lookAt(...cam.target); c.updateMatrixWorld(); c.updateProjectionMatrix();
+  const v = new THREE.Vector3(...p).project(c); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h, front: v.z < 1 };
+};
+const Label: React.FC<{ cam: Cam; at: V3; text: string; sub?: string; color?: string; o?: number; dx?: number; dy?: number; align?: 'left' | 'center' | 'right' }> = ({ cam, at, text, sub, color = WHITE, o = 1, dx = 0, dy = 0, align = 'center' }) => {
+  const s = project(cam, at); if (!s.front || o <= 0) return null;
+  const tx = align === 'center' ? '-50%' : align === 'right' ? '-100%' : '0';
+  return (
+    <div style={{ position: 'absolute', left: s.x + dx, top: s.y + dy, transform: `translate(${tx}, -50%)`, textAlign: align, opacity: o, whiteSpace: 'nowrap', textShadow: '0 2px 12px rgba(0,0,0,0.95)' }}>
+      <div style={{ fontFamily: OSW, fontSize: 26, letterSpacing: 5, color }}>{text}</div>
+      {sub && <div style={{ fontFamily: MONO, fontSize: 16, letterSpacing: 2, color: '#aeb6c2', marginTop: 4 }}>{sub}</div>}
+    </div>
+  );
+};
+
+/** The Sun: a limb-darkened, granulated disc with layered glow. */
+const SunBody: React.FC<{ at: V3; r: number; f: number }> = ({ at, r, f }) => {
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    uniforms: { uT: { value: 0 } },
+    vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform float uT; varying vec3 vN; varying vec3 vP;
+      float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }
+      float n(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+        return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+      void main(){
+        float mu = clamp(dot(normalize(vN), vec3(0.0,0.0,1.0)), 0.0, 1.0);
+        float limb = 0.35 + 0.65 * pow(mu, 0.45);
+        float g = n(vP * 9.0 + uT * 0.15) * 0.6 + n(vP * 23.0 - uT * 0.2) * 0.4;
+        vec3 c = mix(vec3(1.0, 0.55, 0.18), vec3(1.0, 0.92, 0.72), limb) * (0.85 + 0.3 * g);
+        gl_FragColor = vec4(c * 1.15 * limb, 1.0);
+      }`,
+  }), []);
+  mat.uniforms.uT.value = f / 30;
+  const glow = [{ s: 3.2, a: 0.55, c: [1.6, 1.1, 0.6] }, { s: 7, a: 0.28, c: [1.2, 0.7, 0.35] }, { s: 14, a: 0.12, c: [1.0, 0.55, 0.25] }];
+  return (
+    <group>
+      <mesh position={at} material={mat}><sphereGeometry args={[r, 64, 48]} /></mesh>
+      <Billboards puffs={glow.map((g) => ({ p: new THREE.Vector3(...at), size: r * g.s, c: g.c as [number, number, number], a: g.a }))} max={3} map={softTex()} additive toneMapped={false} />
+    </group>
+  );
+};
+
+/** A soft volumetric cone from `apex` along `dir` (fades with distance and toward its edge). */
+const Cone: React.FC<{ apex: V3; dir: V3; len: number; angle: number; color: string; o: number }> = ({ apex, dir, len, angle, color, o }) => {
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    uniforms: { uC: { value: new THREE.Color(color) }, uO: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 uC; uniform float uO; varying vec2 vUv; void main(){ float along = vUv.y; gl_FragColor = vec4(uC * uO * (0.1 + 0.9 * along * along) * 0.11, 1.0); }',
+  }), [color]);
+  mat.uniforms.uO.value = o;
+  const q = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...dir).normalize()), [dir]);
+  const mid = new THREE.Vector3(...apex).addScaledVector(new THREE.Vector3(...dir).normalize(), len / 2);
+  if (o <= 0) return null;
+  return <mesh position={mid} quaternion={q} material={mat}><coneGeometry args={[Math.tan(angle) * len, len, 64, 1, true]} /></mesh>;
+};
+
+const PathLine: React.FC<{ a: THREE.Vector3; b: THREE.Vector3; color: string; o: number }> = ({ a, b, color, o }) => {
+  const line = useMemo(() => new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color, dashSize: 0.18, gapSize: 0.12, transparent: true, toneMapped: false })), [color]);
+  line.geometry.setFromPoints([a, b]); line.computeLineDistances(); (line.material as THREE.LineDashedMaterial).opacity = o;
+  return <primitive object={line} />;
+};
+
+// ---------------------------------------------------------------- the blind spot: Sun, glare, Earth, the rock out of the glare
+export const ShotBlindSun3D: React.FC<{ dur: number; fiction?: boolean }> = ({ dur, fiction = false }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const rockG = usePHModel('moon_rock_02'); const mw = useTexFile('assets/milky_way.jpg');
+  const rock = useMemo(() => fitModel(rockG, 0.16), [rockG]);
+  const SUN: V3 = [-14, 0, 0], EARTH: V3 = [3.8, 0, 0];
+  const coneO = fiction ? ramp(f, 0, 20) : ramp(f, cueIn('blindSun', "can't look", 120) - 10, cueIn('blindSun', "can't look", 120) + 20);
+  const path = ramp(f, fiction ? 10 : 20, fiction ? 100 : 120);
+  const A = new THREE.Vector3(-7.5, 1.1, 0.6), B = new THREE.Vector3(3.05, 0.1, 0.05); const P = A.clone().lerp(B, path);
+  const cam: Cam = { pos: [interpolate(f, [0, dur], [-1.5, -0.5]), 4.2, interpolate(f, [0, dur], [15.5, 14.2])], target: [-3.2, -0.3, 0], fov: 42 };
+  if (!ready || !rock || !mw) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={1.3} bloomThreshold={0.7} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={500} k={0.18} rotation={[0.3, 0.8, 0]} />
+        <SunBody at={SUN} r={2.2} f={f} />
+        <group position={EARTH}><PhotoEarth radius={0.7} spin={f * 0.002} tilt={0.41} sunDir={[-1, 0, 0]} /></group>
+        {/* where telescopes can look (night side) and where they can't (toward the Sun) */}
+        <Cone apex={EARTH} dir={[1, 0, 0]} len={6} angle={0.75} color="#5d8cff" o={ramp(f, 0, 30) * 0.75} />
+        <Cone apex={EARTH} dir={[-1, 0, 0]} len={17} angle={0.26} color="#ff5a3c" o={coneO} />
+        {path > 0 && <PathLine a={A} b={P} color="#ffb24a" o={1} />}
+        {path > 0 && <primitive object={rock} position={P} rotation={[f * 0.02, f * 0.013, 0]} />}
+        <ambientLight intensity={0.02} />
+        <directionalLight position={[-20, 0, 0]} intensity={3.2} color="#fff1dc" />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        <Label cam={cam} at={[SUN[0], SUN[1] - 3.2, 0]} text="THE SUN" color="#ffe2a8" />
+        <Label cam={cam} at={[EARTH[0] + 0.0, EARTH[1] - 1.3, 0]} text="EARTH" />
+        <Label cam={cam} at={[-4, -1.6, 0]} text="TOO BRIGHT · CAN'T SEE HERE" color={RED} o={coneO} />
+        <Label cam={cam} at={[EARTH[0], 1.75, 0]} text="NIGHT SKY · WHERE WE LOOK" color={BLUE} o={ramp(f, 0, 30)} />
+        <Label cam={cam} at={[A.x, A.y + 0.7, A.z]} text={fiction ? 'THE ROCK (FICTION)' : 'CHELYABINSK, 2013'} color={AMBER} o={ramp(f, 30, 50)} align="left" />
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- 2019 OK: inside the Moon's orbit
+export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur, miss = false }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const rockG = usePHModel('moon_rock_06'); const mw = useTexFile('assets/milky_way.jpg');
+  const rock = useMemo(() => fitModel(rockG, 0.09), [rockG]);
+  const R = 8; const d = R / 5.4; // the pass, a fifth of the way to the Moon (distances not to scale with sizes)
+  const p = miss ? interpolate(f, [0, dur], [0.5, 0.62]) : ramp(f, 20, dur - 20);
+  const A = new THREE.Vector3(-13, d * 0.9, -4), B = new THREE.Vector3(13, d * 1.1, 4); const P = A.clone().lerp(B, p);
+  const moonA = -0.9 + f * 0.0012; const M: V3 = [Math.cos(moonA) * R, 0, Math.sin(moonA) * R];
+  const z = miss ? ease(interpolate(f, [0, dur], [0, 1], clamp)) : 0;
+  const cam: Cam = { pos: [2 - z * 1.5, 9 - z * 6.4, 16 - z * 11.5], target: [0, z * 0.9, 0], fov: 40 };
+  const ring = useMemo(() => { const pts = Array.from({ length: 241 }, (_, i) => { const a = i / 240 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R); });
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#8a93a3', dashSize: 0.25, gapSize: 0.2, transparent: true, opacity: 0.6 })); l.computeLineDistances(); return l; }, []);
+  if (!ready || !rock || !mw) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={1.0} bloomThreshold={0.75} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={500} k={0.2} rotation={[0.2, 2.2, 0.1]} />
+        <PhotoEarth radius={1} spin={f * 0.003} tilt={0.41} sunDir={[-0.6, 0.2, 0.8]} />
+        <group position={M}><PhotoMoon radius={0.27} spin={moonA} sunDir={[-0.6, 0.2, 0.8]} /></group>
+        <primitive object={ring} />
+        <PathLine a={A} b={miss ? B : P} color="#ffb24a" o={1} />
+        <primitive object={rock} position={P} rotation={[f * 0.03, f * 0.02, 0]} />
+        {miss && <PathLine a={new THREE.Vector3(0, 1, 0)} b={new THREE.Vector3(P.x * 0.02, d, P.z * 0.02)} color="#eef1f4" o={ramp(f, 20, 45)} />}
+        <ambientLight intensity={0.02} />
+        <directionalLight position={[-6, 2, 8]} intensity={3.0} color="#fff1dc" />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        <Label cam={cam} at={[0, -1.6, 0]} text="EARTH" />
+        <Label cam={cam} at={[M[0], M[1] - 0.7, M[2]]} text="MOON" />
+        <Label cam={cam} at={[P.x, P.y + 0.55, P.z]} text="2019 OK · ≈ 100 M" color={AMBER} o={ramp(f, 10, 30)} />
+        {miss && <Label cam={cam} at={[0.35, d * 0.55, 0]} text="≈ 70,000 KM" o={ramp(f, 20, 45)} align="left" />}
+        {miss && <Label cam={cam} at={[R * 0.75, 0, R * 0.75]} text="MOON ≈ 384,000 KM" color="#8a93a3" o={ramp(f, 20, 45)} />}
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};

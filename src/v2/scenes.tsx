@@ -9,6 +9,7 @@ import { ShotColdOpen } from './ColdOpen';
 import { ShotDashcam } from './Dashcam';
 import { ShotTitleFx } from './Title';
 import { ShotRelayGlobe, ShotCorridorGlobe } from './Globe';
+import { ShotBlindSun3D, ShotEarthMoon3D } from './Space3D';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
@@ -27,11 +28,11 @@ export const SCENES: Record<string, SceneFC> = {
   title: ({ dur }) => <ShotTitleFx dur={dur} />,
   impactMap: ({ dur }) => <D.ShotImpactMap dur={dur} />,
   scale: ({ dur }) => <D.ShotScale dur={dur} />,
-  blindSun: ({ dur }) => <D.ShotBlindSun dur={dur} />,
-  ok2019: ({ dur }) => <D.ShotEarthMoon dur={dur} />,
-  okMiss: ({ dur }) => <D.ShotEarthMoon dur={dur} miss />,
+  blindSun: ({ dur }) => <ShotBlindSun3D dur={dur} />,
+  ok2019: ({ dur }) => <ShotEarthMoon3D dur={dur} />,
+  okMiss: ({ dur }) => <ShotEarthMoon3D dur={dur} miss />,
   size60: ({ dur }) => <D.ShotSize60 dur={dur} />,
-  sunApproach: ({ dur }) => <D.ShotBlindSun dur={dur} fiction />,
+  sunApproach: ({ dur }) => <ShotBlindSun3D dur={dur} fiction />,
   neocp: ({ dur }) => <D.ShotNeocp dur={dur} />,
   probability: ({ dur }) => <D.ShotProbability dur={dur} />,
   corridor: ({ dur }) => <ShotCorridorGlobe dur={dur} />,
