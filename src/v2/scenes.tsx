@@ -8,7 +8,7 @@ import { ShotDart } from './Dart';
 import { ShotColdOpen } from './ColdOpen';
 import { ShotDashcam } from './Dashcam';
 import { ShotTitleFx } from './Title';
-import { ShotRelayGlobe, ShotCorridorGlobe } from './Globe';
+import { ShotRelayGlobe, ShotCorridorGlobe, ShotImpactGlobe, ShotAtlasGlobe } from './Globe';
 import { ShotBlindSun3D, ShotEarthMoon3D, ShotLineup } from './Space3D';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
@@ -26,7 +26,7 @@ export const SCENES: Record<string, SceneFC> = {
   observerWatch: ({ dur }) => <ShotControlRoom dur={dur} mode="watch" />,
   dawnNormal: ({ dur }) => <ShotControlRoom dur={dur} mode="dawn" />,
   title: ({ dur }) => <ShotTitleFx dur={dur} />,
-  impactMap: ({ dur }) => <D.ShotImpactMap dur={dur} />,
+  impactMap: ({ dur }) => <ShotImpactGlobe dur={dur} />,
   scale: ({ dur }) => <ShotLineup dur={dur} />,
   blindSun: ({ dur }) => <ShotBlindSun3D dur={dur} />,
   ok2019: ({ dur }) => <ShotEarthMoon3D dur={dur} />,
@@ -38,7 +38,7 @@ export const SCENES: Record<string, SceneFC> = {
   corridor: ({ dur }) => <ShotCorridorGlobe dur={dur} />,
   dartCompare: ({ dur }) => <D.ShotDartCompare dur={dur} />,
   phoneAlert: ({ dur }) => <ShotColdOpen dur={dur} alert />,
-  atlas: ({ dur }) => <D.ShotAtlas dur={dur} />,
+  atlas: ({ dur }) => <ShotAtlasGlobe dur={dur} />,
   percent: ({ dur }) => <D.ShotPercent dur={dur} />,
   credits: ({ dur }) => <D.ShotCredits dur={dur} />,
   dawnDomes: ({ dur }) => <ShotDomes dur={dur} mode="open" />,

@@ -6,6 +6,7 @@ import { Starfield } from '../scenes/parts';
 import { PhotoEarth } from '../scenes/photoPlanets';
 import { useAssetsReady } from '../lib/assets';
 import { AMBER, MONO } from '../ui/DocOverlay';
+import { cueIn } from './Diagrams';
 
 /**
  * The countdown act on a real globe. 1) The relay: the night side turns under the camera and observatories
@@ -26,18 +27,19 @@ const v3 = (v: THREE.Vector3): V3 => [v.x, v.y, v.z];
 
 const labelTex = (() => {
   const cache = new Map<string, THREE.CanvasTexture>();
-  return (text: string, sub: string, color: string) => {
-    const k = text + sub + color; if (cache.has(k)) return cache.get(k)!;
+  return (text: string, sub: string, color: string, right = false) => {
+    const k = text + sub + color + (right ? 'R' : ''); if (cache.has(k)) return cache.get(k)!;
     const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const g = c.getContext('2d')!;
     g.shadowColor = 'rgba(0,0,0,0.95)'; g.shadowBlur = 12;
-    g.fillStyle = '#f2f2f0'; g.font = '500 54px Oswald, sans-serif'; g.fillText(text, 8, 66);
-    if (sub) { g.fillStyle = color; g.font = '500 34px "IBM Plex Mono", monospace'; g.fillText(sub, 10, 124); }
+    g.textAlign = right ? 'right' : 'left'; const X = right ? 1016 : 8;
+    g.fillStyle = '#f2f2f0'; g.font = '500 54px Oswald, sans-serif'; g.fillText(text, X, 66);
+    if (sub) { g.fillStyle = color; g.font = '500 34px "IBM Plex Mono", monospace'; g.fillText(sub, X + (right ? 0 : 2), 124); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache.set(k, t); return t;
   };
 })();
 
 /** A site on the globe: a dot, an expanding ping ring lying on the surface, and a camera-facing label. */
-const Site: React.FC<{ lat: number; lon: number; label: string; sub?: string; color: string; t: number; scale?: number }> = ({ lat, lon, label, sub = '', color, t, scale = 1 }) => {
+const Site: React.FC<{ lat: number; lon: number; label: string; sub?: string; color: string; t: number; scale?: number; left?: boolean }> = ({ lat, lon, label, sub = '', color, t, scale = 1, left = false }) => {
   const p = ll(lat, lon, 1.002); const n = p.clone().normalize();
   const q = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n), [lat, lon]); // eslint-disable-line react-hooks/exhaustive-deps
   if (t <= 0) return null;
@@ -47,7 +49,7 @@ const Site: React.FC<{ lat: number; lon: number; label: string; sub?: string; co
     <group>
       <mesh position={v3(p)} quaternion={q}><circleGeometry args={[0.009 * scale, 24]} /><meshBasicMaterial color={color} transparent opacity={a} toneMapped={false} /></mesh>
       <mesh position={v3(p)} quaternion={q}><ringGeometry args={[(0.012 + ping * 0.06) * scale, (0.015 + ping * 0.06) * scale, 48]} /><meshBasicMaterial color={color} transparent opacity={a * (1 - ping)} toneMapped={false} depthWrite={false} /></mesh>
-      <sprite position={v3(lp)} center={new THREE.Vector2(-0.06, 0.2)} scale={[0.5 * scale, 0.078 * scale, 1]}><spriteMaterial map={labelTex(label, sub, color)} transparent opacity={a} depthTest={false} toneMapped={false} /></sprite>
+      <sprite position={v3(lp)} center={new THREE.Vector2(left ? 1.06 : -0.06, 0.2)} scale={[0.82 * scale, 0.128 * scale, 1]}><spriteMaterial map={labelTex(label, sub, color, left)} transparent opacity={a} depthTest={false} toneMapped={false} /></sprite>
     </group>
   );
 };
@@ -140,6 +142,48 @@ export const ShotCorridorGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <Site lat={CITY.lat} lon={CITY.lon} label="CITY · 1 MILLION PEOPLE" sub="FICTION" color="#ffd2c4" t={f - 60} scale={0.7} />
       </Stage>
       <div style={{ position: 'absolute', right: 110, top: 96, fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: RED, opacity: interpolate(f, [10, 30], [0, 1], clamp), textShadow: '0 2px 10px #000' }}>IMPACT CORRIDOR · PROBABILITY 100%</div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- 3. impacts caught in time, on the day side
+export const ShotImpactGlobe: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const nIn = cueIn('impactMap', 'Hungarian', 200);
+  // start over Africa, drift north toward Europe as the 2023 and 2024 cases come in
+  const t = ease(interpolate(f, [nIn - 20, nIn + 120], [0, 1], clamp));
+  const lat = 22 + t * 14, lon = 22 - t * 8, dist = 3.2 - t * 0.6;
+  const cam = v3(ll(lat, lon, dist));
+  if (!ready) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={{ pos: cam, target: v3(ll(lat, lon, 0.35)), fov: 34 }} bloom={0.9} bloomThreshold={0.75} background="#000">
+        <Starfield radius={60} time={f / 30} />
+        <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(10, 8)} />
+        <Site lat={20.8} lon={32.2} label="NUBIAN DESERT, SUDAN" sub="2008 · 19 HOURS WARNING" color={AMBER} t={f - 10} scale={0.75} />
+        <Site lat={49.9} lon={1.0} label="NORMANDY, FRANCE" sub="2023 · ABOUT 7 HOURS" color={AMBER} t={f - nIn - 60} scale={0.6} left />
+        <Site lat={52.6} lon={12.7} label="NEAR BERLIN" sub="2024 · 3 HOURS" color={AMBER} t={f - nIn - 190} scale={0.6} />
+      </Stage>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- 4. ATLAS: telescopes in both hemispheres, on the night side
+export const ShotAtlasGlobe: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const lon = interpolate(f, [0, dur], [-150, -10], { ...clamp, easing: ease });
+  const cam = v3(ll(-8, lon, 3.4));
+  if (!ready) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={{ pos: cam, target: [0, -0.05, 0], fov: 36 }} bloom={1.0} bloomThreshold={0.7} background="#000">
+        <Starfield radius={60} time={f / 30} />
+        <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(lon + 175, -12)} />
+        <Site lat={20.1} lon={-156.0} label="HAWAIʻI" sub="HALEAKALĀ + MAUNA LOA" color={BLUE} t={f - 6} />
+        <Site lat={-30.5} lon={-70.8} label="RÍO HURTADO" sub="CHILE" color={BLUE} t={f - 26} />
+        <Site lat={-32.4} lon={20.8} label="SUTHERLAND" sub="SOUTH AFRICA" color={BLUE} t={f - 36} />
+      </Stage>
+      <div style={{ position: 'absolute', right: 110, bottom: 90, textAlign: 'right', fontFamily: MONO, fontSize: 20, letterSpacing: 3, color: '#9fb8e8' }}>ATLAS · THE WHOLE DARK SKY, EVERY NIGHT</div>
     </AbsoluteFill>
   );
 };
