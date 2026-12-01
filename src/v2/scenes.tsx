@@ -3,6 +3,7 @@ import { ShotBlink, ShotTrajectory, ShotHeadOn } from './Survey';
 import { ShotControlRoom } from './ControlRoom';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin, ShotCityPhones } from './Places';
+import * as I from './Impact';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
@@ -36,4 +37,11 @@ export const SCENES: Record<string, SceneFC> = {
   domesClose: ({ dur }) => <ShotDomes dur={dur} mode="close" />,
   rubin: ({ dur }) => <ShotRubin dur={dur} />,
   cityPhones: ({ dur }) => <ShotCityPhones dur={dur} />,
+  tc3: ({ dur }) => <I.ShotDesertTrail dur={dur} />,
+  chelyabinsk: ({ dur }) => <I.ShotChelyabinsk dur={dur} />,
+  window: ({ dur }) => <I.ShotWindow dur={dur} />,
+  emptyRoom: ({ dur }) => <I.ShotWindow dur={dur} empty />,
+  airburst: ({ dur }) => <I.ShotAirburst dur={dur} />,
+  shockwave: ({ dur }) => <I.ShotShockwave dur={dur} />,
+  tunguska: ({ dur }) => <I.ShotTunguska dur={dur} />,
 };

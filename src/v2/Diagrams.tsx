@@ -11,7 +11,7 @@ const ramp = (f: number, a: number, b: number) => ease(interpolate(f, [a, b], [0
 const WHITE = '#e9ecf1', DIM = '#5b6472', RED = '#ff5a3c', BLUE = '#5d9cff';
 
 /** Frame (relative to the shot's start) where the narration says `text`; falls back to `dflt`. */
-const cueIn = (shot: string, text: string, dflt = 0) => {
+export const cueIn = (shot: string, text: string, dflt = 0) => {
   const s = TL.SHOTS.find((x) => x.id === shot); if (!s) return dflt;
   const l = TL.LINES.find((x) => x.from >= s.from && x.from < s.from + s.dur && x.text.includes(text));
   return l ? l.from - s.from : dflt;
