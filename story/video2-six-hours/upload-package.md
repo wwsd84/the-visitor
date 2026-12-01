@@ -72,6 +72,9 @@ Sources are in the description. Thanks for watching, and keep looking up.
 - Recheck the count of asteroids caught before impact (ESA's list said 13 on 24 Sept 2026; it may have grown).
 - Music: Six Hours has its own three Epidemic Sound tracks (see credits). The MP3s are kept out of git (licensed); `python3 scripts/v2_mix.py` rebuilds the mix once they're in `audio/v2/music/`.
 
+- Archive imagery: everything on screen marked "REAL" is public domain (NASA, Kulik 1929) or CC BY 4.0 (Rubin, ESO) or CC BY-SA 3.0 (the two Chelyabinsk trail photos). The credits roll and the description carry every attribution; keep them in. The cropped Chelyabinsk photos stay under CC BY-SA 3.0 (share-alike applies to those adapted images). Full list with source links: `archive_manifest.json`.
+- Asset files (Poly Haven CC0 models and textures, archive originals, Epidemic Sound music and effects) are kept out of git; `scripts/polyhaven.py` re-fetches the Poly Haven ones.
+
 ## Translated titles and descriptions
 In YouTube Studio: Languages → Add language → Title & description. Paste the chapters, sources and credits from the English description under each one.
 
