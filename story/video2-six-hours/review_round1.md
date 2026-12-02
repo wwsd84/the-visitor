@@ -65,3 +65,22 @@ Everything at 2–4 is one of three things:
    - dartCompare: full-bleed real DART imagery with huge kinetic numbers.
    - percent: a 3D inner solar system with thousands of asteroids, 40% lit.
    - neocp: full-screen and legible.
+
+## What was rebuilt (round 1 → round 2)
+
+| Shot | Before | Now |
+|------|--------|-----|
+| dashcam | cone trees, box blocks | real snowfield at sunrise (stierberg_sunrise), fireball composited, dashcam overlays |
+| chelyabinsk | box city on a plane | real snowfield with the Sun in frame (passendorf_snow) |
+| tc3 | empty gradient | real pre-dawn plateau (qwantani_dawn) with stars |
+| window / emptyRoom | box room, black box | real room and window (small_empty_room_1); flash through the glass, glass shards with glints, settled shards and dust after |
+| airburst / shockwave | lollipop trees on a plane | the cold open's real city skyline (sunset_jhbcentral); plume and dust wall rise from behind the buildings via a sky mask |
+| cityPhones | floating dot grids | real night facade; each window lights from inside with its real frames and blinds |
+| blink / headOn / staticDot / blink2 | sparse fake starfield | real Rubin survey data (Virgo cluster, CC BY 4.0), monochrome, per-exposure jitter |
+| trajectory | dot + dashed line | 3D: photoreal Earth, scanned rock, the orbit run forward to the impact point |
+| scale / size60 | objects in a black void | outdoors on an apron under a real sky |
+| sunApproach | repeat of the blind-spot diagram | hero shot: the 60 m rock, dark side toward us, in front of the Sun |
+| neocp | dim, unreadable | full-size, legible list with follow-up requests |
+| dartCompare | one white bar | real DART image, day counter, then a ×1,224 zoom into the flight until 3 hours is visible |
+| percent | dot grid | 3D inner solar system, 2,400 orbits: found vs still out there |
+| controlRoom2 | 2nd identical back view | low angle from the screens, the face lit by the monitors |

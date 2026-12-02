@@ -232,7 +232,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
           <Meteor from={FROM} to={BURST} f={f} f0={t0 - 40} f1={t0} size={260} smoke={130} power={2.2} seed={9} wind={[12, 4, 0]} smokeLit={[0.95, 0.84, 0.74]} smokeDark={[0.4, 0.4, 0.46]} />
           <Glow at={BURST} size={1500} power={flash * 1.6} order={1} />
           <ShockShell at={BURST} r={60 + Math.max(0, f - t0) * 95} o={interpolate(f, [t0, t0 + 6, t0 + 60], [0, 1, 0], clamp)} />
-          <Plume at={BURST} age={Math.max(0, (f - t0 - 4) / 30)} scale={1800} seed={4} n={240} />
+          <Plume at={BURST} age={Math.max(0, (f - t0 - 4) / 30)} scale={2300} seed={4} n={320} />
         </PlateStage>
         <Spill x={head.x} y={head.y} r={1200} a={f < t0 ? interpolate(f, [t0 - 40, t0], [0.05, 0.35], clamp) : 0} />
         <Spill x={bp.x} y={bp.y} r={2600} a={flash * 0.7} color="255,232,200" />
