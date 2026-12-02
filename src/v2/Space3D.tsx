@@ -178,12 +178,12 @@ const pitchTex = (() => {
 
 export const ShotLineup: React.FC<{ dur: number; big?: boolean }> = ({ dur, big = false }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
-  const floor = usePHTex('concrete_floor_02'), env = usePHHdri('kloofendal_48d_partly_cloudy_puresky');
+  const floor = usePHTex('aerial_asphalt_01'), env = usePHHdri('kloofendal_48d_partly_cloudy_puresky'), sky = useTexFile('assets/ph/sky/kloofendal.jpg');
   const r1 = usePHModel('moon_rock_01'), r4 = usePHModel('moon_rock_04'), r7 = usePHModel('moon_rock_07'), r2 = usePHModel('moon_rock_02'), r5 = usePHModel('moon_rock_05'), car = usePHModel('covered_car');
   const objs = useMemo(() => (r1 && r4 && r7 && r2 && r5 && car ? {
     tc3: fitBase(r1, 4, 'max')!, cx1: fitBase(r4, 1, 'max')!, bx1: fitBase(r7, 1, 'max')!, car: fitBase(car, 1.5)!, rock60: fitBase(r2, 60, 'max')!, chel: fitBase(r5, 18, 'max')!,
   } : null), [r1, r4, r7, r2, r5, car]);
-  if (!ready || !floor || !env || !objs) return null;
+  if (!ready || !floor || !env || !objs || !sky) return null;
   const pop = (a: number) => ease(interpolate(f, [a, a + 18], [0, 1], clamp));
   // small lineup: person, three caught asteroids, a car. Big lineup: the fiction rock, Chelyabinsk, a football pitch, a person.
   const cam: Cam = big
@@ -192,10 +192,12 @@ export const ShotLineup: React.FC<{ dur: number; big?: boolean }> = ({ dur, big 
   const a = { tc3: pop(20), cx1: pop(50), bx1: pop(70), rock60: pop(10), chel: pop(30) };
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <Stage cam={cam} bloom={0.6} bloomThreshold={0.85} background="#05070a" far={20000}>
-        <Env tex={env} k={0.35} />
-        <fog attach="fog" args={['#05070a', big ? 160 : 14, big ? 420 : 40]} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[2000, 2000]} /><meshStandardMaterial {...tiled(floor, big ? 400 : 400, big ? 400 : 400)} color="#6a6e74" roughness={1} /></mesh>
+      {/* outdoors on an airfield apron under a real sky (Poly Haven CC0), instead of objects floating in a void */}
+      <Stage cam={cam} bloom={0.5} bloomThreshold={0.92} background="#9fb3c8" far={40000}>
+        <SkyPhoto tex={sky} radius={big ? 30000 : 15000} k={0.95} />
+        <Env tex={env} k={0.9} />
+        <fog attach="fog" args={['#b7c3cf', big ? 300 : 30, big ? 9000 : 2500]} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[big ? 24000 : 6000, big ? 24000 : 6000]} /><meshStandardMaterial {...tiled(floor, big ? 2400 : 1200, big ? 2400 : 1200)} color="#9a9a96" roughness={1} /></mesh>
         {!big && (<>
           <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ position={[-3.2, 0, 0]} rotationY={0.35} relaxHands={0.35} />
           <primitive object={objs.tc3} position={[0, 0, 0]} scale={a.tc3} />
@@ -209,8 +211,8 @@ export const ShotLineup: React.FC<{ dur: number; big?: boolean }> = ({ dur, big 
           <primitive object={objs.chel} position={[40, 0, -4]} scale={a.chel} />
           <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ position={[56, 0, 4]} rotationY={0.2} relaxHands={0.35} />
         </>)}
-        <hemisphereLight args={['#9fb2cc', '#15130f', 0.25]} />
-        <directionalLight position={big ? [-120, 160, 120] : [-8, 12, 9]} intensity={2.6} color="#fff2e0" castShadow shadow-mapSize={[2048, 2048]}
+        <hemisphereLight args={['#9fb2cc', '#4a4640', 0.3]} />
+        <directionalLight position={big ? [110, 146, 80] : [11, 14.6, 8]} intensity={2.4} color="#fff2e0" castShadow shadow-mapSize={[2048, 2048]}
           shadow-camera-left={big ? -150 : -15} shadow-camera-right={big ? 150 : 15} shadow-camera-top={big ? 150 : 15} shadow-camera-bottom={big ? -150 : -15} shadow-camera-far={big ? 600 : 60} />
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
