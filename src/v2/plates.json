@@ -1,0 +1,50 @@
+{
+ "dashcam": {
+  "hdri": "stierberg_sunrise",
+  "yaw": 134,
+  "pitch": -6,
+  "hfov": 84
+ },
+ "chel": {
+  "hdri": "passendorf_snow",
+  "yaw": 96,
+  "pitch": 7,
+  "hfov": 74
+ },
+ "tc3": {
+  "hdri": "qwantani_dawn",
+  "yaw": -165,
+  "pitch": 8,
+  "hfov": 72
+ },
+ "room": {
+  "hdri": "small_empty_room_1",
+  "yaw": 112,
+  "pitch": -10,
+  "hfov": 100
+ },
+ "airburst": {
+  "hdri": "sunset_jhbcentral",
+  "yaw": 100,
+  "pitch": 13,
+  "hfov": 72
+ },
+ "shock": {
+  "hdri": "sunset_jhbcentral",
+  "yaw": 38,
+  "pitch": 3,
+  "hfov": 70
+ },
+ "cityNight": {
+  "hdri": "sunset_jhbcentral",
+  "yaw": 92,
+  "pitch": -6,
+  "hfov": 70
+ },
+ "cityDay": {
+  "hdri": "sunset_jhbcentral",
+  "yaw": 92,
+  "pitch": -6,
+  "hfov": 70
+ }
+}

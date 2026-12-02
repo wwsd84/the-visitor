@@ -1,0 +1,337 @@
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { mulberry32 } from '../lib/random';
+import { OSW, MONO } from '../ui/DocOverlay';
+import { cueIn } from './Diagrams';
+import { Meteor, meteorHead, Plume, ShockShell, Billboards, Puff, softTex, smokeTex, shake, Env, V3 } from './Fx';
+import { usePHHdri, useTexFile } from '../lib/ph';
+import { PlateStage, PlateName, onPlate, toPx, plateInfo } from './Plates';
+import rooms from './city_rooms.json';
+
+/**
+ * Round-1 review rebuild: every scene that used procedural stand-ins (cone trees, box buildings, a box room)
+ * now stands on a real photograph, with the 3D fireball, plume, dust and glass composited into it.
+ */
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const ease = (x: number) => x * x * (3 - 2 * x);
+const plateFile = (n: PlateName) => `assets/ph/plates/${n}.jpg`;
+const usePlate = (n: PlateName) => useTexFile(plateFile(n));
+
+/** A bright glow (billboard) at a world point, for fireballs and bursts. */
+const Glow: React.FC<{ at: V3 | THREE.Vector3; size: number; power: number; order?: number; tint?: [number, number, number] }> = ({ at, size, power, order = 6, tint = [3, 2.7, 2.2] }) => {
+  if (power <= 0) return null;
+  const p = Array.isArray(at) ? new THREE.Vector3(...at) : at;
+  const puffs: Puff[] = [
+    { p, size: size * 2.4 * (1 + power), c: [tint[0] * 0.5, tint[1] * 0.4, tint[2] * 0.3], a: 0.35 * Math.min(1, power) },
+    { p, size: size * (1 + power), c: tint, a: Math.min(1, power) },
+    { p, size: size * 0.35, c: [8, 7.6, 7], a: Math.min(1, power) },
+  ];
+  return <Billboards puffs={puffs} max={3} map={softTex()} additive toneMapped={false} renderOrder={order} />;
+};
+/** Light from a point in the frame spilling across the photograph (screen-blended radial gradient). */
+const Spill: React.FC<{ x: number; y: number; r: number; a: number; color?: string }> = ({ x, y, r, a, color = '255,236,205' }) => a <= 0 ? null : (
+  <AbsoluteFill style={{ background: `radial-gradient(circle at ${x}px ${y}px, rgba(${color},${Math.min(1, a)}) 0px, rgba(${color},${Math.min(1, a) * 0.35}) ${r * 0.35}px, rgba(${color},0) ${r}px)`, mixBlendMode: 'screen', pointerEvents: 'none' }} />
+);
+
+// ---------------------------------------------------------------- the Chelyabinsk dashcam
+export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const P: PlateName = 'dashcam';
+  const plate = usePlate(P), env = usePHHdri('stierberg_sunrise');
+  const F0 = 6, F1 = 74;
+  const FROM = useMemo(() => onPlate(P, -1.35, 1.05, 3400), []), TO = useMemo(() => onPlate(P, 0.32, 0.44, 2700), []);
+  const k = interpolate(f, [F0, F1], [0, 1], clamp);
+  const pw = interpolate(f, [F0, F0 + 20, F1 - 16, F1 - 4, F1 + 6], [0.4, 0.8, 2.2, 6, 0], clamp);
+  const wash = interpolate(f, [F1 - 14, F1 - 3, F1 + 10, F1 + 24], [0, 0.85, 0.6, 0], clamp);
+  const head = toPx(P, meteorHead(FROM, TO, f, F0, F1));
+  // the car drives on: a slow push toward the vanishing point, with road bumps
+  const zoom = 1.02 + f * 0.0009; const bx = Math.sin(f * 0.9) * 1.5, by = Math.sin(f * 0.9) * 2.4 + Math.sin(f * 2.3) * 1.2;
+  const sec = 26 + Math.floor(f / 30);
+  const caption = interpolate(f, [F1 + 10, F1 + 16], [0, 1], clamp);
+  if (!plate || !env) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: `translate(${bx}px, ${by}px) scale(${zoom})`, transformOrigin: '57% 47%', filter: `contrast(1.1) saturate(0.78) blur(0.6px) brightness(${0.95 + wash * 0.7})` }}>
+        <PlateStage name={P} plate={plate} k={0.8} bloom={1.5} bloomThreshold={0.86}>
+          <Env tex={env} k={0.6} />
+          <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={110 + k * 200} smoke={38} power={pw * 1.3} seed={13} wind={[4, 1, 0]} smokeLit={[1, 0.95, 0.88]} smokeDark={[0.75, 0.76, 0.8]} />
+        </PlateStage>
+        <Spill x={head.x} y={head.y} r={900 + pw * 250} a={pw * 0.12} />
+      </AbsoluteFill>
+      {/* dashcam look: scanlines, compression softness and the on-screen date and time */}
+      <AbsoluteFill style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 3px)' }} />
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)' }} />
+      <div style={{ position: 'absolute', left: 44, top: 34, fontFamily: MONO, fontSize: 34, color: '#f2f2f2', textShadow: '0 0 3px #000, 0 0 1px #000', letterSpacing: 2 }}>2013/02/15 09:20:{String(sec).padStart(2, '0')}</div>
+      <div style={{ position: 'absolute', right: 48, top: 34, fontFamily: MONO, fontSize: 30, color: '#ff4a3a', textShadow: '0 0 3px #000' }}>● REC</div>
+      <div style={{ position: 'absolute', left: 44, bottom: 40, fontFamily: MONO, fontSize: 18, letterSpacing: 4, color: 'rgba(255,255,255,0.75)', textShadow: '0 0 3px #000' }}>CHELYABINSK, RUSSIA · RECONSTRUCTION</div>
+      <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: caption }}>
+        <div style={{ textAlign: 'center', background: 'rgba(0,0,0,0.55)', padding: '26px 54px' }}>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 96, letterSpacing: 6, color: '#f4f1ea' }}>THIS ONE WAS REAL.</div>
+          <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 8, color: '#ffb24a', marginTop: 8 }}>NOBODY SAW IT COMING</div>
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- Chelyabinsk, from the snowfields
+export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const P: PlateName = 'chel';
+  const plate = usePlate(P), env = usePHHdri('passendorf_snow');
+  const boom = cueIn('chelyabinsk', 'It exploded', Math.round(dur * 0.55));
+  const A = useMemo(() => onPlate(P, -1.4, 0.78, 5200), []), B = useMemo(() => onPlate(P, 0.18, 0.3, 4300), []);
+  const k = interpolate(f, [boom - 140, boom], [0, 1], clamp);
+  const peak = interpolate(f, [boom - 12, boom, boom + 30], [0, 1, 0], clamp);
+  const power = k > 0 && k < 1 ? 0.6 + k * 0.8 : peak * 2;
+  const headW = meteorHead(A, B, f, boom - 140, boom); const head = toPx(P, headW);
+  const push = 1 + 0.07 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const flash = interpolate(f, [boom - 8, boom, boom + 40], [0, 1, 0], clamp);
+  if (!plate || !env) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '55% 40%', filter: `brightness(${0.97 + flash * 0.9 + power * 0.08}) saturate(${1 - flash * 0.4})` }}>
+        <PlateStage name={P} plate={plate} k={0.95} bloom={1.5} bloomThreshold={0.88}>
+          <Env tex={env} k={0.6} />
+          <Meteor from={A} to={B} f={f} f0={boom - 140} f1={boom} size={(80 + k * 60) * 1.4} smoke={34} power={0.9 + k * 1.8} seed={4} wind={[9, 3, 2]} smokeLit={[1.05, 1.0, 0.95]} smokeDark={[0.74, 0.76, 0.8]} puffs={300} sparks={180} />
+          <Glow at={B} size={300} power={peak * 2} />
+        </PlateStage>
+        <Spill x={head.x} y={head.y} r={1200} a={power * 0.05 + peak * 0.35} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: '#fffaf0', opacity: flash * 0.55, mixBlendMode: 'screen' }} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- 2008 TC3 over the desert, before dawn
+export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const P: PlateName = 'tc3';
+  const plate = usePlate(P), env = usePHHdri('qwantani_dawn');
+  const hit = cueIn('tc3', 'Nineteen hours later', Math.round(dur * 0.4));
+  const A = useMemo(() => onPlate(P, -1.35, 1.0, 4600), []), B = useMemo(() => onPlate(P, 0.3, 0.12, 3600), []);
+  const k = interpolate(f, [hit - 10, hit + 50], [0, 1], clamp);
+  const flash = interpolate(f, [hit + 40, hit + 50, hit + 85], [0, 1, 0], clamp);
+  const headW = meteorHead(A, B, f, hit - 10, hit + 50); const head = toPx(P, headW);
+  const push = 1 + 0.12 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  // a few stars still out in the pre-dawn sky
+  const stars = useMemo(() => { const r = mulberry32(17); return Array.from({ length: 70 }, () => ({ x: r() * 1920, y: r() * 420, s: 0.6 + r() * 1.6, a: 0.25 + r() * 0.6, tw: r() * 6 })); }, []);
+  if (!plate || !env) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '60% 45%', filter: `brightness(${0.82 + flash * 1.1 + k * 0.1})` }}>
+        <PlateStage name={P} plate={plate} k={0.9} bloom={1.4} bloomThreshold={0.86}>
+          <Env tex={env} k={0.5} />
+          <Meteor from={A} to={B} f={f} f0={hit - 10} f1={hit + 50} size={90} smoke={30} power={1.2 + k * 1.4} seed={2} wind={[5, 2, 0]} smokeLit={[0.85, 0.72, 0.7]} smokeDark={[0.42, 0.4, 0.46]} />
+          <Glow at={B} size={220} power={flash * 1.6} />
+        </PlateStage>
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen' }}>
+          {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y * (0.6 + s.y / 1100)} r={s.s} fill="#eef2ff" opacity={s.a * (0.75 + 0.25 * Math.sin(f * 0.2 + s.tw)) * (1 - flash)} />)}
+        </svg>
+        <Spill x={head.x} y={head.y} r={1300} a={k > 0 && k < 1 ? 0.08 + k * 0.1 : 0} />
+        <Spill x={toPx(P, B).x} y={toPx(P, B).y} r={1800} a={flash * 0.6} />
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- the window: a real room, the flash, then the glass
+const WIN = { x0: 0.02, x1: 0.55, y0: -0.66, y1: 0.8, d: 2.7, floor: -1.35 };
+export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, empty = false }) => {
+  const f = useCurrentFrame();
+  const P: PlateName = 'room';
+  const plate = usePlate(P), env = usePHHdri('small_empty_room_1');
+  const blast = empty ? -400 : cueIn('window', 'Around fifteen', Math.round(dur * 0.45)) - 18;
+  // the flash floods in first; the glass comes minutes later with the shock wave
+  const light = empty ? 0 : interpolate(f, [0, 8, 70, 120], [1.0, 0.8, 0.3, 0.06], clamp);
+  const t = Math.max(0, (f - blast) / 55); // seconds, slowed for the eye
+  const shards = useMemo(() => {
+    const r = mulberry32(empty ? 8 : 6);
+    return Array.from({ length: 320 }, () => {
+      const sx = WIN.x0 + r() * (WIN.x1 - WIN.x0), sy = WIN.y0 + r() * (WIN.y1 - WIN.y0);
+      const p = new THREE.Vector3(...onPlate(P, sx, sy, WIN.d));
+      const inward = p.clone().normalize().multiplyScalar(-(2.2 + r() * 3.2));
+      const v = inward.add(new THREE.Vector3((r() - 0.5) * 2.2, (r() - 0.2) * 1.6, (r() - 0.5) * 1.2));
+      return { p, v, s: 0.012 + r() * r() * 0.07, w: new THREE.Vector3(r() * 14, r() * 14, r() * 14), asp: 0.4 + r() * 0.8 };
+    });
+  }, [empty]);
+  const tt = empty ? 30 : t;
+  const poses = shards.map((s) => {
+    // fall time to the floor; after that the shard lies still
+    const h = s.p.y - WIN.floor; const tl = (s.v.y + Math.sqrt(s.v.y * s.v.y + 19.6 * h)) / 9.8; const u = Math.min(tt, tl);
+    const p = s.p.clone().addScaledVector(s.v, u); p.y -= 4.9 * u * u; if (p.y < WIN.floor + 0.01) p.y = WIN.floor + 0.01;
+    const landed = tt >= tl;
+    return { p, r: landed ? [Math.PI / 2, 0, s.w.z * tl] as V3 : [s.w.x * u, s.w.y * u, s.w.z * u] as V3, s: s.s, asp: s.asp };
+  }).filter((q) => q.p.length() > 0.35);
+  const shardGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 0, -0.7, -0.6, 0, 0.8, -0.4, 0], 3)); g.computeVertexNormals(); return g; }, []);
+  const shardMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#e4f1ff', roughness: 0.02, metalness: 0.95, side: THREE.DoubleSide, envMapIntensity: 3.2, transparent: true, opacity: 0.42, depthWrite: false }), []);
+  const edgeMat = useMemo(() => new THREE.LineBasicMaterial({ color: '#f4fbff', transparent: true, opacity: 0.7, toneMapped: false }), []);
+  const edgeGeo = useMemo(() => new THREE.EdgesGeometry(shardGeo), [shardGeo]);
+  // plaster dust and glass glitter thrown in with the shards
+  const dust: Puff[] = useMemo(() => [], []);
+  dust.length = 0;
+  if (!empty && t > 0) {
+    const r = mulberry32(5);
+    for (let i = 0; i < 90; i++) {
+      const sx = WIN.x0 + r() * (WIN.x1 - WIN.x0), sy = WIN.y0 + r() * (WIN.y1 - WIN.y0) * 0.9;
+      const p0 = new THREE.Vector3(...onPlate(P, sx, sy, WIN.d)); const sp = 0.6 + r() * 1.4;
+      const p = p0.clone().addScaledVector(p0.clone().normalize(), -sp * Math.min(t, 2.5)).add(new THREE.Vector3((r() - 0.5) * t, -0.15 * t * t, 0));
+      dust.push({ p, size: 0.35 + t * 0.6 * r(), c: [0.78, 0.76, 0.72], a: 0.22 * Math.exp(-t / 3) * Math.min(1, t * 4), rot: r() * 6 + t * 0.3 });
+    }
+  }
+  const motes: Puff[] = [];
+  { const r = mulberry32(9); for (let i = 0; i < 60; i++) { const sx = (r() - 0.5) * 2.2, sy = (r() - 0.5) * 2; const p = new THREE.Vector3(...onPlate(P, sx + Math.sin(f * 0.01 + i) * 0.03, sy + f * 0.0006, 1.2 + r() * 2.5)); motes.push({ p, size: 0.012 + r() * 0.02, c: [1.6, 1.5, 1.4], a: (empty ? 0.5 : 0.25) * (0.5 + 0.5 * Math.sin(f * 0.07 + i)) }); } }
+  const sh = shake(f, interpolate(f, [blast, blast + 3, blast + 30], [0, 1, 0], clamp) * 18, 3);
+  const winPx = toPx(P, onPlate(P, (WIN.x0 + WIN.x1) / 2, 0.05, WIN.d));
+  const push = 1 + 0.05 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  if (!plate || !env) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 20}deg) scale(${push})`, transformOrigin: '60% 50%', filter: empty ? 'saturate(0.55) brightness(0.88) contrast(1.05)' : `brightness(${0.92 + light * 0.45}) saturate(${1 - light * 0.25})` }}>
+        <PlateStage name={P} plate={plate} k={0.95} bloom={1.2} bloomThreshold={0.9} far={60}>
+          <Env tex={env} k={1} />
+          {poses.map((q, i) => (
+            <group key={i} position={q.p} rotation={q.r} scale={[q.s, q.s * q.asp, q.s]}>
+              <mesh geometry={shardGeo} material={shardMat} />
+              <lineSegments geometry={edgeGeo} material={edgeMat} />
+            </group>
+          ))}
+          {/* glints: a shard catching the light as it turns */}
+          <Billboards puffs={poses.filter((_, i) => i % 3 === 0).map((q, i) => ({ p: q.p, size: q.s * 2.2, c: [2.2, 2.3, 2.5] as [number, number, number], a: Math.max(0, Math.sin(f * 0.9 + i * 1.7)) ** 6 }))} max={120} map={softTex()} additive toneMapped={false} renderOrder={4} />
+          <Billboards puffs={dust} max={90} map={smokeTex()} renderOrder={2} />
+          <Billboards puffs={motes} max={60} map={softTex()} additive toneMapped={false} renderOrder={3} />
+        </PlateStage>
+        {/* the flash: the window blazes and the light floods across the room */}
+        <Spill x={winPx.x} y={winPx.y} r={1400} a={light * 0.4} color="255,246,228" />
+        <Spill x={winPx.x} y={winPx.y} r={420} a={light * 0.6} color="255,255,250" />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: '#fff', opacity: interpolate(f, [blast, blast + 2, blast + 10], [0, 0.35, 0], clamp) }} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- the airburst over the city
+export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const P: PlateName = 'airburst';
+  const plate = usePlate(P), fg = useTexFile('assets/ph/plates/airburst_fg.png'), env = usePHHdri('sunset_jhbcentral');
+  const t0 = 24;
+  const BURST = useMemo(() => onPlate(P, 0.24, 0.36, 7200), []);
+  const FROM = useMemo(() => onPlate(P, -1.6, 1.25, 9800), []);
+  const flash = interpolate(f, [t0, t0 + 4, t0 + 30, t0 + 120], [0, 1, 0.55, 0.12], clamp);
+  const white = interpolate(f, [t0, t0 + 3, t0 + 50], [0, 1, 0.12], clamp);
+  const head = toPx(P, meteorHead(FROM, BURST, f, t0 - 40, t0)); const bp = toPx(P, BURST);
+  const push = 1 + 0.06 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  if (!plate || !fg || !env) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${bp.x / 19.2}% ${bp.y / 10.8}%`, filter: `brightness(${0.92 + flash * 0.8}) saturate(${1 - white * 0.5})` }}>
+        <PlateStage name={P} plate={plate} fg={fg} k={0.95} bloom={1.6} bloomThreshold={0.86}>
+          <Env tex={env} k={0.6} />
+          <Meteor from={FROM} to={BURST} f={f} f0={t0 - 40} f1={t0} size={260} smoke={130} power={2.2} seed={9} wind={[12, 4, 0]} smokeLit={[0.95, 0.84, 0.74]} smokeDark={[0.4, 0.4, 0.46]} />
+          <Glow at={BURST} size={1500} power={flash * 1.6} order={1} />
+          <ShockShell at={BURST} r={60 + Math.max(0, f - t0) * 95} o={interpolate(f, [t0, t0 + 6, t0 + 60], [0, 1, 0], clamp)} />
+          <Plume at={BURST} age={Math.max(0, (f - t0 - 4) / 30)} scale={1800} seed={4} n={240} />
+        </PlateStage>
+        <Spill x={head.x} y={head.y} r={1200} a={f < t0 ? interpolate(f, [t0 - 40, t0], [0.05, 0.35], clamp) : 0} />
+        <Spill x={bp.x} y={bp.y} r={2600} a={flash * 0.7} color="255,232,200" />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: '#fff8ee', opacity: white * 0.8, mixBlendMode: 'screen' }} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- the shock front reaches the city
+export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const P: PlateName = 'shock';
+  const plate = usePlate(P), fg = useTexFile('assets/ph/plates/shock_fg.png'), env = usePHHdri('sunset_jhbcentral');
+  const fPass = Math.round(dur * 0.74);
+  const R = interpolate(f, [0, fPass], [4600, 0], { ...clamp, easing: (x) => 1 - Math.pow(1 - x, 1.4) });
+  const G = -42; // street level below the rooftop
+  const I = plateInfo(P);
+  const wall = useMemo(() => { const r = mulberry32(61); return Array.from({ length: 340 }, () => ({ x: (r() - 0.5) * 3.4, back: r() * r() * 320, h: Math.pow(r(), 1.5), s: 0.6 + r() * 0.8, rot: r() * 6.28, sh: 0.75 + r() * 0.25 })); }, []);
+  const debris = useMemo(() => { const r = mulberry32(62); return Array.from({ length: 180 }, () => ({ x: (r() - 0.5) * 3, ahead: r() * 120, h: 5 + r() * 120, s: 0.5 + r() * 2.4, ph: r() * 6.28 })); }, []);
+  const dirH = (x: number) => { const d = I.f.clone().addScaledVector(I.r, x * I.tx); d.y = 0; return d.normalize(); };
+  const puffs: Puff[] = wall.map((q) => {
+    const rr = Math.max(8, R + q.back); const p = dirH(q.x).multiplyScalar(rr);
+    p.y = G + 20 + q.h * (300 - q.back * 0.4) + Math.sin(f * 0.05 + q.rot) * 6;
+    const c = (0.34 + 0.22 * q.h) * q.sh;
+    return { p, size: (110 + q.h * 190) * q.s, c: [c * 1.22, c * 1.03, c * 0.88], a: 0.94 - q.back / 700, rot: q.rot + f * 0.01 };
+  });
+  const bits: Puff[] = debris.map((q) => {
+    const rr = Math.max(4, R - q.ahead); const p = dirH(q.x).multiplyScalar(rr); p.y = G + q.h + Math.sin(f * 0.3 + q.ph) * 3;
+    return { p, size: q.s, c: [0.12, 0.1, 0.08], a: R - q.ahead > 4 ? 0.9 : 0, rot: q.ph + f * 0.3 };
+  });
+  const near = interpolate(f, [fPass - 50, fPass], [0, 1], clamp);
+  const sh = shake(f, near * near * 26, 5);
+  const engulf = interpolate(f, [fPass - 8, fPass + 8], [0, 1], clamp);
+  // the dust rises behind the skyline until the front reaches the nearest blocks, then it is in front of everything
+  const fgOpacity = interpolate(R, [180, 420], [0, 1], clamp);
+  const dim = interpolate(f, [0, fPass], [0, 0.35], clamp);
+  if (!plate || !fg || !env) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 25}deg) scale(1.04)`, filter: `brightness(${1 - dim}) sepia(${dim * 0.6})` }}>
+        <PlateStage name={P} plate={plate} fg={fg} fgOpacity={fgOpacity} k={0.95} bloom={0.9} bloomThreshold={0.9}>
+          <Env tex={env} k={0.6} />
+          <Billboards puffs={puffs} max={340} map={smokeTex()} renderOrder={1} />
+          <Billboards puffs={bits} max={180} map={smokeTex()} renderOrder={2} />
+        </PlateStage>
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 60%, rgba(120,104,88,0.88), rgba(70,60,50,1))', opacity: engulf }} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- the alert reaches every phone in the city
+/**
+ * The night plate, with windows switching on one after another as the alert spreads. Each lit window is a crop of
+ * cityLit.jpg (scripts/plates.py --city): the real window, its glass glowing and its frames dark, so it reads as a room.
+ */
+/** Far buildings: tower and block faces where single windows light up (plate px, 3200x1800), with their window grid. */
+const FAR: { z: [number, number, number, number]; gx: number; gy: number }[] = [
+  { z: [1870, 20, 2190, 540], gx: 46, gy: 38 }, { z: [70, 360, 540, 630], gx: 40, gy: 34 }, { z: [2090, 540, 2390, 880], gx: 34, gy: 40 },
+];
+export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const S = 0.6; // plate px → frame px
+  const list = useMemo(() => { const r = mulberry32(23); return (rooms as number[][]).map((q) => ({ q, d: Math.hypot((q[0] + q[2]) / 2 - 1700, (q[1] + q[3]) / 2 - 900) + r() * 500, ph: r() * 6 })); }, []);
+  const far = useMemo(() => { const r = mulberry32(29); const out: { x: number; y: number; w: number; h: number; d: number; ph: number; warm: boolean }[] = [];
+    for (const { z, gx, gy } of FAR) for (let x = z[0]; x < z[2] - gx * 0.6; x += gx) for (let y = z[1]; y < z[3] - gy * 0.6; y += gy) {
+      if (r() < 0.72) continue;
+      out.push({ x: x + gx * 0.2, y: y + gy * 0.25, w: gx * 0.55, h: gy * 0.5, d: Math.hypot(x - 1700, y - 900) + r() * 700, ph: r() * 6, warm: r() < 0.4 });
+    }
+    return out; }, []);
+  const wave = interpolate(f, [6, dur - 24], [0, 2700], clamp);
+  const push = 1 + 0.06 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const on = (d: number) => interpolate(wave - d, [0, 24], [0, 1], clamp);
+  const lit = staticFile('assets/ph/plates/cityLit.jpg');
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '53% 50%' }}>
+        <Img src={staticFile(plateFile('cityNight'))} style={{ position: 'absolute', width: 1920, height: 1080 }} />
+        {list.map(({ q, d, ph }, i) => {
+          const a = on(d); if (a <= 0) return null;
+          // a phone screen in a dark room: it flickers on, then the room light follows
+          const flick = a < 1 ? (Math.sin(f * 1.7 + ph) > 0 ? 1 : 0.55) : 0.9 + 0.1 * Math.sin(f * 0.3 + ph);
+          const [x0, y0, x1, y1] = q.map((v) => v * S);
+          const crop: React.CSSProperties = { position: 'absolute', left: x0, top: y0, width: x1 - x0, height: y1 - y0, backgroundImage: `url(${lit})`, backgroundSize: '1920px 1080px', backgroundPosition: `${-x0}px ${-y0}px` };
+          return (
+            <React.Fragment key={i}>
+              <div style={{ ...crop, opacity: a * flick }} />
+              {/* the light spilling out onto the facade */}
+              <div style={{ ...crop, opacity: a * flick * 0.55, filter: 'blur(18px)', mixBlendMode: 'screen', transform: 'scale(1.25)' }} />
+            </React.Fragment>
+          );
+        })}
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen' }}>
+          <defs><filter id="soft"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
+          {far.map((p, i) => { const a = on(p.d); return a <= 0 ? null : <rect key={i} x={p.x * S} y={p.y * S} width={p.w * S} height={p.h * S} fill={p.warm ? '#ffc98a' : '#bcd4ff'} opacity={a * (0.55 + 0.25 * Math.sin(f * 0.3 + p.ph))} filter="url(#soft)" />; })}
+        </svg>
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%)' }} />
+    </AbsoluteFill>
+  );
+};

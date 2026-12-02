@@ -310,3 +310,97 @@ export const ShotProbability3D: React.FC<{ dur: number }> = ({ dur }) => {
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------- "this one doesn't": the flagged dot's orbit, run forward, ends on Earth
+export const ShotTrajectory3D: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const rockG = usePHModel('moon_rock_03'); const mw = useTexFile('assets/milky_way.jpg');
+  const rock = useMemo(() => fitModel(rockG, 0.07), [rockG]);
+  // the path comes in from deep space and ends on the day side's edge
+  const A = new THREE.Vector3(-16, 4.5, -10);
+  const H = new THREE.Vector3(-0.62, 0.42, -0.66).normalize();
+  const C = new THREE.Vector3(-6, 2.2, -3.4); // a gentle bend, so it reads as an orbit and not a ruler line
+  const curve = useMemo(() => new THREE.QuadraticBezierCurve3(A, C, H), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const grow = ease(interpolate(f, [8, dur - 40], [0, 1], clamp));
+  const pts = useMemo(() => curve.getPoints(200), [curve]);
+  const n = Math.max(2, Math.floor(grow * 200));
+  const line = useMemo(() => new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: '#ffb24a', dashSize: 0.12, gapSize: 0.08, transparent: true, toneMapped: false })), []);
+  line.geometry.setFromPoints(pts.slice(0, n)); line.computeLineDistances();
+  const rockP = curve.getPoint(0.04 + 0.02 * (f / dur));
+  const hitOn = ramp(f, dur - 46, dur - 26);
+  const pulse = 0.5 + 0.5 * Math.sin(f * 0.25);
+  const z = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const cam: Cam = { pos: [2.8 - z * 0.6, 1.4 - z * 0.2, 4.6 - z * 1.2], target: [-1.6 + z * 0.9, 0.5, -1.4 + z * 0.6], fov: 42 };
+  if (!ready || !rock || !mw) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={1.1} bloomThreshold={0.7} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={500} k={0.22} rotation={[0.3, 1.2, 0.2]} />
+        <PhotoEarth radius={1} spin={0.9 + f * 0.002} tilt={0.41} sunDir={[-0.7, 0.3, 0.6]} />
+        <primitive object={line} />
+        <primitive object={rock} position={rockP} rotation={[f * 0.03, f * 0.02, 0]} />
+        <Billboards puffs={[{ p: H.clone().multiplyScalar(1.01), size: 0.25 + 0.15 * pulse, c: [3, 0.6, 0.3], a: hitOn }]} max={1} map={softTex()} additive toneMapped={false} />
+        <ambientLight intensity={0.03} />
+        <directionalLight position={[-7, 3, 6]} intensity={3.0} color="#fff1dc" />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        <Label cam={cam} at={[rockP.x, rockP.y + 0.45, rockP.z]} text="P21kR1x" sub="FLAGGED 04:52" color={AMBER} o={ramp(f, 4, 20)} />
+        <Label cam={cam} at={[0.2, -1.35, 0.2]} text="EARTH" o={ramp(f, 10, 30)} />
+        <Label cam={cam} at={[H.x * 1.05, H.y * 1.05 + 0.32, H.z * 1.05]} text="ORBIT RUN FORWARD · ENDS HERE" color="#ff5a4a" o={hitOn} />
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- "only about forty percent": the inner solar system, crowded with rocks we have and haven't found
+const PCT_N = 2400;
+export const ShotPercent3D: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_hmi.jpg');
+  const R = 4; // 1 AU in scene units
+  // near-Earth orbits: perihelion inside 1.3 AU, modest eccentricity and tilt
+  const orb = useMemo(() => { const r = (() => { let a = 77; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
+    return Array.from({ length: PCT_N }, (_, i) => { const a = 0.75 + r() * 1.5, e = 0.05 + r() * 0.55, inc = (r() - 0.5) * 0.5, node = r() * 6.283, peri = r() * 6.283, m0 = r() * 6.283;
+      return { a, e, inc, node, peri, m0, found: (i * 0.618034) % 1 < 0.4, n: 0.004 / Math.pow(a, 1.5) }; }); }, []);
+  const geo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PCT_N * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(PCT_N * 3), 3)); return g; }, []);
+  const mat = useMemo(() => new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true, map: softTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), []);
+  const showFound = ramp(f, 6, 40), showLost = ramp(f, Math.round(dur * 0.42), Math.round(dur * 0.62));
+  const P = geo.getAttribute('position') as THREE.BufferAttribute, C = geo.getAttribute('color') as THREE.BufferAttribute;
+  orb.forEach((o, i) => {
+    const M = o.m0 + f * o.n * 6; let E = M; for (let k = 0; k < 4; k++) E = M + o.e * Math.sin(E);
+    const x = o.a * (Math.cos(E) - o.e), y = o.a * Math.sqrt(1 - o.e * o.e) * Math.sin(E);
+    const cw = Math.cos(o.peri), sw = Math.sin(o.peri), xp = x * cw - y * sw, yp = x * sw + y * cw;
+    const cn = Math.cos(o.node), sn = Math.sin(o.node);
+    P.setXYZ(i, (xp * cn - yp * sn * Math.cos(o.inc)) * R, yp * Math.sin(o.inc) * R, (xp * sn + yp * cn * Math.cos(o.inc)) * R);
+    if (o.found) C.setXYZ(i, 1.9 * showFound, 1.15 * showFound, 0.35 * showFound);
+    else { const k = showLost * (0.55 + 0.45 * Math.sin(f * 0.15 + i)); C.setXYZ(i, 0.55 * k, 0.62 * k, 0.75 * k); }
+  });
+  P.needsUpdate = C.needsUpdate = true;
+  const ring = useMemo(() => { const pts = Array.from({ length: 241 }, (_, i) => { const a = i / 240 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R); });
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#5d9cff', transparent: true, opacity: 0.55, toneMapped: false })); }, []);
+  const ea = 0.6 + f * 0.0045; const E: V3 = [Math.cos(ea) * R, 0, Math.sin(ea) * R];
+  const az = 0.5 + f * 0.0016;
+  const cam: Cam = { pos: [Math.cos(az) * 15, 7.5 - f * 0.006, Math.sin(az) * 15], target: [0, -0.6, 0], fov: 42 };
+  if (!ready || !mw || !sdo) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={1.0} bloomThreshold={0.7} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={500} k={0.16} rotation={[0.4, 0.8, 0.1]} />
+        <SunBody at={[0, 0, 0]} r={0.55} f={f} photo={sdo} />
+        <primitive object={ring} />
+        <points geometry={geo} material={mat} frustumCulled={false} />
+        <group position={E}><PhotoEarth radius={0.16} spin={f * 0.01} tilt={0.41} sunDir={[-E[0], 0, -E[2]]} /></group>
+        <ambientLight intensity={0.05} />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        <Label cam={cam} at={[E[0], -0.42, E[2]]} text="EARTH" color="#9cc2ff" />
+        <div style={{ position: 'absolute', right: 130, bottom: 120, fontFamily: MONO, fontSize: 20, letterSpacing: 3, lineHeight: 1.9, textAlign: 'right' }}>
+          <div style={{ color: AMBER, opacity: showFound }}>● FOUND</div>
+          <div style={{ color: '#a9b4c6', opacity: showLost }}>● STILL OUT THERE</div>
+          <div style={{ color: '#5b6472', fontSize: 15, opacity: showFound }}>NEAR-EARTH ASTEROIDS LARGER THAN 140 M · ILLUSTRATIVE ORBITS</div>
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};

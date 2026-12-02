@@ -14,7 +14,7 @@ WANT = {
                'classic_laptop', 'modern_arm_chair_01', 'covered_car'],
     'tex': ['wood_floor', 'painted_plaster_wall', 'snow_02', 'asphalt_snow', 'concrete_floor_02', 'brushed_concrete', 'dirty_carpet',
             'rock_face', 'aerial_asphalt_01'],
-    'hdri': ['sunset_jhbcentral', 'modern_buildings', 'modern_buildings_night', 'rural_winter_roadside', 'winter_sky', 'snowy_park_01', 'kloofendal_48d_partly_cloudy_puresky'],
+    'hdri': ['sunset_jhbcentral', 'modern_buildings', 'modern_buildings_night', 'rural_winter_roadside', 'winter_sky', 'snowy_park_01', 'kloofendal_48d_partly_cloudy_puresky', 'stierberg_sunrise', 'passendorf_snow', 'qwantani_dawn', 'small_empty_room_1'],
 }
 ROOT = 'public/assets/ph'
 UA = {'User-Agent': 'video-render-pipeline/1.0'}

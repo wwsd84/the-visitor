@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { mulberry32 } from '../lib/random';
 import { AMBER, MONO, OSW } from '../ui/DocOverlay';
 
@@ -12,6 +12,8 @@ const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 export type Mover = { x: number; y: number; dx: number; dy: number; mag: number };
 export type FieldOpts = {
   seed?: number; k: number; t: number; movers?: Mover[]; twilight?: number; zoom?: number; cx?: number; cy?: number;
+  /** draw only the movers and grain, over a real survey image underneath (PhotoField) */
+  photo?: boolean;
 };
 
 type Star = { x: number; y: number; m: number };
@@ -35,9 +37,9 @@ const grainTile = () => {
 
 /** Draw one survey exposure. k = exposure index (movers step by dx,dy each exposure); t = time, for grain. */
 export const drawField = (g: CanvasRenderingContext2D, w: number, h: number, o: FieldOpts) => {
-  const { seed = 7, k, t, movers = [], twilight = 0, zoom = 1, cx = 0.5, cy = 0.5 } = o;
+  const { seed = 7, k, t, movers = [], twilight = 0, zoom = 1, cx = 0.5, cy = 0.5, photo = false } = o;
   g.save();
-  g.fillStyle = '#121212'; g.fillRect(0, 0, w, h);
+  if (photo) g.clearRect(0, 0, w, h); else { g.fillStyle = '#121212'; g.fillRect(0, 0, w, h); }
   if (twilight > 0) { // dawn glow along the bottom edge: the telescope is looking low, toward the Sun
     const gr = g.createLinearGradient(0, h, 0, h * 0.25);
     gr.addColorStop(0, `rgba(120,120,120,${0.85 * twilight})`); gr.addColorStop(1, 'rgba(18,18,18,0)');
@@ -55,7 +57,7 @@ export const drawField = (g: CanvasRenderingContext2D, w: number, h: number, o: 
   // seeing: stars wobble very slightly between exposures
   const jr = mulberry32(seed * 31 + k);
   // the field tiles, so zooming out never shows an edge
-  for (let tx = -2; tx <= 2; tx++) for (let ty = -2; ty <= 2; ty++) {
+  if (!photo) for (let tx = -2; tx <= 2; tx++) for (let ty = -2; ty <= 2; ty++) {
     for (const s of starsFor(seed)) {
       const x = px(s.x + tx) + (jr() - 0.5) * 0.8, y = py(s.y + ty) + (jr() - 0.5) * 0.8;
       if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
@@ -64,7 +66,7 @@ export const drawField = (g: CanvasRenderingContext2D, w: number, h: number, o: 
   }
   for (const m of movers) blob(px(m.x + m.dx * k), py(m.y + m.dy * k), m.mag);
   // sensor grain, re-rolled each exposure
-  g.globalAlpha = 0.16; g.globalCompositeOperation = 'overlay';
+  g.globalAlpha = photo ? 0.07 : 0.16; g.globalCompositeOperation = photo ? 'source-over' : 'overlay';
   const tile = grainTile(); const ox = (k * 97 + Math.floor(t / 3) * 31) % 256, oy = (k * 53) % 256;
   g.translate(-ox, -oy); g.fillStyle = g.createPattern(tile, 'repeat')!; g.fillRect(0, 0, w + 256, h + 256);
   g.restore();
@@ -75,6 +77,21 @@ const Canvas: React.FC<{ draw: (g: CanvasRenderingContext2D, w: number, h: numbe
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => { const c = ref.current!; draw(c.getContext('2d')!, w, h); });
   return <canvas ref={ref} width={w} height={h} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />;
+};
+
+/**
+ * A real survey field underneath: cut from the Vera C. Rubin Observatory's first-look image of the Virgo cluster
+ * (NSF–DOE Vera C. Rubin Observatory, CC BY 4.0), shown in monochrome as the camera records it.
+ * Each exposure shifts by a fraction of a pixel and the sky background breathes a little.
+ */
+export const PhotoField: React.FC<{ src: 'field_a' | 'field_b' | 'field_c'; k: number; zoom?: number; cx?: number; cy?: number; twilight?: number }> = ({ src, k, zoom = 1, cx = 0.5, cy = 0.5, twilight = 0 }) => {
+  const r = mulberry32(k * 13 + 7); const jx = (r() - 0.5) * 1.2, jy = (r() - 0.5) * 1.2; const sky = 0.9 + r() * 0.08;
+  return (
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <Img src={staticFile(`assets/archive/use/${src}.jpg`)} style={{ position: 'absolute', width: 1920, height: 1080, transform: `translate(${jx}px, ${jy}px) scale(${zoom})`, transformOrigin: `${cx * 100}% ${cy * 100}%`, filter: `brightness(${sky}) contrast(1.08)` }} />
+      {twilight > 0 && <AbsoluteFill style={{ background: `linear-gradient(0deg, rgba(150,150,150,${0.8 * twilight}) 0%, rgba(90,90,90,${0.35 * twilight}) 35%, rgba(0,0,0,0) 75%)` }} />}
+    </AbsoluteFill>
+  );
 };
 
 const BLINK = 14; // frames per exposure
@@ -145,7 +162,8 @@ export const ShotBlink: React.FC<{ dur: number; twilight?: boolean }> = ({ dur, 
   const [mx, my] = pos(mover.x + mover.dx * k, mover.y + mover.dy * k);
   return (
     <AbsoluteFill style={{ background: '#111' }}>
-      <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: twilight ? 19 : 7, k, t: f, movers: [mover], twilight: twilight ? 1 : 0, zoom, cx, cy })} />
+      <PhotoField src={twilight ? 'field_c' : 'field_a'} k={k} zoom={zoom} cx={cx} cy={cy} twilight={twilight ? 1 : 0} />
+      <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: twilight ? 19 : 7, k, t: f, movers: [mover], twilight: 0, zoom, cx, cy, photo: true })} />
       <Hud k={k} n={4} time={times([4, 41 + (twilight ? 0 : 0), 12], k)} label={twilight ? 'TWILIGHT SWEEP · 12° ABOVE THE HORIZON' : 'SURVEY FIELD 2207 · 4 EXPOSURES'} />
       <Flag x={mx} y={my} on={on} text="MOVING OBJECT" />
       <Readout x={mx + 60} y={my + 10} on={f > flagAt + 20 ? typed : 0} lines={['P21kR1x  NEW', 'RA  03h14m22.6s', 'DEC +18°41′07″', 'MAG 19.2', 'MOTION 14.8″/MIN']} />
@@ -192,7 +210,8 @@ export const ShotHeadOn: React.FC<{ dur: number; only?: 'static' }> = ({ dur, on
   const on1 = interpolate(f, [40, 64], [0, 1], clamp), on2 = interpolate(f, [only ? 70 : 80, (only ? 70 : 80) + 24], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ background: '#111' }}>
-      <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 23, k, t: f, movers })} />
+      <PhotoField src="field_b" k={k} />
+      <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 23, k, t: f, movers, photo: true })} />
       <Hud k={k} n={4} time={times([2, 12, 40], k)} label={only ? 'JULY 2019 · SURVEY ARCHIVE' : undefined} />
       {!only && <Flag x={sx} y={sy} on={on1} text="MOVING · FLAGGED" />}
       <Flag x={hx} y={hy} on={on2} text={only ? 'LOOKS LIKE A STAR' : 'NOT MOVING · IGNORED'} color="#9aa4b2" />

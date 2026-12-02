@@ -49,7 +49,7 @@ Also: Rubin Observatory First Look (2025); ATLAS (University of Hawaiʻi).
 Music: "Question Mark" and "Mystical Tension" by Dream Cave, "Never the End" by Stefan Ekström (Epidemic Sound).
 3D model (CC BY 4.0, via Sketchfab): Eric Rigged 001 by Renderpeople. Animation: Mixamo.
 Archive imagery: DART/DRACO footage NASA/Johns Hopkins APL. Sun: NASA/SDO and the AIA, EVE and HMI science teams. ISS footage: NASA Johnson Space Center, Earth Science and Remote Sensing Unit. NEO Surveyor render: NASA/JPL-Caltech. Earth: NASA Visible Earth. Rubin First Look images and "A Swarm of New Asteroids": NSF–DOE Vera C. Rubin Observatory, CC BY 4.0 (video re-encoded, images cropped). Paranal photos: Enrico Sacchetti/ESO and ESO/M. Claro, CC BY 4.0. 2008 TC3 fragment: NASA/SETI Institute/P. Jenniskens. Tunguska, 1929: Leonid Kulik (public domain). Chelyabinsk trail photos: Uragan. TT and Nikita Plekhanov, CC BY-SA 3.0 (cropped).
-3D models, textures and HDRIs: Poly Haven (CC0). Sound effects: Epidemic Sound.
+3D models, textures, HDRIs and the background photographs of the reconstructions (snowfields, desert, room, city): Poly Haven (CC0). The survey-camera fields are cut from Rubin's Virgo cluster image (CC BY 4.0). Sound effects: Epidemic Sound.
 
 Made by hand, without AI-generated video or stock footage; real archive imagery is labelled on screen. Narration voiced with ElevenLabs. The opening alert, the countdown and the city are fiction; the Chelyabinsk dashcam and Tunguska sequences are reconstructions.
 
