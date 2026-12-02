@@ -40,7 +40,7 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
   const P: PlateName = 'dashcam';
   const plate = usePlate(P), env = usePHHdri('stierberg_sunrise');
   const F0 = 6, F1 = 74;
-  const FROM = useMemo(() => onPlate(P, -1.4, 1.15, 3400), []), TO = useMemo(() => onPlate(P, -0.42, 0.52, 2700), []); // across the bluer sky, left of the Sun
+  const FROM = useMemo(() => onPlate(P, -1.08, 0.88, 3400), []), TO = useMemo(() => onPlate(P, -0.12, 0.4, 2700), []); // across the sky, left of the Sun, all of it in frame
   const k = interpolate(f, [F0, F1], [0, 1], clamp);
   const pw = interpolate(f, [F0, F0 + 20, F1 - 16, F1 - 4, F1 + 6], [0.4, 0.8, 2.2, 6, 0], clamp);
   const wash = interpolate(f, [F1 - 14, F1 - 3, F1 + 10, F1 + 24], [0, 0.85, 0.6, 0], clamp);
@@ -52,12 +52,12 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
   if (!plate || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `translate(${bx}px, ${by}px) scale(${zoom})`, transformOrigin: '57% 47%', filter: `contrast(1.1) saturate(0.78) blur(0.6px) brightness(${0.95 + wash * 0.7})` }}>
-        <PlateStage name={P} plate={plate} k={0.8} bloom={1.5} bloomThreshold={0.86}>
+      <AbsoluteFill style={{ transform: `translate(${bx}px, ${by}px) scale(${zoom})`, transformOrigin: '57% 47%', filter: `contrast(1.12) saturate(0.8) blur(0.5px) brightness(${1.08 + wash * 0.9})` }}>
+        <PlateStage name={P} plate={plate} k={0.6} bloom={1.5} bloomThreshold={0.86}>
           <Env tex={env} k={0.6} />
-          <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={110 + k * 200} smoke={50} power={pw * 1.3} seed={13} wind={[4, 1, 0]} smokeLit={[1, 0.95, 0.88]} smokeDark={[0.75, 0.76, 0.8]} />
+          <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={110 + k * 160} smoke={50} power={Math.min(pw, 2.2) * 1.4} seed={13} wind={[4, 1, 0]} smokeLit={[0.92, 0.86, 0.8]} smokeDark={[0.42, 0.44, 0.5]} />
         </PlateStage>
-        <Spill x={head.x} y={head.y} r={900 + pw * 250} a={pw * 0.12} />
+        <Spill x={head.x} y={head.y} r={1100 + pw * 200} a={pw * 0.06} />
       </AbsoluteFill>
       {/* dashcam look: scanlines, compression softness and the on-screen date and time */}
       <AbsoluteFill style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 3px)' }} />
@@ -145,13 +145,13 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
   const blast = empty ? -400 : cueIn('window', 'Around fifteen', Math.round(dur * 0.45)) - 18;
   // the flash floods in first; the glass comes minutes later with the shock wave
   const light = empty ? 0 : interpolate(f, [0, 8, 70, 120], [1.0, 0.8, 0.3, 0.06], clamp);
-  const t = Math.max(0, (f - blast) / 38); // seconds, slowed a little for the eye
+  const t = Math.max(0, (f - blast) / 75); // seconds, in slow motion so the glass can be seen
   const shards = useMemo(() => {
     const r = mulberry32(empty ? 8 : 6);
     return Array.from({ length: 320 }, () => {
       const sx = WIN.x0 + r() * (WIN.x1 - WIN.x0), sy = WIN.y0 + r() * (WIN.y1 - WIN.y0);
       const p = new THREE.Vector3(...onPlate(P, sx, sy, WIN.d));
-      const inward = p.clone().normalize().multiplyScalar(-(3.2 + r() * 4.5));
+      const inward = p.clone().normalize().multiplyScalar(-(1.8 + r() * 3.6));
       const v = inward.add(new THREE.Vector3((r() - 0.5) * 2.2, (r() - 0.2) * 1.6, (r() - 0.5) * 1.2));
       return { p, v, s: 0.012 + r() * r() * 0.07, w: new THREE.Vector3(r() * 14, r() * 14, r() * 14), asp: 0.4 + r() * 0.8 };
     });
@@ -165,19 +165,19 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
     return { p, r: landed ? [Math.PI / 2, 0, s.w.z * tl] as V3 : [s.w.x * u, s.w.y * u, s.w.z * u] as V3, s: s.s, asp: s.asp };
   }).filter((q) => q.p.length() > 0.35);
   const shardGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 0, -0.7, -0.6, 0, 0.8, -0.4, 0], 3)); g.computeVertexNormals(); return g; }, []);
-  const shardMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#e4f1ff', roughness: 0.02, metalness: 0.95, side: THREE.DoubleSide, envMapIntensity: 3.2, transparent: true, opacity: 0.42, depthWrite: false }), []);
-  const edgeMat = useMemo(() => new THREE.LineBasicMaterial({ color: '#f4fbff', transparent: true, opacity: 0.7, toneMapped: false }), []);
+  const shardMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b8ccd8', roughness: 0.03, metalness: 0.9, side: THREE.DoubleSide, envMapIntensity: 2.6, transparent: true, opacity: 0.72, depthWrite: false }), []);
+  const edgeMat = useMemo(() => new THREE.LineBasicMaterial({ color: '#6f8798', transparent: true, opacity: 0.95, toneMapped: false }), []);
   const edgeGeo = useMemo(() => new THREE.EdgesGeometry(shardGeo), [shardGeo]);
   // plaster dust and glass glitter thrown in with the shards
   const dust: Puff[] = useMemo(() => [], []);
   dust.length = 0;
   if (!empty && t > 0) {
     const r = mulberry32(5);
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 40; i++) {
       const sx = WIN.x0 + r() * (WIN.x1 - WIN.x0), sy = WIN.y0 + r() * (WIN.y1 - WIN.y0) * 0.9;
       const p0 = new THREE.Vector3(...onPlate(P, sx, sy, WIN.d)); const sp = 0.6 + r() * 1.4;
       const p = p0.clone().addScaledVector(p0.clone().normalize(), -sp * Math.min(t, 2.5)).add(new THREE.Vector3((r() - 0.5) * t, -0.15 * t * t, 0));
-      dust.push({ p, size: 0.35 + t * 0.6 * r(), c: [0.78, 0.76, 0.72], a: 0.22 * Math.exp(-t / 3) * Math.min(1, t * 4), rot: r() * 6 + t * 0.3 });
+      dust.push({ p, size: 0.12 + t * 0.25 * r(), c: [0.78, 0.76, 0.72], a: 0.12 * Math.exp(-t / 3) * Math.min(1, t * 4), rot: r() * 6 + t * 0.3 });
     }
   }
   const motes: Puff[] = [];

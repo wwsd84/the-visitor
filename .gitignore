@@ -15,3 +15,4 @@ audio/v2/sfx/
 public/assets/ph/
 public/assets/archive/*
 !public/assets/archive/manifest.json
+assets_src/

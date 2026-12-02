@@ -186,8 +186,8 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
 const CAMS: Record<RoomMode, (f: number, d: number) => Cam> = {
   // over the shoulder, slow push toward the monitor
   discover: (f, d) => ({ pos: [keys(f, [0, d], [1.55, 1.2]), 1.62, keys(f, [0, d], [1.6, 1.1])], target: [-0.1, 1.15, -1.45], fov: 38 }),
-  // from the screens, low: the face lit by the monitors as the six hours start
-  act3: (f, d) => ({ pos: [keys(f, [0, d], [0.08, 0.02]), keys(f, [0, d], [0.92, 0.96]), keys(f, [0, d], [-1.3, -1.22])], target: [0.1, 1.5, -0.6], fov: 46 }),
+  // side on: the observer in profile, dark against the glowing monitors, as the six hours start
+  act3: (f, d) => ({ pos: [keys(f, [0, d], [-1.55, -1.35]), 1.52, keys(f, [0, d], [-0.7, -0.78])], target: [0.5, 1.32, -1.05], fov: 38 }),
   // behind her, wide: the corridor on the wall, the figure dark against it
   watch: (f, d) => ({ pos: [keys(f, [0, d], [0.9, 0.75]), 1.45, keys(f, [0, d], [2.6, 2.2])], target: [-0.3, 1.55, -2.4], fov: 42 }),
   // side view, the window glowing, slow drift

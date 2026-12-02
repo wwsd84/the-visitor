@@ -9,14 +9,14 @@ The same panorama (2k) is used as scene.environment with rotation 0, so lighting
     python3 scripts/plates.py dashcam    # one plate
 
 Writes public/assets/ph/plates/<name>.jpg (3200x1800) and src/v2/plates.json (yaw/pitch/hfov per plate).
-Source HDRs live in public/assets/ph/plates_src/ (git-ignored; CC0, re-downloadable with --fetch).
+Source HDRs live in assets_src/plates_src/ (git-ignored; CC0, re-downloadable with --fetch).
 """
 import json, os, sys, math, urllib.request
 import numpy as np
 import cv2
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'public/assets/ph/plates_src')
+SRC = os.path.join(ROOT, 'assets_src/plates_src')  # outside public/: the bundler copies public/ on every render
 OUT = os.path.join(ROOT, 'public/assets/ph/plates')
 W, H = 3200, 1800
 
