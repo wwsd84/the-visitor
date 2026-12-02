@@ -93,7 +93,7 @@ export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
   if (!plate || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '55% 40%', filter: `brightness(${0.97 + flash * 0.9 + power * 0.08}) saturate(${1 - flash * 0.4})` }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '55% 40%', filter: `brightness(${0.97 + flash * 0.15 + power * 0.04}) saturate(${1 - flash * 0.4})` }}>
         <PlateStage name={P} plate={plate} k={0.95} bloom={1.5} bloomThreshold={0.88}>
           <Env tex={env} k={0.6} />
           <Meteor from={A} to={B} f={f} f0={boom - 140} f1={boom} size={(80 + k * 60) * 1.4} smoke={34} power={0.9 + k * 1.8} seed={4} wind={[9, 3, 2]} smokeLit={[1.05, 1.0, 0.95]} smokeDark={[0.74, 0.76, 0.8]} puffs={300} sparks={180} />
@@ -101,7 +101,7 @@ export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
         </PlateStage>
         <Spill x={head.x} y={head.y} r={1200} a={power * 0.05 + peak * 0.35} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: '#fffaf0', opacity: flash * 0.55, mixBlendMode: 'screen' }} />
+      <AbsoluteFill style={{ background: '#fffaf0', opacity: flash * 0.6, mixBlendMode: 'screen' }} />
     </AbsoluteFill>
   );
 };
@@ -122,7 +122,7 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
   if (!plate || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '60% 45%', filter: `brightness(${0.82 + flash * 1.1 + k * 0.1})` }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '60% 45%', filter: `brightness(${0.82 + flash * 0.15 + k * 0.06})` }}>
         <PlateStage name={P} plate={plate} k={0.9} bloom={1.4} bloomThreshold={0.86}>
           <Env tex={env} k={0.5} />
           <Meteor from={A} to={B} f={f} f0={hit - 10} f1={hit + 50} size={90} smoke={30} power={1.2 + k * 1.4} seed={2} wind={[5, 2, 0]} smokeLit={[0.85, 0.72, 0.7]} smokeDark={[0.42, 0.4, 0.46]} />
@@ -134,6 +134,7 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
         <Spill x={head.x} y={head.y} r={1300} a={k > 0 && k < 1 ? 0.08 + k * 0.1 : 0} />
         <Spill x={toPx(P, B).x} y={toPx(P, B).y} r={1800} a={flash * 0.6} />
       </AbsoluteFill>
+      <AbsoluteFill style={{ background: '#fff6ea', opacity: flash * 0.55, mixBlendMode: 'screen' }} />
     </AbsoluteFill>
   );
 };
@@ -228,7 +229,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   if (!plate || !fg || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${bp.x / 19.2}% ${bp.y / 10.8}%`, filter: `brightness(${0.92 + flash * 0.8}) saturate(${1 - white * 0.5})` }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${bp.x / 19.2}% ${bp.y / 10.8}%`, filter: `brightness(${0.92 + flash * 0.15}) saturate(${1 - white * 0.5})` }}>
         <PlateStage name={P} plate={plate} fg={fg} k={0.95} bloom={1.6} bloomThreshold={0.86}>
           <Env tex={env} k={0.6} />
           <Meteor from={FROM} to={BURST} f={f} f0={t0 - 40} f1={t0} size={260} smoke={130} power={2.2} seed={9} wind={[12, 4, 0]} smokeLit={[0.95, 0.84, 0.74]} smokeDark={[0.4, 0.4, 0.46]} />
