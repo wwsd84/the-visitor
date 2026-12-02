@@ -9,7 +9,7 @@ import { ShotColdOpen } from './ColdOpen';
 import * as PS from './PlateShots';
 import { ShotTitleFx } from './Title';
 import { ShotRelayGlobe, ShotCorridorGlobe, ShotImpactGlobe, ShotAtlasGlobe } from './Globe';
-import { ShotBlindSun3D, ShotEarthMoon3D, ShotLineup, ShotSurveyor3D, ShotProbability3D, ShotTrajectory3D, ShotPercent3D } from './Space3D';
+import { ShotBlindSun3D, ShotEarthMoon3D, ShotLineup, ShotSurveyor3D, ShotProbability3D, ShotTrajectory3D, ShotPercent3D, ShotRockFromSun } from './Space3D';
 import * as DS from './DataShots';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
@@ -33,7 +33,7 @@ export const SCENES: Record<string, SceneFC> = {
   ok2019: ({ dur }) => <ShotEarthMoon3D dur={dur} />,
   okMiss: ({ dur }) => <ShotEarthMoon3D dur={dur} miss />,
   size60: ({ dur }) => <ShotLineup dur={dur} big />,
-  sunApproach: ({ dur }) => <ShotBlindSun3D dur={dur} fiction />,
+  sunApproach: ({ dur }) => <ShotRockFromSun dur={dur} />,
   neocp: ({ dur }) => <DS.ShotNeocpX dur={dur} />,
   probability: ({ dur }) => <ShotProbability3D dur={dur} />,
   corridor: ({ dur }) => <ShotCorridorGlobe dur={dur} />,

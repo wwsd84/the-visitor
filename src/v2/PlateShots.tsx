@@ -40,7 +40,7 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
   const P: PlateName = 'dashcam';
   const plate = usePlate(P), env = usePHHdri('stierberg_sunrise');
   const F0 = 6, F1 = 74;
-  const FROM = useMemo(() => onPlate(P, -1.35, 1.05, 3400), []), TO = useMemo(() => onPlate(P, 0.32, 0.44, 2700), []);
+  const FROM = useMemo(() => onPlate(P, -1.4, 1.15, 3400), []), TO = useMemo(() => onPlate(P, -0.42, 0.52, 2700), []); // across the bluer sky, left of the Sun
   const k = interpolate(f, [F0, F1], [0, 1], clamp);
   const pw = interpolate(f, [F0, F0 + 20, F1 - 16, F1 - 4, F1 + 6], [0.4, 0.8, 2.2, 6, 0], clamp);
   const wash = interpolate(f, [F1 - 14, F1 - 3, F1 + 10, F1 + 24], [0, 0.85, 0.6, 0], clamp);
@@ -55,7 +55,7 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ transform: `translate(${bx}px, ${by}px) scale(${zoom})`, transformOrigin: '57% 47%', filter: `contrast(1.1) saturate(0.78) blur(0.6px) brightness(${0.95 + wash * 0.7})` }}>
         <PlateStage name={P} plate={plate} k={0.8} bloom={1.5} bloomThreshold={0.86}>
           <Env tex={env} k={0.6} />
-          <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={110 + k * 200} smoke={38} power={pw * 1.3} seed={13} wind={[4, 1, 0]} smokeLit={[1, 0.95, 0.88]} smokeDark={[0.75, 0.76, 0.8]} />
+          <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={110 + k * 200} smoke={50} power={pw * 1.3} seed={13} wind={[4, 1, 0]} smokeLit={[1, 0.95, 0.88]} smokeDark={[0.75, 0.76, 0.8]} />
         </PlateStage>
         <Spill x={head.x} y={head.y} r={900 + pw * 250} a={pw * 0.12} />
       </AbsoluteFill>
@@ -145,13 +145,13 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
   const blast = empty ? -400 : cueIn('window', 'Around fifteen', Math.round(dur * 0.45)) - 18;
   // the flash floods in first; the glass comes minutes later with the shock wave
   const light = empty ? 0 : interpolate(f, [0, 8, 70, 120], [1.0, 0.8, 0.3, 0.06], clamp);
-  const t = Math.max(0, (f - blast) / 55); // seconds, slowed for the eye
+  const t = Math.max(0, (f - blast) / 38); // seconds, slowed a little for the eye
   const shards = useMemo(() => {
     const r = mulberry32(empty ? 8 : 6);
     return Array.from({ length: 320 }, () => {
       const sx = WIN.x0 + r() * (WIN.x1 - WIN.x0), sy = WIN.y0 + r() * (WIN.y1 - WIN.y0);
       const p = new THREE.Vector3(...onPlate(P, sx, sy, WIN.d));
-      const inward = p.clone().normalize().multiplyScalar(-(2.2 + r() * 3.2));
+      const inward = p.clone().normalize().multiplyScalar(-(3.2 + r() * 4.5));
       const v = inward.add(new THREE.Vector3((r() - 0.5) * 2.2, (r() - 0.2) * 1.6, (r() - 0.5) * 1.2));
       return { p, v, s: 0.012 + r() * r() * 0.07, w: new THREE.Vector3(r() * 14, r() * 14, r() * 14), asp: 0.4 + r() * 0.8 };
     });

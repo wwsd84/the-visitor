@@ -406,3 +406,34 @@ export const ShotPercent3D: React.FC<{ dur: number }> = ({ dur }) => {
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------- the fiction rock, coming out of the Sun: dark side toward us, lost in the glare
+export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const rockG = usePHModel('moon_rock_02'); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_hmi.jpg');
+  const rock = useMemo(() => fitModel(rockG, 1), [rockG]);
+  const SUN: V3 = [0, 0.6, -220];
+  const z = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  // the camera drifts across the line from the Sun: the rock passes in front of the disc, then edges out of it
+  const cam: Cam = { pos: [interpolate(z, [0, 1], [-1.6, 1.2]), 0.25, 6.2 - z * 1.4], target: [0, 0.4, -40], fov: 34 };
+  const label = ramp(f, 20, 40);
+  if (!ready || !rock || !mw || !sdo) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={1.6} bloomThreshold={0.7} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={800} k={0.08} rotation={[0.2, 2.0, 0]} />
+        <SunBody at={SUN} r={14} f={f} photo={sdo} />
+        <primitive object={rock} position={[0, 0.2, 0]} rotation={[0.4 + f * 0.004, f * 0.006, 0.2]} />
+        {/* the Sun behind it: only a rim of the rock is lit; the face toward us (and toward Earth) is dark */}
+        <directionalLight position={[0, 0.6, -220]} intensity={6} color="#fff1dc" />
+        <ambientLight intensity={0.012} />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        <div style={{ position: 'absolute', left: 130, bottom: 150, opacity: label, textShadow: '0 2px 18px rgba(0,0,0,0.9)' }}>
+          <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 8, color: AMBER }}>THE ROCK · 60 M</div>
+          <div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 4, color: '#9aa4b2', marginTop: 8 }}>FICTION · COMING FROM THE DIRECTION OF THE SUN</div>
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};

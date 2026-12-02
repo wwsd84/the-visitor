@@ -41,7 +41,7 @@ export const ShotDartCompareX: React.FC<{ dur: number }> = ({ dur }) => {
       <Img src={staticFile('assets/archive/use/dart_didymos_northup.jpg')} style={{ position: 'absolute', width: 1920, height: 1280, top: -100, objectFit: 'cover', transform: `scale(${1.05 + f * 0.0004})`, filter: `brightness(${0.95 - act2 * 0.72}) blur(${act2 * 6}px)` }} />
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.7) 100%)' }} />
       {/* act 1 */}
-      <div style={{ position: 'absolute', left: 120, top: 150, opacity: 1 - act2 }}>
+      <div style={{ position: 'absolute', left: 120, top: 250, opacity: 1 - act2 }}>
         <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 6, color: AMBER, opacity: ramp(f, 4, 20) }}>DART · THE LAST SPACECRAFT WE FLEW INTO AN ASTEROID</div>
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 200, lineHeight: 1.05, color: WHITE, opacity: ramp(f, c3 - 120, c3 - 100), letterSpacing: 2 }}>{days} <span style={{ fontSize: 90, letterSpacing: 8 }}>DAYS</span></div>
         <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 4, color: DIM, opacity: ramp(f, c3 - 110, c3 - 90) }}>LAUNCH 24 NOV 2021 → IMPACT 26 SEP 2022</div>
