@@ -55,7 +55,7 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ transform: `translate(${bx}px, ${by}px) scale(${zoom})`, transformOrigin: '57% 47%', filter: `contrast(1.12) saturate(0.8) blur(0.5px) brightness(${1.08 + wash * 0.9})` }}>
         <PlateStage name={P} plate={plate} k={0.6} bloom={1.5} bloomThreshold={0.86}>
           <Env tex={env} k={0.6} />
-          <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={110 + k * 160} smoke={50} power={Math.min(pw, 2.2) * 1.4} seed={13} wind={[4, 1, 0]} smokeLit={[0.92, 0.86, 0.8]} smokeDark={[0.42, 0.44, 0.5]} />
+          <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={110 + k * 160} smoke={50} power={Math.min(pw, 1.5) * 1.3} seed={13} wind={[4, 1, 0]} smokeLit={[0.92, 0.86, 0.8]} smokeDark={[0.42, 0.44, 0.5]} />
         </PlateStage>
         <Spill x={head.x} y={head.y} r={1100 + pw * 200} a={pw * 0.06} />
       </AbsoluteFill>
