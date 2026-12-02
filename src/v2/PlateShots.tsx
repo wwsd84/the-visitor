@@ -52,13 +52,15 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
   if (!plate || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `translate(${bx}px, ${by}px) scale(${zoom})`, transformOrigin: '57% 47%', filter: `contrast(1.12) saturate(0.8) blur(0.5px) brightness(${1.08 + wash * 0.9})` }}>
+      <AbsoluteFill style={{ transform: `translate(${bx}px, ${by}px) scale(${zoom})`, transformOrigin: '57% 47%', filter: `contrast(1.12) saturate(0.8) blur(0.5px) brightness(${1.08 + wash * 0.2})` }}>
         <PlateStage name={P} plate={plate} k={0.6} bloom={1.5} bloomThreshold={0.86}>
           <Env tex={env} k={0.6} />
           <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={110 + k * 160} smoke={50} power={Math.min(pw, 1.5) * 1.3} seed={13} wind={[4, 1, 0]} smokeLit={[0.92, 0.86, 0.8]} smokeDark={[0.42, 0.44, 0.5]} />
         </PlateStage>
         <Spill x={head.x} y={head.y} r={1100 + pw * 200} a={pw * 0.06} />
       </AbsoluteFill>
+      {/* the flash: an even wash (a brightness boost would clip the glow into a hard edge) */}
+      <AbsoluteFill style={{ background: '#fffaf2', opacity: wash * 0.5, mixBlendMode: 'screen' }} />
       {/* dashcam look: scanlines, compression softness and the on-screen date and time */}
       <AbsoluteFill style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 3px)' }} />
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)' }} />
