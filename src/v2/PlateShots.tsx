@@ -23,8 +23,8 @@ const Glow: React.FC<{ at: V3 | THREE.Vector3; size: number; power: number; orde
   if (power <= 0) return null;
   const p = Array.isArray(at) ? new THREE.Vector3(...at) : at;
   const puffs: Puff[] = [
-    { p, size: size * 2.4 * (1 + power), c: [tint[0] * 0.5, tint[1] * 0.4, tint[2] * 0.3], a: 0.35 * Math.min(1, power) },
-    { p, size: size * (1 + power), c: tint, a: Math.min(1, power) },
+    { p, size: size * 2.4 * (1 + power), c: [0.35, 0.28, 0.2], a: 0.5 * Math.min(1, power) },
+    { p, size: size * (1 + power), c: [tint[0] * 0.3, tint[1] * 0.3, tint[2] * 0.3], a: Math.min(1, power) },
     { p, size: size * 0.35, c: [8, 7.6, 7], a: Math.min(1, power) },
   ];
   return <Billboards puffs={puffs} max={3} map={softTex()} additive toneMapped={false} renderOrder={order} />;
@@ -220,8 +220,8 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const P: PlateName = 'airburst';
   const plate = usePlate(P), fg = useTexFile('assets/ph/plates/airburst_fg.png'), env = usePHHdri('sunset_jhbcentral');
   const t0 = 24;
-  const BURST = useMemo(() => onPlate(P, 0.24, 0.36, 7200), []);
-  const FROM = useMemo(() => onPlate(P, -1.6, 1.25, 9800), []);
+  const BURST = useMemo(() => onPlate(P, 0.2, -0.08, 9500), []); // low over the skyline, far enough that the whole column fits
+  const FROM = useMemo(() => onPlate(P, -1.5, 1.05, 12500), []);
   const flash = interpolate(f, [t0, t0 + 4, t0 + 30, t0 + 120], [0, 1, 0.55, 0.12], clamp);
   const white = interpolate(f, [t0, t0 + 3, t0 + 50], [0, 1, 0.12], clamp);
   const head = toPx(P, meteorHead(FROM, BURST, f, t0 - 40, t0)); const bp = toPx(P, BURST);
@@ -238,9 +238,9 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
           <Plume at={BURST} age={Math.max(0, (f - t0 - 4) / 30)} scale={2300} seed={4} n={320} />
         </PlateStage>
         <Spill x={head.x} y={head.y} r={1200} a={f < t0 ? interpolate(f, [t0 - 40, t0], [0.05, 0.35], clamp) : 0} />
-        <Spill x={bp.x} y={bp.y} r={2600} a={flash * 0.7} color="255,232,200" />
+        <Spill x={bp.x} y={bp.y} r={2600} a={flash * 0.35} color="255,232,200" />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: '#fff8ee', opacity: white * 0.8, mixBlendMode: 'screen' }} />
+      <AbsoluteFill style={{ background: '#fff8ee', opacity: white * 0.55, mixBlendMode: 'screen' }} />
     </AbsoluteFill>
   );
 };
