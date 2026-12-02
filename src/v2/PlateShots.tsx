@@ -194,14 +194,14 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
       <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 20}deg) scale(${push})`, transformOrigin: '60% 50%', filter: empty ? 'saturate(0.55) brightness(0.88) contrast(1.05)' : `brightness(${0.92 + light * 0.45}) saturate(${1 - light * 0.25})` }}>
         <PlateStage name={P} plate={plate} k={0.95} bloom={1.2} bloomThreshold={0.9} far={60}>
           <Env tex={env} k={1} />
-          {poses.map((q, i) => (
+          {(empty || t > 0) && poses.map((q, i) => (
             <group key={i} position={q.p} rotation={q.r} scale={[q.s, q.s * q.asp, q.s]}>
               <mesh geometry={shardGeo} material={shardMat} />
               <lineSegments geometry={edgeGeo} material={edgeMat} />
             </group>
           ))}
           {/* glints: a shard catching the light as it turns */}
-          <Billboards puffs={poses.filter((_, i) => i % 3 === 0).map((q, i) => ({ p: q.p, size: q.s * 2.2, c: [2.2, 2.3, 2.5] as [number, number, number], a: Math.max(0, Math.sin(f * 0.9 + i * 1.7)) ** 6 }))} max={120} map={softTex()} additive toneMapped={false} renderOrder={4} />
+          <Billboards puffs={(empty || t > 0 ? poses : []).filter((_, i) => i % 3 === 0).map((q, i) => ({ p: q.p, size: q.s * 2.2, c: [2.2, 2.3, 2.5] as [number, number, number], a: Math.max(0, Math.sin(f * 0.9 + i * 1.7)) ** 6 }))} max={120} map={softTex()} additive toneMapped={false} renderOrder={4} />
           <Billboards puffs={dust} max={90} map={smokeTex()} renderOrder={2} />
           <Billboards puffs={motes} max={60} map={softTex()} additive toneMapped={false} renderOrder={3} />
         </PlateStage>
