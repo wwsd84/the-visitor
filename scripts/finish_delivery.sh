@@ -12,8 +12,10 @@ rm -rf $D/shorts && VIDEO=$VIDEO python3 scripts/make_shorts.py $M $MIX $D/short
 echo "shorts done"
 P=$(mktemp -d)
 X="-c:v libx264 -preset slow -b:v 32M -maxrate 48M -bufsize 64M -pix_fmt yuv420p -profile:v high -x264-params keyint=60:min-keyint=30"
-ffmpeg -nostdin -v error -y -i $M -an $X -pass 1 -passlogfile $P/p -f mp4 /dev/null
-ffmpeg -nostdin -v error -y -i $M $X -pass 2 -passlogfile $P/p -map 0:v -map 0:a -c:a copy -movflags +faststart $F
+# a fine temporal film grain over the whole film (one texture over CG and photographs; it also dithers sky banding)
+G=""; [ "$VIDEO" = v2 ] && G="-vf noise=c0s=4:c0f=t+u"
+ffmpeg -nostdin -v error -y -i $M -an $G $X -pass 1 -passlogfile $P/p -f mp4 /dev/null
+ffmpeg -nostdin -v error -y -i $M $G $X -pass 2 -passlogfile $P/p -map 0:v -map 0:a -c:a copy -movflags +faststart $F
 rm -rf $P
 echo "final $(stat -c %s $F)"
 echo FINISHED

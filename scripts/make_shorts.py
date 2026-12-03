@@ -27,6 +27,9 @@ def norm(path):
                     '-movflags', '+faststart', tmp], check=True)
     os.replace(tmp, path)
 
+# the same fine film grain as the main film's final encode (finish_delivery.sh): one texture over CG and photographs
+GRAIN = 'noise=c0s=4:c0f=t+u' if VIDEO == 'v2' else 'null'
+
 def short(name, a, b, title, sub, fit=False):
     """fit: show the whole 16:9 width (for shots whose content runs to the frame edges: diagrams, the filmstrip)."""
     d = b - a
@@ -37,7 +40,7 @@ def short(name, a, b, title, sub, fit=False):
           f"[bgb][fgs]overlay=(W-w)/2:(H-h)/2,"
           f"drawtext=fontfile={FONT}:text='{esc(title)}':fontsize=84:fontcolor=white:x=(w-text_w)/2:y=300:shadowcolor=black@0.8:shadowx=0:shadowy=4,"
           f"drawtext=fontfile={FONT}:text='{esc(sub)}':fontsize=40:fontcolor=0xffb24a:x=(w-text_w)/2:y=h-360,"
-          f"fade=t=in:d=0.3,fade=t=out:st={d - 0.6}:d=0.6[v]")
+          f"fade=t=in:d=0.3,fade=t=out:st={d - 0.6}:d=0.6,{GRAIN}[v]")
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(d), '-i', film, '-ss', str(a), '-t', str(d), '-i', mix,
                     '-filter_complex', vf, '-map', '[v]', '-map', '1:a', '-af', f'afade=t=in:d=0.2,afade=t=out:st={d - 0.8}:d=0.8',
                     '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
@@ -63,7 +66,7 @@ for k, (sid, off, d) in enumerate(beats):
     a = st(sid) + off
     inputs += ['-ss', str(a), '-t', str(d), '-i', film, '-ss', str(a), '-t', str(d), '-i', mix]
     parts.append(f'[{2 * k}:v][{2 * k + 1}:a]')
-g = ''.join(parts) + f'concat=n={len(beats)}:v=1:a=1[v][a]'
+g = ''.join(parts) + f'concat=n={len(beats)}:v=1:a=1[vc][a];[vc]{GRAIN}[v]'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', g, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '19',
                 '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', f'{outdir}/teaser.mp4'], check=True)
 norm(f'{outdir}/teaser.mp4')
