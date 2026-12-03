@@ -6,7 +6,7 @@ import { ShotChelyabinskP, ShotAirburstP } from './PlateShots';
 import { cueIn } from './Diagrams';
 import { OSW } from '../ui/DocOverlay';
 
-/** Thumbnails for video 2, composed from the film's own sets. A: the observer and the red corridor. B: the Chelyabinsk fireball. C: Kulik's photograph of the flattened forest. D: the airburst column over the city. */
+/** Thumbnails for video 2, composed from the film's own sets. A: the observer and the red corridor. B: the Chelyabinsk fireball. C: Kulik's photograph of the flattened forest. D: the airburst flash over the city. */
 const Caption: React.FC<{ big: string; small?: string; color: string; x: number; y: number }> = ({ big, small, color, x, y }) => (
   <div style={{ position: 'absolute', left: x, top: y, whiteSpace: 'nowrap' }}>
     <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 230, lineHeight: 0.9, letterSpacing: 4, color, textShadow: '0 6px 30px rgba(0,0,0,0.85), 0 0 2px #000', WebkitTextStroke: '3px rgba(0,0,0,0.55)' }}>{big}</div>
@@ -34,10 +34,10 @@ export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' | 'D' }> = ({ variant
       <Caption big="6 HOURS" small="IT'S HAPPENED BEFORE" color="#ff7a3a" x={80} y={330} />
     </AbsoluteFill>
   );
-  // D: the airburst's column (a real eruption photograph) towering over the real city skyline, seven seconds after the burst
+  // D: the rock an instant before it bursts over the real city skyline, its trail (the real Chelyabinsk trail) behind it
   if (variant === 'D') return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <Sequence from={-200}><ShotAirburstP dur={267} /></Sequence>
+      <Sequence from={-21}><ShotAirburstP dur={267} /></Sequence>
       <AbsoluteFill style={{ background: 'linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.35) 34%, rgba(0,0,0,0) 55%)' }} />
       <Caption big="6 HOURS" small="WOULD WE SEE IT COMING?" color="#ff7a3a" x={80} y={640} />
     </AbsoluteFill>
