@@ -439,9 +439,12 @@ export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
           const crop: React.CSSProperties = { position: 'absolute', left: x0, top: y0, width: x1 - x0, height: y1 - y0, backgroundImage: `url(${lit})`, backgroundSize: '1920px 1080px', backgroundPosition: `${-x0}px ${-y0}px` };
           return (
             <React.Fragment key={i}>
-              <div style={{ ...crop, opacity: a * flick }} />
+              {/* graded down from the relit plate (flat, uniform panels read as pasted light): a ceiling light, the room falling
+                  off toward the floor, the frames dark */}
+              <div style={{ ...crop, opacity: a * flick, filter: 'brightness(0.74) contrast(1.22) saturate(1.08)' }} />
+              <div style={{ ...crop, backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.08) 35%, rgba(0,0,0,0.5) 100%)', opacity: a }} />
               {/* the light spilling out onto the facade */}
-              <div style={{ ...crop, opacity: a * flick * 0.55, filter: 'blur(18px)', mixBlendMode: 'screen', transform: 'scale(1.25)' }} />
+              <div style={{ ...crop, opacity: a * flick * 0.28, filter: 'blur(16px)', mixBlendMode: 'screen', transform: 'scale(1.2)' }} />
             </React.Fragment>
           );
         })}
