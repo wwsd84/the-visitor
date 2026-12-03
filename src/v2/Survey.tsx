@@ -99,16 +99,13 @@ export const PhotoField: React.FC<{ src: 'field_a' | 'field_b' | 'field_c' | 'fi
 };
 
 const BLINK = 14; // frames per exposure
-/** The camera's own artefacts: hot pixels, a faint bad column, and a readout line sweeping down as each exposure comes in. */
+/** The camera's own artefacts: hot pixels and a faint bad column (no readout sweep: it read as a rendering fault). */
 const HOT = Array.from({ length: 26 }, (_, i) => [((i * 7919) % 1913) + 3, ((i * 104729) % 1071) + 4, (i % 3) + 1]);
 const Ccd: React.FC = () => {
-  const f = useCurrentFrame(); const t = f % BLINK; const y = (t / 9) * 1080;
   return (
     <svg style={{ position: 'absolute', inset: 0 }} width={1920} height={1080} viewBox="0 0 1920 1080">
       <rect x={1337} y={0} width={1} height={1080} fill="#fff" opacity={0.05} />
       {HOT.map(([x, yy, s], i) => <rect key={i} x={x} y={yy} width={s} height={s} fill={i % 5 ? '#fff' : '#ff6a5a'} opacity={0.55} />)}
-      {t < 9 && <rect x={0} y={y} width={1920} height={2} fill="#bfe0ff" opacity={0.18} />}
-      {t < 9 && <rect x={0} y={y} width={1920} height={1080 - y} fill="#000" opacity={0.12} />}
     </svg>
   );
 };
