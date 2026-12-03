@@ -136,6 +136,11 @@ export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur
   const cam: Cam = { pos: [2 - z * 1.5, 9 - z * 6.4, 16 - z * 11.5], target: [0, z * 0.9, 0], fov: 40 };
   const ring = useMemo(() => { const pts = Array.from({ length: 241 }, (_, i) => { const a = i / 240 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R); });
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#8a93a3', dashSize: 0.25, gapSize: 0.2, transparent: true, opacity: 0.6 })); l.computeLineDistances(); return l; }, []);
+  // the rock passes just under the Moon on screen: the Moon's label sits above it here, so the two labels never meet;
+  // the rock's label fades out at the frame's edge instead of being cut off
+  const rockAt: V3 = [P.x, P.y + 0.55, P.z];
+  const sR = project(cam, rockAt);
+  const edgeO = Math.min(1, Math.max(0, (1720 - sR.x) / 120), Math.max(0, (sR.x - 200) / 120));
   if (!ready || !rock || !mw) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
@@ -152,8 +157,8 @@ export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
         <Label cam={cam} at={[0, -1.6, 0]} text="EARTH" />
-        <Label cam={cam} at={[M[0], M[1] - 0.7, M[2]]} text="MOON" />
-        <Label cam={cam} at={[P.x, P.y + 0.55, P.z]} text="2019 OK · ≈ 100 M" color={AMBER} o={ramp(f, 10, 30)} />
+        <Label cam={cam} at={[M[0], M[1] + (miss ? -0.7 : 0.75), M[2]]} text="MOON" />
+        <Label cam={cam} at={rockAt} text="2019 OK · ≈ 100 M" color={AMBER} o={ramp(f, 10, 30) * edgeO} />
         {miss && <Label cam={cam} at={[0.35, d * 0.55, 0]} text="≈ 70,000 KM" o={ramp(f, 20, 45)} align="left" />}
         {miss && <Label cam={cam} at={[R * 0.75, 0, R * 0.75]} text="MOON ≈ 384,000 KM" color="#8a93a3" o={ramp(f, 20, 45)} />}
         <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
