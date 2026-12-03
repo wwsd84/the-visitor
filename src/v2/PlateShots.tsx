@@ -435,7 +435,7 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
   const pop = (a: number) => ease(interpolate(f, [a, a + 18], [0, 1], clamp));
   const a = { tc3: pop(20), cx1: pop(50), bx1: pop(70), rock60: pop(10), chel: pop(30) };
   const L: Record<'rock60' | 'chel' | 'car' | 'person' | 'tc3' | 'cx1' | 'bx1', V3> = big
-    ? { rock60: G(8, 98), chel: G(52, 92), car: G(1, 36), person: G(-2.5, 33), tc3: G(0, 0), cx1: G(0, 0), bx1: G(0, 0) }
+    ? { rock60: G(8, 98), chel: G(52, 92), car: G(11, 65), person: G(-1, 66), tc3: G(0, 0), cx1: G(0, 0), bx1: G(0, 0) }
     : { person: G(-4.6, 15), tc3: G(-1.4, 15), cx1: G(2.0, 15.4), bx1: G(3.5, 15.2), car: G(6.6, 16.5), rock60: G(0, 0), chel: G(0, 0) };
   const label = (p: V3, h: number) => toPx(P, [p[0], p[1] + h, p[2]]);
   const push = 1 + 0.05 * ease(interpolate(f, [0, dur], [0, 1], clamp));
@@ -458,7 +458,7 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
             <primitive object={objs.rock60} position={L.rock60} rotation={[0, yaw + 0.6, 0]} scale={a.rock60} />
             <primitive object={objs.chel} position={L.chel} rotation={[0, yaw, 0]} scale={a.chel} />
             <primitive object={objs.car} position={L.car} rotation={[0, yaw - 1.2, 0]} />
-            <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth silhouette lockXZ position={L.person} rotationY={yaw} relaxHands={0.35} />
+            <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ position={L.person} rotationY={yaw} relaxHands={0.35} />
           </>) : (<>
             <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth silhouette lockXZ position={L.person} rotationY={yaw + 0.3} relaxHands={0.35} />
             <primitive object={objs.tc3} position={L.tc3} rotation={[0, yaw, 0]} scale={a.tc3} />
@@ -468,12 +468,21 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
           </>)}
           <hemisphereLight args={['#c9d6e6', '#6b5a3c', 0.25]} />
           <directionalLight position={[sun.x, sun.y, sun.z]} intensity={2.4} color="#fff1dc" castShadow shadow-mapSize={[2048, 2048]}
-            shadow-camera-left={big ? -160 : -20} shadow-camera-right={big ? 160 : 20} shadow-camera-top={big ? 160 : 20} shadow-camera-bottom={big ? -160 : -20} shadow-camera-far={big ? 1000 : 100} shadow-bias={-0.0004} />
+            shadow-camera-left={big ? -160 : -20} shadow-camera-right={big ? 160 : 20} shadow-camera-top={big ? 160 : 20} shadow-camera-bottom={big ? -160 : -20} shadow-camera-far={big ? 1000 : 100} shadow-bias={big ? -0.002 : -0.0004} shadow-normalBias={big ? 0.6 : 0.02} />
         </PlateStage>
         {big ? (<>
           {tag(label(L.chel, 20), 'CHELYABINSK', '≈ 18 M · 2013', '#f2efe8', a.chel)}
-          {tag(label(L.car, 3.2), 'CAR', '4.5 M', '#d9dde3', pop(40))}
-          {tag(label(L.person, 4.5), 'PERSON', '1.8 M', '#d9dde3', pop(50))}
+          {/* at the rock's foot, to scale: specks. A leader line and a ring find them */}
+          {([[L.person, 1.8, 13, 'PERSON', '1.8 M', pop(50)], [L.car, 1.5, 8, 'CAR', '4.5 M', pop(40)]] as const).map(([p, h, lh, t1, t2, o], i) => {
+            const top = label(p as V3, h + 0.6), mid = label(p as V3, h * 0.5), lab = label(p as V3, lh);
+            return (<React.Fragment key={i}>
+              <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: o }}>
+                <line x1={lab.x} y1={lab.y + 6} x2={top.x} y2={top.y} stroke="#f2efe8" strokeWidth={2} strokeOpacity={0.85} />
+                <circle cx={mid.x + (i === 1 ? 22 : 0)} cy={mid.y} r={i === 1 ? 22 : 16} fill="none" stroke="#f2efe8" strokeWidth={2} strokeOpacity={0.9} />
+              </svg>
+              {tag(lab, t1, t2, '#f2efe8', o)}
+            </React.Fragment>);
+          })}
         </>) : (<>
           {tag(label(L.person, 2.1), 'PERSON', '1.8 M', '#d9dde3', pop(4))}
           {tag(label(L.tc3, 2.2), '2008 TC3', '≈ 4 M', AMBER_, a.tc3)}

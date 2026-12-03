@@ -15,3 +15,5 @@ for (const fr of frames) {
   await renderStill({ serveUrl, composition, frame: Number(fr), output: `${outdir}/${fr}.jpg`, imageFormat: 'jpeg', jpegQuality: 90, scale: Number(scale), timeoutInMilliseconds: 300000 });
   console.log(fr, ((Date.now() - t) / 1000).toFixed(1) + 's');
 }
+// the bundle is a full copy of public/ (gigabytes): never leave it behind
+fs.rmSync(serveUrl, { recursive: true, force: true });
