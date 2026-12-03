@@ -46,6 +46,7 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
   const pw = interpolate(f, [F0, F0 + 20, F1 - 16, F1 - 4, F1 + 6], [0.4, 0.8, 2.2, 6, 0], clamp);
   const wash = interpolate(f, [F1 - 14, F1 - 3, F1 + 10, F1 + 24], [0, 0.85, 0.6, 0], clamp);
   const head = toPx(P, meteorHead(FROM, TO, f, F0, F1));
+  const trailA = interpolate(f, [F0, F0 + 6, F1 - 2, F1 + 14], [0, 1, 1, 0], clamp);
   // the car drives on: a slow push toward the vanishing point, with road bumps
   const zoom = 1.02 + f * 0.0009; const bx = Math.sin(f * 0.9) * 1.5, by = Math.sin(f * 0.9) * 2.4 + Math.sin(f * 2.3) * 1.2;
   const sec = 26 + Math.floor(f / 30);
@@ -54,11 +55,32 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ transform: `translate(${bx}px, ${by}px) scale(${zoom})`, transformOrigin: '57% 47%', filter: `contrast(1.12) saturate(0.8) blur(0.5px) brightness(${1.08 + wash * 0.2})` }}>
-        <PlateStage name={P} plate={plate} k={0.6} bloom={1.5} bloomThreshold={0.86}>
+        <PlateStage name={P} plate={plate} k={0.6} bloom={0.8} bloomThreshold={0.9}>
           <Env tex={env} k={0.6} />
-          <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={110 + k * 160} smoke={50} power={Math.min(pw, 1.5) * 1.3} seed={13} wind={[4, 1, 0]} smokeLit={[0.92, 0.86, 0.8]} smokeDark={[0.42, 0.44, 0.5]} />
+          <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={70 + k * 110} smoke={50} power={Math.min(pw, 1.5) * 0.75} seed={13} wind={[4, 1, 0]} smokeLit={[0.92, 0.86, 0.8]} smokeDark={[0.42, 0.44, 0.5]} />
         </PlateStage>
         <Spill x={head.x} y={head.y} r={1100 + pw * 200} a={pw * 0.06} />
+        {/* the ionised trail and the blinding head, as every Chelyabinsk camera recorded them: a hard point, not a sun-like disc */}
+        {trailA > 0 && (() => {
+          const N = 30;
+          const pts = Array.from({ length: N + 1 }, (_, i) => toPx(P, meteorHead(FROM, TO, Math.max(F0, Math.min(f, F1) - i * 1.0), F0, F1)));
+          const seg = (glow: boolean) => pts.slice(0, -1).map((q, i) => {
+            const r = pts[i + 1], t = 1 - i / N;
+            const w = (glow ? 16 : 6) * (0.25 + 0.75 * t) * (0.8 + Math.min(pw, 3) * 0.35);
+            return <line key={i} x1={q.x} y1={q.y} x2={r.x} y2={r.y} stroke={glow ? '#ffc98a' : '#fffaf0'} strokeWidth={w} strokeLinecap="round" opacity={trailA * Math.pow(t, glow ? 1.2 : 1.8) * (glow ? 0.6 : 1)} />;
+          });
+          const hr = 3.5 + Math.min(pw, 4) * 1.8;
+          // no CSS/SVG filters here: the renderer drops filtered layers over the WebGL plate. Soft glow = stacked faint strokes.
+          const halo = [[7, 0.08], [4.2, 0.14], [2.6, 0.22], [1.6, 0.34]] as const;
+          return (
+            <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+              {halo.map(([m, o], j) => <g key={j} opacity={o * trailA}>{pts.slice(0, -1).map((q, i) => { const r = pts[i + 1], t = 1 - i / N; return <line key={i} x1={q.x} y1={q.y} x2={r.x} y2={r.y} stroke="#ffd6a0" strokeWidth={16 * m * (0.2 + 0.8 * t) * (0.8 + Math.min(pw, 3) * 0.3) / 4} strokeLinecap="round" opacity={Math.pow(t, 1.3)} />; })}</g>)}
+              {seg(false)}
+              {[[9, 0.06], [5, 0.12], [2.8, 0.25], [1.7, 0.5]].map(([m, o], j) => <circle key={j} cx={pts[0].x} cy={pts[0].y} r={hr * m} fill="#fff1d8" opacity={o * trailA} />)}
+              <circle cx={pts[0].x} cy={pts[0].y} r={hr} fill="#ffffff" opacity={trailA} />
+            </svg>
+          );
+        })()}
       </AbsoluteFill>
       {/* the flash: an even wash (a brightness boost would clip the glow into a hard edge) */}
       <AbsoluteFill style={{ background: '#fffaf2', opacity: wash * 0.5, mixBlendMode: 'screen' }} />
@@ -129,7 +151,7 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
           <Meteor from={A} to={B} f={f} f0={hit - 10} f1={hit + 50} size={90} smoke={30} power={1.2 + k * 1.4} seed={2} wind={[5, 2, 0]} smokeLit={[0.85, 0.72, 0.7]} smokeDark={[0.42, 0.4, 0.46]} />
           <Glow at={B} size={220} power={flash * 1.6} />
         </PlateStage>
-        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen' }}>
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
           {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y * (0.6 + s.y / 1100)} r={s.s} fill="#eef2ff" opacity={s.a * (0.75 + 0.25 * Math.sin(f * 0.2 + s.tw)) * (1 - flash)} />)}
         </svg>
         <Spill x={head.x} y={head.y} r={1300} a={k > 0 && k < 1 ? 0.08 + k * 0.1 : 0} />
@@ -333,7 +355,7 @@ export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
             </React.Fragment>
           );
         })}
-        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen' }}>
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
           <defs><filter id="soft"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
           {far.map((p, i) => { const a = on(p.d); return a <= 0 ? null : <rect key={i} x={p.x * S} y={p.y * S} width={p.w * S} height={p.h * S} fill={p.warm ? '#ffc98a' : '#bcd4ff'} opacity={a * (0.55 + 0.25 * Math.sin(f * 0.3 + p.ph))} filter="url(#soft)" />; })}
         </svg>
