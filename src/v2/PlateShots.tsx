@@ -369,7 +369,9 @@ export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
  */
 /** Far buildings: tower and block faces where single windows light up (plate px, 3200x1800), with their window grid. */
 const FAR: { z: [number, number, number, number]; gx: number; gy: number }[] = [
-  { z: [1870, 20, 2190, 540], gx: 46, gy: 38 }, { z: [70, 360, 540, 630], gx: 40, gy: 34 }, { z: [2090, 540, 2390, 880], gx: 34, gy: 40 },
+  // only real facades: the glass tower (full width above the white wall, its right strip below it) and the arched block.
+  // (A wider zone once put lights on the blank wall, a chimney and the rooftop railing.)
+  { z: [1860, 20, 2200, 170], gx: 46, gy: 38 }, { z: [2062, 170, 2196, 530], gx: 44, gy: 38 }, { z: [70, 380, 520, 600], gx: 40, gy: 34 },
 ];
 export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -378,7 +380,7 @@ export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
   const far = useMemo(() => { const r = mulberry32(29); const out: { x: number; y: number; w: number; h: number; d: number; ph: number; warm: boolean }[] = [];
     for (const { z, gx, gy } of FAR) for (let x = z[0]; x < z[2] - gx * 0.6; x += gx) for (let y = z[1]; y < z[3] - gy * 0.6; y += gy) {
       if (r() < 0.72) continue;
-      out.push({ x: x + gx * 0.2, y: y + gy * 0.25, w: gx * 0.55, h: gy * 0.5, d: Math.hypot(x - 1700, y - 900) + r() * 700, ph: r() * 6, warm: r() < 0.4 });
+      out.push({ x: x + gx * 0.12, y: y + gy * 0.34, w: gx * 0.76, h: gy * 0.3, d: Math.hypot(x - 1700, y - 900) + r() * 700, ph: r() * 6, warm: r() < 0.4 });
     }
     return out; }, []);
   const wave = interpolate(f, [6, dur - 24], [0, 2700], clamp);
@@ -405,7 +407,7 @@ export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
         })}
         <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
           <defs><filter id="soft"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
-          {far.map((p, i) => { const a = on(p.d); return a <= 0 ? null : <rect key={i} x={p.x * S} y={p.y * S} width={p.w * S} height={p.h * S} fill={p.warm ? '#ffc98a' : '#bcd4ff'} opacity={a * (0.55 + 0.25 * Math.sin(f * 0.3 + p.ph))} filter="url(#soft)" />; })}
+          {far.map((p, i) => { const a = on(p.d); return a <= 0 ? null : <rect key={i} x={p.x * S} y={p.y * S} width={p.w * S} height={p.h * S} fill={p.warm ? '#ffc98a' : '#bcd4ff'} opacity={a * (0.38 + 0.14 * Math.sin(f * 0.3 + p.ph))} filter="url(#soft)" />; })}
         </svg>
       </AbsoluteFill>
       <AbsoluteFill style={{ background: vignette(0.5) }} />
