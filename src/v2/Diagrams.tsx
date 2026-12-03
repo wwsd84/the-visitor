@@ -458,7 +458,7 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
         {head('ARCHIVE IMAGERY')}
         {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · ISS: NASA JSC Earth Science and Remote Sensing Unit')}
         {line('NEO Surveyor: NASA/JPL-Caltech · Earth: NASA Visible Earth · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0)')}
-        {line('Paranal: Enrico Sacchetti/ESO, ESO/M. Claro, Jean-Marc Lecleire/PNA/ESO (CC BY 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik')}
+        {line('Paranal: Enrico Sacchetti/ESO, ESO/M. Claro, Jean-Marc Lecleire/PNA/ESO (CC BY 4.0) · Catalina Sky Survey: Daniel Oberhaus (CC BY-SA 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik')}
         {line('Chelyabinsk: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped) · Rubin video re-encoded, images cropped and graded; survey fields cut from Rubin’s Virgo cluster image')}
         {head('3D ASSETS · SOUND')}
         {line('Models, textures, HDRIs and the background photographs of the reconstructions: Poly Haven (CC0) · Sound effects: Epidemic Sound')}

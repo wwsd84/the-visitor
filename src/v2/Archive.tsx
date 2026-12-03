@@ -44,7 +44,7 @@ export const ArchiveVideo: React.FC<{ src: string; startSec: number; rate?: numb
 // ---------------------------------------------------------------- the inserts used in the film
 const C = {
   rubin: 'NSF–DOE VERA C. RUBIN OBSERVATORY · CC BY 4.0',
-  esoSacchetti: 'ENRICO SACCHETTI / ESO · CC BY 4.0', esoClaro: 'ESO / M. CLARO · CC BY 4.0', esoLecleire: 'JEAN-MARC LECLEIRE / PNA / ESO · CC BY 4.0',
+  esoSacchetti: 'ENRICO SACCHETTI / ESO · CC BY 4.0', esoClaro: 'ESO / M. CLARO · CC BY 4.0', esoLecleire: 'JEAN-MARC LECLEIRE / PNA / ESO · CC BY 4.0', oberhaus: 'DANIEL OBERHAUS · CC BY-SA 4.0',
   uragan: 'URAGAN. TT · CC BY-SA 3.0 (CROPPED)', plekhanov: 'NIKITA PLEKHANOV · CC BY-SA 3.0 (CROPPED)', kulik: 'LEONID KULIK, 1929 · PUBLIC DOMAIN', jenniskens: 'NASA / SETI INSTITUTE / P. JENNISKENS',
   iss: 'NASA JOHNSON SPACE CENTER · EARTH SCIENCE AND REMOTE SENSING UNIT', jpl: 'NASA / JPL-CALTECH', apl: 'NASA / JOHNS HOPKINS APL',
 };
@@ -56,6 +56,7 @@ export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
   rubinFirst: ({ dur }) => <ArchiveStill dur={dur} src="rubin_trifid_lagoon_10k.jpg" from={{ x: 0.35, y: 0.45, s: 1.0 }} to={{ x: 0.3, y: 0.42, s: 1.35 }} credit={C.rubin} kind="REAL IMAGE · RUBIN'S FIRST LOOK, 2025" />,
   rubinSwarm: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={8} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
   domesTwilight: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_auxiliary_telescope_domes_twilight.jpg" from={{ x: 0.5, y: 0.55, s: 1.12 }} to={{ x: 0.55, y: 0.5, s: 1.0 }} credit={C.esoSacchetti} kind="REAL PHOTO · PARANAL, CHILE" />,
+  catalina: ({ dur }) => <ArchiveStill dur={dur} src="catalina_sky_survey_dusk.jpg" from={{ x: 0.62, y: 0.55, s: 1.18 }} to={{ x: 0.58, y: 0.5, s: 1.04 }} credit={C.oberhaus} kind="REAL PHOTO · CATALINA SKY SURVEY, MOUNT LEMMON, ARIZONA" />,
   telescopeUT: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_unit_telescope_twilight.jpg" from={{ x: 0.55, y: 0.45, s: 1.15 }} to={{ x: 0.5, y: 0.5, s: 1.0 }} credit={C.esoLecleire} kind="REAL PHOTO · A TELESCOPE AT DAWN, PARANAL" />,
   domesWide: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_auxiliary_telescope_domes_twilight.jpg" from={{ x: 0.35, y: 0.5, s: 1.3 }} to={{ x: 0.6, y: 0.5, s: 1.3 }} credit={C.esoSacchetti} kind="REAL PHOTO · PARANAL, CHILE" />,
   domesClosing: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_vlt_twilight_moon.jpg" from={{ x: 0.5, y: 0.6, s: 1.0 }} to={{ x: 0.5, y: 0.45, s: 1.22 }} credit={C.esoClaro} kind="REAL PHOTO · PARANAL, CHILE" />,
