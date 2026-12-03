@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { Stage } from '../scenes/Stage';
 import { Starfield } from '../scenes/parts';
-import { Terrain, n2, Forest } from '../full/Remake';
+import { Terrain, n2 } from '../full/Remake';
 import { keys } from '../lib/ease';
 import { mulberry32 } from '../lib/random';
 import { Sky } from './Places';
@@ -12,7 +12,7 @@ import { Meteor, Plume, ShockShell, Billboards, smokeTex, shake, Puff, Env } fro
 import { usePHTex, usePHHdri, tiled, PBR } from '../lib/ph';
 import { vignette } from '../ui/DocOverlay';
 
-/** Video 2's impacts: the 2008 desert trail, Chelyabinsk, glass blowing in, the airburst, the shock front, Tunguska. */
+/** Video 2's impacts: the 2008 desert trail, Chelyabinsk, glass blowing in, the airburst, the shock front (Tunguska is a map: TunguskaMap.tsx). */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const ease = (x: number) => x * x * (3 - 2 * x);
 type V3 = [number, number, number];
@@ -365,50 +365,3 @@ export const ShotShockwave: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-// ---------------------------------------------------------------- 5. Tunguska: the flattened forest, from above
-export const ShotTunguska: React.FC<{ dur: number }> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const logs = useMemo(() => {
-    const r = mulberry32(19); const o = new THREE.Object3D(); const geo = new THREE.CylinderGeometry(0.55, 0.75, 13, 5); geo.rotateZ(Math.PI / 2); geo.translate(6.5, 0.6, 0);
-    const N = 9000; const down = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: '#c9b99e', roughness: 1 }), N);
-    let k = 0;
-    while (k < N) {
-      const a = r() * Math.PI * 2, d = 45 + Math.sqrt(r()) * 520;
-      // trunks point away from the centre of the blast, with a little scatter
-      o.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); o.rotation.set(0, -a + (r() - 0.5) * 0.22, 0); o.scale.setScalar(0.7 + r() * 0.5); o.updateMatrix(); down.setMatrixAt(k++, o.matrix);
-    }
-    const sg = new THREE.CylinderGeometry(0.25, 0.35, 12, 5); sg.translate(0, 6, 0);
-    const stand = new THREE.InstancedMesh(sg, new THREE.MeshStandardMaterial({ color: '#4a3e33', roughness: 1 }), 160);
-    for (let i = 0; i < 160; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 40; o.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrix(); stand.setMatrixAt(i, o.matrix); }
-    return { down, stand };
-  }, []);
-  // aerial reveal: low over the fallen trunks, rising until the whole radial pattern shows
-  const up = ease(interpolate(f, [0, dur], [0, 1], clamp));
-  const camPos: V3 = [60 + 40 * up, 70 + 830 * up, 200 + 260 * up];
-  // archive look: flicker, gate weave, scratches and dust that change every few frames
-  const r = mulberry32(Math.floor(f / 2) + 1); const flick = 0.94 + r() * 0.1; const wx = (r() - 0.5) * 3, wy = (r() - 0.5) * 2;
-  const scratches = Array.from({ length: 3 }, () => ({ x: r() * 1920, o: r() < 0.6 ? 0.25 + r() * 0.3 : 0, w: 1 + r() * 1.5 }));
-  const specks = Array.from({ length: 10 }, () => ({ x: r() * 1920, y: r() * 1080, s: 1 + r() * 4, o: r() < 0.5 ? 0.6 : 0 }));
-  return (
-    <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ filter: `sepia(0.85) saturate(0.55) contrast(1.22) brightness(${0.92 * flick})`, transform: `translate(${wx}px, ${wy}px) scale(1.01)` }}>
-      <Stage cam={{ pos: camPos, target: [-60 * (1 - up), 0, -20], fov: 50 }} bloom={0.6} bloomThreshold={0.8} background="#a7b0b6" far={8000}>
-        <Sky dawn={0.85} sun={[0.6, 0.3, -1]} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[4000, 64]} /><meshStandardMaterial color="#4a4836" roughness={1} /></mesh>
-        <primitive object={logs.down} />
-        <primitive object={logs.stand} />
-        <Forest ground={() => 0} n={3200} area={[-1600, 1600, -1600, 1600]} avoid={[0, 0, 600]} />
-        <fog attach="fog" args={['#9aa3a8', 700, 2600]} />
-        <hemisphereLight args={['#dfe6ea', '#3a3426', 0.9]} />
-        <directionalLight position={[800, 900, -400]} intensity={1.6} color="#fff0dc" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-700} shadow-camera-right={700} shadow-camera-top={700} shadow-camera-bottom={-700} />
-      </Stage>
-      </AbsoluteFill>
-      <AbsoluteFill style={{ background: vignette(0.75, 0.35, '20,12,4') }} />
-      <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
-        {scratches.map((q, i) => <line key={i} x1={q.x} y1={0} x2={q.x + 6} y2={1080} stroke="#f4ead6" strokeWidth={q.w} opacity={q.o} />)}
-        {specks.map((q, i) => <circle key={`d${i}`} cx={q.x} cy={q.y} r={q.s} fill="#1a1208" opacity={q.o} />)}
-      </svg>
-      <div style={{ position: 'absolute', left: 120, bottom: 84, fontFamily: "'IBM Plex Mono', monospace", fontSize: 20, letterSpacing: 6, color: 'rgba(244,234,214,0.8)' }}>SIBERIA, 1908 · RECONSTRUCTION</div>
-    </AbsoluteFill>
-  );
-};
