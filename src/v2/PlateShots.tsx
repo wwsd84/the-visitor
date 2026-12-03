@@ -328,7 +328,10 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
             </group>
           ))}
           {/* glints: a shard catching the light as it turns */}
-          <Billboards puffs={(empty || t > 0 ? poses : []).filter((_, i) => i % 3 === 0).map((q, i) => ({ p: q.p, size: q.s * 2.2, c: [2.2, 2.3, 2.5] as [number, number, number], a: Math.max(0, Math.sin(f * 0.9 + i * 1.7)) ** 6 }))} max={120} map={softTex()} additive toneMapped={false} renderOrder={4} />
+          <Billboards puffs={(empty || t > 0 ? poses : []).filter((_, i) => i % 3 === 0).map((q, i) => ({ p: q.p, size: q.s * (empty ? 1.4 : 2.2), c: [2.2, 2.3, 2.5] as [number, number, number],
+            // flying shards flash as they turn; the ones lying on the floor in the aftermath catch the light slowly, each at its own rate
+            // (all of them on a 7-frame beat strobed)
+            a: empty ? 0.7 * Math.max(0, Math.sin(f * (0.05 + 0.04 * ((i * 0.618) % 1)) + i * 1.7)) ** 10 : Math.max(0, Math.sin(f * 0.9 + i * 1.7)) ** 6 }))} max={120} map={softTex()} additive toneMapped={false} renderOrder={4} />
           <Billboards puffs={dust} max={90} map={smokeTex()} renderOrder={2} />
           <Billboards puffs={motes} max={60} map={softTex()} additive toneMapped={false} renderOrder={3} />
         </PlateStage>
