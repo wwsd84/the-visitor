@@ -188,21 +188,44 @@ const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) =>
         const k = (1 - keep) * (i % 2 ? 0.98 : 0.72 + r() * 0.26);
         hole.push([cx + ca * d * k, cy + sa * d * k]);
       }
-      const cracks: [number, number, number, number][] = [];
-      for (let i = 0; i < 9; i++) { const j = Math.floor(r() * N); const [hx, hy] = hole[j]; const a = Math.atan2(hy - cy, hx - cx) + (r() - 0.5) * 0.5; const L = 20 + r() * 70; cracks.push([hx, hy, hx + Math.cos(a) * L, hy + Math.sin(a) * L]); }
+      // cracks run out from the break into the glass that is left, forking once or twice (clipped to the pane)
+      const cracks: string[] = [];
+      for (let i = 0; i < 16; i++) {
+        const j = Math.floor(r() * N); let [x, y] = hole[j]; let a = Math.atan2(y - cy, x - cx) + (r() - 0.5) * 0.6;
+        let d = `M${x.toFixed(1)},${y.toFixed(1)}`; const segs = 3 + Math.floor(r() * 4); const L = 10 + r() * 22;
+        for (let k = 0; k < segs; k++) {
+          a += (r() - 0.5) * 0.7; x += Math.cos(a) * L; y += Math.sin(a) * L; d += `L${x.toFixed(1)},${y.toFixed(1)}`;
+          if (r() < 0.25) { const b = a + (r() < 0.5 ? 1 : -1) * (0.5 + r() * 0.6); cracks.push(`M${x.toFixed(1)},${y.toFixed(1)}L${(x + Math.cos(b) * L * 1.2).toFixed(1)},${(y + Math.sin(b) * L * 1.2).toFixed(1)}`); }
+        }
+        cracks.push(d);
+      }
       return { q, hole, cracks };
     });
   }, [seed]);
   const pd = (pts: [number, number][]) => 'M' + pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L') + 'Z';
+  const tw = (i: number) => 0.8 + 0.2 * Math.sin(f * 0.21 + i);
   return (
     <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+      <defs>
+        {/* reflections of the room across what glass is left: a soft diagonal streak, not a flat film */}
+        <linearGradient id="bpRefl" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="rgb(70,86,98)" stopOpacity={0.16} />
+          <stop offset="0.38" stopColor="rgb(70,86,98)" stopOpacity={0.1} />
+          <stop offset="0.46" stopColor="rgb(255,255,255)" stopOpacity={0.14} />
+          <stop offset="0.53" stopColor="rgb(70,86,98)" stopOpacity={0.1} />
+          <stop offset="1" stopColor="rgb(52,66,74)" stopOpacity={0.2} />
+        </linearGradient>
+        {geo.map(({ q }, i) => <clipPath key={i} id={`bpClip${i}`}><path d={pd(q)} /></clipPath>)}
+      </defs>
       {geo.map(({ q, hole, cracks }, i) => (
-        <g key={i}>
-          {/* what is left of the glass: a cool, slightly grey sheet with a hole torn through it */}
-          <path d={pd(q) + pd([...hole].reverse())} fill="rgba(160,180,196,0.26)" fillRule="evenodd" />
-          {/* the broken edge catches the light */}
-          {[[5, 0.12], [2.4, 0.3], [1.1, 0.85]].map(([w, o], j) => <path key={j} d={pd(hole)} fill="none" stroke="#f4fbff" strokeWidth={w} strokeOpacity={o * (0.75 + 0.25 * Math.sin(f * 0.21 + i))} strokeLinejoin="miter" />)}
-          {cracks.map(([a, b, c, d], j) => <line key={j} x1={a} y1={b} x2={c} y2={d} stroke="#eef6ff" strokeWidth={1} strokeOpacity={0.6} />)}
+        <g key={i} clipPath={`url(#bpClip${i})`}>
+          {/* what is left of the glass: a thin, slightly darker sheet you still see the outside through */}
+          <path d={pd(q) + pd([...hole].reverse())} fill="url(#bpRefl)" fillRule="evenodd" />
+          {/* the broken edge: the glass's thickness shows dark green, with a bright line where it catches the light */}
+          <path d={pd(hole)} fill="none" stroke="#24352f" strokeWidth={1.8} strokeOpacity={0.26} strokeLinejoin="miter" transform="translate(1.4,1.6)" />
+          <path d={pd(hole)} fill="none" stroke="#f4fbff" strokeWidth={2.2} strokeOpacity={0.22 * tw(i)} strokeLinejoin="miter" />
+          <path d={pd(hole)} fill="none" stroke="#ffffff" strokeWidth={1.4} strokeOpacity={0.95 * tw(i)} strokeLinejoin="miter" />
+          {cracks.map((d, j) => <path key={j} d={d} fill="none" stroke={j % 3 ? '#f2f8ff' : '#2a3833'} strokeWidth={j % 4 ? 0.8 : 1.3} strokeOpacity={j % 3 ? 0.55 : 0.4} />)}
         </g>
       ))}
     </svg>
@@ -235,10 +258,14 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
     const landed = tt >= tl;
     return { p, r: landed ? [Math.PI / 2, 0, s.w.z * tl] as V3 : [s.w.x * u, s.w.y * u, s.w.z * u] as V3, s: s.s, asp: s.asp };
   }).filter((q) => q.p.length() > 0.35);
-  const shardGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 0, -0.7, -0.6, 0, 0.8, -0.4, 0], 3)); g.computeVertexNormals(); return g; }, []);
-  const shardMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b8ccd8', roughness: 0.03, metalness: 0.9, side: THREE.DoubleSide, envMapIntensity: 2.6, transparent: true, opacity: 0.72, depthWrite: false }), []);
-  const edgeMat = useMemo(() => new THREE.LineBasicMaterial({ color: '#6f8798', transparent: true, opacity: 0.95, toneMapped: false }), []);
-  const edgeGeo = useMemo(() => new THREE.EdgesGeometry(shardGeo), [shardGeo]);
+  // a handful of irregular slivers (a broken pane makes long, thin, angular pieces, not neat triangles)
+  const shardGeos = useMemo(() => { const r = mulberry32(77); return Array.from({ length: 6 }, () => {
+    const n = 4 + Math.floor(r() * 2); const pts: number[] = [0, 0, 0];
+    const ang = Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2 + (r() - 0.5) * 0.9).sort((a, b) => a - b);
+    const rim = ang.map((a, i) => [Math.cos(a) * (i % 2 ? 0.25 + r() * 0.3 : 0.7 + r() * 0.5), Math.sin(a) * (0.3 + r() * 0.8)]);
+    for (let i = 0; i < n; i++) { const a = rim[i], b = rim[(i + 1) % n]; pts.push(a[0], a[1], 0, b[0], b[1], 0, 0, 0, 0); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.slice(3), 3)); g.computeVertexNormals(); return g; }); }, []);
+  const shardMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#9fb4bf', roughness: 0.04, metalness: 0.85, side: THREE.DoubleSide, envMapIntensity: 2.2, transparent: true, opacity: 0.55, depthWrite: false }), []);
   // plaster dust and glass glitter thrown in with the shards
   const dust: Puff[] = useMemo(() => [], []);
   dust.length = 0;
@@ -264,8 +291,7 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
           <Env tex={env} k={1} />
           {(empty || t > 0) && poses.map((q, i) => (
             <group key={i} position={q.p} rotation={q.r} scale={[q.s, q.s * q.asp, q.s]}>
-              <mesh geometry={shardGeo} material={shardMat} />
-              <lineSegments geometry={edgeGeo} material={edgeMat} />
+              <mesh geometry={shardGeos[i % shardGeos.length]} material={shardMat} />
             </group>
           ))}
           {/* glints: a shard catching the light as it turns */}
