@@ -16,6 +16,7 @@ The round-5 cold reviewer scored the 1440p render shot by shot. Everything under
 | Twilight blink (20) | The DETAIL caption crowded the tag at bottom-left | Moved to the top-right under the exposure readout, on a backing. |
 | Confirmation list (21) | A scan hairline swept the list: it read as a rendering fault | Removed. |
 | Tunguska (30) | The file card's rows never finished typing before it left | That card types at twice the speed, so every row lands. |
+| Control room, empty (38) | The dead wall behind the desks was a blank panel | A framed print of the Rubin Observatory's Trifid Nebula first-look image (NSF–DOE Vera C. Rubin Observatory) hangs on it, so the wall reads as a real room. |
 | Credits (40), upload notes | | The shock-wave front is credited to the Taji haboob photograph (Ahodges7, Wikimedia Commons, public domain). |
 
 Left as they are: 17 (the 60 m rock already has contact shadows; the scan's fine detail at that scale is a known limit); the intentional flashes the detector finds in 09, 10 and 29.

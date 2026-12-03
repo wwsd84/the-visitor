@@ -457,7 +457,7 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
         {line('Renderpeople · "Eric Rigged 001" (Sketchfab) · animation: Mixamo')}
         {head('ARCHIVE IMAGERY')}
         {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · ISS: NASA JSC Earth Science and Remote Sensing Unit')}
-        {line('NEO Surveyor: NASA/JPL-Caltech · Earth: NASA Visible Earth · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0) · Tunguska from orbit: EOX Sentinel-2 cloudless 2016, contains modified Copernicus Sentinel data (CC BY 4.0)')}
+        {line('NEO Surveyor: NASA/JPL-Caltech · Earth, Moon and Milky Way maps: Solar System Scope (CC BY 4.0), based on NASA imagery · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0) · Tunguska from orbit: EOX Sentinel-2 cloudless 2016, contains modified Copernicus Sentinel data (CC BY 4.0)')}
         {line('Paranal: Enrico Sacchetti/ESO, ESO/M. Claro, Jean-Marc Lecleire/PNA/ESO (CC BY 4.0) · Catalina Sky Survey: Daniel Oberhaus (CC BY-SA 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik · Shock-wave dust front: haboob approaching Taji, Iraq, 2006, Ahodges7 / Wikimedia Commons')}
         {line('Chelyabinsk trail: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped, mirrored and composited) · Rubin video re-encoded, images cropped and graded; survey fields cut from Rubin’s Virgo cluster image')}
         {head('3D ASSETS · SOUND')}
