@@ -486,7 +486,10 @@ export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
     return { p, size: q.s, c: [0.12, 0.1, 0.08], a: R - q.ahead > 4 ? 0.9 : 0, rot: q.ph + f * 0.3 };
   });
   const near = interpolate(f, [fPass - 50, fPass], [0, 1], clamp);
-  const sh = shake(f, near * near * 26, 5);
+  // the hit peaks as the front arrives, then settles to a rumble (round 6: held at full strength after the pass it rolled
+  // the frame +-10 degrees at 6 Hz, which read as a fault)
+  const hit = interpolate(f, [fPass - 50, fPass, fPass + 20, dur], [0, 1, 0.3, 0.18], clamp);
+  const sh = shake(f, hit * hit * 22, 5);
   // the dust swallows the view but never to a blank frame: the buildings stay faintly visible through it
   const engulf = interpolate(f, [fPass - 14, fPass + 4, dur], [0, 0.38, 0.3], clamp);
   // the dust rises behind the skyline until the front reaches the nearest blocks, then it is in front of everything
@@ -497,7 +500,7 @@ export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
   if (!plate || !fg || !env || !plumeTex) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 25}deg) scale(${1.04 + near * 0.12})`, filter: `brightness(${1 - dim}) sepia(${dim * 0.6})` }}>
+      <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 6}deg) scale(${1.04 + near * 0.12})`, filter: `brightness(${1 - dim}) sepia(${dim * 0.6})` }}>
         <PlateStage name={P} plate={plate} fg={fg} fgOpacity={fgOpacity} k={0.95} bloom={0.9} bloomThreshold={0.9}>
           <Env tex={env} k={0.6} />
           <DustFront name={P} dist={Math.max(30, Rm + 60)} ground={G} tex={plumeTex} f={f} a={frontA} grow={interpolate(f, [0, fPass], [1.7, 2.8], clamp)} />
