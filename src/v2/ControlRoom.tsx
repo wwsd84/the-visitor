@@ -73,11 +73,25 @@ const drawCorridor = (g: CanvasRenderingContext2D, w: number, h: number, f: numb
   g.fillStyle = '#0e1a24'; g.beginPath(); // a coastline
   g.moveTo(0, h * 0.62); for (let x = 0; x <= w; x += 20) g.lineTo(x, h * (0.6 + 0.06 * Math.sin(x * 0.011) + 0.03 * Math.sin(x * 0.037)));
   g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fill();
+  // the corridor as the orbit solutions draw it: a cloud of predicted impact points along the ground track, tightening as
+  // the observations pile up, densest along the centre line; the line itself glows faintly
   const narrow = 1 - Math.min(1, f / 200) * 0.6;
-  g.save(); g.translate(w * 0.1, h * 0.15); g.rotate(0.32);
-  g.fillStyle = 'rgba(255,60,40,0.22)'; g.fillRect(0, -h * 0.09 * narrow, w * 0.78, h * 0.18 * narrow);
-  g.strokeStyle = '#ff5a3c'; g.lineWidth = 2; g.strokeRect(0, -h * 0.09 * narrow, w * 0.78, h * 0.18 * narrow);
-  g.restore();
+  const x0 = w * 0.06, y0 = h * 0.2, x1 = w * 0.74, y1 = h * 0.5; const L = Math.hypot(x1 - x0, y1 - y0);
+  const ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux;
+  const band = g.createLinearGradient(x0 + nx * h * 0.12, y0 + ny * h * 0.12, x0 - nx * h * 0.12, y0 - ny * h * 0.12);
+  band.addColorStop(0, 'rgba(255,70,40,0)'); band.addColorStop(0.5, `rgba(255,70,40,${0.16 + 0.1 * (1 - narrow)})`); band.addColorStop(1, 'rgba(255,70,40,0)');
+  g.save(); g.translate(x0, y0); g.rotate(Math.atan2(uy, ux)); g.scale(1, narrow); g.fillStyle = band;
+  g.translate(-x0, -y0); g.fillRect(x0 - 40, y0 - h * 0.12, L + 140, h * 0.24); g.restore();
+  const r = mulberry32(5);
+  for (let i = 0; i < 900; i++) {
+    const t = r(), gauss = (r() + r() + r() - 1.5) * 1.15, along = (r() - 0.5) * 0.04;
+    const d = gauss * h * 0.085 * narrow * (0.5 + 0.5 * t); // the cloud is wider uprange
+    const px = x0 + ux * (t + along) * L * 1.12 + nx * d, py = y0 + uy * (t + along) * L * 1.12 + ny * d;
+    const a = 0.35 + 0.5 * Math.exp(-gauss * gauss);
+    g.fillStyle = `rgba(255,${120 + Math.round(80 * Math.exp(-gauss * gauss))},${90},${a})`; g.fillRect(px - 1.4, py - 1.4, 2.8, 2.8);
+  }
+  g.strokeStyle = 'rgba(255,210,190,0.75)'; g.lineWidth = 2; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 + ux * 60, y1 + uy * 60); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = 'rgba(255,210,190,0.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x1, y1, 26 + 6 * Math.sin(f * 0.3), 0, Math.PI * 2); g.stroke();
   g.fillStyle = '#ffd2c4'; g.beginPath(); g.arc(w * 0.74, h * 0.5, 6, 0, Math.PI * 2); g.fill();
   g.font = '600 26px Oswald'; g.fillText('CITY', w * 0.74 + 14, h * 0.5 + 8);
   g.font = '500 22px "IBM Plex Mono"'; g.fillStyle = '#ff8a70'; g.fillText('IMPACT CORRIDOR · PROBABILITY 100%', 24, 40);
@@ -197,11 +211,10 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       {/* the real observatory outside: ESO's Very Large Telescope on Paranal under the stars (ESO/M. Claro, CC BY 4.0) */}
       <mesh position={[2.35, 1.65, -2.7]}><planeGeometry args={[2.6, 1.62]} /><meshBasicMaterial map={kit.view} toneMapped={false} color={new THREE.Color(...(mode === 'dawn' ? [0.95 + sun * 0.1, 0.92 + sun * 0.08, 0.88] : mode === 'watch' ? [0.62, 0.66, 0.8] : [0.42, 0.46, 0.62]) as [number, number, number])} /></mesh>
       {/* dawn light falling through the window onto the floor */}
-      {sun > 0 && <mesh position={[1.7, 0.012, -1.2]} rotation={[-Math.PI / 2, 0, 0.5]}><planeGeometry args={[1.1, 2.6]} /><meshBasicMaterial color="#ffb877" transparent opacity={0.10 * sun} toneMapped={false} /></mesh>}
       {[[2.35, 2.48, 2.72, 0.06], [2.35, 0.82, 2.72, 0.06], [1.02, 1.65, 0.06, 1.72], [3.68, 1.65, 0.06, 1.72], [1.8, 1.65, 0.04, 1.62], [2.9, 1.65, 0.04, 1.62]].map(([x, y, w, h], i) => (
         <mesh key={i} position={[x, y, -2.56]}><boxGeometry args={[w, h, 0.05]} /><meshStandardMaterial color="#0d0e11" /></mesh>
       ))}
-      <Shaft strength={sun * 0.1} />
+      <Shaft strength={sun * 0.035} />
       <Dust f={f} warm={sun} />
       {/* wall display */}
       <Screen tex={wall.t} size={[2.3, 1.29]} pos={[-0.55, 1.95, -2.55]} glow={wallGlow} tint={mode === 'watch' ? '#ff6a50' : '#7fa6ff'} />
@@ -234,8 +247,8 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       <mesh position={[0, 0.775, -1.02]}><boxGeometry args={[0.46, 0.02, 0.15]} /><meshStandardMaterial color="#2c2f35" /></mesh>
       <mesh position={[0.4, 0.78, -1.0]}><cylinderGeometry args={[0.04, 0.035, 0.1, 16]} /><meshStandardMaterial color="#d8d2c4" roughness={0.4} /></mesh>
       {/* the observer: plaster, at the desk, eyes on the centre monitor (or the wall display) */}
-      <MocapCharacter file="sketchfab/man_rigged.glb" height={1.78} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth silhouette lockXZ
-        position={[0.12, 0, -0.62]} rotationY={Math.PI + (mode === 'watch' ? 0.25 : 0.05)} relaxHands={0.35}
+      <MocapCharacter file="sketchfab/man_rigged.glb" height={1.78} source={mode === 'watch' ? 'mixamo/Looking_Up_alt.fbx' : 'mixamo/Standing_Idle.fbx'} time={mode === 'watch' ? 3.0 : 1.2} plaster smooth silhouette lockXZ
+        position={[0.12, 0, -0.62]} rotationY={Math.PI + (mode === 'watch' ? 0.25 : 0.05)} relaxHands={mode === 'dawn' ? 0.75 : 0.35}
         lookAt={{ target: mode === 'watch' ? [-0.55, 1.95, -2.55] : [0, 1.1, -1.5], weight: 1 }} />
       {/* light */}
       {(() => { // the rim on the observer's edges: from the window at dawn, from the wall display in the watch, from the monitors otherwise
@@ -247,7 +260,8 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       })()}
       <ambientLight intensity={0.05 + sun * 0.3} color={sun > 0 ? '#ffd9b0' : '#8fa6c8'} />
       <pointLight position={[0.45, 1.05, -0.9]} intensity={mode === 'dawn' ? 0.4 : 1.1} distance={2.5} decay={2} color="#ffbf80" />
-      {sun > 0 && <directionalLight position={[3.2, 2.2, -4.5]} intensity={sun * 4.0} color="#ffc48a" castShadow shadow-mapSize={[2048, 2048]} />}
+      {sun > 0 && <directionalLight position={[3.2, 2.2, -4.5]} intensity={sun * 4.0} color="#ffc48a" castShadow shadow-mapSize={[2048, 2048]} shadow-radius={5} shadow-bias={-0.0005} />}
+      {sun > 0 && <hemisphereLight args={['#ffd9b0', '#3a3028', 0.25 * sun]} />}
       {/* cold spill from the window on the right wall */}
       {mode !== 'dawn' && <pointLight position={[3.9, 1.7, -1.9]} intensity={0.35} distance={3.5} decay={2} color="#6f87b8" />}
       <pointLight position={[2.3, 1.6, -2.0]} intensity={0.5 + dawn * 2.0} distance={4} decay={2} color={dawn > 0.5 ? '#ffc690' : '#6f87b8'} />
@@ -272,7 +286,7 @@ const CAMS: Record<RoomMode, (f: number, d: number) => Cam> = {
   // (aimed a little left of the window's centre, so the figure's head sits right of the chapter title at frame centre)
   act3: (f, d) => ({ pos: [keys(f, [0, d], [-1.05, -0.9]), 1.62, keys(f, [0, d], [0.42, 0.3])], target: [0.8, 1.45, -2.4], fov: 44 }),
   // low, behind: the figure dark against the corridor on the wall display
-  watch: (f, d) => ({ pos: [keys(f, [0, d], [0.55, 0.45]), 0.62, keys(f, [0, d], [1.7, 1.35])], target: [-0.35, 1.85, -2.5], fov: 50 }),
+  watch: (f, d) => ({ pos: [keys(f, [0, d], [0.6, 0.48]), 0.95, keys(f, [0, d], [1.75, 1.4])], target: [-0.3, 1.62, -2.5], fov: 50 }),
   // morning: from the far left, across the room to the window and the telescopes in daylight
   dawn: (f, d) => ({ pos: [keys(f, [0, d], [-2.0, -1.75]), 1.45, keys(f, [0, d], [1.9, 1.6])], target: [1.6, 1.3, -2.3], fov: 48 }),
 };
@@ -284,10 +298,10 @@ export const ShotControlRoom: React.FC<{ dur: number; mode: RoomMode }> = ({ dur
   const shelfG = usePHModel('steel_frame_shelves_01'), drawG = usePHModel('drawer_cabinet'), clockG = usePHModel('wall_clock'), padG = usePHModel('office_notepads'), statG = usePHModel('stationery_supplies');
   const clipG = usePHModel('clipboard'), plantG = usePHModel('potted_plant_02'), radioG = usePHModel('vintage_radio_transceiver'), chairG = usePHModel('modern_arm_chair_01'), binderG = usePHModel('binder_notebook'), tubeG = usePHModel('mounted_fluorescent_lights');
   // night: the telescopes under the stars; morning: a Unit Telescope in the first sunlight (both ESO, CC BY 4.0)
-  const view = useTexFile(mode === 'dawn' ? 'assets/archive/use/eso_paranal_unit_telescope_twilight.jpg' : 'assets/archive/use/eso_paranal_vlt_twilight_moon.jpg');
+  const view = useTexFile('assets/archive/use/eso_paranal_vlt_twilight_moon.jpg');
   const all = [floor, wall, sky, view, deskG, lampG, lapG, bookG, shelfG, drawG, clockG, padG, statG, clipG, plantG, radioG, chairG, binderG, tubeG];
   const kit = useMemo(() => (all.every(Boolean) ? {
-    floor: floor!, wall: wall!, sky: sky!, view: windowView(view!, mode === 'dawn'), desk: fitBase(deskG, 0.75)!, desk2: fitBase(deskG, 0.75)!, desk3: fitBase(deskG, 0.75)!, lamp: fitBase(lampG, 0.48)!, laptop: fitBase(lapG, 0.24)!, books: fitBase(bookG, 0.2)!,
+    floor: floor!, wall: wall!, sky: sky!, view: windowView(view!), desk: fitBase(deskG, 0.75)!, desk2: fitBase(deskG, 0.75)!, desk3: fitBase(deskG, 0.75)!, lamp: fitBase(lampG, 0.48)!, laptop: fitBase(lapG, 0.24)!, books: fitBase(bookG, 0.2)!,
     shelves: fitBase(shelfG, 1.85)!, drawers: fitBase(drawG, 0.72)!, clock: fitBase(clockG, 0.32, 'max')!, pads: fitBase(padG, 0.24, 'max')!, pads2: fitBase(padG, 0.24, 'max')!, stationery: fitBase(statG, 0.16, 'max')!,
     clip: fitBase(clipG, 0.33, 'max')!, plant: fitBase(plantG, 0.9)!, radio: fitBase(radioG, 0.42, 'max')!, chair: fitBase(chairG, 0.85)!, binders: fitBase(binderG, 0.3, 'max')!, tubes: fitBase(tubeG, 1.25, 'max')!, tubes2: fitBase(tubeG, 1.25, 'max')!,
   } : null), all); // eslint-disable-line react-hooks/exhaustive-deps

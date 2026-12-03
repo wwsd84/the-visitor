@@ -171,6 +171,16 @@ const Lines: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
  * that lights the room, until the white-out. `alert`: the 05:52 variant mid-film, cut A only, at night.
  */
 const CUT = 50;
+/** A phone body: a rounded slab (extruded rounded rectangle) with a satin metal rim, lying flat. */
+const usePhoneGeo = () => useMemo(() => {
+  const w = 0.075, h = 0.158, r = 0.011, sh = new THREE.Shape();
+  sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+  sh.lineTo(w / 2, h / 2 - r); sh.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); sh.lineTo(-w / 2 + r, h / 2);
+  sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); sh.lineTo(-w / 2, -h / 2 + r); sh.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 3, curveSegments: 10 });
+  g.rotateX(-Math.PI / 2); g.translate(0, -0.0045, 0); // lie flat; the glass sits at y ≈ +0.003
+  return g;
+}, []);
 const BED_Y = -0.82; // the bed's top surface, below the panorama's camera
 const onSurface = (name: PlateName, x: number, y: number, planeY: number): V3 => {
   const I = plateInfo(name); const d = I.f.clone().addScaledVector(I.r, x * I.tx).addScaledVector(I.u, y * I.ty).normalize();
@@ -189,6 +199,8 @@ export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur,
   const buzz = (f < 14 || (f > 30 && f < 44) || (alert && f > 60 && f < 74)) ? Math.sin(f * 9.1) * 0.0016 : 0;
   const phoneAt = useMemo(() => onSurface('hotelPhone', 0.02, -0.08, BED_Y), []);
   const phonePx = toPx('hotelPhone', phoneAt);
+  const phoneGeo = usePhoneGeo();
+  const wake = alert ? interpolate(f, [4, 12], [0.55, 1], clamp) : 1; // the screen lights up as the alert lands
   const pushA = 1 + (alert ? 0.14 : 0.06) * ease(interpolate(f, [0, alert ? dur : CUT], [0, 1], clamp));
   // the fireball behind the curtain: from high on the left of the window to low right, swelling as it comes
   const fx = interpolate(k, [0, 1], [0.32, 0.86]) * 1920, fy = interpolate(k, [0, 1], [0.08, 0.5]) * 1080 + Math.sin(k * Math.PI) * 40;
@@ -198,20 +210,29 @@ export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur,
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       {!isB && !isBlack && (
-        <AbsoluteFill style={{ transform: `scale(${pushA})`, transformOrigin: `${phonePx.x / 19.2}% ${phonePx.y / 10.8}%`, filter: alert ? 'brightness(0.32) saturate(0.6) hue-rotate(-12deg)' : 'brightness(0.62) saturate(0.85)' }}>
+        <AbsoluteFill style={{ transform: `scale(${pushA})`, transformOrigin: `${phonePx.x / 19.2}% ${phonePx.y / 10.8}%`, filter: alert ? 'brightness(0.46) contrast(1.2) saturate(0.6) hue-rotate(-12deg)' : 'brightness(0.62) saturate(0.85)' }}>
           <PlateStage name="hotelPhone" plate={bed} k={0.95} bloom={1.1} bloomThreshold={0.85} far={50}>
             <Env tex={env} k={0.7} />
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BED_Y + 0.001, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={0.45} /></mesh>
             <group position={[phoneAt[0] + buzz, phoneAt[1] + 0.005, phoneAt[2]]} rotation={[0, 0.5 + Math.PI, 0]}>
-              <mesh castShadow><boxGeometry args={[0.075, 0.009, 0.158]} /><meshStandardMaterial color="#101114" roughness={0.3} metalness={0.4} /></mesh>
-              <mesh position={[0, 0.0047, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.069, 0.148]} /><meshBasicMaterial map={phoneTex(alert)} toneMapped={false} color={new THREE.Color(alert ? 1.15 : 1.4, alert ? 1.15 : 1.4, alert ? 1.15 : 1.4)} /></mesh>
+              <mesh castShadow geometry={phoneGeo}>
+                <meshStandardMaterial attach="material-0" color="#08090b" roughness={0.18} metalness={0.2} />
+                <meshStandardMaterial attach="material-1" color="#5a5d63" roughness={0.32} metalness={0.9} />
+              </mesh>
+              <mesh position={[0, 0.0052, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.067, 0.146]} /><meshBasicMaterial map={phoneTex(alert)} toneMapped={false} color={new THREE.Color(...[1, 1, 1].map((v) => v * (alert ? 1.0 : 1.4) * wake) as [number, number, number])} /></mesh>
+              {alert && <pointLight position={[0, 0.06, 0]} intensity={0.5 * wake} distance={0.7} decay={2} color="#c9d8ff" />}
             </group>
             <directionalLight position={[2, 3, -1]} intensity={0.6} color="#dfe6f2" castShadow shadow-mapSize={[1024, 1024]} />
           </PlateStage>
         </AbsoluteFill>
       )}
       {/* the screen's light on the bedding */}
-      {!isB && !isBlack && <AbsoluteFill style={{ background: `radial-gradient(circle at ${phonePx.x}px ${phonePx.y}px, rgba(190,210,255,${alert ? 0.3 : 0.16}) 0px, rgba(190,210,255,0) 620px)`, mixBlendMode: 'screen' }} />}
+      {!isB && !isBlack && !alert && <AbsoluteFill style={{ background: `radial-gradient(circle at ${phonePx.x}px ${phonePx.y}px, rgba(190,210,255,0.16) 0px, rgba(190,210,255,0) 620px)`, mixBlendMode: 'screen' }} />}
+      {/* at night the screen is the only light: a cool pool on the sheets around it, the rest of the bed falling away to black */}
+      {!isB && alert && <>
+        <AbsoluteFill style={{ background: `radial-gradient(ellipse 420px 360px at ${phonePx.x}px ${phonePx.y}px, rgba(150,180,255,${0.2 * wake}) 0px, rgba(120,150,230,${0.06 * wake}) 55%, rgba(0,0,0,0) 100%)`, mixBlendMode: 'screen' }} />
+        <AbsoluteFill style={{ background: `radial-gradient(ellipse 760px 560px at ${phonePx.x}px ${phonePx.y}px, rgba(0,0,0,0) 35%, rgba(2,3,6,0.6) 100%)` }} />
+      </>}
       {isB && !isBlack && (
         <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 18}deg) scale(${1.03 + (f - CUT) * 0.0004})` }}>
           <Img src={win} style={{ position: 'absolute', width: 1920, height: 1080, filter: `brightness(${0.42 + glow * 0.32}) saturate(${0.8 + glow * 0.1}) sepia(${Math.min(0.35, glow * 0.12)})` }} />

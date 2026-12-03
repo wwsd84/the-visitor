@@ -345,71 +345,46 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
 
 // ---------------------------------------------------------------- the airburst over the city
 
-/**
- * The airburst's column, from a real photograph: Redoubt Volcano's eruption column of 21 April 1990 (R. Clucas, USGS,
- * public domain), cut out of its sky by scripts/plume_matte.py and graded to the plate. A camera-facing card at the
- * burst point (so the skyline cut-out covers its base), which widens and is revealed from the bottom up along a ragged,
- * cloud-shaped edge, so it grows instead of zooming. Bright and warm for its first moments (the fireball), then ash.
- * Round 3 rebuild: the particle plume read as soft balls, and a chimney's worth of smoke undersold a 15-megaton burst.
- */
-const PhotoPlume: React.FC<{ name: PlateName; at: V3; age: number; tex: THREE.Texture; width: number }> = ({ name, at, age, tex, width }) => {
-  const I = plateInfo(name);
-  const u = Math.min(1, age / 7.5);
-  const reveal = 0.06 + 1.12 * (1 - Math.pow(1 - u, 2.2));
-  const sx = 0.32 + 0.68 * (1 - Math.pow(1 - Math.min(1, age / 6.5), 2.4));
-  const hot = Math.exp(-age / 0.9);
-  const img = tex.image as { width: number; height: number };
-  const W = width * sx, Hh = width * (img.height / img.width) * (0.55 + 0.45 * sx);
-  // shared uniform objects: the shader is compiled after this render, and must start from this frame's values
-  const U = useMemo(() => ({ uReveal: { value: 0 }, uHot: { value: 0 } }), []);
-  U.uReveal.value = reveal; U.uHot.value = hot;
-  const mat = useMemo(() => {
-    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false });
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uReveal = U.uReveal; sh.uniforms.uHot = U.uHot;
-      sh.fragmentShader = 'uniform float uReveal; uniform float uHot;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        float lumC = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-        // the column rises: everything above the (ragged, cloud-shaped) reveal line is not there yet
-        diffuseColor.a *= 1.0 - smoothstep(uReveal - 0.07, uReveal + 0.03, vMapUv.y + (lumC - 0.5) * 0.16);
-        // the first moments: hot, bright, warm, strongest low in the column
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(2.6, 1.85, 1.15) + vec3(0.25, 0.12, 0.02), uHot * (1.0 - vMapUv.y * 0.6));`);
-    };
-    return m;
-  }, [tex, U]);
-  // face the camera exactly: the card's axes are the plate's screen axes
-  const q = useMemo(() => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(I.r, I.u, I.f.clone().negate())), [I]);
-  // base at the burst point, the stem centred on it (the stem sits at 48 % of the photo's width)
-  const C = new THREE.Vector3(...at).addScaledVector(I.u, Hh / 2 - Hh * 0.04).addScaledVector(I.r, (0.5 - 0.48) * W);
-  if (age <= 0) return null;
-  return <mesh position={C} quaternion={q} renderOrder={1} material={mat}><planeGeometry args={[W, Hh]} /></mesh>;
-};
 
 export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const P: PlateName = 'airburst';
   const plate = usePlate(P), fg = useTexFile('assets/ph/plates/airburst_fg.png'), env = usePHHdri('sunset_jhbcentral');
-  const plume = useTexFile('assets/archive/use/redoubt_plume.png');
-  const t0 = 24;
-  const BURST = useMemo(() => onPlate(P, 0.2, -0.08, 9500), []); // low over the skyline, far enough that the whole column fits
-  const FROM = useMemo(() => onPlate(P, -1.5, 1.05, 12500), []);
-  const flash = interpolate(f, [t0, t0 + 4, t0 + 30, t0 + 80], [0, 1, 0.55, 0], clamp); // gone once the column stands: a lingering core read as a second sun
-  const white = interpolate(f, [t0, t0 + 3, t0 + 50], [0, 1, 0.12], clamp);
-  const head = toPx(P, meteorHead(FROM, BURST, f, t0 - 40, t0)); const bp = toPx(P, BURST);
+  const t0 = 24, FL = 46;
+  const BURST = useMemo(() => onPlate(P, 0.45, 0.32, 9500), []); // over the skyline, clear of the tower
+  const FROM = useMemo(() => onPlate(P, -1.5, 0.72, 12500), []); // enters low enough to pass under the clock
+  // the flash: a second sun for a few seconds, every surface of the city lit from the sky, then the light drains away
+  const flash = interpolate(f, [t0 - 2, t0 + 2, t0 + 10, t0 + 50, t0 + 120], [0, 1, 0.65, 0.18, 0], clamp);
+  const white = interpolate(f, [t0 - 1, t0 + 2, t0 + 6, t0 + 22], [0, 0.85, 0.35, 0], clamp);
+  const head = toPx(P, meteorHead(FROM, BURST, f, t0 - FL, t0, 0)); const bp = toPx(P, BURST);
+  // the photo's cut edge lies at its billowing end, so the trail runs a little past the burst point and fades out on it
+  const T0 = useMemo(() => toPx(P, meteorHead(FROM, BURST, 0, 0, 1, 0)), []), TB = useMemo(() => toPx(P, meteorHead(FROM, BURST, 1, 0, 1, 0)), []);
+  const RMAX = 0.86, T1 = { x: T0.x + (TB.x - T0.x) / RMAX, y: T0.y + (TB.y - T0.y) / RMAX };
+  // the trail: the real Chelyabinsk smoke, photographed that morning, mirrored so its billowing end hangs where the rock burst;
+  // thin while the rock is still falling, then swelling and drifting as the hot gas rises
+  const reveal = interpolate(f, [t0 - FL, t0], [0, RMAX], clamp);
+  const age = interpolate(f, [t0, dur], [0, 1], clamp);
+  const across = 0.24 + 0.26 * Math.pow(age, 0.6);
+  const glowP = f < t0 - 2 ? 0 : Math.pow(flash, 1.6) * 2.4;
   const push = 1 + 0.06 * ease(interpolate(f, [0, dur], [0, 1], clamp));
-  if (!plate || !fg || !env || !plume) return null;
+  const shake = f > t0 && f < t0 + 30 ? Math.sin(f * 2.1) * 3 * (1 - (f - t0) / 30) : 0;
+  if (!plate || !fg || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${bp.x / 19.2}% ${bp.y / 10.8}%`, filter: `brightness(${0.92 + flash * 0.15}) saturate(${1 - white * 0.5})` }}>
+      <AbsoluteFill style={{ transform: `translate(${shake}px, ${shake * 0.6}px) scale(${push})`, transformOrigin: `${bp.x / 19.2}% ${bp.y / 10.8}%`,
+        filter: `brightness(${0.9 + flash * 0.8}) contrast(${1 - flash * 0.15}) saturate(${1 - flash * 0.4}) sepia(${flash * 0.2})` }}>
         <PlateStage name={P} plate={plate} fg={fg} k={0.95} bloom={1.6} bloomThreshold={0.86}>
           <Env tex={env} k={0.6} />
-          <Meteor from={FROM} to={BURST} f={f} f0={t0 - 40} f1={t0} size={260} smoke={130} power={2.2} seed={9} wind={[12, 4, 0]} smokeLit={[0.95, 0.84, 0.74]} smokeDark={[0.4, 0.4, 0.46]} />
-          <Glow at={BURST} size={1500} power={flash * 1.6} order={1} />
-          {plume && <PhotoPlume name={P} at={BURST} age={Math.max(0, (f - t0 - 2) / 30)} tex={plume} width={2 * 9500 * plateInfo(P).tx * 0.9} />}
+          <Meteor from={FROM} to={BURST} f={f} f0={t0 - FL} f1={t0} size={120} smoke={0.01} puffs={1} sag={0} power={1.4} seed={9} sparks={90} />
+          <Glow at={BURST} size={1700} power={glowP} order={1} />
         </PlateStage>
-        <Spill x={head.x} y={head.y} r={1200} a={f < t0 ? interpolate(f, [t0 - 40, t0], [0.05, 0.35], clamp) : 0} />
-        <Spill x={bp.x} y={bp.y} r={2600} a={flash * 0.35} color="255,232,200" />
+        <PhotoTrail from={T0} to={T1} reveal={reveal} across={across} day flip feather={0.14} filter="saturate(0.35) contrast(0.72) brightness(1.02) sepia(0.15) blur(1.2px)" opacity={0.95 * (1 - 0.35 * flash)} />
+        <Spill x={head.x} y={head.y} r={1100} a={f < t0 ? 0.08 + 0.3 * reveal : 0} />
+        <Spill x={bp.x} y={bp.y} r={3200} a={flash * 0.55} color="255,236,210" />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: '#fff8ee', opacity: white * 0.55, mixBlendMode: 'screen' }} />
+      {/* the burst light falls on the city from above: the sky blows out and the street-facing walls glare */}
+      <AbsoluteFill style={{ background: `radial-gradient(ellipse 120% 90% at ${bp.x / 19.2}% ${bp.y / 10.8}%, rgba(255,246,230,1) 0%, rgba(255,232,200,0.55) 40%, rgba(255,220,180,0.25) 100%)`, opacity: flash * 0.5, mixBlendMode: 'screen' }} />
+      <AbsoluteFill style={{ background: '#fff8ee', opacity: white * 0.7, mixBlendMode: 'screen' }} />
     </AbsoluteFill>
   );
 };
