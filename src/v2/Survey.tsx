@@ -88,8 +88,11 @@ export const PhotoField: React.FC<{ src: 'field_a' | 'field_b' | 'field_c' | 'fi
   const r = mulberry32(k * 13 + 7); const jx = (r() - 0.5) * 1.2, jy = (r() - 0.5) * 1.2; const sky = 0.9 + r() * 0.08;
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
-      <Img src={staticFile(`assets/archive/use/${src}.jpg`)} style={{ position: 'absolute', width: 1920, height: 1080, transform: `translate(${(0.5 - cx) * 1920 + jx}px, ${(0.5 - cy) * 1080 + jy}px) scale(${zoom})`, transformOrigin: `${cx * 100}% ${cy * 100}%`, filter: `brightness(${sky}) contrast(1.08)` }} />
-      {twilight > 0 && <AbsoluteFill style={{ background: `linear-gradient(0deg, rgba(150,150,150,${0.8 * twilight}) 0%, rgba(90,90,90,${0.35 * twilight}) 35%, rgba(0,0,0,0) 75%)` }} />}
+      <Img src={staticFile(`assets/archive/use/${src}.jpg`)} style={{ position: 'absolute', width: 1920, height: 1080, transform: `translate(${(0.5 - cx) * 1920 + jx}px, ${(0.5 - cy) * 1080 + jy}px) scale(${zoom})`, transformOrigin: `${cx * 100}% ${cy * 100}%`, filter: twilight > 0
+        // 12 degrees up in a brightening sky only the brighter stars survive: a steep curve drops the faint galaxies
+        // (a deep field full of them is impossible there), and low-altitude seeing softens what is left
+        ? `brightness(${0.62 * sky}) contrast(2.7) blur(0.7px)` : `brightness(${sky}) contrast(1.08)` }} />
+      {twilight > 0 && <AbsoluteFill style={{ mixBlendMode: 'screen', background: `linear-gradient(0deg, rgba(150,152,156,${0.85 * twilight}) 0%, rgba(96,100,108,${0.6 * twilight}) 40%, rgba(58,62,70,${0.5 * twilight}) 100%)` }} />}
     </AbsoluteFill>
   );
 };
@@ -126,7 +129,7 @@ const Hud: React.FC<{ k: number; n: number; time: string; label?: string }> = ({
     <div style={{ position: 'absolute', top: 120, right: 70, fontFamily: MONO, fontSize: 23, color: 'rgba(236,236,232,0.88)', textAlign: 'right', lineHeight: 1.6, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
       <div>EXPOSURE {k + 1} / {n}</div><div>{time}</div>
     </div>
-    {label && <div style={{ position: 'absolute', bottom: 90, left: 70, fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: 'rgba(236,236,232,0.85)', textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>{label}</div>}
+    {label && <div style={{ position: 'absolute', bottom: 84, left: 58, padding: '6px 12px', background: 'rgba(5,6,9,0.6)', fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: 'rgba(236,236,232,0.85)', textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>{label}</div>}
   </>
 );
 const times = (base: [number, number, number], k: number) => {

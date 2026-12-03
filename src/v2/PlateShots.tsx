@@ -184,7 +184,7 @@ const PANES: [number, number][][] = [
   [[1226, 712], [1412, 702], [1390, 924], [1216, 919]],
 ];
 /** Glass blown out of the panes by the shock wave: jagged pieces left in each frame, cracks, bright broken edges. No filters (dropped over WebGL). */
-const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) => {
+const BrokenPanes: React.FC<{ f: number; seed?: number; blown?: boolean }> = ({ f, seed = 3, blown = false }) => {
   const geo = useMemo(() => {
     const r = mulberry32(seed);
     return PANES.map((q, pi) => {
@@ -192,7 +192,8 @@ const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) =>
       // what is left in the frame: annealed window glass blown in by a shock wave leaves a ragged rim and dagger shards
       // hanging from the frame toward the middle (one pane barely holds on, the rest are mostly gone). Hole radius as a
       // function of angle: a ragged base rim, cut by a few long, narrow shards.
-      const base = pi === 3 ? 0.62 : 0.9 + r() * 0.06;
+      // (blown: the aftermath, every pane gone but a jagged fringe and a few daggers)
+      const base = blown ? 0.975 + r() * 0.015 : pi === 3 ? 0.62 : 0.9 + r() * 0.06;
       const daggers = Array.from({ length: pi === 3 ? 4 : 5 + Math.floor(r() * 3) }, () => ({ a: r() * Math.PI * 2, w: 0.07 + r() * 0.12, k: 0.3 + r() * 0.4 }));
       const N = 96; const hole: [number, number][] = []; const ph = [r() * 6.28, r() * 6.28, r() * 6.28];
       const hw = Math.abs(q[1][0] - q[0][0]) / 2, hh = Math.abs(q[3][1] - q[0][1]) / 2;
@@ -202,7 +203,7 @@ const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) =>
         // the rim: a slow wobble plus small chips. The pane that holds on has a round-ish hole about the impact point
         // (its distance to the frame stops mattering), the others break out close to the frame.
         const wob = 1 - 0.05 * (Math.sin(3 * a + ph[0]) + 0.7 * Math.sin(5 * a + ph[1]) + 0.5 * Math.sin(9 * a + ph[2])) - 0.035 * r();
-        const rr = pi === 3 ? Math.min(d, Math.min(hw, hh) * 1.05) : d;
+        const rr = pi === 3 && !blown ? Math.min(d, Math.min(hw, hh) * 1.05) : d;
         let k = base * wob * (rr / d);
         for (const g of daggers) {
           let da = Math.abs(a - g.a); da = Math.min(da, Math.PI * 2 - da);
@@ -223,7 +224,7 @@ const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) =>
       }
       return { q, hole, cracks };
     });
-  }, [seed]);
+  }, [seed, blown]);
   const pd = (pts: [number, number][]) => 'M' + pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L') + 'Z';
   const tw = (i: number) => 0.8 + 0.2 * Math.sin(f * 0.21 + i);
   return (
@@ -231,11 +232,13 @@ const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) =>
       <defs>
         {/* reflections of the room across what glass is left: a soft diagonal streak, not a flat film */}
         <linearGradient id="bpRefl" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="rgb(70,86,98)" stopOpacity={0.11} />
-          <stop offset="0.38" stopColor="rgb(70,86,98)" stopOpacity={0.06} />
-          <stop offset="0.46" stopColor="rgb(255,255,255)" stopOpacity={0.14} />
-          <stop offset="0.53" stopColor="rgb(70,86,98)" stopOpacity={0.06} />
-          <stop offset="1" stopColor="rgb(52,66,74)" stopOpacity={0.14} />
+          {/* strong enough that what is left reads as glass beside the clear hole (at 0.06-0.14 the two looked the same, so
+              the breaks read as white outlines drawn on an intact pane) */}
+          <stop offset="0" stopColor="rgb(62,84,86)" stopOpacity={0.3} />
+          <stop offset="0.38" stopColor="rgb(70,90,94)" stopOpacity={0.2} />
+          <stop offset="0.46" stopColor="rgb(255,255,255)" stopOpacity={0.26} />
+          <stop offset="0.53" stopColor="rgb(70,90,94)" stopOpacity={0.2} />
+          <stop offset="1" stopColor="rgb(48,68,70)" stopOpacity={0.32} />
         </linearGradient>
         {geo.map(({ q }, i) => <clipPath key={i} id={`bpClip${i}`}><path d={pd(q)} /></clipPath>)}
       </defs>
@@ -243,6 +246,8 @@ const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) =>
         <g key={i} clipPath={`url(#bpClip${i})`}>
           {/* what is left of the glass: a thin, slightly darker sheet you still see the outside through */}
           <path d={pd(q) + pd([...hole].reverse())} fill="url(#bpRefl)" fillRule="evenodd" />
+          {/* the hole: open air, a touch brighter than the glass around it */}
+          <path d={pd(hole)} fill="#ffffff" fillOpacity={0.07} />
           {/* the broken edge: the glass's thickness shows dark green, with a bright line where it catches the light */}
           <path d={pd(hole)} fill="none" stroke="#24352f" strokeWidth={1.8} strokeOpacity={0.26} strokeLinejoin="miter" transform="translate(1.4,1.6)" />
           <path d={pd(hole)} fill="none" stroke="#f4fbff" strokeWidth={2.2} strokeOpacity={0.16 * tw(i)} strokeLinejoin="miter" />
@@ -265,7 +270,7 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
   const t = Math.max(0, (f - blast) / 75); // seconds, in slow motion so the glass can be seen
   const shards = useMemo(() => {
     const r = mulberry32(empty ? 8 : 6);
-    return Array.from({ length: 320 }, () => {
+    return Array.from({ length: empty ? 900 : 320 }, () => {
       const sx = WIN.x0 + r() * (WIN.x1 - WIN.x0), sy = WIN.y0 + r() * (WIN.y1 - WIN.y0);
       const p = new THREE.Vector3(...onPlate(P, sx, sy, WIN.d));
       const inward = p.clone().normalize().multiplyScalar(-(1.8 + r() * 3.6));
@@ -306,10 +311,15 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
   const sh = shake(f, interpolate(f, [blast, blast + 3, blast + 30], [0, 1, 0], clamp) * 18, 3);
   const winPx = toPx(P, onPlate(P, (WIN.x0 + WIN.x1) / 2, 0.05, WIN.d));
   const push = 1 + 0.05 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  // the aftermath is its own shot, not shot 10 again: it opens low on the glass across the floor and tilts up to the
+  // empty frame, in the dusty, warm light now coming straight in
+  const tu = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const xf = empty ? `scale(${1.45 - 0.2 * tu})` : `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 20}deg) scale(${push})`;
+  const xo = empty ? `58% ${97 - 50 * tu}%` : '60% 50%';
   if (!plate || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 20}deg) scale(${push})`, transformOrigin: '60% 50%', filter: empty ? 'saturate(0.55) brightness(0.88) contrast(1.05)' : `brightness(${0.92 + light * 0.45}) saturate(${1 - light * 0.25})` }}>
+      <AbsoluteFill style={{ transform: xf, transformOrigin: xo, filter: empty ? 'sepia(0.22) saturate(0.75) brightness(0.95) contrast(1.06)' : `brightness(${0.92 + light * 0.45}) saturate(${1 - light * 0.25})` }}>
         <PlateStage name={P} plate={plate} k={0.95} bloom={1.2} bloomThreshold={0.9} far={60}>
           <Env tex={env} k={1} />
           {(empty || t > 0) && poses.map((q, i) => (
@@ -325,7 +335,8 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
         {/* the flash: the window blazes and the light floods across the room */}
         <Spill x={winPx.x} y={winPx.y} r={1400} a={light * 0.4} color="255,246,228" />
         <Spill x={winPx.x} y={winPx.y} r={420} a={light * 0.6} color="255,255,250" />
-        {(empty || t > 0) && <BrokenPanes f={f} />}
+        {empty && <Spill x={winPx.x} y={winPx.y} r={1500} a={0.2} color="236,212,178" />}
+        {(empty || t > 0) && <BrokenPanes f={f} seed={empty ? 11 : 3} blown={empty} />}
       </AbsoluteFill>
       <AbsoluteFill style={{ background: '#fff', opacity: interpolate(f, [blast, blast + 2, blast + 10], [0, 0.35, 0], clamp) }} />
     </AbsoluteFill>
@@ -404,10 +415,48 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 // ---------------------------------------------------------------- the shock front reaches the city
+/**
+ * The front itself, from a real photograph: the billowing top band of the Redoubt eruption column (R. Clucas, USGS,
+ * public domain; matted by scripts/plume_matte.py), laid edge to edge (alternate cards mirrored) into a wall of dust and
+ * debris facing the camera, tinted to dust, churning slowly. Perspective does the rest as it rolls in. Round 4: the
+ * particle billboards alone read as a soft haze, not a front.
+ */
+const DustFront: React.FC<{ name: PlateName; dist: number; ground: number; tex: THREE.Texture; f: number; a: number }> = ({ name, dist, ground, tex, f, a }) => {
+  const I = plateInfo(name);
+  const q = useMemo(() => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(I.r, I.u, I.f.clone().negate())), [I]);
+  const N = 4, V0 = 0.36; // cards; the photo band used (v from V0 to the top)
+  const texs = useMemo(() => Array.from({ length: N }, (_, i) => { const t = tex.clone(); t.needsUpdate = true; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(i % 2 ? -1 : 1, 1 - V0); t.offset.set(i % 2 ? 1 : 0, V0); return t; }), [tex]);
+  const mats = useMemo(() => texs.map((t) => {
+    const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false, color: new THREE.Color('#b7a083') });
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        // darker and denser toward the foot of the wall, where the dust is thickest and unlit
+        float fy = clamp((vMapUv.y - ${V0.toFixed(2)}) / ${(1 - V0).toFixed(2)}, 0.0, 1.0);
+        diffuseColor.rgb *= mix(0.42, 1.0, smoothstep(0.0, 0.8, fy));
+        diffuseColor.a = mix(min(1.0, diffuseColor.a * 1.6 + 0.35 * (1.0 - fy)), diffuseColor.a, smoothstep(0.0, 0.5, fy));
+        // feather each card's sides into its neighbours (a hard card edge read as a box in the cloud)
+        float ux = fract(vMapUv.x); diffuseColor.a *= smoothstep(0.0, 0.16, ux) * smoothstep(1.0, 0.84, ux);
+        // and its top: the photo's column runs off the top of the image, which cut a flat-topped box into the skyline
+        diffuseColor.a *= smoothstep(1.0, 0.8, vMapUv.y);`);
+    };
+    return m;
+  }), [texs]);
+  // a front hundreds of metres tall: the band stretched a little upward (cloud texture tolerates it)
+  const W = 2 * dist * I.tx * 1.5 + 400; const cw = W / N * 1.3; const ch = cw * (959 * (1 - V0)) / 1920 * 1.7;
+  texs.forEach((t, i) => { t.offset.x = (i % 2 ? 1 : 0) + Math.sin(f * 0.01 + i) * 0.015; });
+  mats.forEach((m) => { m.opacity = a; });
+  const C = I.f.clone().setY(0).normalize().multiplyScalar(dist); C.y = ground + ch / 2 - ch * 0.08;
+  if (a <= 0) return null;
+  return (<group position={C} quaternion={q}>
+    {mats.map((m, i) => <mesh key={i} position={[(i - (N - 1) / 2) * (W / N), Math.sin(i * 2.3) * ch * 0.04, -i * 0.5]} material={m} renderOrder={1}><planeGeometry args={[cw, ch]} /></mesh>)}
+  </group>);
+};
+
 export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const P: PlateName = 'shock';
   const plate = usePlate(P), fg = useTexFile('assets/ph/plates/shock_fg.png'), env = usePHHdri('sunset_jhbcentral');
+  const plumeTex = useTexFile('assets/archive/use/redoubt_plume.png');
   const fPass = Math.round(dur * 0.74);
   const R = interpolate(f, [0, fPass], [4600, 0], { ...clamp, easing: (x) => 1 - Math.pow(1 - x, 1.4) });
   const G = -42; // street level below the rooftop
@@ -423,7 +472,7 @@ export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
     const c = (0.34 + 0.22 * q.h) * q.sh;
     // dust right at the lens thins out, so the frame becomes a brown haze with the city still in it, never a blank card
     const nearFade = Math.pow(Math.min(1, Math.max(0, (rr - 50) / 650)), 1.4);
-    return { p, size: (110 + q.h * 190) * q.s, c: [c * 1.22, c * 1.03, c * 0.88], a: along < 8 ? 0 : (0.94 - q.back / 700) * nearFade, rot: q.rot + f * 0.01 };
+    return { p, size: (110 + q.h * 190) * q.s, c: [c * 1.22, c * 1.03, c * 0.88], a: along < 8 ? 0 : (0.94 - q.back / 700) * nearFade * 0.45, rot: q.rot + f * 0.01 };
   });
   const bits: Puff[] = debris.map((q) => {
     const rr = Math.max(4, R - q.ahead); const p = dirH(q.x).multiplyScalar(rr); p.y = G + q.h + Math.sin(f * 0.3 + q.ph) * 3;
@@ -436,12 +485,15 @@ export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
   // the dust rises behind the skyline until the front reaches the nearest blocks, then it is in front of everything
   const fgOpacity = interpolate(R, [180, 420], [0, 1], clamp);
   const dim = interpolate(f, [0, fPass], [0, 0.35], clamp);
-  if (!plate || !fg || !env) return null;
+  // the photographed front: solid while it is out over the city, thinning as it reaches the lens
+  const frontA = Rm > 0 ? Math.pow(Math.min(1, Math.max(0, (Rm - 40) / 500)), 1.2) : 0;
+  if (!plate || !fg || !env || !plumeTex) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 25}deg) scale(${1.04 + near * 0.12})`, filter: `brightness(${1 - dim}) sepia(${dim * 0.6})` }}>
         <PlateStage name={P} plate={plate} fg={fg} fgOpacity={fgOpacity} k={0.95} bloom={0.9} bloomThreshold={0.9}>
           <Env tex={env} k={0.6} />
+          <DustFront name={P} dist={Math.max(30, Rm + 60)} ground={G} tex={plumeTex} f={f} a={frontA} />
           <Billboards puffs={puffs} max={340} map={smokeTex()} renderOrder={1} />
           <Billboards puffs={bits} max={180} map={smokeTex()} renderOrder={2} />
         </PlateStage>
