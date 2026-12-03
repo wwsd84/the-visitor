@@ -128,6 +128,8 @@ def sfx():
     place(out, cue('Around fifteen') - 18 / FPS, clip('glass_large'), -5)
     # ---- the fiction's airburst: a felt rumble under the white-out; the front's wind building; the hit as it reaches us
     place(out, S['airburst'] + 24 / FPS, clip('rumble', 3.0, 6.0, fin=0.2, fout=1.5), -6)
+    # Tunguska's map: a distant, quieter rumble as the drawn blast front runs out from the epicentre (frames 16-96 of TunguskaMap)
+    place(out, S['tunguska'] + 16 / FPS, clip('rumble', 3.0, 3.4, fin=0.25, fout=1.4), -15, swell=(1.0, 0.5))
     sw = S['shockwave']; fpass = round(DURS['shockwave'] * FPS * 0.74) / FPS  # matches fPass in ShotShockwaveP (src/v2/PlateShots.tsx)
     place(out, sw, clip('wind', 55.86 - fpass, fpass + 0.6, fin=0.5), -6, swell=(0.2, 1.0))
     place(out, sw + fpass - 0.05, clip('debris', 16.3, 3.0), -2); place(out, sw + fpass - 0.05, clip('boom', 0.0, 2.5), -4)
