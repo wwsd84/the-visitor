@@ -30,7 +30,7 @@ const Label: React.FC<{ cam: Cam; at: V3; text: string; sub?: string; color?: st
   const s = project(cam, at); if (!s.front || o <= 0) return null;
   const tx = align === 'center' ? '-50%' : align === 'right' ? '-100%' : '0';
   return (
-    <div style={{ position: 'absolute', left: s.x + dx, top: s.y + dy, transform: `translate(${tx}, -50%)`, textAlign: align, opacity: o, whiteSpace: 'nowrap', textShadow: '0 2px 12px rgba(0,0,0,0.95)' }}>
+    <div style={{ position: 'absolute', left: s.x + dx, top: s.y + dy, transform: `translate(${tx}, -50%)`, textAlign: align, opacity: o, whiteSpace: 'nowrap', textShadow: '0 2px 12px rgba(0,0,0,0.95)', background: 'rgba(4,6,10,0.62)', padding: '6px 14px 8px' }}>
       <div style={{ fontFamily: OSW, fontSize: 26, letterSpacing: 5, color }}>{text}</div>
       {sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: '#aeb6c2', marginTop: 4 }}>{sub}</div>}
     </div>
