@@ -74,7 +74,7 @@ export const ShotDartCompareX: React.FC<{ dur: number }> = ({ dur }) => {
         )}
       </svg>
       <div style={{ position: 'absolute', right: 160, top: 250, textAlign: 'right', opacity: big }}>
-        <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 8, color: RED }}>WHAT WE HAVE</div>
+        <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 8, color: RED }}>WHAT WE HAVE · LESS THAN</div>
         <div style={{ fontFamily: OSW, fontWeight: 700, fontSize: 190, lineHeight: 1, color: RED, textShadow: '0 0 40px rgba(255,74,54,0.35)' }}>3 HOURS</div>
       </div>
     </AbsoluteFill>
