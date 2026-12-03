@@ -88,7 +88,7 @@ export const PhotoField: React.FC<{ src: 'field_a' | 'field_b' | 'field_c' | 'fi
   const r = mulberry32(k * 13 + 7); const jx = (r() - 0.5) * 1.2, jy = (r() - 0.5) * 1.2; const sky = 0.9 + r() * 0.08;
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
-      <Img src={staticFile(`assets/archive/use/${src}.jpg`)} style={{ position: 'absolute', width: 1920, height: 1080, transform: `translate(${jx}px, ${jy}px) scale(${zoom})`, transformOrigin: `${cx * 100}% ${cy * 100}%`, filter: `brightness(${sky}) contrast(1.08)` }} />
+      <Img src={staticFile(`assets/archive/use/${src}.jpg`)} style={{ position: 'absolute', width: 1920, height: 1080, transform: `translate(${(0.5 - cx) * 1920 + jx}px, ${(0.5 - cy) * 1080 + jy}px) scale(${zoom})`, transformOrigin: `${cx * 100}% ${cy * 100}%`, filter: `brightness(${sky}) contrast(1.08)` }} />
       {twilight > 0 && <AbsoluteFill style={{ background: `linear-gradient(0deg, rgba(150,150,150,${0.8 * twilight}) 0%, rgba(90,90,90,${0.35 * twilight}) 35%, rgba(0,0,0,0) 75%)` }} />}
     </AbsoluteFill>
   );
@@ -152,12 +152,18 @@ const Flag: React.FC<{ x: number; y: number; on: number; text: string; color?: s
 export const ShotBlink: React.FC<{ dur: number; twilight?: boolean }> = ({ dur, twilight = false }) => {
   const f = useCurrentFrame();
   const k = Math.floor(f / BLINK) % 4;
-  const zoom = interpolate(f, [0, dur], [1.0, 1.18]);
   const mover: Mover = { x: 0.56, y: 0.47, dx: 0.016, dy: -0.006, mag: 0.85 };
-  const flagAt = twilight ? 50 : 80;
+  // the act-3 return to this moment ("At four fifty-two in the morning, one does") is a callback, not a copy of the cold
+  // open's wide: it opens tight on the dot itself, blinking at near-pixel scale in the brightening sky, and pulls back to
+  // the whole field as it is flagged
+  const pull = twilight ? interpolate(f, [0, 70], [0, 1], { ...clamp, easing: (x) => x * x * (3 - 2 * x) }) : 1;
+  const zoom = twilight ? 3.4 + (1.04 - 3.4) * pull + interpolate(f, [70, dur], [0, 0.06], clamp) : interpolate(f, [0, dur], [1.0, 1.18]);
+  const flagAt = twilight ? 70 : 80;
   const on = interpolate(f, [flagAt, flagAt + 24], [0, 1], clamp);
   const typed = interpolate(f, [flagAt + 20, flagAt + 66], [0.8, 1], clamp);
-  const cx = 0.5, cy = 0.5;
+  const fx = mover.x + mover.dx * 1.5, fy = mover.y + mover.dy * 1.5;
+  const cx = twilight ? fx + (0.5 - fx) * pull : 0.5, cy = twilight ? fy + (0.5 - fy) * pull : 0.5;
+  const detail = twilight ? 1 - interpolate(f, [30, 56], [0, 1], clamp) : 0;
   const pos = (x: number, y: number) => [((x - cx) * zoom + 0.5) * 1920, ((y - cy) * zoom + 0.5) * 1080];
   const [mx, my] = pos(mover.x + mover.dx * k, mover.y + mover.dy * k);
   return (
@@ -165,6 +171,17 @@ export const ShotBlink: React.FC<{ dur: number; twilight?: boolean }> = ({ dur, 
       <PhotoField src={twilight ? 'field_c' : 'field_a'} k={k} zoom={zoom} cx={cx} cy={cy} twilight={twilight ? 1 : 0} />
       <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: twilight ? 19 : 7, k, t: f, movers: [mover], twilight: 0, zoom, cx, cy, photo: true })} />
       <Hud k={k} n={4} time={times([4, 41 + (twilight ? 0 : 0), 12], k)} label={twilight ? 'TWILIGHT SWEEP · 12° ABOVE THE HORIZON · DRAMATIZATION' : 'SURVEY FIELD 2207 · 4 EXPOSURES · DRAMATIZATION'} />
+      {detail > 0 && (
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: detail }}>
+          {/* a reticle on the dot while we are close: it jumps with each exposure, the stars around it stay put */}
+          {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy], i) => <path key={i} d={`M${mx + sx * 44},${my + sy * 24} L${mx + sx * 44},${my + sy * 44} L${mx + sx * 24},${my + sy * 44}`} fill="none" stroke={AMBER} strokeWidth={3} />)}
+        </svg>
+      )}
+      {detail > 0 && (
+        <div style={{ position: 'absolute', left: 70, bottom: 120, fontFamily: MONO, fontSize: 23, letterSpacing: 3, color: 'rgba(236,238,240,0.88)', textShadow: '0 1px 6px rgba(0,0,0,1)', opacity: detail }}>
+          DETAIL ×{zoom.toFixed(1)} · 4 EXPOSURES, 3 MIN APART
+        </div>
+      )}
       <Flag x={mx} y={my} on={on} text="MOVING OBJECT" />
       <Readout x={mx + 60} y={my + 10} on={f > flagAt + 20 ? typed : 0} lines={['P21kR1x  NEW', 'RA  03h14m22.6s', 'DEC +18°41′07″', 'MAG 19.2', 'MOTION 14.8″/MIN']} />
     </AbsoluteFill>
