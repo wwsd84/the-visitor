@@ -290,6 +290,11 @@ const runningValue = (CLOCK: Clock[], i: number, f: number) => {
   return fmt(m1 + Math.ceil((m0 - m1) * (1 - t) - 1e-9) || m1 + 1);
 };
 
+/** Minutes before impact shown by the running clock at global frame f (null outside the countdown). */
+export const countdownAt = (CLOCK: Clock[], f: number) => {
+  const idx = CLOCK.reduce((acc, c, i) => (f >= c.from ? i : acc), -1);
+  return idx < 0 ? null : mins(runningValue(CLOCK, idx, f));
+};
 const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const idx = CLOCK.reduce((acc, c, i) => (f >= c.from ? i : acc), -1);
   if (idx < 0) return null;

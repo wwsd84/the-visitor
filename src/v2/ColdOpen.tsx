@@ -4,7 +4,8 @@ import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'rem
 import { Stage } from '../scenes/Stage';
 import { keys } from '../lib/ease';
 import { mulberry32 } from '../lib/random';
-import { OSW, MONO } from '../ui/DocOverlay';
+import { OSW, MONO, countdownAt } from '../ui/DocOverlay';
+import * as TL from './timeline';
 import { Sky } from './Places';
 import { Meteor, meteorHead, shake, V3, SkyPhoto, Env } from './Fx';
 import { usePHHdri, usePHTex, usePHModel, tiled, fitBase, PBR, useTexFile } from '../lib/ph';
@@ -22,23 +23,27 @@ const FROM: V3 = [-820, 300, -1900], TO: V3 = [160, 70, -1500];
 
 const phoneTex = (() => {
   const cache: Record<string, THREE.CanvasTexture> = {};
-  return (alert = false) => {
-    const key = alert ? 'a' : 'h'; if (cache[key]) return cache[key];
-    let t: THREE.CanvasTexture;
-    const W = 450, H = 960; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!;
+  const shown: Record<string, string> = {};
+  // `clock`: the lock screen's time; the alert variant follows the countdown (impact at 07:52 city time)
+  return (alert = false, clock = alert ? '05:52' : '07:51') => {
+    const key = alert ? 'a' : 'h'; if (cache[key] && shown[key] === clock) return cache[key];
+    shown[key] = clock;
+    const W = 450, H = 960; const c = (cache[key]?.image as HTMLCanvasElement) ?? document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!;
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1b2333'); bg.addColorStop(1, '#07090e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#e8edf6'; g.textAlign = 'center'; g.font = '300 132px Oswald, sans-serif'; g.fillText(alert ? '05:52' : '07:51', W / 2, 250);
+    g.fillStyle = '#e8edf6'; g.textAlign = 'center'; g.font = '300 132px Oswald, sans-serif'; g.fillText(clock, W / 2, 250);
     g.font = '500 26px "IBM Plex Mono", monospace'; g.fillStyle = 'rgba(232,237,246,0.7)'; g.fillText('SATURDAY', W / 2, 300);
     // the alert card
     const x = 22, y = 360, w = W - 44, h = 330, r = 30;
     g.fillStyle = 'rgba(238,240,246,0.97)'; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill();
-    g.textAlign = 'left'; g.fillStyle = '#b3261e'; g.font = '700 25px "IBM Plex Mono", monospace'; g.fillText('⚠ EMERGENCY ALERT', x + 26, y + 52);
-    g.fillStyle = '#6b6f78'; g.font = '400 22px "IBM Plex Mono", monospace'; g.textAlign = 'right'; g.fillText(alert ? 'now' : '2h ago', x + w - 26, y + 52); g.textAlign = 'left';
+    g.textAlign = 'left'; g.fillStyle = '#b3261e'; g.font = '700 22px "IBM Plex Mono", monospace'; g.fillText('⚠ EMERGENCY ALERT', x + 26, y + 52);
+    g.fillStyle = '#6b6f78'; g.font = '400 20px "IBM Plex Mono", monospace'; g.textAlign = 'right'; const ago = alert ? (+clock.slice(0, 2)) * 60 + (+clock.slice(3)) - (5 * 60 + 52) : 120;
+    g.fillText(ago < 1 ? 'now' : ago < 60 ? `${ago}m ago` : `${Math.floor(ago / 60)}h ago`, x + w - 26, y + 52); g.textAlign = 'left';
     g.fillStyle = '#111'; g.font = '700 38px Inter, sans-serif';
     (alert ? ['Extreme threat.', 'Stay indoors.'] : ['Asteroid impact', 'expected 07:52.']).forEach((l, i) => g.fillText(l, x + 26, y + 112 + i * 46));
     g.font = '400 30px Inter, sans-serif';
     (alert ? ['Move to an inner room,', 'away from windows.'] : ['Go to an inner room.', 'Stay away from windows.']).forEach((l, i) => g.fillText(l, x + 26, y + 222 + i * 40));
-    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache[key] = t; return t;
+    if (cache[key]) { cache[key].needsUpdate = true; return cache[key]; }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache[key] = t; return t;
   };
 })();
 
@@ -200,6 +205,9 @@ export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur,
   const phoneAt = useMemo(() => onSurface('hotelPhone', 0.02, -0.08, BED_Y), []);
   const phonePx = toPx('hotelPhone', phoneAt);
   const phoneGeo = usePhoneGeo();
+  // the lock screen tells the same time as the countdown: impact is at 07:52 city time, the alert went out at 05:52
+  const lockM = 7 * 60 + 52 - (countdownAt(TL.CLOCK, (TL.SHOTS.find((s) => s.id === 'phoneAlert')?.from ?? 0) + f) ?? 120);
+  const lockClock = `${String(Math.floor(lockM / 60)).padStart(2, '0')}:${String(lockM % 60).padStart(2, '0')}`;
   const wake = alert ? interpolate(f, [4, 12], [0.55, 1], clamp) : 1; // the screen lights up as the alert lands
   const pushA = 1 + (alert ? 0.14 : 0.06) * ease(interpolate(f, [0, alert ? dur : CUT], [0, 1], clamp));
   // the fireball behind the curtain: from high on the left of the window to low right, swelling as it comes
@@ -219,7 +227,7 @@ export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur,
                 <meshStandardMaterial attach="material-0" color="#08090b" roughness={0.18} metalness={0.2} />
                 <meshStandardMaterial attach="material-1" color="#5a5d63" roughness={0.32} metalness={0.9} />
               </mesh>
-              <mesh position={[0, 0.0052, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.067, 0.146]} /><meshBasicMaterial map={phoneTex(alert)} toneMapped={false} color={new THREE.Color(...[1, 1, 1].map((v) => v * (alert ? 1.0 : 1.4) * wake) as [number, number, number])} /></mesh>
+              <mesh position={[0, 0.0052, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.067, 0.146]} /><meshBasicMaterial map={phoneTex(alert, alert ? lockClock : undefined)} toneMapped={false} color={new THREE.Color(...[1, 1, 1].map((v) => v * (alert ? 1.0 : 1.4) * wake) as [number, number, number])} /></mesh>
               {alert && <pointLight position={[0, 0.06, 0]} intensity={0.5 * wake} distance={0.7} decay={2} color="#c9d8ff" />}
             </group>
             <directionalLight position={[2, 3, -1]} intensity={0.6} color="#dfe6f2" castShadow shadow-mapSize={[1024, 1024]} />
