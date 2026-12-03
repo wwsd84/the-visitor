@@ -38,7 +38,7 @@ SHOTS = [
   ('nightEarth',   [B(8)],         0.8, 1.2, 0,   ('−4:30', 'UNTIL IMPACT', 'warn')),
   ('corridor',     [B(9)],         0.8, 1.2, 0,   ('−3:00', 'UNTIL IMPACT', 'warn')),
   ('dartCompare',  [B(10), B(11)], 0.8, 1.5, 0,   None),
-  ('cityPhones',   [B(12)],        0.8, 1.0, 0,   ('−2:00', 'UNTIL IMPACT', 'warn')),
+  ('cityPhones',   [B(12)],        0.8, 1.0, 0,   ('−2:30', 'UNTIL IMPACT', 'warn')),
   ('phoneAlert',   [B(13)],        0.6, 1.0, 0,   None),
   ('observerWatch',[B(14)],        1.0, 2.5, 0,   ('−0:10', 'UNTIL IMPACT', 'warn')),
   ('airburst',     [B(15)],        2.0, 2.0, 0,   ('0', 'IMPACT', 'warn')),
@@ -156,7 +156,7 @@ if WORDS:
                 {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'}]
 # the Tunguska file card leaves as Kulik's photograph arrives (its 80 million is the pop that follows)
 for c in cards:
-    if c.get('title') == 'TUNGUSKA, SIBERIA': c['to'] = W(B(16), 'siberia') + 10
+    if c.get('title') == 'TUNGUSKA, SIBERIA': c['to'] = W(B(16), 'siberia') + 10; c['fast'] = True  # a short-lived card: its rows type fast enough to finish
 # light-based transitions at chosen cuts: white (fireball into the window), dust (shock front into the room), glow (monitor light), dip (chapter breaks)
 trans = [{'at': S('window'), 'kind': 'white'}, {'at': S('emptyRoom'), 'kind': 'dust'}, {'at': S('controlRoom'), 'kind': 'glow'}, {'at': S('controlRoom2'), 'kind': 'glow'},
          {'at': S('chelyabinsk'), 'kind': 'dip'}, {'at': S('rubin'), 'kind': 'dip'}, {'at': S('tc3'), 'kind': 'dip'}]

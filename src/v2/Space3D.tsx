@@ -143,6 +143,20 @@ export const ShotBlindSun3D: React.FC<{ dur: number; fiction?: boolean }> = ({ d
 };
 
 // ---------------------------------------------------------------- 2019 OK: inside the Moon's orbit
+const planeTex = (() => {
+  let t: THREE.CanvasTexture | null = null;
+  return () => {
+    if (t) return t;
+    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!;
+    const r = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+    r.addColorStop(0, 'rgba(120,150,200,0.06)'); r.addColorStop(0.6, 'rgba(90,120,170,0.025)'); r.addColorStop(0.97, 'rgba(110,140,190,0.05)'); r.addColorStop(1, 'rgba(110,140,190,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 512, 512);
+    // range rings every 100,000 km (the orbit is 384,000)
+    g.strokeStyle = 'rgba(150,170,210,0.07)'; g.lineWidth = 1.5;
+    for (const k of [100, 200, 300]) { g.beginPath(); g.arc(256, 256, 256 * k / 384, 0, Math.PI * 2); g.stroke(); }
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+})();
 export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur, miss = false }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
   const rockG = usePHModel('moon_rock_06'); const mw = useTexFile('assets/milky_way.jpg');
@@ -150,21 +164,21 @@ export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur
   // the geometry is laid out as it was: the pass in the Moon's orbital plane, a fifth of the way out (R / 5), the Moon on the
   // far side of Earth from it, and the camera looking steeply down so distances on screen read true. (Seen from a low angle,
   // the path appeared to graze the Moon, and the close-up's miss appeared to touch Earth.) Sizes are not to scale.
-  const R = 8, ER = 0.78, d = R / 5;
+  const R = 8, ER = 0.95, d = R / 5; // round 5: Earth and Moon drawn larger (a tiny Earth left the frame 80% black)
   const p = miss ? interpolate(f, [0, dur], [0.44, 0.56]) : ramp(f, 20, dur - 20);
   const A = new THREE.Vector3(-13, 0.12, d + 13 * 0.09), B = new THREE.Vector3(13, 0.12, d - 13 * 0.09); const P = A.clone().lerp(B, p);
-  const moonA = -1.75 + f * 0.0012; const M: V3 = [Math.cos(moonA) * R, 0, Math.sin(moonA) * R];
+  const moonA = (miss ? -1.75 : -2.25) + f * 0.0012; const M: V3 = [Math.cos(moonA) * R, 0, Math.sin(moonA) * R];
   const z = miss ? ease(interpolate(f, [0, dur], [0, 1], clamp)) : 0;
   // 13: the whole system from high above; 15: down onto Earth and the gap
   const cam: Cam = miss
     ? { pos: [0.4 - z * 0.2, 15 - z * 9.4, 10.5 - z * 7.2], target: [0, 0, 0.4 + z * 0.5], fov: 44 - z * 4 }
-    : { pos: [interpolate(f, [0, dur], [-3.4, -2.6]), 12.2, 8.6], target: [-3.3, 0, -0.2], fov: 46 };
+    : { pos: [interpolate(f, [0, dur], [-1.2, 0.4]), 13.6 - 1.2 * ease(interpolate(f, [0, dur], [0, 1], clamp)), 6.8], target: [-0.4, 0, -0.9], fov: 50 };
   const ring = useMemo(() => { const pts = Array.from({ length: 241 }, (_, i) => { const a = i / 240 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R); });
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#8a93a3', dashSize: 0.25, gapSize: 0.2, transparent: true, opacity: 0.6 })); l.computeLineDistances(); return l; }, []);
   // closest approach, and the point on Earth's surface under it (the gap's measuring line runs between them)
   const dir = B.clone().sub(A).normalize(); const C = A.clone().addScaledVector(dir, -A.dot(dir));
   const S = C.clone().setY(0).normalize().multiplyScalar(ER * 1.04);
-  const rockAt: V3 = [P.x, P.y + 0.5, P.z + 0.35];
+  const rockAt: V3 = miss ? [P.x - 0.9, P.y + 0.5, P.z + 0.75] : [P.x, P.y + 0.5, P.z + 0.35];
   const sR = project(cam, rockAt);
   const edgeO = Math.min(1, Math.max(0, (1720 - sR.x) / 120), Math.max(0, (sR.x - 200) / 120));
   const gapO = ramp(f, 20, 45);
@@ -175,9 +189,12 @@ export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={cam} bloom={1.0} bloomThreshold={0.75} background="#000" far={100000}>
-        <SkyPhoto tex={mw} radius={500} k={0.2} rotation={[0.2, 2.2, 0.1]} />
+        {/* the Milky Way's band laid across the view (looking down on the orbit plane we were looking at the galactic pole: black) */}
+        <SkyPhoto tex={mw} radius={500} k={1.1} rotation={[1.57, 0.9, 0.0]} />
+        {/* the orbit plane itself, a faint lit disc, so the system sits on something rather than in a void */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}><circleGeometry args={[R, 96]} /><meshBasicMaterial map={planeTex()} transparent depthWrite={false} toneMapped={false} /></mesh>
         <PhotoEarth radius={ER} spin={f * 0.003} tilt={0.41} sunDir={[-0.6, 0.5, 0.6]} />
-        <group position={M}><PhotoMoon radius={0.26} spin={moonA} sunDir={[-0.6, 0.5, 0.6]} /></group>
+        <group position={M}><PhotoMoon radius={0.38} spin={moonA} sunDir={[-0.6, 0.5, 0.6]} /></group>
         <primitive object={ring} />
         <PathLine a={A} b={miss ? B : P} color="#ffb24a" o={1} />
         <primitive object={rock} position={P} rotation={[f * 0.03, f * 0.02, 0]} />
@@ -186,8 +203,9 @@ export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur
         <directionalLight position={[-6, 5, 6]} intensity={3.0} color="#fff1dc" />
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
-        <Label cam={cam} at={[0, 0, -ER - 0.55]} text="EARTH" />
-        <Label cam={cam} at={[M[0], M[1], M[2] - 0.6]} text="MOON" />
+        <Label cam={cam} at={[0, 0, -ER - 0.6]} text="EARTH" />
+        <Label cam={cam} at={[M[0], M[1], M[2] - 0.75]} text="MOON" />
+        {!miss && <Label cam={cam} at={[Math.cos(-0.3) * R + 0.2, 0, Math.sin(-0.3) * R + 0.6]} text="MOON'S ORBIT" color="#8a93a3" o={ramp(f, 30, 60)} />}
         <Label cam={cam} at={rockAt} text="2019 OK · ≈ 100 M" color={AMBER} o={ramp(f, 10, 30) * edgeO} />
         {miss && <Label cam={cam} at={[S.x * 0.5 + C.x * 0.5 + 0.18, 0, S.z * 0.5 + C.z * 0.5]} text="≈ 70,000 KM" o={gapO} align="left" />}
         {miss && <Label cam={cam} at={orbAt} text="MOON'S ORBIT ≈ 384,000 KM" color="#8a93a3" o={gapO * orbO} />}
@@ -379,7 +397,7 @@ export const ShotTrajectory3D: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={cam} bloom={1.1} bloomThreshold={0.7} background="#000" far={100000}>
-        <SkyPhoto tex={mw} radius={500} k={0.22} rotation={[0.3, 1.2, 0.2]} />
+        <SkyPhoto tex={mw} radius={500} k={2.2} rotation={[0, 1.57, 0.45]} />
         <PhotoEarth radius={1} spin={0.9 + f * 0.002} tilt={0.41} sunDir={[-0.7, 0.3, 0.6]} />
         <primitive object={line} />
         <primitive object={rock} position={rockP} rotation={[f * 0.03, f * 0.02, 0]} />
@@ -521,7 +539,7 @@ export const ShotHeadOn3D: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={cam} bloom={0.9} bloomThreshold={0.8} background="#000" far={100000}>
-        <SkyPhoto tex={mw} radius={500} k={0.16} rotation={[0.3, 2.6, 0.1]} />
+        <SkyPhoto tex={mw} radius={500} k={2.2} rotation={[0, 1.57, -0.35]} />
         <group position={EARTH.toArray() as V3}><PhotoEarth radius={0.75} spin={f * 0.002} tilt={0.41} sunDir={[0.4, 0.5, 0.8]} /></group>
         {/* the rocks' paths */}
         <PathLine a={posA(0)} b={posA(dur)} color="#8a93a3" o={0.5} />

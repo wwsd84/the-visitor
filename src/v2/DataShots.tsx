@@ -87,7 +87,7 @@ export const ShotNeocpX: React.FC<{ dur: number }> = ({ dur }) => {
   const rows = [['P21kR1x', '04:52', '19.2', '100', 'NEW'], ['A11bQ3z', '03:10', '21.8', '41', ''], ['C44kT9a', '02:47', '22.1', '12', ''], ['ZTF0bF2', '01:58', '20.9', '63', ''], ['P21kM0c', '00:31', '21.4', '8', ''], ['K25Wq7e', '23:02', '22.0', '27', '']];
   const drop = ramp(f, 10, 26);
   const z = 1 + 0.06 * ease(interpolate(f, [0, dur], [0, 1], clamp));
-  const scan = (f * 9) % 1300;
+  // (round 5: a scan hairline swept the list; it read as a rendering fault and is gone)
   const obs = ['MAUNA KEA', 'CERRO PACHÓN', 'LA SILLA', 'HALEAKALĀ', 'MT LEMMON', 'SUTHERLAND', 'TENERIFE', 'CATALINA'];
   return (
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 40% 40%, #0c1220 0%, #020306 75%)', overflow: 'hidden' }}>
@@ -108,7 +108,6 @@ export const ShotNeocpX: React.FC<{ dur: number }> = ({ dur }) => {
           {obs.map((o, i) => { const a = ramp(f, 30 + i * 11, 38 + i * 11); return <div key={o} style={{ opacity: a, transform: `translateX(${(1 - a) * 30}px)` }}><span style={{ color: AMBER }}>→</span> {o}</div>; })}
         </div>
       </AbsoluteFill>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: scan - 100, height: 2, background: 'rgba(160,200,255,0.10)' }} />
       <AbsoluteFill style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 4px)' }} />
     </AbsoluteFill>
   );

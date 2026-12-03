@@ -13,7 +13,7 @@ const GREY = '#8d949e';
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 export type Card =
-  | { type: 'file'; from: number; to: number; title: string; rows: string[]; source?: string; ref?: string; image?: string; imageCredit?: string }
+  | { type: 'file'; from: number; to: number; title: string; rows: string[]; source?: string; ref?: string; image?: string; imageCredit?: string; fast?: boolean }
   | { type: 'label'; from: number; to: number; text: string; sub?: string }
   | { type: 'stat'; from: number; to: number; value: string; text: string; ref?: string }
   | { type: 'term'; from: number; to: number; title: string; kind: string; body: string; side?: 'left' | 'right' }
@@ -73,7 +73,7 @@ const FileCard: React.FC<{ c: Extract<Card, { type: 'file' }>; f: number }> = ({
         <Plate>{c.title}</Plate>
         <div style={{ height: 22 }} />
         {c.rows.map((r, i) => (
-          <Typed key={i} text={r} start={c.from + 14 + i * 16} f={f} style={{ fontFamily: MONO, fontSize: 22, lineHeight: 1.75, color: '#dfe3e8', letterSpacing: 0.5 }} />
+          <Typed key={i} text={r} start={c.from + (c.fast ? 8 : 14) + i * (c.fast ? 9 : 16)} f={f} cps={c.fast ? 85 : 40} style={{ fontFamily: MONO, fontSize: 22, lineHeight: 1.75, color: '#dfe3e8', letterSpacing: 0.5 }} />
         ))}
         {c.source && <div style={{ marginTop: 18, fontFamily: MONO, fontSize: 22, letterSpacing: 1.5, color: GREY, textTransform: 'uppercase' }}>{c.source}</div>}
       </Panel>

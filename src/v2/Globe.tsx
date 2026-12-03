@@ -7,7 +7,7 @@ import { Stage } from '../scenes/Stage';
 import { Starfield } from '../scenes/parts';
 import { PhotoEarth } from '../scenes/photoPlanets';
 import { useAssetsReady } from '../lib/assets';
-import { AMBER, MONO } from '../ui/DocOverlay';
+import { AMBER, MONO, OSW } from '../ui/DocOverlay';
 import { cueIn } from './Diagrams';
 
 /**
@@ -203,6 +203,50 @@ export const ShotImpactGlobe: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 // ---------------------------------------------------------------- 4. ATLAS: telescopes in both hemispheres, on the night side
+/**
+ * One night of the survey, on an all-sky map (Hammer projection): fields tile the dark sky as the night goes on, and the
+ * patch around the Sun stays empty all night. (Round 5: the right half of the frame was black; it now carries the point
+ * of the line, "the whole dark sky, every night", and the blind spot the film is about.)
+ */
+const SkyTiles: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
+  const W = 290, H = 145, cx = 1500, cy = 560; // ellipse half-axes and centre (frame px)
+  const hammer = (l: number, b: number) => { const L = l * Math.PI / 180, B = b * Math.PI / 180; const d = Math.sqrt(1 + Math.cos(B) * Math.cos(L / 2));
+    return [cx + W * Math.cos(B) * Math.sin(L / 2) / d, cy - H * Math.sin(B) / d] as const; };
+  const sun = { l: 105, b: 8 }; // where the Sun is tonight on this map
+  const tiles = useMemo(() => { const r = mulberry32(44); const out: { l: number; b: number; t: number }[] = [];
+    for (let b = -75; b <= 75; b += 10) { const n = Math.max(2, Math.round(36 * Math.cos(b * Math.PI / 180))); for (let i = 0; i < n; i++) { const l = -180 + (i + 0.5) * 360 / n;
+      const dl = Math.min(Math.abs(l - sun.l), 360 - Math.abs(l - sun.l)); if (Math.hypot(dl * Math.cos(b * Math.PI / 180), b - sun.b) < 52) continue; // too close to the Sun
+      // the night sweeps east to west: a field's turn comes with its longitude, plus a little scatter
+      out.push({ l, b, t: ((180 - l + 360) % 360) / 360 * 0.85 + r() * 0.12 }); } }
+    return out; }, []);
+  const p = interpolate(f, [24, dur - 30], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const on = interpolate(f, [6, 26], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const done = tiles.filter((q) => q.t < p).length / tiles.length;
+  const edge = (lv: number) => Array.from({ length: 37 }, (_, i) => hammer(lv, -90 + i * 5)).map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  const par = (bv: number) => Array.from({ length: 73 }, (_, i) => hammer(-180 + i * 5, bv)).map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  const [sx, sy] = hammer(sun.l, sun.b);
+  return (
+    <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: on }}>
+      <text x={cx} y={cy - H - 96} textAnchor="middle" fontFamily={MONO} fontSize={24} letterSpacing={5} fill="#9fb8e8">ONE NIGHT OF ATLAS</text>
+      <text x={cx} y={cy - H - 64} textAnchor="middle" fontFamily={MONO} fontSize={20} letterSpacing={3} fill="#6f7f99">THE WHOLE SKY, AS SEEN FROM EARTH</text>
+      <ellipse cx={cx} cy={cy} rx={W} ry={H} fill="rgba(20,30,50,0.55)" stroke="rgba(159,184,232,0.55)" strokeWidth={1.5} />
+      {[-120, -60, 0, 60, 120].map((lv) => <path key={lv} d={edge(lv)} fill="none" stroke="rgba(159,184,232,0.12)" />)}
+      {[-60, -30, 0, 30, 60].map((bv) => <path key={bv} d={par(bv)} fill="none" stroke="rgba(159,184,232,0.12)" />)}
+      {tiles.map((q, i) => { const a = interpolate(p, [q.t, q.t + 0.03], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }); if (a <= 0) return null;
+        const [x, y] = hammer(q.l, q.b); const s = 13 * Math.max(0.55, Math.cos(q.b * Math.PI / 180) ** 0.3);
+        return <rect key={i} x={x - s / 2} y={y - s * 0.45} width={s} height={s * 0.9} fill={BLUE} fillOpacity={0.22 + 0.5 * (1 - a) + 0.18} stroke={BLUE} strokeOpacity={0.5} strokeWidth={0.8} />; })}
+      {/* the Sun and the patch of sky around it that no night ever reaches */}
+      <circle cx={sx} cy={sy} r={58} fill="rgba(255,178,74,0.08)" stroke={AMBER} strokeOpacity={0.6} strokeDasharray="5 5" />
+      <circle cx={sx} cy={sy} r={9} fill={AMBER} />
+      <line x1={sx} y1={sy - 58} x2={sx} y2={cy - H - 14} stroke={AMBER} strokeOpacity={0.6} />
+      <text x={sx} y={cy - H - 22} textAnchor="middle" fontFamily={MONO} fontSize={20} letterSpacing={3} fill={AMBER}>THE SUN · NEVER COVERED</text>
+      <text x={cx - W} y={cy + H + 70} fontFamily={MONO} fontSize={22} letterSpacing={3} fill="#9fb8e8">DARK SKY COVERED TONIGHT</text>
+      <text x={cx + W} y={cy + H + 76} textAnchor="end" fontFamily={OSW} fontWeight={700} fontSize={54} fill="#eef1f4">{Math.round(done * 100)}%</text>
+      <text x={cx - W} y={cy + H + 104} fontFamily={MONO} fontSize={18} letterSpacing={2} fill="#6f7f99">ILLUSTRATIVE</text>
+    </svg>
+  );
+};
+
 export const ShotAtlasGlobe: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
   const lon = interpolate(f, [0, dur], [-150, -10], { ...clamp, easing: ease });
@@ -210,6 +254,7 @@ export const ShotAtlasGlobe: React.FC<{ dur: number }> = ({ dur }) => {
   if (!ready) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: 'translateX(-420px)' }}>
       <Stage cam={{ pos: cam, target: [0, -0.05, 0], fov: 36 }} bloom={1.0} bloomThreshold={0.7} background="#000">
         <Starfield radius={60} time={f / 30} />
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(lon + 175, -12)} />
@@ -217,7 +262,8 @@ export const ShotAtlasGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <Site lat={-30.5} lon={-70.8} label="RÍO HURTADO" sub="CHILE" color={BLUE} t={f - 26} />
         <Site lat={-32.4} lon={20.8} label="SUTHERLAND" sub="SOUTH AFRICA" color={BLUE} t={f - 36} />
       </Stage>
-      <div style={{ position: 'absolute', right: 110, bottom: 90, textAlign: 'right', fontFamily: MONO, fontSize: 20, letterSpacing: 3, color: '#9fb8e8' }}>ATLAS · THE WHOLE DARK SKY, EVERY NIGHT</div>
+      </AbsoluteFill>
+      <SkyTiles f={f} dur={dur} />
     </AbsoluteFill>
   );
 };

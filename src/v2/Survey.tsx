@@ -182,7 +182,7 @@ export const ShotBlink: React.FC<{ dur: number; twilight?: boolean }> = ({ dur, 
         </svg>
       )}
       {detail > 0 && (
-        <div style={{ position: 'absolute', left: 70, bottom: 120, fontFamily: MONO, fontSize: 23, letterSpacing: 3, color: 'rgba(236,238,240,0.88)', textShadow: '0 1px 6px rgba(0,0,0,1)', opacity: detail }}>
+        <div style={{ position: 'absolute', right: 70, top: 214, fontFamily: MONO, fontSize: 23, letterSpacing: 3, color: 'rgba(236,238,240,0.9)', background: 'rgba(8,10,12,0.55)', padding: '6px 12px', opacity: detail }}>
           DETAIL ×{zoom.toFixed(1)} · 4 EXPOSURES, 3 MIN APART
         </div>
       )}
