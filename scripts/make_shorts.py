@@ -27,11 +27,13 @@ def norm(path):
                     '-movflags', '+faststart', tmp], check=True)
     os.replace(tmp, path)
 
-def short(name, a, b, title, sub):
+def short(name, a, b, title, sub, fit=False):
+    """fit: show the whole 16:9 width (for shots whose content runs to the frame edges: diagrams, the filmstrip)."""
     d = b - a
+    fg = 'scale=1080:-2' if fit else 'scale=1512:-2,crop=1080:ih'
     vf = (f"[0:v]split=2[bg][fg];"
           f"[bg]scale=-2:1920,crop=1080:1920,boxblur=24:2,eq=brightness=-0.12[bgb];"
-          f"[fg]scale=1512:-2,crop=1080:ih,format=yuva420p,geq=lum='p(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='255*min(1,min(X,W-1-X)/90)'[fgs];"
+          f"[fg]{fg},format=yuva420p,geq=lum='p(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='255*min(1,min(X,W-1-X)/90)'[fgs];"
           f"[bgb][fgs]overlay=(W-w)/2:(H-h)/2,"
           f"drawtext=fontfile={FONT}:text='{esc(title)}':fontsize=84:fontcolor=white:x=(w-text_w)/2:y=300:shadowcolor=black@0.8:shadowx=0:shadowy=4,"
           f"drawtext=fontfile={FONT}:text='{esc(sub)}':fontsize=40:fontcolor=0xffb24a:x=(w-text_w)/2:y=h-360,"
@@ -45,7 +47,7 @@ def short(name, a, b, title, sub):
 
 if VIDEO == 'v2':
     short('short1_nobody_saw_it', st('chelyabinsk'), en('blindSun'), 'THE ONE NOBODY SAW', 'FULL FILM ON THE CHANNEL')
-    short('short2_looked_like_a_star', st('headOn'), en('okMiss'), 'IT LOOKED LIKE A STAR', 'FULL FILM ON THE CHANNEL')
+    short('short2_looked_like_a_star', st('headOn'), en('okMiss'), 'IT LOOKED LIKE A STAR', 'FULL FILM ON THE CHANNEL', fit=True)
     short('short3_nothing_to_send', st('dartCompare'), en('phoneAlert'), 'NOTHING TO SEND', 'FULL FILM ON THE CHANNEL')
     short('short4_if_your_phone_said_this', st('coldOpen'), en('dashcam'), 'IF YOUR PHONE SAID THIS', 'FULL FILM ON THE CHANNEL')
 else:
