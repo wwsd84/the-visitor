@@ -49,10 +49,12 @@ def short(name, a, b, title, sub, fit=False):
     print('short', name, round(d, 1), 's')
 
 if VIDEO == 'v2':
-    short('short1_nobody_saw_it', st('chelyabinsk'), en('blindSun'), 'THE ONE NOBODY SAW', 'FULL FILM ON THE CHANNEL')
+    # every v2 Short shows the whole width: the film's captions, file cards and labels sit near the frame edges, and a centre
+    # crop cut them ("306 DAYS" read "6 DAYS")
+    short('short1_nobody_saw_it', st('chelyabinsk'), en('blindSun'), 'THE ONE NOBODY SAW', 'FULL FILM ON THE CHANNEL', fit=True)
     short('short2_looked_like_a_star', st('headOn'), en('okMiss'), 'IT LOOKED LIKE A STAR', 'FULL FILM ON THE CHANNEL', fit=True)
-    short('short3_nothing_to_send', st('dartCompare'), en('phoneAlert'), 'NOTHING TO SEND', 'FULL FILM ON THE CHANNEL')
-    short('short4_if_your_phone_said_this', st('coldOpen'), en('dashcam'), 'IF YOUR PHONE SAID THIS', 'FULL FILM ON THE CHANNEL')
+    short('short3_nothing_to_send', st('dartCompare'), en('phoneAlert'), 'NOTHING TO SEND', 'FULL FILM ON THE CHANNEL', fit=True)
+    short('short4_if_your_phone_said_this', st('coldOpen'), en('dashcam'), 'IF YOUR PHONE SAID THIS', 'FULL FILM ON THE CHANNEL', fit=True)
 else:
     short('short1_star_that_moved', st('eyeMoved'), st('title'), 'THIS STAR MOVED', 'FULL FILM ON THE CHANNEL')
     short('short2_spaghettification', st('spaghetti'), en('spaghetti'), 'STRETCHED APART', 'FULL FILM ON THE CHANNEL')
