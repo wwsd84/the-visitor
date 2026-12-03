@@ -9,6 +9,7 @@ Every shot of the 1440p render was checked as it landed: frames from start, midd
 | Confirmation list (21) | The list sat in the top-left with the lower half of the frame empty; the follow-up list was 21 px (unreadable at 540p) | Panel moved down and enlarged (44 px rows), follow-up list at 29 px, gentler push-in so nothing leaves the frame |
 | Phone alert (27) | The lock screen read 05:52 for the whole shot while the countdown ran from −1:22 to −0:12 | The lock screen tells the countdown's time (impact at 07:52 city time, so 06:30 → 07:40) and the alert's stamp ages ("40m ago") |
 | Tunguska (30) | The fact card hung over Kulik's photograph and competed with the 80,000,000 count it repeats | The card leaves as the photograph arrives |
+| Empty room (32) | The flash detector caught five one-frame flashes, seven frames apart: every glass glint on the floor peaked on the same 7-frame beat, a strobe | The shards lying in the aftermath catch the light slowly, each at its own rate, and smaller; the flying shards in 10 keep their quick flashes |
 | Credits (40), upload notes | Still credited the Redoubt photo as the airburst's column | The Redoubt photo is now the shock wave's dust front; the Chelyabinsk trail credit notes it is mirrored and composited for the airburst |
 | Thumbnails | A and B predated the room and trail rebuilds; D showed the old column | All re-rendered; D shows the rock an instant before it bursts. B (the Chelyabinsk fireball) now leads: D reads grey and flat at thumbnail size |
 
