@@ -1,3 +1,4 @@
+import { mulberry32 } from '../lib/random';
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
@@ -99,45 +100,54 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
 // ---------------------------------------------------------------- 2. the corridor
 const P0 = { lat: 18, lon: -50 }, CITY = { lat: 39.7, lon: -8.1 }; // a fictional city; no real one is meant
 /** A band on the sphere along the great circle P0 → CITY, `w` radians wide, drawn up to `grow` (0..1). */
-const Band: React.FC<{ w: number; grow: number }> = ({ w, grow }) => {
-  // the corridor as light on the surface, not a slab: additive, faint in the middle and brighter toward its edges (the
-  // city lights show through), fading in along its length so its far end has no hard cut
-  const ACROSS = [-1, -0.75, -0.45, -0.15, 0.15, 0.45, 0.75, 1];
+const Band: React.FC<{ w: number; grow: number; k?: number }> = ({ w, grow, k: dens = 1 }) => {
+  // the corridor as the orbit solutions draw it, not a ribbon: a cloud of predicted impact points along the ground track,
+  // densest on the centre line and thinning to nothing at the sides, over a faint glow; it tightens as w shrinks
+  const N = 80;
+  const frame = (t: number) => {
+    const A = ll(P0.lat, P0.lon), B = ll(CITY.lat, CITY.lon);
+    const c = new THREE.Vector3().copy(A).lerp(B, t).normalize();
+    const side = new THREE.Vector3().crossVectors(c, new THREE.Vector3().copy(B).sub(A).normalize()).normalize();
+    return { c, side };
+  };
+  const ACROSS = [-1.6, -1, -0.6, -0.3, 0, 0.3, 0.6, 1, 1.6];
   const geo = useMemo(() => {
-    const A = ll(P0.lat, P0.lon), B = ll(CITY.lat, CITY.lon); const N = 80; const pts: number[] = []; const col: number[] = []; const idx: number[] = [];
-    const red = new THREE.Color(RED); const M = ACROSS.length;
+    const pts: number[] = []; const col: number[] = []; const idx: number[] = []; const red = new THREE.Color(RED); const M = ACROSS.length;
     for (let i = 0; i <= N; i++) {
-      const t = i / N; const c = new THREE.Vector3().copy(A).lerp(B, t).normalize();
-      const tan = new THREE.Vector3().copy(B).sub(A).normalize(); const side = new THREE.Vector3().crossVectors(c, tan).normalize();
-      const ww = w * (1 - 0.35 * t); // narrows toward the end
-      const along = THREE.MathUtils.smoothstep(t, 0, 0.22);
-      ACROSS.forEach((s) => {
-        const p = c.clone().addScaledVector(side, s * ww).normalize().multiplyScalar(1.004); pts.push(p.x, p.y, p.z);
-        const k = (0.09 + 0.3 * Math.pow(Math.abs(s), 3)) * along; col.push(red.r * k, red.g * k, red.b * k);
+      const t = i / N; const { c, side } = frame(t); const ww = w * (1 - 0.35 * t); const along = THREE.MathUtils.smoothstep(t, 0, 0.22);
+      ACROSS.forEach((sx) => {
+        const p = c.clone().addScaledVector(side, sx * ww * 0.6).normalize().multiplyScalar(1.003); pts.push(p.x, p.y, p.z);
+        const k = 0.16 * Math.exp(-sx * sx * 1.4) * along; col.push(red.r * k, red.g * k, red.b * k);
       });
-      if (i < N) for (let j = 0; j < M - 1; j++) { const a = i * M + j, b = a + M; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      if (i < N) for (let j = 0; j < M - 1; j++) { const q = i * M + j, r = q + M; idx.push(q, q + 1, r, q + 1, r + 1, r); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
-  }, [w]);
-  const edges = useMemo(() => {
-    const A = ll(P0.lat, P0.lon), B = ll(CITY.lat, CITY.lon); const N = 80;
-    return [-1, 0, 1].map((s) => {
-      const pts = Array.from({ length: N + 1 }, (_, i) => {
-        const t = i / N; const c = new THREE.Vector3().copy(A).lerp(B, t).normalize();
-        const side = new THREE.Vector3().crossVectors(c, new THREE.Vector3().copy(B).sub(A).normalize()).normalize();
-        return c.clone().addScaledVector(side, s * w * (1 - 0.35 * t)).normalize().multiplyScalar(1.005);
-      });
-      const g = new THREE.BufferGeometry().setFromPoints(pts);
-      const m = s === 0 ? new THREE.LineDashedMaterial({ color: RED, dashSize: 0.012, gapSize: 0.012, transparent: true, opacity: 0.7, toneMapped: false }) : new THREE.LineBasicMaterial({ color: '#ff7a5c', transparent: true, opacity: 0.95, toneMapped: false });
-      const l = new THREE.Line(g, m); if (s === 0) l.computeLineDistances(); return l;
-    });
-  }, [w]);
-  const n = Math.floor(80 * Math.min(1, grow));
-  geo.setDrawRange(0, n * 6 * (ACROSS.length - 1)); edges.forEach((l) => l.geometry.setDrawRange(0, n + 1));
+  }, [w]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cloud = useMemo(() => {
+    const r = mulberry32(17); const pts: number[] = []; const col: number[] = []; const ts: number[] = [];
+    for (let i = 0; i < 2600; i++) {
+      const t = (i + r()) / 2600; const g = (r() + r() + r() + r() - 2) * 0.9; const { c, side } = frame(t);
+      const ww = w * (1 - 0.35 * t);
+      const p = c.clone().addScaledVector(side, g * ww * 0.55).normalize().multiplyScalar(1.004); pts.push(p.x, p.y, p.z);
+      const hot = Math.exp(-g * g * 1.2); const k = (0.35 + 0.65 * hot) * THREE.MathUtils.smoothstep(t, 0, 0.18);
+      col.push(1.0 * k, (0.24 + 0.32 * hot) * k, (0.18 + 0.14 * hot) * k); ts.push(t);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    return { g, ts };
+  }, [w]); // eslint-disable-line react-hooks/exhaustive-deps
+  const centre = useMemo(() => {
+    const pts = Array.from({ length: N + 1 }, (_, i) => frame(i / N).c.clone().multiplyScalar(1.005));
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#ffd2c4', dashSize: 0.012, gapSize: 0.012, transparent: true, opacity: 0.55, toneMapped: false }));
+    l.computeLineDistances(); return l;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const n = Math.floor(N * Math.min(1, grow));
+  geo.setDrawRange(0, n * 6 * (ACROSS.length - 1)); centre.geometry.setDrawRange(0, n + 1);
+  cloud.g.setDrawRange(0, Math.floor(cloud.ts.length * Math.min(1, grow))); // stored in order along the track
   return (
     <group>
       <mesh geometry={geo}><meshBasicMaterial vertexColors transparent blending={THREE.AdditiveBlending} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} /></mesh>
-      {edges.map((l, i) => <primitive key={i} object={l} />)}
+      <points geometry={cloud.g}><pointsMaterial vertexColors size={2.6} sizeAttenuation={false} transparent opacity={0.9 * dens} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} /></points>
+      <primitive object={centre} />
     </group>
   );
 };
@@ -162,7 +172,7 @@ export const ShotCorridorGlobe: React.FC<{ dur: number }> = ({ dur }) => {
       <Stage cam={{ pos: v3(camP), target: v3(tgt), fov: 34 }} bloom={1.1} bloomThreshold={0.65} background="#000">
         <Starfield radius={60} time={f / 30} />
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(CITY.lon + 107, -12)} />
-        <Band w={w} grow={grow} />
+        <Band w={w} grow={grow} k={0.4 + 0.6 * push} />
         <Site lat={CITY.lat} lon={CITY.lon} label="CITY · 1 MILLION PEOPLE" sub="FICTION" color="#ffd2c4" t={f - 60} scale={labelK} left />
       </Stage>
       <div style={{ position: 'absolute', right: 110, top: 96, fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: RED, opacity: interpolate(f, [10, 30], [0, 1], clamp), textShadow: '0 2px 10px #000' }}>IMPACT CORRIDOR · PROBABILITY 100%</div>
