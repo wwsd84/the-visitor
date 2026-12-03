@@ -195,7 +195,7 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       <mesh position={[0, 0.775, -1.02]}><boxGeometry args={[0.46, 0.02, 0.15]} /><meshStandardMaterial color="#2c2f35" /></mesh>
       <mesh position={[0.4, 0.78, -1.0]}><cylinderGeometry args={[0.04, 0.035, 0.1, 16]} /><meshStandardMaterial color="#d8d2c4" roughness={0.4} /></mesh>
       {/* the observer: plaster, at the desk, eyes on the centre monitor (or the wall display) */}
-      <MocapCharacter file="sketchfab/man_rigged.glb" height={1.78} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ
+      <MocapCharacter file="sketchfab/man_rigged.glb" height={1.78} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth silhouette lockXZ
         position={[0.12, 0, -0.62]} rotationY={Math.PI + (mode === 'watch' ? 0.25 : 0.05)} relaxHands={0.35}
         lookAt={{ target: mode === 'watch' ? [-0.55, 1.95, -2.55] : [0, 1.1, -1.5], weight: 1 }} />
       {/* light */}

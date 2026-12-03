@@ -139,7 +139,7 @@ export const ShotCorridorGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <Starfield radius={60} time={f / 30} />
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(CITY.lon + 107, -12)} />
         <Band w={w} grow={grow} />
-        <Site lat={CITY.lat} lon={CITY.lon} label="CITY · 1 MILLION PEOPLE" sub="FICTION" color="#ffd2c4" t={f - 60} scale={0.7} />
+        <Site lat={CITY.lat} lon={CITY.lon} label="CITY · 1 MILLION PEOPLE" sub="FICTION" color="#ffd2c4" t={f - 60} scale={0.7} left />
       </Stage>
       <div style={{ position: 'absolute', right: 110, top: 96, fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: RED, opacity: interpolate(f, [10, 30], [0, 1], clamp), textShadow: '0 2px 10px #000' }}>IMPACT CORRIDOR · PROBABILITY 100%</div>
     </AbsoluteFill>

@@ -30,6 +30,8 @@ PLATES = {
     'shock':     ('sunset_jhbcentral', 38, 3, 70, -0.4, 'none'),
     'cityNight': ('sunset_jhbcentral', 92, -6, 70, -3.4, 'night'),
     'cityDay':   ('sunset_jhbcentral', 92, -6, 70, -0.6, 'none'),
+    'field':     ('dry_field', 60, -4, 52, -0.4, 'none'),
+    'fieldWide': ('dry_field', 60, 10, 80, -0.4, 'none'),
 }
 
 

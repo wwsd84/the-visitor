@@ -83,6 +83,8 @@ const buildSource = (source: string, clipName?: string): Source => {
 const PLASTER = new THREE.MeshStandardMaterial({ color: '#eef1f3', roughness: 0.78, metalness: 0, flatShading: true });
 /** Smooth, slightly warm plaster for a sculpted (not low-poly) statue look. */
 const PLASTER_SMOOTH = new THREE.MeshStandardMaterial({ color: '#e4dfd6', roughness: 0.62, metalness: 0 });
+/** A dark figure: near-black, slightly glossy, so it reads as a silhouette with screen light catching its edges. */
+const SILHOUETTE = new THREE.MeshStandardMaterial({ color: '#08090a', roughness: 0.7, metalness: 0 });
 export const MocapCharacter: React.FC<{
   file: string; height: number; source: string; clip?: string; time: number;
   position?: [number, number, number]; rotationY?: number; hide?: RegExp;
@@ -96,7 +98,9 @@ export const MocapCharacter: React.FC<{
   plaster?: boolean;
   /** with plaster: smooth-shaded instead of faceted */
   smooth?: boolean;
-}> = ({ plaster = false, smooth = false, file, height, source, clip, time, anchor = 0, loop = false, lookAt, audit, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, relaxHands = 0.35, lockXZ = false }) => {
+  /** with plaster: a dark silhouette instead of white plaster */
+  silhouette?: boolean;
+}> = ({ plaster = false, smooth = false, silhouette = false, file, height, source, clip, time, anchor = 0, loop = false, lookAt, audit, position = [0, 0, 0], rotationY = 0, hide = /Skate/i, overrides, relaxHands = 0.35, lockXZ = false }) => {
   const tgtSrc = gltf(file);
   const rig = useMemo(() => {
     // Target
@@ -107,7 +111,7 @@ export const MocapCharacter: React.FC<{
         (o as THREE.Mesh).frustumCulled = false;
         (o as THREE.Mesh).castShadow = true;
         if (hide.test(o.name)) kill.push(o);
-        if (plaster) (o as THREE.Mesh).material = smooth ? PLASTER_SMOOTH : PLASTER;
+        if (plaster) (o as THREE.Mesh).material = silhouette ? SILHOUETTE : smooth ? PLASTER_SMOOTH : PLASTER;
       }
     });
     kill.forEach((o) => o.removeFromParent());
@@ -167,7 +171,7 @@ export const MocapCharacter: React.FC<{
     const headBone = tBones.get('CC_Base_Head')!;
     const gazeLocal = new THREE.Vector3(0, 0, 1).applyQuaternion(headBone.getWorldQuaternion(new THREE.Quaternion()).invert());
     return { headBone, gazeLocal, root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot };
-  }, [tgtSrc, source, clip, height, hide, anchor, plaster, smooth]);
+  }, [tgtSrc, source, clip, height, hide, anchor, plaster, smooth, silhouette]);
 
   useLayoutEffect(() => {
     const { headBone, gazeLocal, root, tBones, tRest, pairs, mixer, action, S, sHip, tHip, sHipRest, tHipRest, hipScale, R, Rinv, hip0, foot0, restFoot } = rig;

@@ -2,10 +2,11 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { mulberry32 } from '../lib/random';
-import { OSW, MONO } from '../ui/DocOverlay';
+import { OSW, MONO, AMBER as AMBER_ } from '../ui/DocOverlay';
 import { cueIn } from './Diagrams';
 import { Meteor, meteorHead, Plume, ShockShell, Billboards, Puff, softTex, smokeTex, shake, Env, V3 } from './Fx';
-import { usePHHdri, useTexFile } from '../lib/ph';
+import { usePHHdri, useTexFile, usePHModel, fitBase } from '../lib/ph';
+import { MocapCharacter } from '../scenes/Mocap';
 import { PlateStage, PlateName, onPlate, toPx, plateInfo } from './Plates';
 import rooms from './city_rooms.json';
 
@@ -335,6 +336,81 @@ export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
         </svg>
       </AbsoluteFill>
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%)' }} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- size lineups, standing in a real field
+/**
+ * The scanned rocks, a covered car and a person (a dark scale silhouette) standing in a real dry field (Poly Haven
+ * dry_field, CC0), lit by the same panorama, with their shadows cast onto the photograph.
+ * small: person, 2008 TC3, 2023 CX1, 2024 BX1, a car. big: the 60 m fiction rock towering over the treeline, Chelyabinsk's 18 m, a car, a person.
+ */
+const H_CAM = 1.7; // the panorama was shot from about eye height
+const SUN_DIR = new THREE.Vector3(0.65, 0.59, 0.47).normalize();
+export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big = false }) => {
+  const f = useCurrentFrame();
+  const P: PlateName = big ? 'fieldWide' : 'field';
+  const plate = usePlate(P), env = usePHHdri('dry_field');
+  const r1 = usePHModel('moon_rock_01'), r4 = usePHModel('moon_rock_04'), r7 = usePHModel('moon_rock_07'), r2 = usePHModel('moon_rock_02'), r5 = usePHModel('moon_rock_05'), car = usePHModel('covered_car');
+  const objs = useMemo(() => (r1 && r4 && r7 && r2 && r5 && car ? {
+    tc3: fitBase(r1, 4, 'max')!, cx1: fitBase(r4, 1, 'max')!, bx1: fitBase(r7, 1, 'max')!, car: fitBase(car, 1.5)!, rock60: fitBase(r2, 60, 'max')!, chel: fitBase(r5, 18, 'max')!,
+  } : null), [r1, r4, r7, r2, r5, car]);
+  const I = plateInfo(P);
+  // a point on the ground: `lat` metres to the side of the view line, `d` metres out
+  const fwd = new THREE.Vector3(I.f.x, 0, I.f.z).normalize(), side = new THREE.Vector3(I.r.x, 0, I.r.z).normalize();
+  const G = (lat: number, d: number, y = 0): V3 => { const v = fwd.clone().multiplyScalar(d).addScaledVector(side, lat); return [v.x, -H_CAM + y, v.z]; };
+  const yaw = Math.atan2(-fwd.x, -fwd.z); // rotation that turns a model to face the camera
+  const pop = (a: number) => ease(interpolate(f, [a, a + 18], [0, 1], clamp));
+  const a = { tc3: pop(20), cx1: pop(50), bx1: pop(70), rock60: pop(10), chel: pop(30) };
+  const L: Record<'rock60' | 'chel' | 'car' | 'person' | 'tc3' | 'cx1' | 'bx1', V3> = big
+    ? { rock60: G(8, 98), chel: G(52, 92), car: G(1, 36), person: G(-2.5, 33), tc3: G(0, 0), cx1: G(0, 0), bx1: G(0, 0) }
+    : { person: G(-4.6, 15), tc3: G(-1.4, 15), cx1: G(2.0, 15.4), bx1: G(3.5, 15.2), car: G(6.6, 16.5), rock60: G(0, 0), chel: G(0, 0) };
+  const label = (p: V3, h: number) => toPx(P, [p[0], p[1] + h, p[2]]);
+  const push = 1 + 0.05 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  if (!plate || !env || !objs) return null;
+  const sun = SUN_DIR.clone().multiplyScalar(big ? 400 : 40);
+  const tag = (p: { x: number; y: number }, title: string, sub: string, color: string, o: number) => (
+    <div style={{ position: 'absolute', left: p.x, top: p.y - 70, transform: 'translateX(-50%)', textAlign: 'center', opacity: o, textShadow: '0 2px 10px rgba(0,0,0,0.85)' }}>
+      <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 30, letterSpacing: 4, color }}>{title}</div>
+      <div style={{ fontFamily: MONO, fontSize: 20, letterSpacing: 3, color: '#f2efe8' }}>{sub}</div>
+    </div>
+  );
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '50% 60%' }}>
+        <PlateStage name={P} plate={plate} k={0.96} bloom={0.5} bloomThreshold={0.95} far={3000}>
+          <Env tex={env} k={0.9} />
+          {/* catches the objects' shadows on the photographed ground */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -H_CAM + 0.01, 0]} receiveShadow><planeGeometry args={[2000, 2000]} /><shadowMaterial opacity={0.5} /></mesh>
+          {big ? (<>
+            <primitive object={objs.rock60} position={L.rock60} rotation={[0, yaw + 0.6, 0]} scale={a.rock60} />
+            <primitive object={objs.chel} position={L.chel} rotation={[0, yaw, 0]} scale={a.chel} />
+            <primitive object={objs.car} position={L.car} rotation={[0, yaw - 1.2, 0]} />
+            <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth silhouette lockXZ position={L.person} rotationY={yaw} relaxHands={0.35} />
+          </>) : (<>
+            <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth silhouette lockXZ position={L.person} rotationY={yaw + 0.3} relaxHands={0.35} />
+            <primitive object={objs.tc3} position={L.tc3} rotation={[0, yaw, 0]} scale={a.tc3} />
+            <primitive object={objs.cx1} position={L.cx1} scale={a.cx1} />
+            <primitive object={objs.bx1} position={L.bx1} scale={a.bx1} />
+            <primitive object={objs.car} position={L.car} rotation={[0, yaw - 1.35, 0]} />
+          </>)}
+          <hemisphereLight args={['#c9d6e6', '#6b5a3c', 0.25]} />
+          <directionalLight position={[sun.x, sun.y, sun.z]} intensity={2.4} color="#fff1dc" castShadow shadow-mapSize={[2048, 2048]}
+            shadow-camera-left={big ? -160 : -20} shadow-camera-right={big ? 160 : 20} shadow-camera-top={big ? 160 : 20} shadow-camera-bottom={big ? -160 : -20} shadow-camera-far={big ? 1000 : 100} shadow-bias={-0.0004} />
+        </PlateStage>
+        {big ? (<>
+          {tag(label(L.chel, 20), 'CHELYABINSK', '≈ 18 M · 2013', '#f2efe8', a.chel)}
+          {tag(label(L.car, 3.2), 'CAR', '4.5 M', '#d9dde3', pop(40))}
+          {tag(label(L.person, 4.5), 'PERSON', '1.8 M', '#d9dde3', pop(50))}
+        </>) : (<>
+          {tag(label(L.person, 2.1), 'PERSON', '1.8 M', '#d9dde3', pop(4))}
+          {tag(label(L.tc3, 2.2), '2008 TC3', '≈ 4 M', AMBER_, a.tc3)}
+          {tag(label(L.cx1, 1.1), '2023 CX1', '≈ 1 M', AMBER_, a.cx1)}
+          {tag(label(L.bx1, 1.1), '2024 BX1', '≈ 1 M', AMBER_, a.bx1)}
+          {tag(label(L.car, 1.9), 'CAR', '4.5 M', '#d9dde3', pop(4))}
+        </>)}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

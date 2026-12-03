@@ -46,5 +46,17 @@
   "yaw": 92,
   "pitch": -6,
   "hfov": 70
+ },
+ "field": {
+  "hdri": "dry_field",
+  "yaw": 60,
+  "pitch": -4,
+  "hfov": 52
+ },
+ "fieldWide": {
+  "hdri": "dry_field",
+  "yaw": 60,
+  "pitch": 10,
+  "hfov": 80
  }
 }

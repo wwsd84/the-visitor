@@ -15,7 +15,7 @@ WANT = {
                'office_notepads', 'stationery_supplies', 'clipboard', 'binder_notebook', 'steel_frame_shelves_01', 'wall_clock', 'drawer_cabinet', 'potted_plant_02', 'vintage_radio_transceiver'],
     'tex': ['wood_floor', 'painted_plaster_wall', 'snow_02', 'asphalt_snow', 'concrete_floor_02', 'brushed_concrete', 'dirty_carpet',
             'rock_face', 'aerial_asphalt_01'],
-    'hdri': ['sunset_jhbcentral', 'modern_buildings', 'modern_buildings_night', 'rural_winter_roadside', 'winter_sky', 'snowy_park_01', 'kloofendal_48d_partly_cloudy_puresky', 'stierberg_sunrise', 'passendorf_snow', 'qwantani_dawn', 'small_empty_room_1'],
+    'hdri': ['sunset_jhbcentral', 'modern_buildings', 'modern_buildings_night', 'rural_winter_roadside', 'winter_sky', 'snowy_park_01', 'kloofendal_48d_partly_cloudy_puresky', 'stierberg_sunrise', 'passendorf_snow', 'qwantani_dawn', 'small_empty_room_1', 'dry_field'],
 }
 ROOT = 'public/assets/ph'
 UA = {'User-Agent': 'video-render-pipeline/1.0'}
