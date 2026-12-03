@@ -46,6 +46,13 @@ const discMask = () => {
   const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, '#fff'); gr.addColorStop(0.94, '#fff'); gr.addColorStop(0.962, '#000'); gr.addColorStop(1, '#000');
   g.fillStyle = gr; g.fillRect(0, 0, 512, 512); _disc = new THREE.CanvasTexture(c); return _disc;
 };
+let _corona: THREE.CanvasTexture | null = null;
+const coronaMask = () => {
+  if (_corona) return _corona;
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, '#fff'); gr.addColorStop(0.8, '#fff'); gr.addColorStop(1, '#000');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512); _corona = new THREE.CanvasTexture(c); return _corona;
+};
 const SunBody: React.FC<{ at: V3; r: number; f: number; photo?: THREE.Texture }> = ({ at, r, f, photo }) => {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { uT: { value: 0 } },
@@ -68,9 +75,10 @@ const SunBody: React.FC<{ at: V3; r: number; f: number; photo?: THREE.Texture }>
   return (
     <group>
       {photo ? (
-        // the real SDO/HMI disc, masked to its round edge (the square photo's black surround and caption hid the stars
+        // round 5: the real Sun in extreme ultraviolet (SDO/AIA 171 Å, the disc is 0.8 of the photo, its corona around it);
+        // the visible-light HMI disc read as a flat orange placeholder. Before that: the real SDO/HMI disc, masked to its round edge (the square photo's black surround and caption hid the stars
         // behind it), at a gain where its limb darkening and sunspots survive instead of clipping to a flat disc
-        <sprite position={at} scale={[r * 2.04, r * 2.04, 1]}><spriteMaterial map={photo} alphaMap={discMask()} transparent color={new THREE.Color(1.32, 1.22, 1.1)} toneMapped={false} depthWrite={false} /></sprite>
+        <sprite position={at} scale={[r * 2.5, r * 2.5, 1]}><spriteMaterial map={photo} alphaMap={coronaMask()} transparent color={new THREE.Color(1.25, 1.15, 1.05)} toneMapped={false} depthWrite={false} /></sprite>
       ) : <mesh position={at} material={mat}><sphereGeometry args={[r, 64, 48]} /></mesh>}
       <Billboards puffs={glow.map((g) => ({ p: new THREE.Vector3(...at), size: r * g.s, c: g.c as [number, number, number], a: g.a }))} max={3} map={softTex()} additive toneMapped={false} />
     </group>
@@ -100,7 +108,7 @@ const PathLine: React.FC<{ a: THREE.Vector3; b: THREE.Vector3; color: string; o:
 // ---------------------------------------------------------------- the blind spot: Sun, glare, Earth, the rock out of the glare
 export const ShotBlindSun3D: React.FC<{ dur: number; fiction?: boolean }> = ({ dur, fiction = false }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
-  const rockG = usePHModel('moon_rock_02'); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_hmi.jpg');
+  const rockG = usePHModel('moon_rock_02'); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_aia171.jpg');
   const rock = useMemo(() => fitModel(rockG, 0.16), [rockG]);
   const SUN: V3 = [-14, 0, 0], EARTH: V3 = [3.8, 0, 0];
   const coneO = fiction ? ramp(f, 0, 20) : ramp(f, cueIn('blindSun', "can't look", 120) - 10, cueIn('blindSun', "can't look", 120) + 20);
@@ -263,7 +271,7 @@ export const ShotLineup: React.FC<{ dur: number; big?: boolean }> = ({ dur, big 
 
 // ---------------------------------------------------------------- NEO Surveyor: an infrared telescope sunward of Earth sees close to the Sun's glare
 export const ShotSurveyor3D: React.FC<{ dur: number }> = ({ dur }) => {
-  const f = useCurrentFrame(); const ready = useAssetsReady(); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_hmi.jpg');
+  const f = useCurrentFrame(); const ready = useAssetsReady(); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_aia171.jpg');
   const SUN: V3 = [-14, 0, 0], EARTH: V3 = [3.8, 0, 0], L1: V3 = [1.2, 0, 0];
   const g1 = ramp(f, 10, 40), g2 = ramp(f, 70, 110);
   const cam: Cam = { pos: [interpolate(f, [0, dur], [-1.2, 0.4]), 5.2, interpolate(f, [0, dur], [15.5, 14])], target: [-3, -0.4, 0], fov: 42 };
@@ -393,7 +401,7 @@ export const ShotTrajectory3D: React.FC<{ dur: number }> = ({ dur }) => {
 const PCT_N = 2400;
 export const ShotPercent3D: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
-  const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_hmi.jpg');
+  const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_aia171.jpg');
   const R = 4; // 1 AU in scene units
   // near-Earth orbits: perihelion inside 1.3 AU, modest eccentricity and tilt
   const orb = useMemo(() => { const r = (() => { let a = 77; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
@@ -421,6 +429,8 @@ export const ShotPercent3D: React.FC<{ dur: number }> = ({ dur }) => {
   if (!ready || !mw || !sdo) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
+      {/* the system sits right of centre: the 40 % card holds the left of the frame (centred, it covered Earth) */}
+      <AbsoluteFill style={{ transform: 'translateX(250px)' }}>
       <Stage cam={cam} bloom={1.0} bloomThreshold={0.7} background="#000" far={100000}>
         <SkyPhoto tex={mw} radius={500} k={0.16} rotation={[0.4, 0.8, 0.1]} />
         <SunBody at={[0, 0, 0]} r={0.55} f={f} photo={sdo} />
@@ -429,8 +439,9 @@ export const ShotPercent3D: React.FC<{ dur: number }> = ({ dur }) => {
         <group position={E}><PhotoEarth radius={0.16} spin={f * 0.01} tilt={0.41} sunDir={[-E[0], 0, -E[2]]} /></group>
         <ambientLight intensity={0.05} />
       </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}><Label cam={cam} at={[E[0], -0.42, E[2]]} text="EARTH" color="#9cc2ff" /></AbsoluteFill>
+      </AbsoluteFill>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
-        <Label cam={cam} at={[E[0], -0.42, E[2]]} text="EARTH" color="#9cc2ff" />
         <div style={{ position: 'absolute', right: 130, bottom: 110, fontFamily: MONO, fontSize: 26, letterSpacing: 3, lineHeight: 1.8, textAlign: 'right', textShadow: '0 2px 10px #000' }}>
           <div style={{ color: AMBER, opacity: showFound }}>● FOUND</div>
           <div style={{ color: '#d3dae6', opacity: showLost }}>● STILL OUT THERE</div>
@@ -444,9 +455,12 @@ export const ShotPercent3D: React.FC<{ dur: number }> = ({ dur }) => {
 // ---------------------------------------------------------------- the fiction rock, coming out of the Sun: dark side toward us, lost in the glare
 export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
-  const rockG = usePHModel('moon_rock_02'); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_hmi.jpg');
+  const rockG = usePHModel('moon_rock_02'); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_aia171.jpg');
   const rock = useMemo(() => fitModel(rockG, 1), [rockG]);
-  const SUN: V3 = [0, 0.6, -220];
+  // round 5: the visible-light disc read as a flat orange placeholder. The real Sun in extreme ultraviolet (SDO/AIA 171 Å):
+  // coronal loops, active regions, the corona off the limb. Big in frame and off to the right, so its limb arcs through the
+  // shot and the rock crosses from the corona onto the disc.
+  const SUN: V3 = [11, -2.4, -220]; const SUNW = 60; // sprite width; the disc is ~0.8 of it
   const z = interpolate(f, [0, dur], [0, 1], clamp);
   // a long lens on the Sun itself (the real disc, SDO/HMI): the rock crosses it as a small black notch, visible only
   // while it is against the disc; off the disc it is lost in the glare, which is the point
@@ -458,16 +472,20 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={cam} bloom={1.2} bloomThreshold={0.82} background="#000" far={100000}>
         <SkyPhoto tex={mw} radius={800} k={0.04} rotation={[0.2, 2.0, 0]} />
-        <SunBody at={SUN} r={14} f={f} photo={sdo} />
-        <primitive object={rock} position={[rx, ry, -24]} scale={0.5} rotation={[0.4 + f * 0.004, f * 0.006, 0.2]} />
+        <sprite position={SUN} scale={[SUNW, SUNW, 1]}><spriteMaterial map={sdo} alphaMap={coronaMask()} transparent color={new THREE.Color(1.25, 1.15, 1.05)} toneMapped={false} depthWrite={false} rotation={f * 0.0004} /></sprite>
+        <Billboards puffs={[{ p: new THREE.Vector3(...SUN), size: SUNW * 1.9, c: [0.9, 0.6, 0.25], a: 0.16 }]} max={1} map={softTex()} additive toneMapped={false} />
+        <primitive object={rock} position={[rx, ry, -24]} scale={0.3} rotation={[0.4 + f * 0.004, f * 0.006, 0.2]} />
         {/* lit from behind: the face toward us is dark; a hair of sunlight catches the upper limb */}
         <directionalLight position={[-2, 30, -220]} intensity={6} color="#ffe6c4" />
         <ambientLight intensity={0.03} color="#8aa0c8" />
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        {/* a scrim under the caption: it sits over the bright disc */}
+        <div style={{ position: 'absolute', left: 0, bottom: 0, width: 1300, height: 420, opacity: label, background: 'radial-gradient(ellipse at 0% 100%, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 72%)' }} />
         <div style={{ position: 'absolute', left: 130, bottom: 150, opacity: label, textShadow: '0 2px 18px rgba(0,0,0,0.9)' }}>
           <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 8, color: AMBER }}>THE ROCK · 60 M</div>
           <div style={{ fontFamily: MONO, fontSize: 23, letterSpacing: 4, color: '#9aa4b2', marginTop: 8 }}>FICTION · COMING FROM THE DIRECTION OF THE SUN</div>
+          <div style={{ fontFamily: MONO, fontSize: 21, letterSpacing: 3, color: 'rgba(230,230,230,0.7)', marginTop: 26 }}>● REAL IMAGE · THE SUN IN ULTRAVIOLET · NASA / SDO</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

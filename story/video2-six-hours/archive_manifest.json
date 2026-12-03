@@ -361,6 +361,17 @@
    "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016)",
    "bytes": 2601409,
    "notes": "Only the 2016 layer is CC BY; later years are CC BY-NC-SA and were not used. Tiles kept in assets_src/tunguska_sat/ (git-ignored)."
+  },
+  {
+   "file": "sdo_aia171.jpg",
+   "subject": "The Sun in extreme ultraviolet, SDO AIA 171 Å (coronal loops, active regions), 2026-12-03 18:46 UT",
+   "kind": "image",
+   "width": 2048,
+   "height": 2048,
+   "source_url": "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_2048_0171.jpg",
+   "license": "Public domain (NASA/SDO)",
+   "credit": "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.",
+   "notes": "Burned-in label at the bottom blacked out. Used for the Sun in 11, 18, 35 and 36."
   }
  ]
 }
