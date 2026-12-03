@@ -179,15 +179,25 @@ const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) =>
     const r = mulberry32(seed);
     return PANES.map((q, pi) => {
       const cx = q.reduce((a, b) => a + b[0], 0) / 4, cy = q.reduce((a, b) => a + b[1], 0) / 4;
-      // how much glass is left: one pane barely holds on, the rest are mostly gone
-      const keep = pi === 3 ? 0.55 : 0.12 + r() * 0.12;
-      const N = 26; const hole: [number, number][] = [];
+      // what is left in the frame: annealed window glass blown in by a shock wave leaves a ragged rim and dagger shards
+      // hanging from the frame toward the middle (one pane barely holds on, the rest are mostly gone). Hole radius as a
+      // function of angle: a ragged base rim, cut by a few long, narrow shards.
+      const base = pi === 3 ? 0.62 : 0.9 + r() * 0.06;
+      const daggers = Array.from({ length: pi === 3 ? 4 : 5 + Math.floor(r() * 3) }, () => ({ a: r() * Math.PI * 2, w: 0.07 + r() * 0.12, k: 0.3 + r() * 0.4 }));
+      const N = 96; const hole: [number, number][] = []; const ph = [r() * 6.28, r() * 6.28, r() * 6.28];
+      const hw = Math.abs(q[1][0] - q[0][0]) / 2, hh = Math.abs(q[3][1] - q[0][1]) / 2;
       for (let i = 0; i < N; i++) {
-        const a = (i / N) * Math.PI * 2 + (r() - 0.5) * 0.18;
-        // distance to the pane edge along this ray (pane is near-rectangular: use its half sizes)
-        const hw = Math.abs(q[1][0] - q[0][0]) / 2, hh = Math.abs(q[3][1] - q[0][1]) / 2;
+        const a = (i / N) * Math.PI * 2;
         const ca = Math.cos(a), sa = Math.sin(a); const d = Math.min(hw / Math.max(1e-3, Math.abs(ca)), hh / Math.max(1e-3, Math.abs(sa)));
-        const k = (1 - keep) * (i % 2 ? 0.98 : 0.72 + r() * 0.26);
+        // the rim: a slow wobble plus small chips. The pane that holds on has a round-ish hole about the impact point
+        // (its distance to the frame stops mattering), the others break out close to the frame.
+        const wob = 1 - 0.05 * (Math.sin(3 * a + ph[0]) + 0.7 * Math.sin(5 * a + ph[1]) + 0.5 * Math.sin(9 * a + ph[2])) - 0.035 * r();
+        const rr = pi === 3 ? Math.min(d, Math.min(hw, hh) * 1.05) : d;
+        let k = base * wob * (rr / d);
+        for (const g of daggers) {
+          let da = Math.abs(a - g.a); da = Math.min(da, Math.PI * 2 - da);
+          if (da < g.w) k = Math.min(k, g.k + (base - g.k) * Math.pow(da / g.w, 0.7)); // straight-sided, sharp tip
+        }
         hole.push([cx + ca * d * k, cy + sa * d * k]);
       }
       // cracks run out from the break into the glass that is left, forking once or twice (clipped to the pane)
@@ -211,11 +221,11 @@ const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) =>
       <defs>
         {/* reflections of the room across what glass is left: a soft diagonal streak, not a flat film */}
         <linearGradient id="bpRefl" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="rgb(70,86,98)" stopOpacity={0.16} />
-          <stop offset="0.38" stopColor="rgb(70,86,98)" stopOpacity={0.1} />
+          <stop offset="0" stopColor="rgb(70,86,98)" stopOpacity={0.11} />
+          <stop offset="0.38" stopColor="rgb(70,86,98)" stopOpacity={0.06} />
           <stop offset="0.46" stopColor="rgb(255,255,255)" stopOpacity={0.14} />
-          <stop offset="0.53" stopColor="rgb(70,86,98)" stopOpacity={0.1} />
-          <stop offset="1" stopColor="rgb(52,66,74)" stopOpacity={0.2} />
+          <stop offset="0.53" stopColor="rgb(70,86,98)" stopOpacity={0.06} />
+          <stop offset="1" stopColor="rgb(52,66,74)" stopOpacity={0.14} />
         </linearGradient>
         {geo.map(({ q }, i) => <clipPath key={i} id={`bpClip${i}`}><path d={pd(q)} /></clipPath>)}
       </defs>
@@ -225,8 +235,9 @@ const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) =>
           <path d={pd(q) + pd([...hole].reverse())} fill="url(#bpRefl)" fillRule="evenodd" />
           {/* the broken edge: the glass's thickness shows dark green, with a bright line where it catches the light */}
           <path d={pd(hole)} fill="none" stroke="#24352f" strokeWidth={1.8} strokeOpacity={0.26} strokeLinejoin="miter" transform="translate(1.4,1.6)" />
-          <path d={pd(hole)} fill="none" stroke="#f4fbff" strokeWidth={2.2} strokeOpacity={0.22 * tw(i)} strokeLinejoin="miter" />
-          <path d={pd(hole)} fill="none" stroke="#ffffff" strokeWidth={1.4} strokeOpacity={0.95 * tw(i)} strokeLinejoin="miter" />
+          <path d={pd(hole)} fill="none" stroke="#f4fbff" strokeWidth={2.2} strokeOpacity={0.16 * tw(i)} strokeLinejoin="miter" />
+          {/* the edge catches the light only where it faces it: broken glints, not an outline */}
+          <path d={pd(hole)} fill="none" stroke="#ffffff" strokeWidth={1.5} strokeOpacity={0.95 * tw(i)} strokeLinejoin="miter" pathLength={1} strokeDasharray="0.05 0.03 0.012 0.05 0.08 0.04 0.02 0.06" strokeDashoffset={i * 0.13} />
           {cracks.map((d, j) => <path key={j} d={d} fill="none" stroke={j % 3 ? '#f2f8ff' : '#2a3833'} strokeWidth={j % 4 ? 0.8 : 1.3} strokeOpacity={j % 3 ? 0.55 : 0.4} />)}
         </g>
       ))}
