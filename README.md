@@ -15,3 +15,7 @@ To download a file, click it and use the download button (the large files are st
 ```bash
 git clone --branch film https://github.com/wwsd84/the-visitor
 ```
+
+---
+
+**Six Hours** (the second film) is in [`six-hours/`](six-hours/README.md).
