@@ -444,21 +444,21 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
   const rockG = usePHModel('moon_rock_02'); const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_hmi.jpg');
   const rock = useMemo(() => fitModel(rockG, 1), [rockG]);
   const SUN: V3 = [0, 0.6, -220];
-  const z = ease(interpolate(f, [0, dur], [0, 1], clamp));
-  // the camera drifts across the line from the Sun: the rock passes in front of the disc, then edges out of it
-  const cam: Cam = { pos: [interpolate(z, [0, 1], [-1.6, 1.2]), 0.25, 6.2 - z * 1.4], target: [0, 0.4, -40], fov: 34 };
+  const z = interpolate(f, [0, dur], [0, 1], clamp);
+  // a long lens on the Sun itself (the real disc, SDO/HMI): the rock crosses it as a small black notch, visible only
+  // while it is against the disc; off the disc it is lost in the glare, which is the point
+  const cam: Cam = { pos: [0, 0.6, 9], target: [0, 0.6, -220], fov: 10.5 - z * 0.8 };
+  const rx = interpolate(z, [0, 1], [-2.6, 1.0]), ry = 0.6 + interpolate(z, [0, 1], [0.45, -0.25]);
   const label = ramp(f, 20, 40);
   if (!ready || !rock || !mw || !sdo) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <Stage cam={cam} bloom={1.6} bloomThreshold={0.7} background="#000" far={100000}>
-        <SkyPhoto tex={mw} radius={800} k={0.08} rotation={[0.2, 2.0, 0]} />
+      <Stage cam={cam} bloom={1.2} bloomThreshold={0.82} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={800} k={0.04} rotation={[0.2, 2.0, 0]} />
         <SunBody at={SUN} r={14} f={f} photo={sdo} />
-        <primitive object={rock} position={[0, 0.2, 0]} rotation={[0.4 + f * 0.004, f * 0.006, 0.2]} />
-        {/* the Sun is behind it: the face toward us (and toward Earth) is dark, and only the limb on the side where the
-            Sun appears on screen catches a thin crescent. The real angle is a few degrees; it is exaggerated so the
-            crescent reads, and it follows the camera's drift so it is always on the Sun's side (on the disc: a silhouette) */}
-        <directionalLight position={[cam.pos[0] * 36, 14, -60]} intensity={13} color="#ffe6c4" />
+        <primitive object={rock} position={[rx, ry, -24]} scale={0.5} rotation={[0.4 + f * 0.004, f * 0.006, 0.2]} />
+        {/* lit from behind: the face toward us is dark; a hair of sunlight catches the upper limb */}
+        <directionalLight position={[-2, 30, -220]} intensity={6} color="#ffe6c4" />
         <ambientLight intensity={0.03} color="#8aa0c8" />
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>

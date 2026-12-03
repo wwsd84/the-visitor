@@ -492,14 +492,14 @@ const FAR: { z: [number, number, number, number]; gx: number; gy: number }[] = [
 export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const S = 0.6; // plate px → frame px
-  const list = useMemo(() => { const r = mulberry32(23); return (rooms as number[][]).map((q) => ({ q, d: Math.hypot((q[0] + q[2]) / 2 - 1700, (q[1] + q[3]) / 2 - 900) + r() * 500, ph: r() * 6 })); }, []);
+  const list = useMemo(() => { const r = mulberry32(23); return (rooms as number[][]).map((q) => ({ q, d: Math.hypot((q[0] + q[2]) / 2 - 1700, (q[1] + q[3]) / 2 - 900) + r() * 500, ph: r() * 6, px: 0.2 + r() * 0.6, py: 0.55 + r() * 0.25 })); }, []);
   const far = useMemo(() => { const r = mulberry32(29); const out: { x: number; y: number; w: number; h: number; d: number; ph: number; warm: boolean }[] = [];
     for (const { z, gx, gy } of FAR) for (let x = z[0]; x < z[2] - gx * 0.6; x += gx) for (let y = z[1]; y < z[3] - gy * 0.6; y += gy) {
       if (r() < 0.72) continue;
       out.push({ x: x + gx * 0.12, y: y + gy * 0.34, w: gx * 0.76, h: gy * 0.3, d: Math.hypot(x - 1700, y - 900) + r() * 700, ph: r() * 6, warm: r() < 0.4 });
     }
     return out; }, []);
-  const wave = interpolate(f, [6, dur - 24], [0, 2700], clamp);
+  const wave = interpolate(f, [6, dur - 24], [0, 3000], clamp);
   const push = 1 + 0.06 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   const on = (d: number) => interpolate(wave - d, [0, 24], [0, 1], clamp);
   const lit = staticFile('assets/ph/plates/cityLit.jpg');
@@ -507,20 +507,26 @@ export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '53% 50%' }}>
         <Img src={staticFile(plateFile('cityNight'))} style={{ position: 'absolute', width: 1920, height: 1080 }} />
-        {list.map(({ q, d, ph }, i) => {
-          const a = on(d); if (a <= 0) return null;
+        {list.map(({ q, d, ph, px, py }, i) => {
+          const pa = on(d), a = on(d + 330); if (pa <= 0) return null;
           // a phone screen in a dark room: it flickers on, then the room light follows
           const flick = a < 1 ? (Math.sin(f * 1.7 + ph) > 0 ? 1 : 0.55) : 0.9 + 0.1 * Math.sin(f * 0.3 + ph);
           const [x0, y0, x1, y1] = q.map((v) => v * S);
           const crop: React.CSSProperties = { position: 'absolute', left: x0, top: y0, width: x1 - x0, height: y1 - y0, backgroundImage: `url(${lit})`, backgroundSize: '1920px 1080px', backgroundPosition: `${-x0}px ${-y0}px` };
+          const phone = pa * (a < 1 ? 1 : 0.7) * (0.85 + 0.15 * Math.sin(f * 0.9 + ph));
+          const pxl = x0 + (x1 - x0) * px, pyl = y0 + (y1 - y0) * py;
           return (
             <React.Fragment key={i}>
+              {a > 0 && <>
               {/* graded down from the relit plate (flat, uniform panels read as pasted light): a ceiling light, the room falling
                   off toward the floor, the frames dark */}
               <div style={{ ...crop, opacity: a * flick, filter: 'brightness(0.74) contrast(1.22) saturate(1.08)' }} />
               <div style={{ ...crop, backgroundImage: 'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.08) 35%, rgba(0,0,0,0.5) 100%)', opacity: a }} />
               {/* the light spilling out onto the facade */}
               <div style={{ ...crop, opacity: a * flick * 0.28, filter: 'blur(16px)', mixBlendMode: 'screen', transform: 'scale(1.2)' }} />
+              </>}
+              {/* the phone first: a cold point of light in a dark room, held up to a face; the room light follows */}
+              <div style={{ position: 'absolute', left: pxl - 2.5, top: pyl - 4, width: 5, height: 8, borderRadius: 1.5, background: '#eaf2ff', opacity: phone, boxShadow: '0 0 6px 2px rgba(170,200,255,0.9), 0 0 22px 8px rgba(120,160,255,0.35)' }} />
             </React.Fragment>
           );
         })}

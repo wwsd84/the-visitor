@@ -140,7 +140,7 @@ if WORDS:
 # B-roll cutaways over long diagram stretches, each on its word
 inserts = []
 if WORDS:
-    for i, word, kind, d in ((3, 'telescope', 'catalina', 150), (7, 'hungarian', 'telescopeUT', 60), (B(21), 'sweeps', 'domesWide', 60), (B(22), 'building', 'surveyorRender', 80)):
+    for i, word, kind, d in ((3, 'telescope', 'catalina', 150), (7, 'hungarian', 'telescopeUT', 60), (B(22), 'building', 'surveyorRender', 80)):
         inserts.append({'from': W(i, word, lead=0.3), 'dur': d, 'kind': kind})
     # real archive material replacing whole CG shots: Act IV opens on the ISS at sunrise, then Rubin's first image and its asteroid swarm;
     # the twilight survey and the closing shot are ESO photographs of Paranal
