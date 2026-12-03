@@ -35,7 +35,7 @@ const Spill: React.FC<{ x: number; y: number; r: number; a: number; color?: stri
   <AbsoluteFill style={{ background: `radial-gradient(circle at ${x}px ${y}px, rgba(${color},${Math.min(1, a)}) 0px, rgba(${color},${Math.min(1, a) * 0.35}) ${r * 0.35}px, rgba(${color},0) ${r}px)`, mixBlendMode: 'screen', pointerEvents: 'none' }} />
 );
 
-// ---------------------------------------------------------------- the Chelyabinsk dashcam
+// ---------------------------------------------------------------- Chelyabinsk, filmed on foot (shot id: dashcam)
 export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const P: PlateName = 'dashcam';
@@ -47,8 +47,10 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
   const wash = interpolate(f, [F1 - 14, F1 - 3, F1 + 10, F1 + 24], [0, 0.85, 0.6, 0], clamp);
   const head = toPx(P, meteorHead(FROM, TO, f, F0, F1));
   const trailA = interpolate(f, [F0, F0 + 6, F1 - 2, F1 + 14], [0, 1, 1, 0], clamp);
-  // the car drives on: a slow push toward the vanishing point, with road bumps
-  const zoom = 1.02 + f * 0.0009; const bx = Math.sin(f * 0.9) * 1.5, by = Math.sin(f * 0.9) * 2.4 + Math.sin(f * 2.3) * 1.2;
+  // someone walking the ski track, filming: a slow push forward, the vertical bob of each step (about 2 a second), the
+  // sway of the stride at half that, and the small tremor of a hand-held camera
+  const zoom = 1.02 + f * 0.0009;
+  const bx = Math.sin(f * 0.21) * 3.2 + Math.sin(f * 1.7 + 1) * 0.6, by = Math.abs(Math.sin(f * 0.21)) * 4.5 + Math.sin(f * 2.3) * 0.7;
   const sec = 26 + Math.floor(f / 30);
   const caption = interpolate(f, [F1 + 10, F1 + 16], [0, 1], clamp);
   if (!plate || !env) return null;
@@ -84,7 +86,7 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
       </AbsoluteFill>
       {/* the flash: an even wash (a brightness boost would clip the glow into a hard edge) */}
       <AbsoluteFill style={{ background: '#fffaf2', opacity: wash * 0.5, mixBlendMode: 'screen' }} />
-      {/* dashcam look: scanlines, compression softness and the on-screen date and time */}
+      {/* 2013 video-camera look: scanlines, compression softness and the on-screen date and time */}
       <AbsoluteFill style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 3px)' }} />
       <AbsoluteFill style={{ background: vignette(0.55) }} />
       <div style={{ position: 'absolute', left: 44, top: 34, fontFamily: MONO, fontSize: 34, color: '#f2f2f2', textShadow: '0 0 3px #000, 0 0 1px #000', letterSpacing: 2 }}>2013/02/15 09:20:{String(sec).padStart(2, '0')}</div>

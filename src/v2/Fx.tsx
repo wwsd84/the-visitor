@@ -117,15 +117,17 @@ export type MeteorProps = {
   /** smoke colour (lit) and shadow colour */
   smokeLit?: [number, number, number]; smokeDark?: [number, number, number];
   seed?: number; sparks?: number; puffs?: number;
+  /** how far the path sags as the rock slows, as a fraction of its length (0 = a straight line) */
+  sag?: number;
 };
 
 export const Meteor: React.FC<MeteorProps> = ({
-  from, to, f, f0, f1, size, smoke, power = 1, burst = true, wind = [6, 2, 0], smokeLit = [1, 0.86, 0.72], smokeDark = [0.55, 0.55, 0.6], seed = 1, sparks = 140, puffs = 220,
+  from, to, f, f0, f1, size, smoke, power = 1, burst = true, wind = [6, 2, 0], smokeLit = [1, 0.86, 0.72], smokeDark = [0.55, 0.55, 0.6], seed = 1, sparks = 140, puffs = 220, sag = 0.03,
 }) => {
   const A = useMemo(() => new THREE.Vector3(...from), [from]); const B = useMemo(() => new THREE.Vector3(...to), [to]);
   const dir = useMemo(() => B.clone().sub(A).normalize(), [A, B]);
   // a gently curving path (the trail sags a little as the rock slows)
-  const at = (u: number) => A.clone().lerp(B, u).add(new THREE.Vector3(0, -Math.sin(u * Math.PI) * A.distanceTo(B) * 0.03, 0));
+  const at = (u: number) => A.clone().lerp(B, u).add(new THREE.Vector3(0, -Math.sin(u * Math.PI) * A.distanceTo(B) * sag, 0));
   const span = Math.max(1, f1 - f0); const k = (f - f0) / span; const head = at(Math.min(1, Math.max(0, k)));
   const alive = k >= 0 && (k <= 1 || !burst);
   const R = useMemo(() => {
@@ -189,9 +191,9 @@ export const Meteor: React.FC<MeteorProps> = ({
 };
 
 /** Where the head is at frame f (for lights that follow it). */
-export const meteorHead = (from: V3, to: V3, f: number, f0: number, f1: number) => {
+export const meteorHead = (from: V3, to: V3, f: number, f0: number, f1: number, sag = 0.03) => {
   const A = new THREE.Vector3(...from), B = new THREE.Vector3(...to); const u = Math.min(1, Math.max(0, (f - f0) / Math.max(1, f1 - f0)));
-  return A.clone().lerp(B, u).add(new THREE.Vector3(0, -Math.sin(u * Math.PI) * A.distanceTo(B) * 0.03, 0));
+  return A.clone().lerp(B, u).add(new THREE.Vector3(0, -Math.sin(u * Math.PI) * A.distanceTo(B) * sag, 0));
 };
 
 /** Deterministic camera shake: returns a small [x, y, z] offset and a roll for a given intensity. */
