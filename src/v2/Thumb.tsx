@@ -1,16 +1,12 @@
 import React from 'react';
-import { AbsoluteFill, Sequence } from 'remotion';
+import { AbsoluteFill, Img, Sequence, staticFile } from 'remotion';
 import { useAssetsReady } from '../lib/assets';
 import { ShotControlRoom } from './ControlRoom';
 import { ShotChelyabinskP, ShotAirburstP } from './PlateShots';
-import { ShotColdOpen } from './ColdOpen';
 import { cueIn } from './Diagrams';
 import { OSW } from '../ui/DocOverlay';
-import { PlateStage, onPlate, toPx } from './Plates';
-import { Meteor } from './Fx';
-import { useTexFile } from '../lib/ph';
 
-/** Thumbnails for video 2, composed from the film's own sets. A: the observer and the red corridor. B: the Chelyabinsk fireball over the city. */
+/** Thumbnails for video 2, composed from the film's own sets. A: the observer and the red corridor. B: the Chelyabinsk fireball. C: Kulik's photograph of the flattened forest. D: the airburst column over the city. */
 const Caption: React.FC<{ big: string; small?: string; color: string; x: number; y: number }> = ({ big, small, color, x, y }) => (
   <div style={{ position: 'absolute', left: x, top: y, whiteSpace: 'nowrap' }}>
     <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 230, lineHeight: 0.9, letterSpacing: 4, color, textShadow: '0 6px 30px rgba(0,0,0,0.85), 0 0 2px #000', WebkitTextStroke: '3px rgba(0,0,0,0.55)' }}>{big}</div>
@@ -27,37 +23,25 @@ const Arrow: React.FC<{ x1: number; y1: number; x2: number; y2: number; color: s
   );
 };
 
-const ThumbFireball: React.FC = () => {
-  const plate = useTexFile('assets/ph/plates/airburst.jpg'), fg = useTexFile('assets/ph/plates/airburst_fg.png');
-  if (!plate || !fg) return null;
-  const A = onPlate('airburst', -1.5, 1.2, 9000), B = onPlate('airburst', 0.28, 0.22, 6500);
-  const head = toPx('airburst', B);
-  return (
-    <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ filter: 'contrast(1.08) saturate(1.1)' }}>
-        <PlateStage name="airburst" plate={plate} fg={fg} k={0.78} bloom={1.8} bloomThreshold={0.8}>
-          <Meteor from={A} to={B} f={60} f0={0} f1={60} size={520} smoke={210} power={2.4} seed={9} wind={[12, 4, 0]} smokeLit={[1.0, 0.82, 0.66]} smokeDark={[0.38, 0.36, 0.42]} burst={false} />
-        </PlateStage>
-        <AbsoluteFill style={{ background: `radial-gradient(circle at ${head.x}px ${head.y}px, rgba(255,190,120,0.55) 0px, rgba(255,140,70,0.22) 420px, rgba(0,0,0,0) 1300px)`, mixBlendMode: 'screen' }} />
-      </AbsoluteFill>
-      <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.18) 45%, rgba(0,0,0,0) 65%)' }} />
-      <Caption big="6 HOURS" small="AND NOTHING TO SEND" color="#ff7a3a" x={80} y={600} />
-    </AbsoluteFill>
-  );
-};
-
 export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' | 'D' }> = ({ variant }) => {
   const ready = useAssetsReady();
   if (!ready) return null;
+  // C: the real thing: Kulik's 1929 photograph of the forest Tunguska flattened (public domain)
   if (variant === 'C') return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <Sequence from={-158}><ShotColdOpen dur={300} /></Sequence>
-      <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0) 60%)' }} />
-      <Caption big="6 HOURS" small="AND NOTHING TO SEND" color="#ff7a3a" x={80} y={330} />
+      <Img src={staticFile('assets/archive/use/tunguska_kulik_1929_flattened_forest.jpg')} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.12)', transformOrigin: '40% 60%', filter: 'contrast(1.18) brightness(0.95)' }} />
+      <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.4) 42%, rgba(0,0,0,0) 62%)' }} />
+      <Caption big="6 HOURS" small="IT'S HAPPENED BEFORE" color="#ff7a3a" x={80} y={330} />
     </AbsoluteFill>
   );
-  // D: a dedicated frame: the fireball low over the real city skyline, lighting the sky, seconds before it bursts
-  if (variant === 'D') return <ThumbFireball />;
+  // D: the airburst's column (a real eruption photograph) towering over the real city skyline, seven seconds after the burst
+  if (variant === 'D') return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Sequence from={-200}><ShotAirburstP dur={267} /></Sequence>
+      <AbsoluteFill style={{ background: 'linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.35) 34%, rgba(0,0,0,0) 55%)' }} />
+      <Caption big="6 HOURS" small="WOULD WE SEE IT COMING?" color="#ff7a3a" x={80} y={640} />
+    </AbsoluteFill>
+  );
   if (variant === 'A') return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Sequence from={-160}><ShotControlRoom dur={222} mode="watch" /></Sequence>
