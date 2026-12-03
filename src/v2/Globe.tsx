@@ -209,7 +209,7 @@ export const ShotImpactGlobe: React.FC<{ dur: number }> = ({ dur }) => {
  * of the line, "the whole dark sky, every night", and the blind spot the film is about.)
  */
 const SkyTiles: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
-  const W = 290, H = 145, cx = 1500, cy = 560; // ellipse half-axes and centre (frame px)
+  const W = 345, H = 172, cx = 1535, cy = 545; // ellipse half-axes and centre (frame px)
   const hammer = (l: number, b: number) => { const L = l * Math.PI / 180, B = b * Math.PI / 180; const d = Math.sqrt(1 + Math.cos(B) * Math.cos(L / 2));
     return [cx + W * Math.cos(B) * Math.sin(L / 2) / d, cy - H * Math.sin(B) / d] as const; };
   const sun = { l: 105, b: 8 }; // where the Sun is tonight on this map
@@ -227,22 +227,22 @@ const SkyTiles: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
   const [sx, sy] = hammer(sun.l, sun.b);
   return (
     <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: on }}>
-      <text x={cx} y={cy - H - 96} textAnchor="middle" fontFamily={MONO} fontSize={24} letterSpacing={5} fill="#9fb8e8">ONE NIGHT OF ATLAS</text>
-      <text x={cx} y={cy - H - 64} textAnchor="middle" fontFamily={MONO} fontSize={20} letterSpacing={3} fill="#6f7f99">THE WHOLE SKY, AS SEEN FROM EARTH</text>
+      <text x={cx} y={cy - H - 104} textAnchor="middle" fontFamily={MONO} fontSize={30} letterSpacing={5} fill="#9fb8e8">ONE NIGHT OF ATLAS</text>
+      <text x={cx} y={cy - H - 68} textAnchor="middle" fontFamily={MONO} fontSize={23} letterSpacing={3} fill="#6f7f99">THE WHOLE SKY, AS SEEN FROM EARTH</text>
       <ellipse cx={cx} cy={cy} rx={W} ry={H} fill="rgba(20,30,50,0.55)" stroke="rgba(159,184,232,0.55)" strokeWidth={1.5} />
       {[-120, -60, 0, 60, 120].map((lv) => <path key={lv} d={edge(lv)} fill="none" stroke="rgba(159,184,232,0.12)" />)}
       {[-60, -30, 0, 30, 60].map((bv) => <path key={bv} d={par(bv)} fill="none" stroke="rgba(159,184,232,0.12)" />)}
       {tiles.map((q, i) => { const a = interpolate(p, [q.t, q.t + 0.03], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }); if (a <= 0) return null;
-        const [x, y] = hammer(q.l, q.b); const s = 13 * Math.max(0.55, Math.cos(q.b * Math.PI / 180) ** 0.3);
+        const [x, y] = hammer(q.l, q.b); const s = 15.5 * Math.max(0.55, Math.cos(q.b * Math.PI / 180) ** 0.3);
         return <rect key={i} x={x - s / 2} y={y - s * 0.45} width={s} height={s * 0.9} fill={BLUE} fillOpacity={0.22 + 0.5 * (1 - a) + 0.18} stroke={BLUE} strokeOpacity={0.5} strokeWidth={0.8} />; })}
       {/* the Sun and the patch of sky around it that no night ever reaches */}
-      <circle cx={sx} cy={sy} r={58} fill="rgba(255,178,74,0.08)" stroke={AMBER} strokeOpacity={0.6} strokeDasharray="5 5" />
-      <circle cx={sx} cy={sy} r={9} fill={AMBER} />
-      <line x1={sx} y1={sy - 58} x2={sx} y2={cy - H - 14} stroke={AMBER} strokeOpacity={0.6} />
-      <text x={sx} y={cy - H - 22} textAnchor="middle" fontFamily={MONO} fontSize={20} letterSpacing={3} fill={AMBER}>THE SUN · NEVER COVERED</text>
-      <text x={cx - W} y={cy + H + 70} fontFamily={MONO} fontSize={22} letterSpacing={3} fill="#9fb8e8">DARK SKY COVERED TONIGHT</text>
-      <text x={cx + W} y={cy + H + 76} textAnchor="end" fontFamily={OSW} fontWeight={700} fontSize={54} fill="#eef1f4">{Math.round(done * 100)}%</text>
-      <text x={cx - W} y={cy + H + 104} fontFamily={MONO} fontSize={18} letterSpacing={2} fill="#6f7f99">ILLUSTRATIVE</text>
+      <circle cx={sx} cy={sy} r={68} fill="rgba(255,178,74,0.08)" stroke={AMBER} strokeOpacity={0.6} strokeDasharray="5 5" />
+      <circle cx={sx} cy={sy} r={11} fill={AMBER} />
+      <line x1={sx} y1={sy - 68} x2={sx} y2={cy - H - 14} stroke={AMBER} strokeOpacity={0.6} />
+      <text x={Math.min(sx + 60, 1890)} y={cy - H - 22} textAnchor="end" fontFamily={MONO} fontSize={23} letterSpacing={3} fill={AMBER}>THE SUN · NEVER COVERED</text>
+      <text x={cx - W} y={cy + H + 96} fontFamily={MONO} fontSize={26} letterSpacing={3} fill="#9fb8e8">DARK SKY COVERED TONIGHT</text>
+      <text x={cx + W} y={cy + H + 106} textAnchor="end" fontFamily={OSW} fontWeight={700} fontSize={66} fill="#eef1f4">{Math.round(done * 100)}%</text>
+      <text x={cx - W} y={cy + H + 134} fontFamily={MONO} fontSize={21} letterSpacing={2} fill="#6f7f99">ILLUSTRATIVE</text>
     </svg>
   );
 };
