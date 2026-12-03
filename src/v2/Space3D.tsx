@@ -317,6 +317,8 @@ export const ShotProbability3D: React.FC<{ dur: number }> = ({ dur }) => {
     const E = new THREE.Vector3(1.5, 0, 0); const cut = pts.findIndex((q) => q.distanceTo(E) < 0.6);
     const through = cut > 0; // red only if it really reaches the surface
     if (cut > 0) { const a = pts[cut - 1], b = pts[cut]; let lo = 0, hi = 1; for (let it = 0; it < 12; it++) { const m = (lo + hi) / 2; if (a.clone().lerp(b, m).distanceTo(E) < 0.6) hi = m; else lo = m; } pts = [...pts.slice(0, cut), a.clone().lerp(b, lo)]; }
+    // setFromPoints reuses the first buffer it made: keep the count fixed (pad with the end point), or a shorter line keeps its old tail
+    while (pts.length < 140) pts.push(pts[pts.length - 1].clone());
     l.geometry.setFromPoints(pts);
     const m = l.material as THREE.LineBasicMaterial;
     m.color.set(through ? '#ff5a3c' : '#dfe6f2'); m.opacity = through ? 0.95 : 0.22;
@@ -358,7 +360,8 @@ export const ShotTrajectory3D: React.FC<{ dur: number }> = ({ dur }) => {
   const pts = useMemo(() => curve.getPoints(200), [curve]);
   const n = Math.max(2, Math.floor(grow * 200));
   const line = useMemo(() => new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: '#ffb24a', dashSize: 0.12, gapSize: 0.08, transparent: true, toneMapped: false })), []);
-  line.geometry.setFromPoints(pts.slice(0, n)); line.computeLineDistances();
+  // a fixed-size buffer (setFromPoints never grows one): the drawn part ends at n, the rest sits on the end point
+  line.geometry.setFromPoints(pts.map((p, i) => (i < n ? p : pts[n - 1]))); line.computeLineDistances();
   const rockP = curve.getPoint(0.04 + 0.02 * (f / dur));
   const hitOn = ramp(f, dur - 46, dur - 26);
   const pulse = 0.5 + 0.5 * Math.sin(f * 0.25);
