@@ -13,6 +13,9 @@ Every finished 1440p shot was checked at full resolution and at phone size (540p
 | Chelyabinsk (09) | 7 s of empty snowfield | The meteor crosses for 7.7 s instead of 4.7: it enters just after the chapter card |
 | Window (10) and empty room (32) | After the shock wave the photographed panes were still intact; only small flat triangles fell | The panes are broken: jagged glass left in each frame, bright broken edges, cracks |
 | Small size lineup (08) | At 1440p the black scale figure disappeared against the dark trees; labels floated with nothing pointing to their objects; the "≈ 4 M" sizes were thin grey text on branches | A white plaster person, a leader line from every label to its object, labels on a dark backing with larger size text (shared with the 60 m lineup) |
+| Every bright sky (Chelyabinsk 09, Paranal 19, dashcam, field) | A pale ring across the sky: the lens vignettes ramped linearly from 55 % of the frame, and on a smooth sky the eye reads that kink as a halo | One shared eased (quadratic) vignette everywhere; no kink, no ring |
+| Twilight survey (19) | The "TWILIGHT SURVEY" label sat on top of the photo credit: four lines in one crowded block | Label lifted clear of the credit |
+| Pop-card sub-labels (06, 10) | 20 px, under the phone-size minimum | 24 px |
 | 60 m lineup (17) | Forced perspective: the person and car stood 33 m from camera, the rock 98 m, so the rock looked 11× a person instead of 33×; shadow acne striped the rock | Person and car at the rock's foot, true scale, ringed with leader lines; shadow bias fixed (the rock's shading is now natural) |
 | Phone alert (27) | The fictional alert had no DRAMATIZATION tag | "DRAMATIZATION · NOT A REAL ALERT" |
 | Airburst (29) | The plume was a flat orange blob for seconds | Incandescence only in the core and gone in about two seconds; the column is dark, shaded, billowing smoke |
