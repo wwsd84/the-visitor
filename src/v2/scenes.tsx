@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShotBlink, ShotHeadOn } from './Survey';
+import { ShotBlink, ShotHeadOn, ShotStaticStrip } from './Survey';
 import { ShotControlRoom } from './ControlRoom';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
@@ -21,7 +21,7 @@ export const SCENES: Record<string, SceneFC> = {
   blink: ({ dur }) => <ShotBlink dur={dur} />,
   trajectory: ({ dur }) => <ShotTrajectory3D dur={dur} />,
   headOn: ({ dur }) => <ShotHeadOn dur={dur} />,
-  staticDot: ({ dur }) => <ShotHeadOn dur={dur} only="static" />,
+  staticDot: ({ dur }) => <ShotStaticStrip dur={dur} />,
   blink2: ({ dur }) => <ShotBlink dur={dur} twilight />,
   controlRoom: ({ dur }) => <ShotControlRoom dur={dur} mode="discover" />,
   controlRoom2: ({ dur }) => <ShotControlRoom dur={dur} mode="act3" />,

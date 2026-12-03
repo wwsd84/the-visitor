@@ -218,3 +218,61 @@ export const ShotHeadOn: React.FC<{ dur: number; only?: 'static' }> = ({ dur, on
     </AbsoluteFill>
   );
 };
+
+/**
+ * 2019 OK in the archive (round 3 rebuild: the fourth full-frame starfield in the film read as a repeat). A filmstrip
+ * instead: the four exposures side by side, each a close crop of the same patch of a real survey image, the dot in the
+ * same place in every one. A reticle pins it; a line runs through all four. It never moves, so the software calls it a star.
+ */
+export const ShotStaticStrip: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const T = 420, GAP = 26, X0 = (1920 - (4 * T + 3 * GAP)) / 2, Y0 = 290;
+  const Z = 3.4; // magnification of the 1920-wide field
+  const C = { x: 0.418, y: 0.352 }; // the patch, in field coordinates
+  const D = { x: 0.56, y: 0.47 }; // where the dot sits inside each tile (fraction of the tile)
+  const push = 1 + 0.035 * interpolate(f, [0, dur], [0, 1], clamp);
+  const ret = interpolate(f, [74, 96], [0, 1], clamp);
+  const line = interpolate(f, [100, 128], [0, 1], clamp);
+  const cap1 = interpolate(f, [104, 120], [0, 1], clamp), cap2 = interpolate(f, [150, 166], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ background: '#0b0b0c' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '50% 48%' }}>
+        {[0, 1, 2, 3].map((k) => {
+          const on = interpolate(f, [8 + k * 14, 18 + k * 14], [0, 1], clamp);
+          const read = interpolate(f, [8 + k * 14, 20 + k * 14], [0, 1], clamp); // the exposure reads out top to bottom
+          const r = mulberry32(k * 13 + 7); const jx = (r() - 0.5) * 1.6, jy = (r() - 0.5) * 1.6; const sky = 0.9 + r() * 0.08;
+          const x = X0 + k * (T + GAP);
+          const dx = D.x * T + k * 0.7, dy = D.y * T - k * 0.3; // a fraction of a pixel per exposure: it is moving, just not across the sky
+          return (
+            <div key={k} style={{ position: 'absolute', left: x, top: Y0, width: T, height: T, opacity: on }}>
+              <div style={{ position: 'absolute', left: 0, top: -46, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: 'rgba(230,230,230,0.8)' }}>EXPOSURE {k + 1} · {times([2, 12, 40], k).replace(' LOCAL', '')}</div>
+              <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', clipPath: `inset(0 0 ${(1 - read) * 100}% 0)`, background: '#111' }}>
+                <Img src={staticFile('assets/archive/use/field_d.jpg')} style={{ position: 'absolute', width: 1920 * Z, height: 1080 * Z, left: T * D.x - C.x * 1920 * Z + jx, top: T * D.y - C.y * 1080 * Z + jy, filter: `brightness(${sky}) contrast(1.1)` }} />
+                <svg width={T} height={T} style={{ position: 'absolute', inset: 0 }}>
+                  <defs><radialGradient id={`sdDot${k}`}><stop offset="0" stopColor="#f2f2f2" stopOpacity={0.95} /><stop offset="0.35" stopColor="#dadada" stopOpacity={0.5} /><stop offset="1" stopColor="#ccc" stopOpacity={0} /></radialGradient></defs>
+                  <circle cx={dx} cy={dy} r={13} fill={`url(#sdDot${k})`} />
+                  {/* reticle (its horizontal is the line through all four) */}
+                  <g stroke="#9aa4b2" strokeWidth={2} opacity={ret}>
+                    <line x1={dx} y1={dy - 60} x2={dx} y2={dy - 22} /><line x1={dx} y1={dy + 22} x2={dx} y2={dy + 60} />
+                  </g>
+                </svg>
+                {read < 1 && <div style={{ position: 'absolute', left: 0, right: 0, top: `${read * 100}%`, height: 2, background: '#bfe0ff', opacity: 0.35 }} />}
+              </div>
+              <div style={{ position: 'absolute', inset: 0, border: '1px solid rgba(230,230,230,0.22)' }} />
+            </div>
+          );
+        })}
+        {/* one line through the dot in all four exposures: it has not moved */}
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+          <line x1={X0 - 30} y1={Y0 + D.y * T} x2={X0 - 30 + (4 * T + 3 * GAP + 60) * line} y2={Y0 + D.y * T} stroke={AMBER} strokeWidth={1.5} strokeDasharray="10 8" opacity={0.85} />
+        </svg>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: Y0 + T + 44, textAlign: 'center' }}>
+          <div style={{ fontFamily: OSW, fontSize: 40, letterSpacing: 8, color: '#e9e6df', opacity: cap1 }}>SAME PLACE IN EVERY EXPOSURE</div>
+          <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 4, color: AMBER, marginTop: 14, opacity: cap2 }}>NOT FLAGGED · TO THE SOFTWARE, A STAR</div>
+        </div>
+      </AbsoluteFill>
+      <Canvas draw={(g, w, h) => drawField(g, w, h, { k: Math.floor(f / BLINK) % 4, t: f, photo: true })} />
+      <div style={{ position: 'absolute', bottom: 90, left: 70, fontFamily: MONO, fontSize: 20, color: 'rgba(230,230,230,0.6)' }}>JULY 2019 · SURVEY ARCHIVE · 2019 OK, BEFORE ITS DISCOVERY (ILLUSTRATIVE)</div>
+    </AbsoluteFill>
+  );
+};
