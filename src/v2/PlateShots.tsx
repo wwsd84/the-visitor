@@ -107,10 +107,11 @@ export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
   const plate = usePlate(P), env = usePHHdri('passendorf_snow');
   const boom = cueIn('chelyabinsk', 'It exploded', Math.round(dur * 0.55));
   const A = useMemo(() => onPlate(P, -1.4, 0.78, 5200), []), B = useMemo(() => onPlate(P, 0.18, 0.3, 4300), []);
-  const k = interpolate(f, [boom - 140, boom], [0, 1], clamp);
+  const FL = 230; // the flight: a point high in the east just after the chapter card, swelling to the burst
+  const k = Math.pow(interpolate(f, [boom - FL, boom], [0, 1], clamp), 1.6);
   const peak = interpolate(f, [boom - 12, boom, boom + 30], [0, 1, 0], clamp);
-  const power = k > 0 && k < 1 ? 0.6 + k * 0.8 : peak * 2;
-  const headW = meteorHead(A, B, f, boom - 140, boom); const head = toPx(P, headW);
+  const power = f > boom - FL && f < boom ? 0.35 + k * 1.05 : peak * 2;
+  const headW = meteorHead(A, B, f, boom - FL, boom); const head = toPx(P, headW);
   const push = 1 + 0.07 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   const flash = interpolate(f, [boom - 8, boom, boom + 40], [0, 1, 0], clamp);
   if (!plate || !env) return null;
@@ -119,7 +120,7 @@ export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '55% 40%', filter: `brightness(${0.97 + flash * 0.15 + power * 0.04}) saturate(${1 - flash * 0.4})` }}>
         <PlateStage name={P} plate={plate} k={0.95} bloom={1.5} bloomThreshold={0.88}>
           <Env tex={env} k={0.6} />
-          <Meteor from={A} to={B} f={f} f0={boom - 140} f1={boom} size={(80 + k * 60) * 1.4} smoke={34} power={0.9 + k * 1.8} seed={4} wind={[9, 3, 2]} smokeLit={[1.05, 1.0, 0.95]} smokeDark={[0.74, 0.76, 0.8]} puffs={300} sparks={180} />
+          <Meteor from={A} to={B} f={f} f0={boom - FL} f1={boom} size={(80 + k * 60) * 1.4} smoke={34} power={0.6 + k * 2.1} seed={4} wind={[9, 3, 2]} smokeLit={[1.05, 1.0, 0.95]} smokeDark={[0.74, 0.76, 0.8]} puffs={300} sparks={180} />
           <Glow at={B} size={300} power={peak * 2} />
         </PlateStage>
         <Spill x={head.x} y={head.y} r={1200} a={power * 0.05 + peak * 0.35} />
