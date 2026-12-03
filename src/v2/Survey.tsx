@@ -123,10 +123,10 @@ const Readout: React.FC<{ x: number; y: number; on: number; lines: string[] }> =
 const Hud: React.FC<{ k: number; n: number; time: string; label?: string }> = ({ k, n, time, label }) => (
   <>
     <Ccd />
-    <div style={{ position: 'absolute', top: 120, right: 70, fontFamily: MONO, fontSize: 20, color: 'rgba(230,230,230,0.75)', textAlign: 'right', lineHeight: 1.6 }}>
+    <div style={{ position: 'absolute', top: 120, right: 70, fontFamily: MONO, fontSize: 23, color: 'rgba(236,236,232,0.88)', textAlign: 'right', lineHeight: 1.6, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
       <div>EXPOSURE {k + 1} / {n}</div><div>{time}</div>
     </div>
-    {label && <div style={{ position: 'absolute', bottom: 90, left: 70, fontFamily: MONO, fontSize: 20, color: 'rgba(230,230,230,0.6)' }}>{label}</div>}
+    {label && <div style={{ position: 'absolute', bottom: 90, left: 70, fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: 'rgba(236,236,232,0.85)', textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>{label}</div>}
   </>
 );
 const times = (base: [number, number, number], k: number) => {
@@ -164,7 +164,7 @@ export const ShotBlink: React.FC<{ dur: number; twilight?: boolean }> = ({ dur, 
     <AbsoluteFill style={{ background: '#111' }}>
       <PhotoField src={twilight ? 'field_c' : 'field_a'} k={k} zoom={zoom} cx={cx} cy={cy} twilight={twilight ? 1 : 0} />
       <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: twilight ? 19 : 7, k, t: f, movers: [mover], twilight: 0, zoom, cx, cy, photo: true })} />
-      <Hud k={k} n={4} time={times([4, 41 + (twilight ? 0 : 0), 12], k)} label={twilight ? 'TWILIGHT SWEEP · 12° ABOVE THE HORIZON' : 'SURVEY FIELD 2207 · 4 EXPOSURES'} />
+      <Hud k={k} n={4} time={times([4, 41 + (twilight ? 0 : 0), 12], k)} label={twilight ? 'TWILIGHT SWEEP · 12° ABOVE THE HORIZON · DRAMATIZATION' : 'SURVEY FIELD 2207 · 4 EXPOSURES · DRAMATIZATION'} />
       <Flag x={mx} y={my} on={on} text="MOVING OBJECT" />
       <Readout x={mx + 60} y={my + 10} on={f > flagAt + 20 ? typed : 0} lines={['P21kR1x  NEW', 'RA  03h14m22.6s', 'DEC +18°41′07″', 'MAG 19.2', 'MOTION 14.8″/MIN']} />
     </AbsoluteFill>
@@ -244,9 +244,11 @@ export const ShotStaticStrip: React.FC<{ dur: number }> = ({ dur }) => {
           const x = X0 + k * (T + GAP);
           const dx = D.x * T + k * 0.7, dy = D.y * T - k * 0.3; // a fraction of a pixel per exposure: it is moving, just not across the sky
           return (
-            <div key={k} style={{ position: 'absolute', left: x, top: Y0, width: T, height: T, opacity: on }}>
-              <div style={{ position: 'absolute', left: 0, top: -46, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: 'rgba(230,230,230,0.8)' }}>EXPOSURE {k + 1} · {times([2, 12, 40], k).replace(' LOCAL', '')}</div>
-              <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', clipPath: `inset(0 0 ${(1 - read) * 100}% 0)`, background: '#111' }}>
+            // all four slots are on screen from the first frame (one tile in an empty frame read as dead); each exposure reads into its slot
+            <div key={k} style={{ position: 'absolute', left: x, top: Y0, width: T, height: T, opacity: interpolate(f, [0, 8], [0, 1], clamp) }}>
+              <div style={{ position: 'absolute', left: 0, top: -46, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: 'rgba(230,230,230,0.8)', opacity: 0.35 + 0.65 * on }}>EXPOSURE {k + 1} · {times([2, 12, 40], k).replace(' LOCAL', '')}</div>
+              <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.025)' }} />
+              <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', clipPath: `inset(0 0 ${(1 - read) * 100}% 0)`, background: '#111', opacity: on }}>
                 <Img src={staticFile('assets/archive/use/field_d.jpg')} style={{ position: 'absolute', width: 1920 * Z, height: 1080 * Z, left: T * D.x - C.x * 1920 * Z + jx, top: T * D.y - C.y * 1080 * Z + jy, filter: `brightness(${sky}) contrast(1.1)` }} />
                 <svg width={T} height={T} style={{ position: 'absolute', inset: 0 }}>
                   <defs><radialGradient id={`sdDot${k}`}><stop offset="0" stopColor="#f2f2f2" stopOpacity={0.95} /><stop offset="0.35" stopColor="#dadada" stopOpacity={0.5} /><stop offset="1" stopColor="#ccc" stopOpacity={0} /></radialGradient></defs>
@@ -258,7 +260,7 @@ export const ShotStaticStrip: React.FC<{ dur: number }> = ({ dur }) => {
                 </svg>
                 {read < 1 && <div style={{ position: 'absolute', left: 0, right: 0, top: `${read * 100}%`, height: 2, background: '#bfe0ff', opacity: 0.35 }} />}
               </div>
-              <div style={{ position: 'absolute', inset: 0, border: '1px solid rgba(230,230,230,0.22)' }} />
+              <div style={{ position: 'absolute', inset: 0, border: '1px solid rgba(230,230,230,0.3)' }} />
             </div>
           );
         })}
@@ -272,7 +274,7 @@ export const ShotStaticStrip: React.FC<{ dur: number }> = ({ dur }) => {
         </div>
       </AbsoluteFill>
       <Canvas draw={(g, w, h) => drawField(g, w, h, { k: Math.floor(f / BLINK) % 4, t: f, photo: true })} />
-      <div style={{ position: 'absolute', bottom: 90, left: 70, fontFamily: MONO, fontSize: 20, color: 'rgba(230,230,230,0.6)' }}>JULY 2019 · SURVEY ARCHIVE · 2019 OK, BEFORE ITS DISCOVERY (ILLUSTRATIVE)</div>
+      <div style={{ position: 'absolute', bottom: 90, left: 70, fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: 'rgba(236,236,232,0.85)' }}>JULY 2019 · SURVEY ARCHIVE · 2019 OK, BEFORE ITS DISCOVERY (ILLUSTRATIVE)</div>
     </AbsoluteFill>
   );
 };

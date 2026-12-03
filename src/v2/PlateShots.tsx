@@ -497,9 +497,23 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
   const P: PlateName = big ? 'fieldWide' : 'field';
   const plate = usePlate(P), env = usePHHdri('dry_field');
   const r1 = usePHModel('moon_rock_01'), r4 = usePHModel('moon_rock_04'), r7 = usePHModel('moon_rock_07'), r2 = usePHModel('moon_rock_02'), r5 = usePHModel('moon_rock_05'), car = usePHModel('covered_car');
-  const objs = useMemo(() => (r1 && r4 && r7 && r2 && r5 && car ? {
-    tc3: fitBase(r1, 4, 'max')!, cx1: fitBase(r4, 1, 'max')!, bx1: fitBase(r7, 1, 'max')!, car: fitBase(car, 1.5)!, rock60: fitBase(r2, 60, 'max')!, chel: fitBase(r5, 18, 'max')!,
-  } : null), [r1, r4, r7, r2, r5, car]);
+  const objs = useMemo(() => {
+    if (!(r1 && r4 && r7 && r2 && r5 && car)) return null;
+    const o = { tc3: fitBase(r1, 4, 'max')!, cx1: fitBase(r4, 1, 'max')!, bx1: fitBase(r7, 1, 'max')!, car: fitBase(car, 1.5)!, rock60: fitBase(r2, 60, 'max')!, chel: fitBase(r5, 18, 'max')! };
+    // the lunar-rock scans are near-white; a stony meteoroid is dark grey-brown: darken and warm their albedo so they sit
+    // in the dusk plate instead of glowing on it
+    for (const k of ['tc3', 'cx1', 'bx1', 'rock60', 'chel'] as const) o[k].traverse((m) => {
+      const mesh = m as THREE.Mesh; if (!mesh.isMesh) return;
+      const mat = (mesh.material as THREE.MeshStandardMaterial).clone(); mat.color = new THREE.Color('#8c8070'); mesh.material = mat;
+    });
+    return o;
+  }, [r1, r4, r7, r2, r5, car]);
+  // a soft contact shadow under each object (the low, diffuse dusk light casts almost none, so they floated)
+  const contact = (p: V3, w: number, d: number, o = 0.75) => (
+    <mesh position={[p[0], p[1] + 0.02, p[2]]} rotation={[-Math.PI / 2, 0, -yaw]} renderOrder={1}>
+      <planeGeometry args={[w, d]} /><meshBasicMaterial map={softTex()} color="#000" transparent opacity={o} depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
   const I = plateInfo(P);
   // a point on the ground: `lat` metres to the side of the view line, `d` metres out
   const fwd = new THREE.Vector3(I.f.x, 0, I.f.z).normalize(), side = new THREE.Vector3(I.r.x, 0, I.r.z).normalize();
@@ -528,11 +542,13 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
           {/* catches the objects' shadows on the photographed ground */}
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -H_CAM + 0.01, 0]} receiveShadow><planeGeometry args={[2000, 2000]} /><shadowMaterial opacity={0.5} /></mesh>
           {big ? (<>
+            {contact(L.rock60, 84 * a.rock60, 70 * a.rock60)}{contact(L.chel, 26 * a.chel, 22 * a.chel)}{contact(L.car, 6, 3.5, 0.6)}{contact(L.person, 1.4, 1.4, 0.6)}
             <primitive object={objs.rock60} position={L.rock60} rotation={[0, yaw + 0.6, 0]} scale={a.rock60} />
             <primitive object={objs.chel} position={L.chel} rotation={[0, yaw, 0]} scale={a.chel} />
             <primitive object={objs.car} position={L.car} rotation={[0, yaw - 1.2, 0]} />
             <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ position={L.person} rotationY={yaw} relaxHands={0.35} />
           </>) : (<>
+            {contact(L.person, 1.3, 1.3, 0.6)}{contact(L.tc3, 5.6 * a.tc3, 4.6 * a.tc3)}{contact(L.cx1, 1.5 * a.cx1, 1.3 * a.cx1)}{contact(L.bx1, 1.5 * a.bx1, 1.3 * a.bx1)}{contact(L.car, 6, 3.4, 0.6)}
             <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ position={L.person} rotationY={yaw + 0.3} relaxHands={0.35} />
             <primitive object={objs.tc3} position={L.tc3} rotation={[0, yaw, 0]} scale={a.tc3} />
             <primitive object={objs.cx1} position={L.cx1} scale={a.cx1} />
@@ -540,7 +556,7 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
             <primitive object={objs.car} position={L.car} rotation={[0, yaw - 1.35, 0]} />
           </>)}
           <hemisphereLight args={['#c9d6e6', '#6b5a3c', 0.25]} />
-          <directionalLight position={[sun.x, sun.y, sun.z]} intensity={2.4} color="#fff1dc" castShadow shadow-mapSize={[2048, 2048]}
+          <directionalLight position={[sun.x, sun.y, sun.z]} intensity={1.3} color="#ffe6c8" castShadow shadow-mapSize={[2048, 2048]}
             shadow-camera-left={big ? -160 : -20} shadow-camera-right={big ? 160 : 20} shadow-camera-top={big ? 160 : 20} shadow-camera-bottom={big ? -160 : -20} shadow-camera-far={big ? 1000 : 100} shadow-bias={big ? -0.002 : -0.0004} shadow-normalBias={big ? 0.6 : 0.02} />
         </PlateStage>
         {big ? (<>

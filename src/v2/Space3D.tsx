@@ -38,6 +38,14 @@ const Label: React.FC<{ cam: Cam; at: V3; text: string; sub?: string; color?: st
 };
 
 /** The Sun: a limb-darkened, granulated disc with layered glow. */
+// an alpha mask for the SDO photo: opaque inside the disc (radius 0.475 of the frame), a 1 % feathered edge
+let _disc: THREE.Texture | null = null;
+const discMask = () => {
+  if (_disc) return _disc;
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, '#fff'); gr.addColorStop(0.94, '#fff'); gr.addColorStop(0.962, '#000'); gr.addColorStop(1, '#000');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512); _disc = new THREE.CanvasTexture(c); return _disc;
+};
 const SunBody: React.FC<{ at: V3; r: number; f: number; photo?: THREE.Texture }> = ({ at, r, f, photo }) => {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { uT: { value: 0 } },
@@ -55,11 +63,14 @@ const SunBody: React.FC<{ at: V3; r: number; f: number; photo?: THREE.Texture }>
       }`,
   }), []);
   mat.uniforms.uT.value = f / 30;
-  const glow = [{ s: 3.2, a: 0.55, c: [1.6, 1.1, 0.6] }, { s: 7, a: 0.28, c: [1.2, 0.7, 0.35] }, { s: 14, a: 0.12, c: [1.0, 0.55, 0.25] }];
+  // over a photographed disc the innermost glow stays faint: at full strength it washed the real surface out to a ball
+  const glow = [{ s: 3.2, a: photo ? 0.2 : 0.55, c: [1.6, 1.1, 0.6] }, { s: 7, a: 0.28, c: [1.2, 0.7, 0.35] }, { s: 14, a: 0.12, c: [1.0, 0.55, 0.25] }];
   return (
     <group>
       {photo ? (
-        <sprite position={at} scale={[r * 2.04, r * 2.04, 1]}><spriteMaterial map={photo} color={new THREE.Color(1.9, 1.25, 0.75)} toneMapped={false} depthWrite={false} /></sprite>
+        // the real SDO/HMI disc, masked to its round edge (the square photo's black surround and caption hid the stars
+        // behind it), at a gain where its limb darkening and sunspots survive instead of clipping to a flat disc
+        <sprite position={at} scale={[r * 2.04, r * 2.04, 1]}><spriteMaterial map={photo} alphaMap={discMask()} transparent color={new THREE.Color(1.32, 1.22, 1.1)} toneMapped={false} depthWrite={false} /></sprite>
       ) : <mesh position={at} material={mat}><sphereGeometry args={[r, 64, 48]} /></mesh>}
       <Billboards puffs={glow.map((g) => ({ p: new THREE.Vector3(...at), size: r * g.s, c: g.c as [number, number, number], a: g.a }))} max={3} map={softTex()} additive toneMapped={false} />
     </group>

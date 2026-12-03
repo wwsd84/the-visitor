@@ -212,7 +212,8 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       <Put o={kit.stationery} at={[0.95, 0.755, -1.05]} ry={-0.4} />
       <Put o={kit.clip} at={[-2.55, 0.755, -1.3]} ry={0.3} />
       <Put o={kit.chair} at={[-1.55, 0, -0.35]} ry={2.2} />
-      <group position={[-1.6, 2.35, -2.57]}><Put o={kit.clock} at={[0, 0, 0]} /></group>
+      {/* on open wall left of the display (behind its edge only a chrome sliver of it showed, read as a stray sphere) */}
+      <group position={[-2.2, 2.2, -2.57]}><Put o={kit.clock} at={[0, 0, 0]} /></group>
       <Put o={kit.tubes} at={[-0.6, 2.86, -0.9]} />
       <Put o={kit.tubes2} at={[1.8, 2.86, -0.9]} />
       <Screen tex={list.t} size={[0.56, 0.35]} pos={[-0.72, 1.06, -1.38]} rotY={0.32} glow={1.2} />

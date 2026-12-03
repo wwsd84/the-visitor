@@ -58,7 +58,8 @@ const Plate: React.FC<{ children: React.ReactNode; size?: number }> = ({ childre
 
 const Panel: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
   <div style={{ position: 'relative', ...style }}>
-    <div style={{ position: 'absolute', inset: 0, background: 'rgba(6,7,9,0.86)', border: '3px solid #ecebe6', filter: 'url(#rough)' }} />
+    {/* a clean hairline frame: the old hand-drawn wobble (an SVG turbulence filter) read as an aliased, noisy edge */}
+    <div style={{ position: 'absolute', inset: 0, background: 'rgba(7,9,13,0.88)', border: '2px solid rgba(236,235,230,0.8)', boxShadow: '0 10px 40px rgba(0,0,0,0.45)' }} />
     <div style={{ position: 'relative', padding: '30px 34px 26px' }}>{children}</div>
   </div>
 );

@@ -11,6 +11,26 @@ const CUTS = new Set(TL.SHOTS.flatMap((s) => [s.from, s.from + s.dur]));
 const INS_STARTS = new Set(TL.INSERTS.map((b) => b.from)), INS_ENDS = new Set(TL.INSERTS.map((b) => b.from + b.dur));
 const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCHIVE };
 
+// every fictional shot says so on screen, in the cold open's style: the scenes of the made-up night, and the diagrams of
+// the made-up rock (shots that label their fiction themselves, the cold open and the phone alert, are left out)
+const DRAMA: Record<string, string> = {
+  controlRoom: 'DRAMATIZATION', controlRoom2: 'DRAMATIZATION', observerWatch: 'DRAMATIZATION', dawnNormal: 'DRAMATIZATION',
+  neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
+  trajectory: 'FICTIONAL SCENARIO', probability: 'FICTIONAL SCENARIO', nightEarth: 'FICTIONAL SCENARIO', corridor: 'FICTIONAL SCENARIO',
+};
+// contiguous runs with the same text, so the tag holds across a cut instead of blinking
+const DRAMA_RUNS = TL.SHOTS.reduce<{ from: number; to: number; text: string }[]>((acc, s) => {
+  const t = DRAMA[s.id]; if (!t) return acc;
+  const last = acc[acc.length - 1];
+  if (last && last.text === t && last.to === s.from) last.to = s.from + s.dur; else acc.push({ from: s.from, to: s.from + s.dur, text: t });
+  return acc;
+}, []);
+const DramaTag: React.FC<{ dur: number; text: string }> = ({ dur, text }) => {
+  const f = useCurrentFrame();
+  const o = interpolate(f, [0, 10, dur - 6, dur], [0, 1, 1, 0], clamp);
+  return <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: 'rgba(244,240,232,0.85)', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: o }}>{text}</div>;
+};
+
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 /** Stand-in for a shot that isn't built yet: shot name and what it will show. */
@@ -87,6 +107,7 @@ export const SixHours: React.FC = () => {
         return (
         <Sequence key={`b${i}`} from={b.from} durationInFrames={b.dur} name={`broll:${b.kind}`}><Fade dur={b.dur} inF={inF} outF={outF}><B dur={b.dur} /></Fade></Sequence>
       ); })}
+      {DRAMA_RUNS.map((r, i) => <Sequence key={`d${i}`} from={r.from} durationInFrames={r.to - r.from} name={`tag:${r.text}`}><DramaTag dur={r.to - r.from} text={r.text} /></Sequence>)}
       <Transitions />
       <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} />
       {has('six_hours_mix.m4a') && <Audio src={staticFile('six_hours_mix.m4a')} />}
