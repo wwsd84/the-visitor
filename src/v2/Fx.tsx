@@ -210,11 +210,15 @@ export const Plume: React.FC<{ at: V3; age: number; scale: number; seed?: number
   const puffs: Puff[] = R.map((q) => {
     const cap = q.u > 0.72; const y = q.u * h + (cap ? (q.u - 0.72) * h * 0.4 : 0);
     const w = scale * (cap ? 0.55 + (q.u - 0.72) * 1.8 : 0.22 + q.u * 0.25) * Math.min(1, 0.3 + age / 4);
-    const p = C.clone().add(new THREE.Vector3(Math.cos(q.a) * q.d * w, y, Math.sin(q.a) * q.d * w * 0.7));
-    const hot = Math.exp(-age / 2.2) * (1 - q.u * 0.4);
-    // shading: lit from above and one side, darker and denser low in the column, so it reads as volume and not a flat sprite
-    const lit = (0.55 + 0.5 * q.u) * (0.75 + 0.5 * Math.max(0, Math.cos(q.a - 0.6))) * (0.8 + 0.3 * q.g);
-    return { p, size: scale * (0.22 + q.u * 0.2) * q.g * Math.min(1, 0.25 + age / 3), c: [0.5 * lit + hot * 2.2, 0.45 * lit + hot * 1.0, 0.43 * lit + hot * 0.25], a: Math.min(0.9, 0.35 + age / 4) * (cap ? 0.85 : 0.75), rot: q.rot + age * 0.05 };
+    // billows: each puff churns a little, so the outline is lumpy and alive rather than a smooth blob
+    const bil = scale * 0.05 * (0.5 + q.g) * Math.min(1, age / 2);
+    const p = C.clone().add(new THREE.Vector3(Math.cos(q.a) * q.d * w + Math.sin(age * 0.7 + q.rot * 3) * bil, y + Math.cos(age * 0.5 + q.rot * 2) * bil, Math.sin(q.a) * q.d * w * 0.7));
+    // incandescence: brief, and only in the core of the fireball; within two seconds it is smoke
+    const hot = Math.exp(-age / 0.55) * (1 - q.d) * (1 - q.u * 0.7);
+    // shading: lit from above and one side, much darker underneath and on the shadow side, so it reads as volume
+    const side = Math.max(0, Math.cos(q.a - 0.6));
+    const lit = (0.32 + 0.62 * q.u) * (0.55 + 0.75 * side) * (0.75 + 0.35 * q.g);
+    return { p, size: scale * (0.2 + q.u * 0.2) * q.g * Math.min(1, 0.25 + age / 3), c: [0.47 * lit + hot * 2.6, 0.42 * lit + hot * 1.5, 0.38 * lit + hot * 0.5], a: Math.min(0.92, 0.4 + age / 4) * (cap ? 0.88 : 0.8), rot: q.rot + age * 0.05 };
   });
   return <Billboards puffs={puffs} max={n} map={smokeTex()} renderOrder={1} />;
 };
