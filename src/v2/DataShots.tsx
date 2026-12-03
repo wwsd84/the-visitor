@@ -38,7 +38,7 @@ export const ShotDartCompareX: React.FC<{ dur: number }> = ({ dur }) => {
   const big = ramp(f, c3 + 120, c3 + 140);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <Img src={staticFile('assets/archive/use/dart_didymos_northup.jpg')} style={{ position: 'absolute', width: 1920, height: 1280, top: -100, objectFit: 'cover', transform: `scale(${1.05 + f * 0.0004})`, filter: `brightness(${0.95 - act2 * 0.72}) blur(${act2 * 6}px)` }} />
+      <Img src={staticFile('assets/archive/use/dart_didymos_northup.jpg')} style={{ position: 'absolute', width: 1920, height: 1280, top: -40, objectFit: 'cover', transform: `scale(${1.05 + f * 0.0004})`, filter: `brightness(${0.95 - act2 * 0.72}) blur(${act2 * 6}px)` }} />
       <AbsoluteFill style={{ background: vignette(0.7, 0.3) }} />
       {/* act 1 */}
       <div style={{ position: 'absolute', left: 120, top: 250, opacity: 1 - act2 }}>
@@ -62,11 +62,11 @@ export const ShotDartCompareX: React.FC<{ dur: number }> = ({ dur }) => {
             {ticks.map((t, i) => { const x = X(t.h); if (x < x0 - 2 || x > x1 + 2) return null; return (
               <g key={i}>
                 <line x1={x} y1={barY + 48} x2={x} y2={barY + (t.major ? 72 : 60)} stroke={WHITE} strokeOpacity={t.major ? 0.7 : 0.35} />
-                {t.label && <text x={x} y={barY + 102} fill={DIM} fontFamily={MONO} fontSize={20} textAnchor="middle">{t.label}</text>}
+                {t.label && <text x={x} y={barY + 102} fill={DIM} fontFamily={MONO} fontSize={24} textAnchor="middle">{t.label}</text>}
               </g>); })}
             <line x1={x1 - scaleW} y1={barY + 170} x2={x1} y2={barY + 170} stroke={WHITE} strokeOpacity={0.8} strokeWidth={2} />
-            <text x={x1} y={barY + 205} fill={WHITE} fontFamily={MONO} fontSize={20} textAnchor="end" letterSpacing={3}>{scale}</text>
-            <text x={x0} y={barY + 205} fill={DIM} fontFamily={MONO} fontSize={20} letterSpacing={3}>ZOOM ×{Math.round(T / W).toLocaleString('en-US')}</text>
+            <text x={x1} y={barY + 205} fill={WHITE} fontFamily={MONO} fontSize={24} textAnchor="end" letterSpacing={3}>{scale}</text>
+            <text x={x0} y={barY + 205} fill={DIM} fontFamily={MONO} fontSize={24} letterSpacing={3}>ZOOM ×{Math.round(T / W).toLocaleString('en-US')}</text>
           </g>
         )}
       </svg>
