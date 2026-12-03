@@ -552,7 +552,7 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
   const f = useCurrentFrame();
   const P: PlateName = big ? 'fieldWide' : 'field';
   const plate = usePlate(P), env = usePHHdri('dry_field');
-  const r1 = usePHModel('moon_rock_01'), r4 = usePHModel('moon_rock_04'), r7 = usePHModel('moon_rock_07'), r2 = usePHModel('moon_rock_02'), r5 = usePHModel('moon_rock_05'), car = usePHModel('covered_car');
+  const r1 = usePHModel('moon_rock_03'), r4 = usePHModel('moon_rock_04'), r7 = usePHModel('moon_rock_07'), r2 = usePHModel('moon_rock_02'), r5 = usePHModel('moon_rock_05'), car = usePHModel('covered_car');
   const objs = useMemo(() => {
     if (!(r1 && r4 && r7 && r2 && r5 && car)) return null;
     const o = { tc3: fitBase(r1, 4, 'max')!, cx1: fitBase(r4, 1, 'max')!, bx1: fitBase(r7, 1, 'max')!, car: fitBase(car, 1.5)!, rock60: fitBase(r2, 60, 'max')!, chel: fitBase(r5, 18, 'max')! };
