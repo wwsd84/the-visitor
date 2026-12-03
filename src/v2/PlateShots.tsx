@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { mulberry32 } from '../lib/random';
-import { OSW, MONO, AMBER as AMBER_ } from '../ui/DocOverlay';
+import { OSW, MONO, AMBER as AMBER_, vignette } from '../ui/DocOverlay';
 import { cueIn } from './Diagrams';
 import { Meteor, meteorHead, Plume, ShockShell, Billboards, Puff, softTex, smokeTex, shake, Env, V3 } from './Fx';
 import { usePHHdri, useTexFile, usePHModel, fitBase } from '../lib/ph';
@@ -86,7 +86,7 @@ export const ShotDashcamP: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ background: '#fffaf2', opacity: wash * 0.5, mixBlendMode: 'screen' }} />
       {/* dashcam look: scanlines, compression softness and the on-screen date and time */}
       <AbsoluteFill style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 3px)' }} />
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)' }} />
+      <AbsoluteFill style={{ background: vignette(0.55) }} />
       <div style={{ position: 'absolute', left: 44, top: 34, fontFamily: MONO, fontSize: 34, color: '#f2f2f2', textShadow: '0 0 3px #000, 0 0 1px #000', letterSpacing: 2 }}>2013/02/15 09:20:{String(sec).padStart(2, '0')}</div>
       <div style={{ position: 'absolute', right: 48, top: 34, fontFamily: MONO, fontSize: 30, color: '#ff4a3a', textShadow: '0 0 3px #000' }}>● REC</div>
       <div style={{ position: 'absolute', left: 44, bottom: 40, fontFamily: MONO, fontSize: 23, letterSpacing: 4, color: 'rgba(255,255,255,0.75)', textShadow: '0 0 3px #000' }}>CHELYABINSK, RUSSIA · RECONSTRUCTION</div>
@@ -408,7 +408,7 @@ export const ShotCityPhonesP: React.FC<{ dur: number }> = ({ dur }) => {
           {far.map((p, i) => { const a = on(p.d); return a <= 0 ? null : <rect key={i} x={p.x * S} y={p.y * S} width={p.w * S} height={p.h * S} fill={p.warm ? '#ffc98a' : '#bcd4ff'} opacity={a * (0.55 + 0.25 * Math.sin(f * 0.3 + p.ph))} filter="url(#soft)" />; })}
         </svg>
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%)' }} />
+      <AbsoluteFill style={{ background: vignette(0.5) }} />
     </AbsoluteFill>
   );
 };

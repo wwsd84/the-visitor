@@ -5,7 +5,7 @@ import { ShotDomes } from './Places';
 import { Stage } from '../scenes/Stage';
 import { Starfield } from '../scenes/parts';
 import { mulberry32 } from '../lib/random';
-import { MONO } from '../ui/DocOverlay';
+import { MONO, vignette } from '../ui/DocOverlay';
 
 /** Short B-roll cutaways (1.5–2.5 s) dropped into long diagram stretches to keep the eye moving. */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -84,7 +84,7 @@ export const BrollData: React.FC<{ dur: number }> = ({ dur }) => {
         <AbsoluteFill style={{ WebkitMaskImage: 'linear-gradient(180deg, transparent 22%, #000 42%, #000 58%, transparent 78%)' }}>{col(0)}</AbsoluteFill>
       </AbsoluteFill>
       <AbsoluteFill style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0px, rgba(0,0,0,0.25) 2px, rgba(0,0,0,0) 3px, rgba(0,0,0,0) 5px)' }} />
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 45% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.85) 100%)' }} />
+      <AbsoluteFill style={{ background: vignette(0.85, 0.3, '0,0,0', '45% 50%') }} />
     </AbsoluteFill>
   );
 };

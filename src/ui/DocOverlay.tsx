@@ -93,7 +93,7 @@ const Label: React.FC<{ c: Extract<Card, { type: 'label' }>; f: number }> = ({ c
   const o = inOut(f, c.from, c.to, 14, 12);
   const bar = interpolate(f, [c.from, c.from + 14], [0, 56], clamp);
   return (
-    <div style={{ position: 'absolute', left: 110, bottom: 118, opacity: o }}>
+    <div style={{ position: 'absolute', left: 110, bottom: 196, opacity: o }}>
       <div style={{ width: bar, height: 4, background: AMBER, marginBottom: 12 }} />
       <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 30, letterSpacing: 9, color: '#f4f4f1', textShadow: '0 2px 14px rgba(0,0,0,0.9)' }}>{c.text}</div>
       {c.sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 2.5, color: '#b9c0c8', marginTop: 6, textShadow: '0 2px 10px #000' }}>{c.sub}</div>}
@@ -306,6 +306,15 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   );
 };
 
+/**
+ * A lens vignette with an eased (quadratic) ramp. A linear ramp that starts at some radius has a kink in brightness
+ * there, and on a smooth bright sky the eye sees the kink as a pale ring (Mach banding).
+ */
+export const vignette = (max: number, start = 0.4, rgb = '0,0,0', at = '50% 50%') => {
+  const stops = [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => `rgba(${rgb},${(max * u * u).toFixed(3)}) ${((start + (1 - start) * u) * 100).toFixed(1)}%`);
+  return `radial-gradient(ellipse at ${at}, ${stops.join(', ')})`;
+};
+
 export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [number, number][]; vignetteOff?: [number, number][] }> = ({ CLOCK, CARDS, hideClock = [], vignetteOff = [] }) => {
   const f = useCurrentFrame();
   // a white-out fills the frame edge to edge: the lens vignette fades out under it (else it reads as a grey oval)
@@ -316,7 +325,7 @@ export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       <RoughDefs />
       {/* Lens vignette + letterbox */}
-      <div style={{ position: 'absolute', inset: 0, opacity: vig, background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)' }} />
+      <div style={{ position: 'absolute', inset: 0, opacity: vig, background: vignette(0.55) }} />
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       {!clockOff && <Countdown f={f} CLOCK={CLOCK} />}

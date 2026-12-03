@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame } from 'remotion';
-import { MONO } from '../ui/DocOverlay';
+import { MONO, vignette } from '../ui/DocOverlay';
 
 /**
  * Real archive material (public domain / CC BY; see story/video2-six-hours/archive_manifest.json):
@@ -16,7 +16,7 @@ const Tag: React.FC<{ kind: string; credit: string }> = ({ kind, credit }) => (
     <div style={{ fontSize: 22, color: 'rgba(235,235,230,0.7)', marginTop: 4 }}>{credit}</div>
   </div>
 );
-const Finish: React.FC = () => <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%)' }} />;
+const Finish: React.FC = () => <AbsoluteFill style={{ background: vignette(0.6) }} />;
 
 export const ArchiveStill: React.FC<{ dur: number; src: string; from: KB; to: KB; credit: string; kind?: string; grade?: string }> = ({ dur, src, from, to, credit, kind = 'REAL IMAGE', grade }) => {
   const f = useCurrentFrame(); const t = ease(interpolate(f, [0, dur], [0, 1], clamp));

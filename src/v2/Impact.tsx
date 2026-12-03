@@ -10,6 +10,7 @@ import { Sky } from './Places';
 import { cueIn } from './Diagrams';
 import { Meteor, Plume, ShockShell, Billboards, smokeTex, shake, Puff, Env } from './Fx';
 import { usePHTex, usePHHdri, tiled, PBR } from '../lib/ph';
+import { vignette } from '../ui/DocOverlay';
 
 /** Video 2's impacts: the 2008 desert trail, Chelyabinsk, glass blowing in, the airburst, the shock front, Tunguska. */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -402,7 +403,7 @@ export const ShotTunguska: React.FC<{ dur: number }> = ({ dur }) => {
         <directionalLight position={[800, 900, -400]} intensity={1.6} color="#fff0dc" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-700} shadow-camera-right={700} shadow-camera-top={700} shadow-camera-bottom={-700} />
       </Stage>
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 45%, rgba(20,12,4,0.75) 100%)' }} />
+      <AbsoluteFill style={{ background: vignette(0.75, 0.35, '20,12,4') }} />
       <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
         {scratches.map((q, i) => <line key={i} x1={q.x} y1={0} x2={q.x + 6} y2={1080} stroke="#f4ead6" strokeWidth={q.w} opacity={q.o} />)}
         {specks.map((q, i) => <circle key={`d${i}`} cx={q.x} cy={q.y} r={q.s} fill="#1a1208" opacity={q.o} />)}
