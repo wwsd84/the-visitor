@@ -2,10 +2,13 @@ import React from 'react';
 import { AbsoluteFill, Sequence } from 'remotion';
 import { useAssetsReady } from '../lib/assets';
 import { ShotControlRoom } from './ControlRoom';
-import { ShotChelyabinsk } from './Impact';
+import { ShotChelyabinskP, ShotAirburstP } from './PlateShots';
 import { ShotColdOpen } from './ColdOpen';
 import { cueIn } from './Diagrams';
 import { OSW } from '../ui/DocOverlay';
+import { PlateStage, onPlate, toPx } from './Plates';
+import { Meteor } from './Fx';
+import { useTexFile } from '../lib/ph';
 
 /** Thumbnails for video 2, composed from the film's own sets. A: the observer and the red corridor. B: the Chelyabinsk fireball over the city. */
 const Caption: React.FC<{ big: string; small?: string; color: string; x: number; y: number }> = ({ big, small, color, x, y }) => (
@@ -24,7 +27,26 @@ const Arrow: React.FC<{ x1: number; y1: number; x2: number; y2: number; color: s
   );
 };
 
-export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' }> = ({ variant }) => {
+const ThumbFireball: React.FC = () => {
+  const plate = useTexFile('assets/ph/plates/airburst.jpg'), fg = useTexFile('assets/ph/plates/airburst_fg.png');
+  if (!plate || !fg) return null;
+  const A = onPlate('airburst', -1.5, 1.2, 9000), B = onPlate('airburst', 0.28, 0.22, 6500);
+  const head = toPx('airburst', B);
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ filter: 'contrast(1.08) saturate(1.1)' }}>
+        <PlateStage name="airburst" plate={plate} fg={fg} k={0.78} bloom={1.8} bloomThreshold={0.8}>
+          <Meteor from={A} to={B} f={60} f0={0} f1={60} size={520} smoke={210} power={2.4} seed={9} wind={[12, 4, 0]} smokeLit={[1.0, 0.82, 0.66]} smokeDark={[0.38, 0.36, 0.42]} burst={false} />
+        </PlateStage>
+        <AbsoluteFill style={{ background: `radial-gradient(circle at ${head.x}px ${head.y}px, rgba(255,190,120,0.55) 0px, rgba(255,140,70,0.22) 420px, rgba(0,0,0,0) 1300px)`, mixBlendMode: 'screen' }} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.18) 45%, rgba(0,0,0,0) 65%)' }} />
+      <Caption big="6 HOURS" small="AND NOTHING TO SEND" color="#ff7a3a" x={80} y={600} />
+    </AbsoluteFill>
+  );
+};
+
+export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' | 'D' }> = ({ variant }) => {
   const ready = useAssetsReady();
   if (!ready) return null;
   if (variant === 'C') return (
@@ -34,6 +56,8 @@ export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' }> = ({ variant }) =>
       <Caption big="6 HOURS" small="AND NOTHING TO SEND" color="#ff7a3a" x={80} y={330} />
     </AbsoluteFill>
   );
+  // D: a dedicated frame: the fireball low over the real city skyline, lighting the sky, seconds before it bursts
+  if (variant === 'D') return <ThumbFireball />;
   if (variant === 'A') return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Sequence from={-160}><ShotControlRoom dur={222} mode="watch" /></Sequence>
@@ -44,7 +68,7 @@ export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' }> = ({ variant }) =>
   );
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <Sequence from={-(cueIn('chelyabinsk', 'It exploded', 330) - 28)}><ShotChelyabinsk dur={585} /></Sequence>
+      <Sequence from={-(cueIn('chelyabinsk', 'It exploded', 330) - 28)}><ShotChelyabinskP dur={585} /></Sequence>
       <AbsoluteFill style={{ background: 'linear-gradient(0deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.35) 38%, rgba(0,0,0,0) 60%)' }} />
       <Caption big="6 HOURS" small="WE'D SEE IT TOO LATE" color="#ffb24a" x={90} y={600} />
     </AbsoluteFill>
