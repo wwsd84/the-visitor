@@ -284,18 +284,59 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
 };
 
 // ---------------------------------------------------------------- the airburst over the city
+
+/**
+ * The airburst's column, from a real photograph: Redoubt Volcano's eruption column of 21 April 1990 (R. Clucas, USGS,
+ * public domain), cut out of its sky by scripts/plume_matte.py and graded to the plate. A camera-facing card at the
+ * burst point (so the skyline cut-out covers its base), which widens and is revealed from the bottom up along a ragged,
+ * cloud-shaped edge, so it grows instead of zooming. Bright and warm for its first moments (the fireball), then ash.
+ * Round 3 rebuild: the particle plume read as soft balls, and a chimney's worth of smoke undersold a 15-megaton burst.
+ */
+const PhotoPlume: React.FC<{ name: PlateName; at: V3; age: number; tex: THREE.Texture; width: number }> = ({ name, at, age, tex, width }) => {
+  const I = plateInfo(name);
+  const u = Math.min(1, age / 7.5);
+  const reveal = 0.06 + 1.12 * (1 - Math.pow(1 - u, 2.2));
+  const sx = 0.32 + 0.68 * (1 - Math.pow(1 - Math.min(1, age / 6.5), 2.4));
+  const hot = Math.exp(-age / 0.9);
+  const img = tex.image as { width: number; height: number };
+  const W = width * sx, Hh = width * (img.height / img.width) * (0.55 + 0.45 * sx);
+  // shared uniform objects: the shader is compiled after this render, and must start from this frame's values
+  const U = useMemo(() => ({ uReveal: { value: 0 }, uHot: { value: 0 } }), []);
+  U.uReveal.value = reveal; U.uHot.value = hot;
+  const mat = useMemo(() => {
+    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uReveal = U.uReveal; sh.uniforms.uHot = U.uHot;
+      sh.fragmentShader = 'uniform float uReveal; uniform float uHot;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        float lumC = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        // the column rises: everything above the (ragged, cloud-shaped) reveal line is not there yet
+        diffuseColor.a *= 1.0 - smoothstep(uReveal - 0.07, uReveal + 0.03, vMapUv.y + (lumC - 0.5) * 0.16);
+        // the first moments: hot, bright, warm, strongest low in the column
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(2.6, 1.85, 1.15) + vec3(0.25, 0.12, 0.02), uHot * (1.0 - vMapUv.y * 0.6));`);
+    };
+    return m;
+  }, [tex, U]);
+  // face the camera exactly: the card's axes are the plate's screen axes
+  const q = useMemo(() => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(I.r, I.u, I.f.clone().negate())), [I]);
+  // base at the burst point, the stem centred on it (the stem sits at 48 % of the photo's width)
+  const C = new THREE.Vector3(...at).addScaledVector(I.u, Hh / 2 - Hh * 0.04).addScaledVector(I.r, (0.5 - 0.48) * W);
+  if (age <= 0) return null;
+  return <mesh position={C} quaternion={q} renderOrder={1} material={mat}><planeGeometry args={[W, Hh]} /></mesh>;
+};
+
 export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const P: PlateName = 'airburst';
   const plate = usePlate(P), fg = useTexFile('assets/ph/plates/airburst_fg.png'), env = usePHHdri('sunset_jhbcentral');
+  const plume = useTexFile('assets/archive/use/redoubt_plume.png');
   const t0 = 24;
   const BURST = useMemo(() => onPlate(P, 0.2, -0.08, 9500), []); // low over the skyline, far enough that the whole column fits
   const FROM = useMemo(() => onPlate(P, -1.5, 1.05, 12500), []);
-  const flash = interpolate(f, [t0, t0 + 4, t0 + 30, t0 + 120], [0, 1, 0.55, 0.12], clamp);
+  const flash = interpolate(f, [t0, t0 + 4, t0 + 30, t0 + 80], [0, 1, 0.55, 0], clamp); // gone once the column stands: a lingering core read as a second sun
   const white = interpolate(f, [t0, t0 + 3, t0 + 50], [0, 1, 0.12], clamp);
   const head = toPx(P, meteorHead(FROM, BURST, f, t0 - 40, t0)); const bp = toPx(P, BURST);
   const push = 1 + 0.06 * ease(interpolate(f, [0, dur], [0, 1], clamp));
-  if (!plate || !fg || !env) return null;
+  if (!plate || !fg || !env || !plume) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${bp.x / 19.2}% ${bp.y / 10.8}%`, filter: `brightness(${0.92 + flash * 0.15}) saturate(${1 - white * 0.5})` }}>
@@ -303,8 +344,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
           <Env tex={env} k={0.6} />
           <Meteor from={FROM} to={BURST} f={f} f0={t0 - 40} f1={t0} size={260} smoke={130} power={2.2} seed={9} wind={[12, 4, 0]} smokeLit={[0.95, 0.84, 0.74]} smokeDark={[0.4, 0.4, 0.46]} />
           <Glow at={BURST} size={1500} power={flash * 1.6} order={1} />
-          <ShockShell at={BURST} r={60 + Math.max(0, f - t0) * 95} o={interpolate(f, [t0, t0 + 6, t0 + 60], [0, 1, 0], clamp)} />
-          <Plume at={BURST} age={Math.max(0, (f - t0 - 4) / 30)} scale={2300} seed={4} n={520} />
+          {plume && <PhotoPlume name={P} at={BURST} age={Math.max(0, (f - t0 - 2) / 30)} tex={plume} width={2 * 9500 * plateInfo(P).tx * 0.9} />}
         </PlateStage>
         <Spill x={head.x} y={head.y} r={1200} a={f < t0 ? interpolate(f, [t0 - 40, t0], [0.05, 0.35], clamp) : 0} />
         <Spill x={bp.x} y={bp.y} r={2600} a={flash * 0.35} color="255,232,200" />
