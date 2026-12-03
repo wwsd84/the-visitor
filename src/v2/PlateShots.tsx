@@ -444,9 +444,9 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
   if (!plate || !env || !objs) return null;
   const sun = SUN_DIR.clone().multiplyScalar(big ? 400 : 40);
   const tag = (p: { x: number; y: number }, title: string, sub: string, color: string, o: number) => (
-    <div style={{ position: 'absolute', left: p.x, top: p.y - 70, transform: 'translateX(-50%)', textAlign: 'center', opacity: o, textShadow: '0 2px 10px rgba(0,0,0,0.85)' }}>
+    <div style={{ position: 'absolute', left: p.x, top: p.y - 78, transform: 'translateX(-50%)', textAlign: 'center', opacity: o, textShadow: '0 2px 10px rgba(0,0,0,0.85)', background: 'rgba(4,6,10,0.55)', padding: '4px 14px 6px', whiteSpace: 'nowrap' }}>
       <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 30, letterSpacing: 4, color }}>{title}</div>
-      <div style={{ fontFamily: MONO, fontSize: 20, letterSpacing: 3, color: '#f2efe8' }}>{sub}</div>
+      <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 3, color: '#f2efe8' }}>{sub}</div>
     </div>
   );
   return (
@@ -462,7 +462,7 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
             <primitive object={objs.car} position={L.car} rotation={[0, yaw - 1.2, 0]} />
             <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ position={L.person} rotationY={yaw} relaxHands={0.35} />
           </>) : (<>
-            <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth silhouette lockXZ position={L.person} rotationY={yaw + 0.3} relaxHands={0.35} />
+            <MocapCharacter file="sketchfab/man_rigged.glb" height={1.8} source="mixamo/Standing_Idle.fbx" time={1.2} plaster smooth lockXZ position={L.person} rotationY={yaw + 0.3} relaxHands={0.35} />
             <primitive object={objs.tc3} position={L.tc3} rotation={[0, yaw, 0]} scale={a.tc3} />
             <primitive object={objs.cx1} position={L.cx1} scale={a.cx1} />
             <primitive object={objs.bx1} position={L.bx1} scale={a.bx1} />
@@ -486,11 +486,18 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
             </React.Fragment>);
           })}
         </>) : (<>
-          {tag(label(L.person, 2.1), 'PERSON', '1.8 M', '#d9dde3', pop(4))}
-          {tag(label(L.tc3, 2.2), '2008 TC3', '≈ 4 M', AMBER_, a.tc3)}
-          {tag(label(L.cx1, 1.1), '2023 CX1', '≈ 1 M', AMBER_, a.cx1)}
-          {tag(label(L.bx1, 1.1), '2024 BX1', '≈ 1 M', AMBER_, a.bx1)}
-          {tag(label(L.car, 1.9), 'CAR', '4.5 M', '#d9dde3', pop(4))}
+          {/* each label tied to its object by a short leader line */}
+          {([[L.person, 1.85, 3.0, 'PERSON', '1.8 M', '#d9dde3', pop(4)], [L.tc3, 1.2, 2.9, '2008 TC3', '≈ 4 M', AMBER_, a.tc3],
+            [L.cx1, 0.45, 1.75, '2023 CX1', '≈ 1 M', AMBER_, a.cx1], [L.bx1, 0.6, 1.75, '2024 BX1', '≈ 1 M', AMBER_, a.bx1],
+            [L.car, 1.25, 2.9, 'CAR', '4.5 M', '#d9dde3', pop(4)]] as const).map(([p, h, lh, t1, t2, c, o], i) => {
+            const top = label(p as V3, h + 0.12), lab = label(p as V3, lh);
+            return (<React.Fragment key={i}>
+              <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: o }}>
+                <line x1={lab.x} y1={lab.y + 2} x2={top.x} y2={top.y} stroke={c} strokeWidth={2} strokeOpacity={0.8} />
+              </svg>
+              {tag(lab, t1, t2, c, o)}
+            </React.Fragment>);
+          })}
         </>)}
       </AbsoluteFill>
     </AbsoluteFill>
