@@ -8,6 +8,7 @@ import { Meteor, meteorHead, Plume, ShockShell, Billboards, Puff, softTex, smoke
 import { usePHHdri, useTexFile, usePHModel, fitBase } from '../lib/ph';
 import { MocapCharacter } from '../scenes/Mocap';
 import { PlateStage, PlateName, onPlate, toPx, plateInfo } from './Plates';
+import { PhotoTrail } from './PhotoTrail';
 import rooms from './city_rooms.json';
 
 /**
@@ -113,7 +114,11 @@ export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
   const k = Math.pow(interpolate(f, [boom - FL, boom], [0, 1], clamp), 1.6);
   const peak = interpolate(f, [boom - 12, boom, boom + 30], [0, 1, 0], clamp);
   const power = f > boom - FL && f < boom ? 0.35 + k * 1.05 : peak * 2;
-  const headW = meteorHead(A, B, f, boom - FL, boom); const head = toPx(P, headW);
+  // a straight path (no sag): the smoke behind it is the real trail, photographed that morning (PhotoTrail)
+  const headW = meteorHead(A, B, f, boom - FL, boom, 0); const head = toPx(P, headW);
+  const T0 = useMemo(() => toPx(P, meteorHead(A, B, 0, 0, 1, 0)), []), T1 = useMemo(() => toPx(P, meteorHead(A, B, 1, 0, 1, 0)), []);
+  const reveal = interpolate(f, [boom - FL, boom], [0, 1], clamp);
+  const spread = 0.42 + 0.18 * interpolate(f, [boom - FL, dur], [0, 1], clamp); // a young trail is thin, then spreads
   const push = 1 + 0.07 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   const flash = interpolate(f, [boom - 8, boom, boom + 40], [0, 1, 0], clamp);
   if (!plate || !env) return null;
@@ -122,9 +127,10 @@ export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '55% 40%', filter: `brightness(${0.97 + flash * 0.15 + power * 0.04}) saturate(${1 - flash * 0.4})` }}>
         <PlateStage name={P} plate={plate} k={0.95} bloom={1.5} bloomThreshold={0.88}>
           <Env tex={env} k={0.6} />
-          <Meteor from={A} to={B} f={f} f0={boom - FL} f1={boom} size={(80 + k * 60) * 1.4} smoke={34} power={0.6 + k * 2.1} seed={4} wind={[9, 3, 2]} smokeLit={[1.05, 1.0, 0.95]} smokeDark={[0.74, 0.76, 0.8]} puffs={300} sparks={180} />
+          <Meteor from={A} to={B} f={f} f0={boom - FL} f1={boom} size={(80 + k * 60) * 1.4} smoke={0.01} puffs={1} sag={0} power={0.6 + k * 2.1} seed={4} wind={[9, 3, 2]} smokeLit={[1.05, 1.0, 0.95]} smokeDark={[0.74, 0.76, 0.8]} sparks={180} />
           <Glow at={B} size={300} power={peak * 2} />
         </PlateStage>
+        <PhotoTrail from={T0} to={T1} reveal={reveal} across={spread} day opacity={0.92} />
         <Spill x={head.x} y={head.y} r={1200} a={power * 0.05 + peak * 0.35} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: '#fffaf0', opacity: flash * 0.6, mixBlendMode: 'screen' }} />
@@ -141,7 +147,10 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
   const A = useMemo(() => onPlate(P, -1.35, 1.0, 4600), []), B = useMemo(() => onPlate(P, 0.3, 0.12, 3600), []);
   const k = interpolate(f, [hit - 10, hit + 50], [0, 1], clamp);
   const flash = interpolate(f, [hit + 40, hit + 50, hit + 85], [0, 1, 0], clamp);
-  const headW = meteorHead(A, B, f, hit - 10, hit + 50); const head = toPx(P, headW);
+  // straight path; the train behind it is the photographed trail texture (PhotoTrail), thin and dim before dawn
+  const headW = meteorHead(A, B, f, hit - 10, hit + 50, 0); const head = toPx(P, headW);
+  const T0 = useMemo(() => toPx(P, meteorHead(A, B, 0, 0, 1, 0)), []), T1 = useMemo(() => toPx(P, meteorHead(A, B, 1, 0, 1, 0)), []);
+  const reveal = interpolate(f, [hit - 10, hit + 50], [0, 1], clamp);
   const push = 1 + 0.12 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   // a few stars still out in the pre-dawn sky
   const stars = useMemo(() => { const r = mulberry32(17); return Array.from({ length: 70 }, () => ({ x: r() * 1920, y: r() * 420, s: 0.6 + r() * 1.6, a: 0.25 + r() * 0.6, tw: r() * 6 })); }, []);
@@ -151,9 +160,10 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '60% 45%', filter: `brightness(${0.82 + flash * 0.15 + k * 0.06})` }}>
         <PlateStage name={P} plate={plate} k={0.9} bloom={1.4} bloomThreshold={0.86}>
           <Env tex={env} k={0.5} />
-          <Meteor from={A} to={B} f={f} f0={hit - 10} f1={hit + 50} size={90} smoke={30} power={1.2 + k * 1.4} seed={2} wind={[5, 2, 0]} smokeLit={[0.85, 0.72, 0.7]} smokeDark={[0.42, 0.4, 0.46]} />
+          <Meteor from={A} to={B} f={f} f0={hit - 10} f1={hit + 50} size={90} smoke={0.01} puffs={1} sag={0} power={1.2 + k * 1.4} seed={2} wind={[5, 2, 0]} smokeLit={[0.85, 0.72, 0.7]} smokeDark={[0.42, 0.4, 0.46]} />
           <Glow at={B} size={220} power={flash * 1.6} />
         </PlateStage>
+        <PhotoTrail from={T0} to={T1} reveal={reveal} across={0.3 + 0.12 * interpolate(f, [hit, dur], [0, 1], clamp)} opacity={0.55 * (1 - 0.5 * flash)} />
         <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
           {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y * (0.6 + s.y / 1100)} r={s.s} fill="#eef2ff" opacity={s.a * (0.75 + 0.25 * Math.sin(f * 0.2 + s.tw)) * (1 - flash)} />)}
         </svg>

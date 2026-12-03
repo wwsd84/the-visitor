@@ -6,7 +6,8 @@ per channel outside a dilated trail mask, alpha from the distance to that sky, t
 sky in it, graded to a dim, warm, lit-from-below smoke for a night title.
 
     python3 -I scripts/trail_matte.py
-Writes public/assets/archive/use/chelyabinsk_trail_matte.png (RGBA) and prints where the trail's head sits.
+Writes public/assets/archive/use/chelyabinsk_trail_matte.png (RGBA, night grade, for the title) and
+chelyabinsk_trail_day.png (its own daylight colour, for the Chelyabinsk sky shot), and prints where the head sits.
 """
 import os
 import numpy as np
@@ -41,6 +42,9 @@ alpha *= cv2.GaussianBlur(far.astype(np.float32), (0, 0), 12)  # nothing far fro
 alpha = cv2.GaussianBlur(alpha, (0, 0), 0.7)
 fg = sky + (im - sky) / np.maximum(alpha, 0.3)[..., None]
 fg = np.clip(fg, 0, 255)
+# daylight version: the photo's own pixels. Its sky is blue like the plate's, so where the smoke is thin the bit of sky in
+# a pixel blends in; recovering the colour by dividing by a small alpha made the shadowed smoke muddy with a dark fringe
+day = im.copy()
 # night grade: the smoke keeps its own shading (the lit puffs, the shadowed undersides), desaturated, darker, warm
 lum = (fg @ np.array([0.114, 0.587, 0.299], np.float32))[..., None]
 fg = lum + (fg - lum) * 0.35
@@ -49,6 +53,7 @@ ys, xs = np.where(alpha > 0.02)
 y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
 rgba = np.dstack([np.clip(fg, 0, 255), alpha * 255])[y0:y1, x0:x1]
 cv2.imwrite(OUT, (rgba + 0.5).astype(np.uint8))
+cv2.imwrite(OUT.replace('_matte.png', '_day.png'), (np.dstack([day, alpha * 255])[y0:y1, x0:x1] + 0.5).astype(np.uint8))
 # the head: the right-most column with real smoke in it
 col = np.where((alpha > 0.3).any(0))[0].max()
 hy = float(np.mean(np.where(alpha[:, col - 6:col + 1] > 0.3)[0]))
