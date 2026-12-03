@@ -284,7 +284,10 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const prev = idx > 0 ? CLOCK[idx - 1] : null;
   const d0 = c.slam ? SLAM - 4 : 0; // a slammed value arrives in the corner as the full-screen one lands there
   const s = interpolate(f, [c.from + 2 + d0, c.from + 14 + d0], [0, 1], clamp);
-  const roll = prev && prev.value ? s : 1; // the old value rolls up and out, the new one rolls in
+  // the old value rolls up and out, the new one rolls in. On a slam, the old corner value goes as the new value hits the
+  // screen (a big −5:40 next to a corner still reading −6:00 contradicted itself), and the new one lands in the corner
+  const gone = c.slam ? interpolate(f, [c.from, c.from + 4], [1, 0], clamp) : 1;
+  const roll = prev && prev.value && !c.slam ? s : 1;
   const color = c.tone === 'rewind' ? '#f4f4f1' : AMBER;
   const pr = PROGRESS[c.value];
   const prPrev = prev ? PROGRESS[prev.value] ?? pr : pr;
@@ -292,10 +295,11 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   return (
     <div style={{ position: 'absolute', top: 74, left: 110 }}>
       <div style={{ position: 'relative', height: 52, overflow: 'hidden', minWidth: 420 }}>
+        {c.slam && prev && prev.value && gone > 0 && <div style={{ position: 'absolute', top: 0, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, opacity: gone }}>{prev.value}</div>}
         {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, opacity: 1 - roll }}>{prev.value}</div>}
-        <div style={{ position: 'absolute', top: (1 - roll) * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value ? roll : s }}>{c.value}</div>
+        <div style={{ position: 'absolute', top: (1 - roll) * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value && !c.slam ? roll : s }}>{c.value}</div>
       </div>
-      {c.sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#aeb5bd', marginTop: 2, opacity: s }}>{c.sub}</div>}
+      {c.sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#aeb5bd', marginTop: 2, opacity: c.slam && prev?.sub === c.sub ? Math.max(gone, s) : s }}>{c.sub}</div>}
       {prNow !== undefined && (
         <div style={{ position: 'relative', width: 300, height: 14, marginTop: 12, opacity: 0.9 }}>
           <div style={{ position: 'absolute', top: 6, left: 0, right: 0, height: 2, background: 'rgba(236,235,230,0.35)' }} />
