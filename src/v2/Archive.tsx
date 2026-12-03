@@ -10,13 +10,13 @@ const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const ease = (x: number) => x * x * (3 - 2 * x);
 type KB = { x: number; y: number; s: number }; // pan centre (0..1) and zoom
 
-const Tag: React.FC<{ kind: string; credit: string }> = ({ kind, credit }) => (
+export const Tag: React.FC<{ kind: string; credit: string }> = ({ kind, credit }) => (
   <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
     <div style={{ fontSize: 23, color: 'rgba(255,214,150,0.92)' }}>● {kind}</div>
     <div style={{ fontSize: 22, color: 'rgba(235,235,230,0.7)', marginTop: 4 }}>{credit}</div>
   </div>
 );
-const Finish: React.FC = () => <AbsoluteFill style={{ background: vignette(0.6) }} />;
+export const Finish: React.FC = () => <AbsoluteFill style={{ background: vignette(0.6) }} />;
 
 export const ArchiveStill: React.FC<{ dur: number; src: string; from: KB; to: KB; credit: string; kind?: string; grade?: string }> = ({ dur, src, from, to, credit, kind = 'REAL IMAGE', grade }) => {
   const f = useCurrentFrame(); const t = ease(interpolate(f, [0, dur], [0, 1], clamp));

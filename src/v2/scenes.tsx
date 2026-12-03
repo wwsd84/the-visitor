@@ -4,6 +4,7 @@ import { ShotControlRoom } from './ControlRoom';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
 import * as I from './Impact';
+import { ShotTunguskaMap } from './TunguskaMap';
 import { ShotDart } from './Dart';
 import { ShotColdOpen, ShotColdOpenP } from './ColdOpen';
 import * as PS from './PlateShots';
@@ -52,7 +53,7 @@ export const SCENES: Record<string, SceneFC> = {
   emptyRoom: ({ dur }) => <PS.ShotWindowP dur={dur} empty />,
   airburst: ({ dur }) => <PS.ShotAirburstP dur={dur} />,
   shockwave: ({ dur }) => <PS.ShotShockwaveP dur={dur} />,
-  tunguska: ({ dur }) => <I.ShotTunguska dur={dur} />,
+  tunguska: ({ dur }) => <ShotTunguskaMap dur={dur} />,
   nightEarth: ({ dur }) => <ShotRelayGlobe dur={dur} />,
   surveyor: ({ dur }) => <ShotSurveyor3D dur={dur} />,
   dart: ({ dur }) => <ShotDart dur={dur} />,
