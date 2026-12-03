@@ -7,7 +7,7 @@ import { keys } from '../lib/ease';
 import { mulberry32 } from '../lib/random';
 import { AMBER, MONO, OSW } from '../ui/DocOverlay';
 import { cueIn } from './Diagrams';
-import { usePHModel, fitModel, useTexFile } from '../lib/ph';
+import { usePHModel, usePHTex, tiled, fitModel, useTexFile } from '../lib/ph';
 import { SkyPhoto } from './Fx';
 import { DracoApproach } from './Archive';
 import { Sequence } from 'remotion';
@@ -31,6 +31,35 @@ export const rockGeo = (r: number, seed: number, squash = 0.85, ridge = 0) => {
     let n = 0; for (const [a, b, c, k] of ph) n += Math.sin(v.x * k + a) * Math.sin(v.y * k + b) * Math.sin(v.z * k + c) / k;
     const eq = ridge * Math.exp(-(v.y * v.y) * 18); // Didymos's equatorial ridge
     v.multiplyScalar(r * (1 + 0.35 * n + eq)); v.y *= squash; p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); return g;
+};
+
+/**
+ * Didymos: a spinning top, as DART and the shape models show it (a rounded body, flattened at the poles, with a sharp
+ * equatorial ridge), boulder-strewn. Round 3: the scanned boulder used before was blocky and read as a brick.
+ */
+const didymosGeo = (r: number) => {
+  const g = new THREE.IcosahedronGeometry(1, 64); const p = g.getAttribute('position') as THREE.BufferAttribute; const v = new THREE.Vector3();
+  // value noise on a hashed lattice (fBm), for the lumpy body: no repeating pattern
+  const hash = (x: number, y: number, z: number) => { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); };
+  const vn = (x: number, y: number, z: number) => {
+    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z); const fx = x - ix, fy = y - iy, fz = z - iz;
+    const u = fx * fx * (3 - 2 * fx), w = fy * fy * (3 - 2 * fy), t = fz * fz * (3 - 2 * fz);
+    const L = (a: number, b: number, k: number) => a + (b - a) * k;
+    return L(L(L(hash(ix, iy, iz), hash(ix + 1, iy, iz), u), L(hash(ix, iy + 1, iz), hash(ix + 1, iy + 1, iz), u), w),
+      L(L(hash(ix, iy, iz + 1), hash(ix + 1, iy, iz + 1), u), L(hash(ix, iy + 1, iz + 1), hash(ix + 1, iy + 1, iz + 1), u), w), t) - 0.5;
+  };
+  const fbm = (x: number, y: number, z: number) => { let a = 0, amp = 1, fr = 1.6; for (let o = 0; o < 6; o++) { a += amp * vn(x * fr + o * 17, y * fr + o * 9, z * fr + o * 3); amp *= 0.5; fr *= 2.1; } return a; };
+  // boulders: a few hundred bumps of every size
+  const R = mulberry32(65803);
+  const bould = Array.from({ length: 420 }, () => { const z = R() * 2 - 1, a = R() * Math.PI * 2, q = Math.sqrt(1 - z * z); const s = 0.012 + Math.pow(R(), 3) * 0.07; return { c: new THREE.Vector3(q * Math.cos(a), z, q * Math.sin(a)), s, h: s * (0.5 + R() * 0.5) }; });
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    let bump = 0; for (const o of bould) { const d2 = v.distanceToSquared(o.c); if (d2 < o.s * o.s * 9) bump = Math.max(bump, o.h * Math.exp(-d2 / (o.s * o.s))); }
+    // the top shape: a cone toward each pole from a ridge at the equator
+    const top = 1 - 0.32 * Math.abs(v.y) + 0.04 * Math.exp(-(v.y * v.y) * 40);
+    v.multiplyScalar(r * top * (1 + 0.2 * fbm(v.x, v.y, v.z) + bump)); v.y *= 0.9; p.setXYZ(i, v.x, v.y, v.z);
   }
   g.computeVertexNormals(); return g;
 };
@@ -64,6 +93,7 @@ const Ring: React.FC<{ r: number; color: string; dashed?: boolean; o: number }> 
 export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const didyG = usePHModel('moon_rock_03'), dimoG = usePHModel('moon_rock_05'); const mw = useTexFile('assets/milky_way.jpg');
+  const rock = usePHTex('rock_face'); const dGeo = useMemo(() => didymosGeo(390), []);
   const hit = cueIn('dart', 'In 2022', 24) + 226; // lands on "…into an asteroid" (word-aligned)
   const ORBIT = 1190; // Dimorphos's distance from Didymos, metres (approx.)
   const ang = -0.9 + f * 0.0018; const mpos = new THREE.Vector3(Math.cos(ang) * ORBIT, 0, Math.sin(ang) * ORBIT);
@@ -81,12 +111,12 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
     // aim left of the pair once zoomed out, so the file card on the left doesn't cover Didymos
     target: [mpos.x * 0.5 * (1 - zoom) - interpolate(f, [hit, dur], [520, 420], { ...clamp, easing: (x) => x * x * (3 - 2 * x) }), 0, mpos.z * 0.5 * (1 - zoom)] as [number, number, number], fov: 40,
   };
-  if (!didyG || !dimoG || !mw) return null;
+  if (!didyG || !dimoG || !mw || !rock) return null;
   return (
     <AbsoluteFill>
       <Stage cam={cam} bloom={1.2} bloomThreshold={0.6} background="#000" far={100000}>
         <SkyPhoto tex={mw} radius={40000} k={0.32} rotation={[0.4, 1.2, 0.2]} />
-        <ScanRock g={didyG} r={390} rotation={[0.2, f * 0.01, 0]} />
+        <mesh geometry={dGeo} rotation={[0.2, f * 0.01, 0]}><meshStandardMaterial normalMap={tiled(rock, 9, 5).normalMap} normalScale={new THREE.Vector2(0.6, 0.6)} color="#a8a6a2" roughness={1} /></mesh>
         <ScanRock g={dimoG} r={80} position={mpos} rotation={[0.3, f * 0.004, 0.1]} />
         {k < 1 && (
           <group position={craft} rotation={[0, 0, 0.3]}>
