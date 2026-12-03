@@ -93,10 +93,11 @@ const Label: React.FC<{ c: Extract<Card, { type: 'label' }>; f: number }> = ({ c
   const o = inOut(f, c.from, c.to, 14, 12);
   const bar = interpolate(f, [c.from, c.from + 14], [0, 56], clamp);
   return (
-    <div style={{ position: 'absolute', left: 110, bottom: 196, opacity: o }}>
+    // on a dark backing like every other label: over a photo's gravel the grey sub-line was lost at phone size
+    <div style={{ position: 'absolute', left: 96, bottom: 196, opacity: o, background: 'rgba(6,8,12,0.72)', padding: '14px 18px 14px' }}>
       <div style={{ width: bar, height: 4, background: AMBER, marginBottom: 12 }} />
-      <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 30, letterSpacing: 9, color: '#f4f4f1', textShadow: '0 2px 14px rgba(0,0,0,0.9)' }}>{c.text}</div>
-      {c.sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 2.5, color: '#b9c0c8', marginTop: 6, textShadow: '0 2px 10px #000' }}>{c.sub}</div>}
+      <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 32, letterSpacing: 9, color: '#f4f4f1' }}>{c.text}</div>
+      {c.sub && <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 2.5, color: '#dfe3e8', marginTop: 6 }}>{c.sub}</div>}
     </div>
   );
 };
