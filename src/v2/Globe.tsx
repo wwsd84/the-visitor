@@ -32,13 +32,14 @@ const labelTex = (() => {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const g = c.getContext('2d')!;
     // a dark backing plate under the label, so it reads over bright desert and cloud
     g.font = '600 56px Oswald, sans-serif'; const w1 = g.measureText(text).width;
-    g.font = '500 36px "IBM Plex Mono", monospace'; const w2 = sub ? g.measureText(sub).width : 0;
+    g.font = '500 44px "IBM Plex Mono", monospace'; const w2 = sub ? g.measureText(sub).width : 0;
     const bw = Math.min(1016, Math.max(w1, w2) + 36); const bx = right ? 1020 - bw : 2;
     g.fillStyle = 'rgba(4,6,10,0.62)'; g.fillRect(bx, 4, bw, sub ? 150 : 86);
     g.shadowColor = 'rgba(0,0,0,0.95)'; g.shadowBlur = 8;
     g.textAlign = right ? 'right' : 'left'; const X = right ? 1002 : 18;
     g.fillStyle = '#f6f5f2'; g.font = '600 56px Oswald, sans-serif'; g.fillText(text, X, 68);
-    if (sub) { g.fillStyle = color; g.font = '500 36px "IBM Plex Mono", monospace'; g.fillText(sub, X + (right ? 0 : 2), 128); }
+    // the sub-line in a light tint of the site colour: the saturated colour alone was too dark to read at phone size
+    if (sub) { g.fillStyle = '#' + new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.55).getHexString(); g.font = '500 44px "IBM Plex Mono", monospace'; g.fillText(sub, X + (right ? 0 : 2), 134); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache.set(k, t); return t;
   };
 })();
@@ -82,7 +83,7 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <Starfield radius={60} time={f / 30} />
         {/* the Sun is to the east: dawn is just reaching the discovery site */}
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(24 + 92)} />
-        {sites.map((s, i) => <Site key={i} {...s} t={f - s.at} />)}
+        {sites.map((s, i) => <Site key={i} {...s} t={f - s.at} scale={1.4} />)}
       </Stage>
       <div style={{ position: 'absolute', right: 110, bottom: 90, textAlign: 'right', fontFamily: MONO, fontSize: 20, letterSpacing: 3, color: '#9fb8e8' }}>TELESCOPES STILL IN DARKNESS TAKE THEIR TURN</div>
     </AbsoluteFill>
@@ -144,7 +145,7 @@ export const ShotCorridorGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <Starfield radius={60} time={f / 30} />
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(CITY.lon + 107, -12)} />
         <Band w={w} grow={grow} />
-        <Site lat={CITY.lat} lon={CITY.lon} label="CITY · 1 MILLION PEOPLE" sub="FICTION" color="#ffd2c4" t={f - 60} scale={0.7} left />
+        <Site lat={CITY.lat} lon={CITY.lon} label="CITY · 1 MILLION PEOPLE" sub="FICTION" color="#ffd2c4" t={f - 60} scale={0.85} left />
       </Stage>
       <div style={{ position: 'absolute', right: 110, top: 96, fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: RED, opacity: interpolate(f, [10, 30], [0, 1], clamp), textShadow: '0 2px 10px #000' }}>IMPACT CORRIDOR · PROBABILITY 100%</div>
     </AbsoluteFill>
@@ -165,9 +166,9 @@ export const ShotImpactGlobe: React.FC<{ dur: number }> = ({ dur }) => {
       <Stage cam={{ pos: cam, target: v3(ll(lat, lon, 0.35)), fov: 34 }} bloom={0.9} bloomThreshold={0.75} background="#000">
         <Starfield radius={60} time={f / 30} />
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(10, 8)} />
-        <Site lat={20.8} lon={32.2} label="NUBIAN DESERT, SUDAN" sub="2008 · 19 HOURS WARNING" color={AMBER} t={f - 10} scale={0.75} />
-        <Site lat={49.9} lon={1.0} label="NORMANDY, FRANCE" sub="2023 · ABOUT 7 HOURS" color={AMBER} t={f - nIn - 60} scale={0.6} left />
-        <Site lat={52.6} lon={12.7} label="NEAR BERLIN" sub="2024 · 3 HOURS" color={AMBER} t={f - nIn - 190} scale={0.6} />
+        <Site lat={20.8} lon={32.2} label="NUBIAN DESERT, SUDAN" sub="2008 · 19 HOURS WARNING" color={AMBER} t={f - 10} scale={0.9} />
+        <Site lat={49.9} lon={1.0} label="NORMANDY, FRANCE" sub="2023 · ABOUT 7 HOURS" color={AMBER} t={f - nIn - 60} scale={0.8} left />
+        <Site lat={52.6} lon={12.7} label="NEAR BERLIN" sub="2024 · 3 HOURS" color={AMBER} t={f - nIn - 190} scale={0.8} />
       </Stage>
     </AbsoluteFill>
   );
