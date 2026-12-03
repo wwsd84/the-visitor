@@ -178,7 +178,19 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       {[[-2.49, 1.5, 7.02, 3], [6.84, 1.5, 6.32, 3], [2.35, 0.41, 2.66, 0.82], [2.35, 2.74, 2.66, 0.52]].map(([x, y, w, h], i) => (
         <mesh key={`w${i}`} position={[x, y, -2.6]} receiveShadow><planeGeometry args={[w, h]} /><meshStandardMaterial {...tiled(kit.wall, Math.max(1, Math.round(w / 2.5)), 1)} color={mode === 'dawn' ? '#8a8378' : '#4a4642'} roughness={1} /></mesh>
       ))}
-      <mesh position={[-3.2, 1.5, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow><planeGeometry args={[8, 3]} /><meshStandardMaterial {...tiled(kit.wall, 3, 1)} color={mode === 'dawn' ? '#837c72' : '#45413d'} roughness={1} /></mesh>
+      {/* left wall, with a doorway (z -0.55..0.35, up to 2.1 m) onto a lit corridor: a second, warm source that gives the dark
+          left of the room a shape (without it the left third of the establishing shot was a black void) */}
+      {[[-2.275, 1.5, 3.45, 3], [2.175, 1.5, 3.65, 3], [-0.1, 2.55, 0.9, 0.9]].map(([z, y, w, h], i) => (
+        <mesh key={`lw${i}`} position={[-3.2, y, z]} rotation={[0, Math.PI / 2, 0]} receiveShadow><planeGeometry args={[w, h]} /><meshStandardMaterial {...tiled(kit.wall, Math.max(1, Math.round(w / 2.6)), 1)} color={mode === 'dawn' ? '#837c72' : '#45413d'} roughness={1} /></mesh>
+      ))}
+      {[[-0.57, 1.05, 0.05, 2.1], [0.37, 1.05, 0.05, 2.1], [-0.1, 2.12, 0.99, 0.05]].map(([z, y, w, h], i) => (
+        <mesh key={`df${i}`} position={[-3.2, y, z]}><boxGeometry args={[0.14, h, w]} /><meshStandardMaterial color="#8d8a83" roughness={0.6} /></mesh>
+      ))}
+      {/* the corridor: its far wall, a fluorescent tube, and the light it throws through the door */}
+      <mesh position={[-4.5, 1.5, -0.1]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[6, 3]} /><meshStandardMaterial {...tiled(kit.wall, 2, 1)} color={mode === 'dawn' ? '#9a958c' : '#7d7a72'} roughness={1} /></mesh>
+      <mesh position={[-3.85, 2.96, -0.1]}><boxGeometry args={[0.12, 0.04, 1.25]} /><meshBasicMaterial color="#fff6e4" toneMapped={false} /></mesh>
+      <pointLight position={[-3.85, 2.6, -0.1]} intensity={mode === 'dawn' ? 2 : 7} distance={1.5} decay={1} color="#ffe9c8" />
+      <CorridorSpill k={mode === 'dawn' ? 0.35 : 1} />
       <mesh position={[0, 3, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[12, 12]} /><meshStandardMaterial {...tiled(kit.wall, 4, 4)} color={mode === 'dawn' ? '#5d5852' : '#1c1b1a'} roughness={1} /></mesh>
       <mesh position={[4.4, 1.5, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow><planeGeometry args={[8, 3]} /><meshStandardMaterial {...tiled(kit.wall, 3, 1)} color={mode === 'dawn' ? '#837c72' : '#45413d'} roughness={1} /></mesh>
       {/* window in the right part of the back wall */}
@@ -241,6 +253,16 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       <pointLight position={[2.3, 1.6, -2.0]} intensity={0.5 + dawn * 2.0} distance={4} decay={2} color={dawn > 0.5 ? '#ffc690' : '#6f87b8'} />
     </group>
   );
+};
+
+/** The corridor light falling through the doorway into the room: a narrow spot (so it lights a door-shaped strip of floor,
+ *  the chair and the side desk, not the whole room) aimed in through the opening. */
+const CorridorSpill: React.FC<{ k: number }> = ({ k }) => {
+  const tgt = React.useMemo(() => { const o = new THREE.Object3D(); o.position.set(-1.2, 0, -0.1); return o; }, []);
+  return (<>
+    <primitive object={tgt} />
+    <spotLight position={[-3.7, 2.05, -0.1]} target={tgt} angle={0.42} penumbra={0.7} intensity={9 * k} distance={6} decay={1.2} color="#ffe2b8" />
+  </>);
 };
 
 const CAMS: Record<RoomMode, (f: number, d: number) => Cam> = {
