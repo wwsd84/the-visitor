@@ -164,6 +164,50 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 // ---------------------------------------------------------------- the window: a real room, the flash, then the glass
+// the room plate's four glazed panes, in frame pixels (inside the curtains)
+const PANES: [number, number][][] = [
+  [[972, 122], [1202, 100], [1179, 668], [970, 655]],
+  [[1266, 114], [1494, 97], [1418, 692], [1234, 684]],
+  [[971, 682], [1178, 698], [1166, 910], [970, 896]],
+  [[1226, 712], [1412, 702], [1390, 924], [1216, 919]],
+];
+/** Glass blown out of the panes by the shock wave: jagged pieces left in each frame, cracks, bright broken edges. No filters (dropped over WebGL). */
+const BrokenPanes: React.FC<{ f: number; seed?: number }> = ({ f, seed = 3 }) => {
+  const geo = useMemo(() => {
+    const r = mulberry32(seed);
+    return PANES.map((q, pi) => {
+      const cx = q.reduce((a, b) => a + b[0], 0) / 4, cy = q.reduce((a, b) => a + b[1], 0) / 4;
+      // how much glass is left: one pane barely holds on, the rest are mostly gone
+      const keep = pi === 3 ? 0.55 : 0.12 + r() * 0.12;
+      const N = 26; const hole: [number, number][] = [];
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2 + (r() - 0.5) * 0.18;
+        // distance to the pane edge along this ray (pane is near-rectangular: use its half sizes)
+        const hw = Math.abs(q[1][0] - q[0][0]) / 2, hh = Math.abs(q[3][1] - q[0][1]) / 2;
+        const ca = Math.cos(a), sa = Math.sin(a); const d = Math.min(hw / Math.max(1e-3, Math.abs(ca)), hh / Math.max(1e-3, Math.abs(sa)));
+        const k = (1 - keep) * (i % 2 ? 0.98 : 0.72 + r() * 0.26);
+        hole.push([cx + ca * d * k, cy + sa * d * k]);
+      }
+      const cracks: [number, number, number, number][] = [];
+      for (let i = 0; i < 9; i++) { const j = Math.floor(r() * N); const [hx, hy] = hole[j]; const a = Math.atan2(hy - cy, hx - cx) + (r() - 0.5) * 0.5; const L = 20 + r() * 70; cracks.push([hx, hy, hx + Math.cos(a) * L, hy + Math.sin(a) * L]); }
+      return { q, hole, cracks };
+    });
+  }, [seed]);
+  const pd = (pts: [number, number][]) => 'M' + pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L') + 'Z';
+  return (
+    <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+      {geo.map(({ q, hole, cracks }, i) => (
+        <g key={i}>
+          {/* what is left of the glass: a cool, slightly grey sheet with a hole torn through it */}
+          <path d={pd(q) + pd([...hole].reverse())} fill="rgba(160,180,196,0.26)" fillRule="evenodd" />
+          {/* the broken edge catches the light */}
+          {[[5, 0.12], [2.4, 0.3], [1.1, 0.85]].map(([w, o], j) => <path key={j} d={pd(hole)} fill="none" stroke="#f4fbff" strokeWidth={w} strokeOpacity={o * (0.75 + 0.25 * Math.sin(f * 0.21 + i))} strokeLinejoin="miter" />)}
+          {cracks.map(([a, b, c, d], j) => <line key={j} x1={a} y1={b} x2={c} y2={d} stroke="#eef6ff" strokeWidth={1} strokeOpacity={0.6} />)}
+        </g>
+      ))}
+    </svg>
+  );
+};
 const WIN = { x0: 0.02, x1: 0.55, y0: -0.66, y1: 0.8, d: 2.7, floor: -1.35 };
 export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, empty = false }) => {
   const f = useCurrentFrame();
@@ -232,6 +276,7 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
         {/* the flash: the window blazes and the light floods across the room */}
         <Spill x={winPx.x} y={winPx.y} r={1400} a={light * 0.4} color="255,246,228" />
         <Spill x={winPx.x} y={winPx.y} r={420} a={light * 0.6} color="255,255,250" />
+        {(empty || t > 0) && <BrokenPanes f={f} />}
       </AbsoluteFill>
       <AbsoluteFill style={{ background: '#fff', opacity: interpolate(f, [blast, blast + 2, blast + 10], [0, 0.35, 0], clamp) }} />
     </AbsoluteFill>
