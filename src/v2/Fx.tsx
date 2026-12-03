@@ -212,7 +212,9 @@ export const Plume: React.FC<{ at: V3; age: number; scale: number; seed?: number
     const w = scale * (cap ? 0.55 + (q.u - 0.72) * 1.8 : 0.22 + q.u * 0.25) * Math.min(1, 0.3 + age / 4);
     const p = C.clone().add(new THREE.Vector3(Math.cos(q.a) * q.d * w, y, Math.sin(q.a) * q.d * w * 0.7));
     const hot = Math.exp(-age / 2.2) * (1 - q.u * 0.4);
-    return { p, size: scale * (0.28 + q.u * 0.25) * q.g * Math.min(1, 0.25 + age / 3), c: [0.52 + hot * 2.2, 0.46 + hot * 1.0, 0.44 + hot * 0.25], a: Math.min(0.85, 0.3 + age / 4) * (cap ? 0.8 : 0.65), rot: q.rot + age * 0.05 };
+    // shading: lit from above and one side, darker and denser low in the column, so it reads as volume and not a flat sprite
+    const lit = (0.55 + 0.5 * q.u) * (0.75 + 0.5 * Math.max(0, Math.cos(q.a - 0.6))) * (0.8 + 0.3 * q.g);
+    return { p, size: scale * (0.22 + q.u * 0.2) * q.g * Math.min(1, 0.25 + age / 3), c: [0.5 * lit + hot * 2.2, 0.45 * lit + hot * 1.0, 0.43 * lit + hot * 0.25], a: Math.min(0.9, 0.35 + age / 4) * (cap ? 0.85 : 0.75), rot: q.rot + age * 0.05 };
   });
   return <Billboards puffs={puffs} max={n} map={smokeTex()} renderOrder={1} />;
 };

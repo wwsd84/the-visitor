@@ -236,7 +236,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
           <Meteor from={FROM} to={BURST} f={f} f0={t0 - 40} f1={t0} size={260} smoke={130} power={2.2} seed={9} wind={[12, 4, 0]} smokeLit={[0.95, 0.84, 0.74]} smokeDark={[0.4, 0.4, 0.46]} />
           <Glow at={BURST} size={1500} power={flash * 1.6} order={1} />
           <ShockShell at={BURST} r={60 + Math.max(0, f - t0) * 95} o={interpolate(f, [t0, t0 + 6, t0 + 60], [0, 1, 0], clamp)} />
-          <Plume at={BURST} age={Math.max(0, (f - t0 - 4) / 30)} scale={2300} seed={4} n={320} />
+          <Plume at={BURST} age={Math.max(0, (f - t0 - 4) / 30)} scale={2300} seed={4} n={520} />
         </PlateStage>
         <Spill x={head.x} y={head.y} r={1200} a={f < t0 ? interpolate(f, [t0 - 40, t0], [0.05, 0.35], clamp) : 0} />
         <Spill x={bp.x} y={bp.y} r={2600} a={flash * 0.35} color="255,232,200" />
@@ -262,7 +262,9 @@ export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
     const rr = Math.max(8, R + q.back); const p = dirH(q.x).multiplyScalar(rr);
     p.y = G + 20 + q.h * (300 - q.back * 0.4) + Math.sin(f * 0.05 + q.rot) * 6;
     const c = (0.34 + 0.22 * q.h) * q.sh;
-    return { p, size: (110 + q.h * 190) * q.s, c: [c * 1.22, c * 1.03, c * 0.88], a: 0.94 - q.back / 700, rot: q.rot + f * 0.01 };
+    // dust right at the lens thins out, so the frame becomes a brown haze with the city still in it, never a blank card
+    const nearFade = Math.min(1, Math.max(0, (rr - 40) / 220));
+    return { p, size: (110 + q.h * 190) * q.s, c: [c * 1.22, c * 1.03, c * 0.88], a: (0.94 - q.back / 700) * nearFade, rot: q.rot + f * 0.01 };
   });
   const bits: Puff[] = debris.map((q) => {
     const rr = Math.max(4, R - q.ahead); const p = dirH(q.x).multiplyScalar(rr); p.y = G + q.h + Math.sin(f * 0.3 + q.ph) * 3;
@@ -270,14 +272,15 @@ export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
   });
   const near = interpolate(f, [fPass - 50, fPass], [0, 1], clamp);
   const sh = shake(f, near * near * 26, 5);
-  const engulf = interpolate(f, [fPass - 8, fPass + 8], [0, 1], clamp);
+  // the dust swallows the view but never to a blank frame: the buildings stay faintly visible through it
+  const engulf = interpolate(f, [fPass - 8, fPass + 8, dur], [0, 0.5, 0.42], clamp);
   // the dust rises behind the skyline until the front reaches the nearest blocks, then it is in front of everything
   const fgOpacity = interpolate(R, [180, 420], [0, 1], clamp);
   const dim = interpolate(f, [0, fPass], [0, 0.35], clamp);
   if (!plate || !fg || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 25}deg) scale(1.04)`, filter: `brightness(${1 - dim}) sepia(${dim * 0.6})` }}>
+      <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 25}deg) scale(${1.04 + near * 0.12})`, filter: `brightness(${1 - dim}) sepia(${dim * 0.6})` }}>
         <PlateStage name={P} plate={plate} fg={fg} fgOpacity={fgOpacity} k={0.95} bloom={0.9} bloomThreshold={0.9}>
           <Env tex={env} k={0.6} />
           <Billboards puffs={puffs} max={340} map={smokeTex()} renderOrder={1} />

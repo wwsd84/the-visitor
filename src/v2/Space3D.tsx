@@ -426,7 +426,9 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
         <primitive object={rock} position={[0, 0.2, 0]} rotation={[0.4 + f * 0.004, f * 0.006, 0.2]} />
         {/* the Sun behind it: only a rim of the rock is lit; the face toward us (and toward Earth) is dark */}
         <directionalLight position={[0, 0.6, -220]} intensity={6} color="#fff1dc" />
-        <ambientLight intensity={0.012} />
+        {/* the Sun sits just off the rock's edge: a thin crescent of its far side catches the light */}
+        <directionalLight position={[160, 50, -70]} intensity={7} color="#ffe2b8" />
+        <ambientLight intensity={0.03} color="#8aa0c8" />
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
         <div style={{ position: 'absolute', left: 130, bottom: 150, opacity: label, textShadow: '0 2px 18px rgba(0,0,0,0.9)' }}>

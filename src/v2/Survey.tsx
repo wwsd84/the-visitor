@@ -84,7 +84,7 @@ const Canvas: React.FC<{ draw: (g: CanvasRenderingContext2D, w: number, h: numbe
  * (NSF–DOE Vera C. Rubin Observatory, CC BY 4.0), shown in monochrome as the camera records it.
  * Each exposure shifts by a fraction of a pixel and the sky background breathes a little.
  */
-export const PhotoField: React.FC<{ src: 'field_a' | 'field_b' | 'field_c'; k: number; zoom?: number; cx?: number; cy?: number; twilight?: number }> = ({ src, k, zoom = 1, cx = 0.5, cy = 0.5, twilight = 0 }) => {
+export const PhotoField: React.FC<{ src: 'field_a' | 'field_b' | 'field_c' | 'field_d'; k: number; zoom?: number; cx?: number; cy?: number; twilight?: number }> = ({ src, k, zoom = 1, cx = 0.5, cy = 0.5, twilight = 0 }) => {
   const r = mulberry32(k * 13 + 7); const jx = (r() - 0.5) * 1.2, jy = (r() - 0.5) * 1.2; const sky = 0.9 + r() * 0.08;
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
@@ -210,7 +210,7 @@ export const ShotHeadOn: React.FC<{ dur: number; only?: 'static' }> = ({ dur, on
   const on1 = interpolate(f, [40, 64], [0, 1], clamp), on2 = interpolate(f, [only ? 70 : 80, (only ? 70 : 80) + 24], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ background: '#111' }}>
-      <PhotoField src="field_b" k={k} />
+      <PhotoField src={only ? 'field_d' : 'field_b'} k={k} />
       <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 23, k, t: f, movers, photo: true })} />
       <Hud k={k} n={4} time={times([2, 12, 40], k)} label={only ? 'JULY 2019 · SURVEY ARCHIVE' : undefined} />
       {!only && <Flag x={sx} y={sy} on={on1} text="MOVING · FLAGGED" />}

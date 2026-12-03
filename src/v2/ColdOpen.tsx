@@ -80,8 +80,9 @@ export const ShotColdOpen: React.FC<{ dur: number; alert?: boolean }> = ({ dur, 
   const P0: V3 = [0.71, 0.8, 0.6], P1: V3 = alert ? [0.25, 1.55, 2.0] : [0.55, 1.72, 1.5 - push * 0.4];
   const L0: V3 = [0.7, 0.55, 0.39], L1: V3 = [-0.1, 1.45, -2];
   const lerp3 = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-  const cp = lerp3(P0, P1, m); const ct = lerp3(L0, L1, m);
-  const cam = { pos: [cp[0] + sh.o[0], cp[1] + sh.o[1], cp[2] + sh.o[2]] as V3, target: ct, fov: keys(f, [34, 118], [42, 50]), roll: sh.roll };
+  // the alert stays tight on the phone: a slow push into the screen as the message arrives (no drift into the dark room)
+  const cp = alert ? lerp3(P0, L0, 0.32 * ease(interpolate(f, [0, dur], [0, 1], clamp))) : lerp3(P0, P1, m); const ct = alert ? L0 : lerp3(L0, L1, m);
+  const cam = { pos: [cp[0] + sh.o[0], cp[1] + sh.o[1], cp[2] + sh.o[2]] as V3, target: ct, fov: alert ? 34 : keys(f, [34, 118], [42, 50]), roll: sh.roll };
   const ldir = head.clone().normalize();
   const rattle = rumble > 0.4 ? Math.sin(f * 7.3) * 0.004 * rumble : 0;
   const white = alert ? 0 : interpolate(f, [T.burst - 3, T.burst, T.black - 1], [0, 1, 1], clamp);
