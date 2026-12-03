@@ -132,10 +132,14 @@ export const ShotCorridorGlobe: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
   const grow = ease(interpolate(f, [6, 70], [0, 1], clamp));
   const w = interpolate(f, [0, dur], [0.06, 0.022], { ...clamp, easing: ease });
-  const push = ease(interpolate(f, [40, dur], [0, 1], clamp));
   const mid = ll((P0.lat + CITY.lat) / 2 - 6, (P0.lon + CITY.lon) / 2, 1);
   const end = ll(CITY.lat - 9, CITY.lon - 6, 1);
-  const camP = mid.clone().multiplyScalar(2.9).lerp(end.clone().multiplyScalar(1.55), push);
+  const camAt = (fr: number) => mid.clone().multiplyScalar(2.9).lerp(end.clone().multiplyScalar(1.55), ease(interpolate(fr, [40, dur], [0, 1], clamp)));
+  const push = ease(interpolate(f, [40, dur], [0, 1], clamp));
+  const camP = camAt(f);
+  // the label keeps one size on screen as the camera closes in (a world-size sprite grew off the frame edge)
+  const cityP = ll(CITY.lat, CITY.lon, 1.002);
+  const labelK = 0.85 * camP.distanceTo(cityP) / camAt(150).distanceTo(cityP);
   const tgt = ll(CITY.lat, CITY.lon, 1).multiplyScalar(0.55 + push * 0.45).lerp(new THREE.Vector3(0, 0, 0), 0.0);
   if (!ready) return null;
   // at −3:00 it is 04:52 at the city: still dark there, dawn a little to the east
@@ -145,7 +149,7 @@ export const ShotCorridorGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <Starfield radius={60} time={f / 30} />
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(CITY.lon + 107, -12)} />
         <Band w={w} grow={grow} />
-        <Site lat={CITY.lat} lon={CITY.lon} label="CITY · 1 MILLION PEOPLE" sub="FICTION" color="#ffd2c4" t={f - 60} scale={0.85} left />
+        <Site lat={CITY.lat} lon={CITY.lon} label="CITY · 1 MILLION PEOPLE" sub="FICTION" color="#ffd2c4" t={f - 60} scale={labelK} left />
       </Stage>
       <div style={{ position: 'absolute', right: 110, top: 96, fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: RED, opacity: interpolate(f, [10, 30], [0, 1], clamp), textShadow: '0 2px 10px #000' }}>IMPACT CORRIDOR · PROBABILITY 100%</div>
     </AbsoluteFill>
