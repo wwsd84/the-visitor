@@ -36,6 +36,7 @@ Every finished 1440p shot was checked at full resolution and at phone size (540p
 | Window (10), empty room (32) | Leftover glass read as milky film; floor shards as outlined triangles | See-through tinted glass with a reflection streak, a thin bright break edge over a dark green one, forked cracks clipped to each pane; irregular slivers without outlines |
 | Countdown slams (16, 21, 23, 24, 26, 28) | A full-screen "−5:40" while the corner still read "−6:00" | The corner value clears as the new one slams in, and the new one lands there |
 | 2019 OK in the archive (14) | The fourth full-frame starfield in the film (01, 12, 14, 20): a repeated composition | Rebuilt as a filmstrip: four exposures side by side, close crops of the same real survey patch, the dot pinned by a reticle and one line through all four |
+| Second blind spot (12) | With 01 and 20, the third full-frame survey starfield (two circles on stars, again) | Rebuilt as a 3D diagram from outside: Earth's sight lines to two rocks, one sweeping (crosses our view: flagged), one never turning (heads straight at us: ignored), and an inset of what the telescope records |
 | NEO Surveyor (35), blind spot (11) | A hard ellipse at the far end of each light cone | Cones fade to nothing at their open end |
 | Control room (02, 16, 28, 38) | The laptop on the desk had a blank panel | It shows the orbit-fit terminal (the dawn shot: the nightly summary) |
 | DART (37) | Didymos, a scanned boulder, read as a brick | A boulder-strewn spinning top with its equatorial ridge |

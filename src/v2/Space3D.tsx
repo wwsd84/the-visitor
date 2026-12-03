@@ -444,3 +444,67 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------- the second blind spot, from the side: why a rock coming straight at us doesn't move
+/**
+ * Round 3 rebuild of "headOn": it was the third full-frame survey starfield in the film. Now the geometry from outside:
+ * Earth, and the sight line from it to two rocks. One crosses the line of sight: its sight line sweeps, so it moves
+ * across the sky and is flagged. One comes straight at us: its sight line never turns, so in the images it stays put.
+ * An inset shows what the telescope records. Not to scale.
+ */
+export const ShotHeadOn3D: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const rA = usePHModel('moon_rock_05'), rB = usePHModel('moon_rock_06'); const mw = useTexFile('assets/milky_way.jpg');
+  const rockA = useMemo(() => fitModel(rA, 0.32), [rA]), rockB = useMemo(() => fitModel(rB, 0.32), [rB]);
+  const EARTH = new THREE.Vector3(-3.4, 0, 0);
+  const u = interpolate(f, [10, dur - 6], [0, 1], clamp);
+  const A = new THREE.Vector3(1.6, 0.25, interpolate(u, [0, 1], [-2.6, 2.4]));
+  const B = new THREE.Vector3(interpolate(u, [0, 1], [6.2, 3.0]), 0.25, 0.0).add(new THREE.Vector3(0, 0, 0.0));
+  // where each sight line pointed at the four exposures: A's fan out, B's lie on top of each other
+  const stamps = [0, 1, 2, 3].map((i) => ({ i, at: 16 + i * 28 })).filter((s) => f >= s.at);
+  const posA = (t: number) => new THREE.Vector3(1.6, 0.25, interpolate(interpolate(t, [10, dur - 6], [0, 1], clamp), [0, 1], [-2.6, 2.4]));
+  const posB = (t: number) => new THREE.Vector3(interpolate(interpolate(t, [10, dur - 6], [0, 1], clamp), [0, 1], [6.2, 3.0]), 0.25, 0);
+  const z = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const cam: Cam = { pos: [0.1 + z * 0.4, 7.6 - z * 0.4, 9.8 - z * 0.6], target: [0.6, -0.3, 0], fov: 34 };
+  const labA = ramp(f, 30, 48), labB = ramp(f, 60, 78), inset = ramp(f, 20, 36);
+  if (!ready || !rockA || !rockB || !mw) return null;
+  // the inset: what the telescope sees, the two dots against the stars (A steps across, B stays)
+  const k = Math.min(3, Math.floor(Math.max(0, f - 16) / 28));
+  const dotA = { x: 60 + k * 62, y: 150 - k * 6 }, dotB = { x: 250, y: 92 };
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={0.9} bloomThreshold={0.8} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={500} k={0.16} rotation={[0.3, 2.6, 0.1]} />
+        <group position={EARTH.toArray() as V3}><PhotoEarth radius={0.75} spin={f * 0.002} tilt={0.41} sunDir={[0.4, 0.5, 0.8]} /></group>
+        {/* the rocks' paths */}
+        <PathLine a={posA(0)} b={posA(dur)} color="#8a93a3" o={0.5} />
+        <PathLine a={posB(0)} b={EARTH} color="#8a93a3" o={0.5} />
+        {/* sight lines at each exposure: A's sweep, B's stack */}
+        {stamps.map((s) => <PathLine key={`a${s.i}`} a={EARTH} b={posA(s.at)} color={AMBER} o={0.85 - 0.15 * (stamps.length - 1 - s.i)} />)}
+        {stamps.map((s) => <PathLine key={`b${s.i}`} a={EARTH} b={posB(s.at).clone().multiplyScalar(1)} color="#9aa4b2" o={0.85} />)}
+        <primitive object={rockA} position={A} rotation={[f * 0.02, f * 0.015, 0]} />
+        <primitive object={rockB} position={B} rotation={[f * 0.015, f * 0.02, 0.3]} />
+        <ambientLight intensity={0.04} />
+        <directionalLight position={[3, 5, 6]} intensity={3.0} color="#fff1dc" />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        <Label cam={cam} at={[EARTH.x, -1.25, EARTH.z]} text="EARTH" />
+        <Label cam={cam} at={[A.x + 0.1, A.y - 0.95, A.z]} text="CROSSES OUR VIEW" sub="MOVES ACROSS THE SKY · FLAGGED" color={AMBER} o={labA} />
+        <Label cam={cam} at={[B.x + 0.4, B.y + 0.85, B.z]} text="HEADS STRAIGHT AT US" sub="STAYS PUT · IGNORED" color={WHITE} o={labB} />
+        <div style={{ position: 'absolute', right: 110, bottom: 150, width: 340, opacity: inset }}>
+          <div style={{ fontFamily: MONO, fontSize: 20, letterSpacing: 2, color: '#c9ced6', marginBottom: 10, whiteSpace: 'nowrap' }}>WHAT THE TELESCOPE SEES</div>
+          <svg width={340} height={220} style={{ display: 'block', background: '#0b0c0e', border: '1px solid rgba(230,230,230,0.25)' }}>
+            {Array.from({ length: 70 }, (_, i) => { const r = Math.sin(i * 91.7) * 43758.5; const x = (r - Math.floor(r)) * 340; const r2 = Math.sin(i * 17.3) * 9631.3; const y = (r2 - Math.floor(r2)) * 220; return <circle key={i} cx={x} cy={y} r={i % 9 ? 1 : 1.8} fill="#e6e6e6" opacity={i % 9 ? 0.45 : 0.8} />; })}
+            {[0, 1, 2, 3].filter((i) => i < k).map((i) => <circle key={i} cx={60 + i * 62} cy={150 - i * 6} r={3} fill={AMBER} opacity={0.3} />)}
+            <circle cx={dotA.x} cy={dotA.y} r={3.6} fill="#f2f2f2" />
+            <circle cx={dotA.x} cy={dotA.y} r={14} fill="none" stroke={AMBER} strokeWidth={2} opacity={labA} />
+            <circle cx={dotB.x} cy={dotB.y} r={3.6} fill="#f2f2f2" />
+            <circle cx={dotB.x} cy={dotB.y} r={14} fill="none" stroke="#9aa4b2" strokeWidth={2} strokeDasharray="4 4" opacity={labB} />
+          </svg>
+          <div style={{ fontFamily: MONO, fontSize: 20, letterSpacing: 2, color: '#8a93a3', marginTop: 8 }}>EXPOSURE {k + 1} / 4</div>
+        </div>
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};

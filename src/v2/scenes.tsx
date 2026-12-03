@@ -10,7 +10,7 @@ import { ShotColdOpen, ShotColdOpenP } from './ColdOpen';
 import * as PS from './PlateShots';
 import { ShotTitleFx } from './Title';
 import { ShotRelayGlobe, ShotCorridorGlobe, ShotImpactGlobe, ShotAtlasGlobe } from './Globe';
-import { ShotBlindSun3D, ShotEarthMoon3D, ShotLineup, ShotSurveyor3D, ShotProbability3D, ShotTrajectory3D, ShotPercent3D, ShotRockFromSun } from './Space3D';
+import { ShotHeadOn3D, ShotBlindSun3D, ShotEarthMoon3D, ShotLineup, ShotSurveyor3D, ShotProbability3D, ShotTrajectory3D, ShotPercent3D, ShotRockFromSun } from './Space3D';
 import * as DS from './DataShots';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
@@ -20,7 +20,7 @@ export const SCENES: Record<string, SceneFC> = {
   dashcam: ({ dur }) => <PS.ShotDashcamP dur={dur} />,
   blink: ({ dur }) => <ShotBlink dur={dur} />,
   trajectory: ({ dur }) => <ShotTrajectory3D dur={dur} />,
-  headOn: ({ dur }) => <ShotHeadOn dur={dur} />,
+  headOn: ({ dur }) => <ShotHeadOn3D dur={dur} />,
   staticDot: ({ dur }) => <ShotStaticStrip dur={dur} />,
   blink2: ({ dur }) => <ShotBlink dur={dur} twilight />,
   controlRoom: ({ dur }) => <ShotControlRoom dur={dur} mode="discover" />,
