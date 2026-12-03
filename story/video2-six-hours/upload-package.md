@@ -5,7 +5,7 @@
 |---|---|
 | `Six_Hours_1440p.mp4` | The film: 1440p, English mix |
 | `Six_Hours.en.srt` | English subtitles |
-| `thumbnail_A.jpg`, `thumbnail_B.jpg`, `thumbnail_C.jpg` | Options for Test & Compare (C: the fireball through the bedroom window, recommended to lead) |
+| `thumbnail_D.jpg`, `thumbnail_B.jpg`, `thumbnail_C.jpg`, `thumbnail_A.jpg` | Options for Test & Compare. Lead with D (the fireball low over a real city skyline); B is the Chelyabinsk fireball over real snowfields; C the fireball through the bedroom window; A the observer and the red corridor |
 | `shorts/` | Four Shorts (incl. *If your phone said this*, cut from the hook) and a 20-second teaser |
 
 ## Upload steps (YouTube Studio)
