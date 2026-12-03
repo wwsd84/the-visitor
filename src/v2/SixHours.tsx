@@ -1,6 +1,8 @@
 import React from 'react';
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, Audio, staticFile, getStaticFiles } from 'remotion';
 import * as TL from './timeline';
+
+const CUTS = new Set(TL.SHOTS.flatMap((s) => [s.from, s.from + s.dur]));
 import { DocOverlay, MONO, OSW } from '../ui/DocOverlay';
 import { useAssetsReady } from '../lib/assets';
 import { SCENES } from './scenes';
@@ -77,9 +79,12 @@ export const SixHours: React.FC = () => {
           </Sequence>
         );
       })}
-      {TL.INSERTS.map((b, i) => { const B = INSERT_FX[b.kind]; return B ? (
-        <Sequence key={`b${i}`} from={b.from} durationInFrames={b.dur} name={`broll:${b.kind}`}><Fade dur={b.dur} inF={5} outF={5}><B dur={b.dur} /></Fade></Sequence>
-      ) : null; })}
+      {TL.INSERTS.map((b, i) => { const B = INSERT_FX[b.kind]; if (!B) return null;
+        // a short dissolve inside a shot; a hard cut where the insert meets a cut (a dissolve there showed the shot underneath)
+        const inF = CUTS.has(b.from) ? 0 : 5, outF = CUTS.has(b.from + b.dur) ? 0 : 5;
+        return (
+        <Sequence key={`b${i}`} from={b.from} durationInFrames={b.dur} name={`broll:${b.kind}`}><Fade dur={b.dur} inF={inF} outF={outF}><B dur={b.dur} /></Fade></Sequence>
+      ); })}
       <Transitions />
       <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} />
       {has('six_hours_mix.m4a') && <Audio src={staticFile('six_hours_mix.m4a')} />}
