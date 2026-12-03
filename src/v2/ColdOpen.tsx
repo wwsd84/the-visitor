@@ -143,7 +143,7 @@ export const ShotColdOpen: React.FC<{ dur: number; alert?: boolean }> = ({ dur, 
         </Stage>
       )}
       <AbsoluteFill style={{ background: '#fffaf0', opacity: isBlack ? 0 : white }} />
-      {!isBlack && !alert && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 23, letterSpacing: 4, color: 'rgba(240,236,228,0.55)', opacity: 1 - white }}>DRAMATIZATION</div>}
+      {!isBlack && !alert && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: 'rgba(244,240,232,0.85)', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: 1 - white }}>DRAMATIZATION</div>}
       {isBlack && <Lines f={f} dur={dur} />}
     </AbsoluteFill>
   );
@@ -226,7 +226,7 @@ export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur,
         </AbsoluteFill>
       )}
       <AbsoluteFill style={{ background: '#fffaf0', opacity: isBlack ? 0 : white }} />
-      {!isBlack && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 23, letterSpacing: 4, color: 'rgba(240,236,228,0.6)', opacity: 1 - white }}>{alert ? 'DRAMATIZATION · NOT A REAL ALERT' : 'DRAMATIZATION'}</div>}
+      {!isBlack && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: 'rgba(244,240,232,0.85)', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: 1 - white }}>{alert ? 'DRAMATIZATION · NOT A REAL ALERT' : 'DRAMATIZATION'}</div>}
       {isBlack && <Lines f={f} dur={dur} />}
     </AbsoluteFill>
   );

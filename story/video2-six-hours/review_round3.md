@@ -29,5 +29,18 @@ Every finished 1440p shot was checked at full resolution and at phone size (540p
 | Shock wave (31) | Still ended on a blank beige frame: the dust front stopped at the camera, and the dust transition into the next shot was fully opaque for 6 frames before the cut | The front passes the camera and the view clears to haze; the dust wipe ramps in |
 | DART (37) | The real square footage played with black bars | Framed with a blurred, dark copy of itself |
 | Real / fiction card (40) | Small text on the film's honesty beat | Larger, aligned columns |
+| Every canvas label (globe sites 07/23/24/34, control-room screens 02/16/28/38, the phone 00/27) | Cold reviewer: globe labels in a system sans, control-room screens in Times. The web fonts load lazily, and text drawn into a canvas before they arrive falls back | Fonts preloaded before any frame renders; every affected shot rendered again |
+| Impact corridor (24) | Read as an opaque red slab laid on the globe | A soft additive band of light, brightest along its edges, fading in from the coast |
+| Rock from the Sun (18) | Front-lit by a light from the side: a lit rock in front of the Sun | Lit only from the Sun's side, a thin crescent that follows the camera; on the disc it is a silhouette |
+| 2019 OK (13) | The rock's label ran into the Moon's as it passed; cut off at the frame edge | The Moon's label sits above it in this shot; the rock's fades at the edge |
+| Window (10), empty room (32) | Leftover glass read as milky film; floor shards as outlined triangles | See-through tinted glass with a reflection streak, a thin bright break edge over a dark green one, forked cracks clipped to each pane; irregular slivers without outlines |
+| Countdown slams (16, 21, 23, 24, 26, 28) | A full-screen "−5:40" while the corner still read "−6:00" | The corner value clears as the new one slams in, and the new one lands there |
+| 2019 OK in the archive (14) | The fourth full-frame starfield in the film (01, 12, 14, 20): a repeated composition | Rebuilt as a filmstrip: four exposures side by side, close crops of the same real survey patch, the dot pinned by a reticle and one line through all four |
+| NEO Surveyor (35), blind spot (11) | A hard ellipse at the far end of each light cone | Cones fade to nothing at their open end |
+| Control room (02, 16, 28, 38) | The laptop on the desk had a blank panel | It shows the orbit-fit terminal (the dawn shot: the nightly summary) |
+| DART (37) | Didymos, a scanned boulder, read as a brick | A boulder-strewn spinning top with its equatorial ridge |
+| Every photoreal Earth (03, 13, 15, 22, …) | The ocean sunglint was one broad white smudge | A tight hot spot with a faint sheen |
+| Cold open (00, 27) | The DRAMATIZATION tag was faint grey on the curtains | Brighter, with a soft shadow |
+| Not changed | 01 "seam": the sensor's readout line, deliberate. 17 "trees over the rock" and 22 "squashed Earth": not found in the frames. 38 plant shadow: a cast shadow from the window, consistent | — |
 
 Machine guardrail added: the stills script deletes its bundle (a full copy of public/) when it finishes, and stale bundles are cleared after 15 minutes. A full disk mid-review was the trigger.
