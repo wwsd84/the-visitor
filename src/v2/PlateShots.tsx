@@ -308,6 +308,18 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
       dust.push({ p, size: 0.12 + t * 0.25 * r(), c: [0.78, 0.76, 0.72], a: 0.12 * Math.exp(-t / 3) * Math.min(1, t * 4), rot: r() * 6 + t * 0.3 });
     }
   }
+  if (empty) {
+    // round 6: with no glass left, air moves through the frame: warm dust from outside drifts in through the opening and
+    // spreads into the room, each wisp on its own loop (this is what says the window is gone)
+    const r = mulberry32(17);
+    for (let i = 0; i < 34; i++) {
+      const sx = WIN.x0 + r() * (WIN.x1 - WIN.x0), sy = WIN.y0 + 0.15 + r() * (WIN.y1 - WIN.y0) * 0.8;
+      const life = 90 + r() * 70, ph = ((f + r() * life) % life) / life; // 0 at the window, 1 well inside the room
+      const p0 = new THREE.Vector3(...onPlate(P, sx, sy, WIN.d - 0.1));
+      const p = p0.clone().addScaledVector(p0.clone().normalize(), -1.6 * ph).add(new THREE.Vector3((r() - 0.5) * 0.6 * ph, -0.12 * ph + 0.05 * Math.sin(f * 0.03 + i), 0));
+      dust.push({ p, size: 0.35 + 0.9 * ph, c: [0.86, 0.76, 0.62], a: 0.24 * Math.sin(Math.PI * ph) ** 1.5, rot: r() * 6 + ph * 0.8 });
+    }
+  }
   const motes: Puff[] = [];
   { const r = mulberry32(9); for (let i = 0; i < 60; i++) { const sx = (r() - 0.5) * 2.2, sy = (r() - 0.5) * 2; const p = new THREE.Vector3(...onPlate(P, sx + Math.sin(f * 0.01 + i) * 0.03, sy + f * 0.0006, 1.2 + r() * 2.5)); motes.push({ p, size: 0.012 + r() * 0.02, c: [1.6, 1.5, 1.4], a: (empty ? 0.5 : 0.25) * (0.5 + 0.5 * Math.sin(f * 0.07 + i)) }); } }
   const sh = shake(f, interpolate(f, [blast, blast + 3, blast + 30], [0, 1, 0], clamp) * 18, 3);
@@ -341,7 +353,9 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
         <Spill x={winPx.x} y={winPx.y} r={1400} a={light * 0.4} color="255,246,228" />
         <Spill x={winPx.x} y={winPx.y} r={420} a={light * 0.6} color="255,255,250" />
         {empty && <Spill x={winPx.x} y={winPx.y} r={1500} a={0.2} color="236,212,178" />}
-        {(empty || t > 0) && <BrokenPanes f={f} seed={empty ? 11 : 3} blown={empty} />}
+        {/* round 6: in the aftermath the frame is simply empty (every drawn remnant, outlined or filled, read as a cut-out);
+            the glass on the floor and its glints say what happened */}
+        {!empty && t > 0 && <BrokenPanes f={f} seed={3} />}
       </AbsoluteFill>
       <AbsoluteFill style={{ background: '#fff', opacity: interpolate(f, [blast, blast + 2, blast + 10], [0, 0.35, 0], clamp) }} />
     </AbsoluteFill>
