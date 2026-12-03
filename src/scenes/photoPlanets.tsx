@@ -34,7 +34,9 @@ void main(){
   float dayMix = smoothstep(-0.12, 0.2, dot(Ng, uSun));
   vec3 col = day * (0.02 + 1.25 * max(ndl, 0.0));
   vec3 H = normalize(uSun + vView);
-  col += vec3(1.0, 0.92, 0.8) * pow(max(dot(Ng, H), 0.0), 60.0) * water * 0.7 * dayMix;
+  // sunglint: a tight hot spot with a faint wider sheen (one broad lobe read as a white smudge on the ocean)
+  float nh = max(dot(Ng, H), 0.0);
+  col += vec3(1.0, 0.92, 0.8) * (pow(nh, 260.0) * 0.55 + pow(nh, 24.0) * 0.06) * water * dayMix;
   col = mix(night * vec3(1.3, 1.05, 0.8) * 1.4, col, dayMix);
   // Thin blue haze toward the limb on the day side
   float fres = pow(1.0 - max(dot(Ng, vView), 0.0), 3.0);
