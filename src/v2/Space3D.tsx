@@ -66,12 +66,12 @@ const SunBody: React.FC<{ at: V3; r: number; f: number; photo?: THREE.Texture }>
   );
 };
 
-/** A soft volumetric cone from `apex` along `dir` (fades with distance and toward its edge). */
+/** A soft volumetric cone from `apex` along `dir` (fades with distance, to nothing at its far end: an open rim at 10 % showed as a hard ellipse). */
 const Cone: React.FC<{ apex: V3; dir: V3; len: number; angle: number; color: string; o: number }> = ({ apex, dir, len, angle, color, o }) => {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { uC: { value: new THREE.Color(color) }, uO: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 uC; uniform float uO; varying vec2 vUv; void main(){ float along = vUv.y; gl_FragColor = vec4(uC * uO * (0.1 + 0.9 * along * along) * 0.11, 1.0); }',
+    fragmentShader: 'uniform vec3 uC; uniform float uO; varying vec2 vUv; void main(){ float along = vUv.y; gl_FragColor = vec4(uC * uO * (0.1 + 0.9 * along * along) * smoothstep(0.0, 0.45, along) * 0.11, 1.0); }',
   }), [color]);
   mat.uniforms.uO.value = o;
   const q = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...dir).normalize()), [dir]);
