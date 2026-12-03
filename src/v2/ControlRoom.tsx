@@ -33,6 +33,19 @@ const useCanvasTex = (w: number, h: number) => useMemo(() => {
 
 const MOVER: Mover = { x: 0.56, y: 0.47, dx: 0.016, dy: -0.006, mag: 0.6 };
 
+/** The laptop: a terminal printing the orbit fit as observations come in (its screen was a blank panel). */
+const drawTerm = (g: CanvasRenderingContext2D, w: number, h: number, f: number, mode: RoomMode) => {
+  g.fillStyle = '#050a07'; g.fillRect(0, 0, w, h);
+  const lines = mode === 'dawn'
+    ? ['$ nightly_summary --date today', 'fields observed ....... 612', 'candidates ............ 4,118', 'new NEOs .............. 2', 'follow-up queued ...... 2', 'status: normal', '$ _']
+    : ['$ orbfit P21kR1x --obs 4', 'obs  1  02:12:40  19.21', 'obs  2  02:15:56  19.20', 'obs  3  02:19:12  19.22', 'obs  4  02:22:28  19.19', 'fitting ......... done', 'MOID   0.00002 AU', 'IMPACT PROB  ' + (mode === 'act3' ? '0.11' : mode === 'watch' ? '1.00' : '-- '), 'POSTING TO NEOCP', '$ _'];
+  const n = mode === 'dawn' ? lines.length : Math.min(lines.length, 3 + Math.floor(f / 9));
+  g.font = '500 26px "IBM Plex Mono", monospace';
+  lines.slice(0, n).forEach((l, i) => { g.fillStyle = /IMPACT|MOID|POSTING/.test(l) && mode !== 'dawn' ? '#ffb347' : '#8fd6a2'; g.fillText(i === n - 1 && Math.floor(f / 15) % 2 ? l.replace('_', ' ') : l, 22, 42 + i * 34); });
+  // scanlines
+  g.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1);
+};
+
 const drawList = (g: CanvasRenderingContext2D, w: number, h: number, f: number, alert: boolean) => {
   g.fillStyle = '#05080d'; g.fillRect(0, 0, w, h);
   g.font = '500 22px "IBM Plex Mono"'; g.fillStyle = '#7f93ad'; g.fillText('CANDIDATES · TONIGHT', 24, 40);
@@ -131,6 +144,19 @@ const Dust: React.FC<{ f: number; warm: number }> = ({ f, warm }) => {
 
 const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ mode, f, dur, kit }) => {
   const mon = useCanvasTex(960, 540), list = useCanvasTex(480, 300), chart = useCanvasTex(480, 300), wall = useCanvasTex(1280, 720), win = useCanvasTex(512, 640);
+  const term = useCanvasTex(512, 384);
+  // the laptop's screen panel shows the terminal (planar UVs over the panel, an unlit, slightly dimmed glow)
+  useMemo(() => {
+    kit.laptop.traverse((o) => {
+      const m = o as THREE.Mesh; const mat = m.material as THREE.Material | undefined;
+      if (!m.isMesh || !mat || mat.name !== 'classic_laptop_screen') return;
+      const g = m.geometry; g.computeBoundingBox(); const b = g.boundingBox!; const pos = g.attributes.position;
+      const uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) { uv[i * 2] = (pos.getX(i) - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (pos.getY(i) - b.min.y) / (b.max.y - b.min.y); }
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      m.material = new THREE.MeshBasicMaterial({ map: term.t, color: new THREE.Color(0.8, 0.8, 0.8), toneMapped: false, name: 'classic_laptop_screen' });
+    });
+  }, [kit.laptop, term]);
   const alert = mode !== 'dawn';
   const dawn = mode === 'dawn' ? interpolate(f, [0, dur], [0.75, 1], clamp) : mode === 'watch' ? 0.45 : 0.08;
   // draw this frame's screen contents
@@ -139,8 +165,8 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
   if (alert && mode !== 'watch') { const g = mon.g; g.strokeStyle = '#ffb347'; g.lineWidth = 3; g.beginPath(); g.arc(((MOVER.x + MOVER.dx * k - 0.5) * 1.2 + 0.5) * 960, ((MOVER.y + MOVER.dy * k - 0.5) * 1.2 + 0.5) * 540, 24, 0, Math.PI * 2); g.stroke(); }
   drawList(list.g, 480, 300, f, alert); drawChart(chart.g, 480, 300, f);
   if (mode === 'watch') drawCorridor(wall.g, 1280, 720, f); else drawField(wall.g, 1280, 720, { seed: 11, k: 0, t: 0, zoom: 0.8 });
-  drawWindow(win.g, 512, 640, dawn);
-  for (const x of [mon, list, chart, wall, win]) x.t.needsUpdate = true;
+  drawWindow(win.g, 512, 640, dawn); drawTerm(term.g, 512, 384, f, mode);
+  for (const x of [mon, list, chart, wall, win, term]) x.t.needsUpdate = true;
   const wallGlow = mode === 'watch' ? 1.5 : 0.55;
   const sun = mode === 'dawn' ? interpolate(f, [0, dur], [0.6, 1.4], clamp) : 0;
   return (
