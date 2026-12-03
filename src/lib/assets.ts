@@ -19,8 +19,14 @@ const IMAGES = ['earth_day_4k.jpg', 'earth_night_4k.jpg', 'earth_normal_4k.png',
 const HDRS = ['satara_night_4k.hdr'];
 const MODELS = ['xbot.glb', 'michelle.glb', 'sketchfab/mother_child.glb', 'sketchfab/man_rigged.glb', 'sketchfab/telescope.glb', 'sketchfab/toon_boy.glb', 'sketchfab/toon_girl.glb', 'sketchfab/toon_telescope.glb', 'sketchfab/astronaut.glb', 'sketchfab/house_american.glb', 'sketchfab/house_suburban.glb', 'sketchfab/house_raised.glb', 'sketchfab/house_victorian.glb', 'sketchfab/trees.glb', 'sketchfab/street_lamp.glb', 'sketchfab/radio_dish.glb', 'sketchfab/city_skyline.glb'];
 
+// Text drawn into canvases (globe labels, control-room screens, the phone) must not draw before its web font has
+// loaded: @fontsource faces load lazily, on first use in the DOM, and a canvas drawn earlier falls back to the system
+// sans (or, with no generic family named, Times).
+const FONTS = ['300 132px Oswald', '500 56px Oswald', '600 56px Oswald', '400 22px "IBM Plex Mono"', '500 22px "IBM Plex Mono"', '400 30px Inter', '700 38px Inter', '700 40px Cinzel'];
+
 const loadAll = () =>
   Promise.all([
+    ...FONTS.map((f) => document.fonts.load(f).then(() => undefined)),
     ...IMAGES.map(
       (n) =>
         new Promise<void>((res, rej) =>

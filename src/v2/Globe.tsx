@@ -94,16 +94,24 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
 const P0 = { lat: 18, lon: -50 }, CITY = { lat: 39.7, lon: -8.1 }; // a fictional city; no real one is meant
 /** A band on the sphere along the great circle P0 → CITY, `w` radians wide, drawn up to `grow` (0..1). */
 const Band: React.FC<{ w: number; grow: number }> = ({ w, grow }) => {
+  // the corridor as light on the surface, not a slab: additive, faint in the middle and brighter toward its edges (the
+  // city lights show through), fading in along its length so its far end has no hard cut
+  const ACROSS = [-1, -0.75, -0.45, -0.15, 0.15, 0.45, 0.75, 1];
   const geo = useMemo(() => {
-    const A = ll(P0.lat, P0.lon), B = ll(CITY.lat, CITY.lon); const N = 80; const pts: number[] = []; const idx: number[] = [];
+    const A = ll(P0.lat, P0.lon), B = ll(CITY.lat, CITY.lon); const N = 80; const pts: number[] = []; const col: number[] = []; const idx: number[] = [];
+    const red = new THREE.Color(RED); const M = ACROSS.length;
     for (let i = 0; i <= N; i++) {
       const t = i / N; const c = new THREE.Vector3().copy(A).lerp(B, t).normalize();
       const tan = new THREE.Vector3().copy(B).sub(A).normalize(); const side = new THREE.Vector3().crossVectors(c, tan).normalize();
       const ww = w * (1 - 0.35 * t); // narrows toward the end
-      [-1, 1].forEach((s) => { const p = c.clone().addScaledVector(side, s * ww).normalize().multiplyScalar(1.004); pts.push(p.x, p.y, p.z); });
-      if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+      const along = THREE.MathUtils.smoothstep(t, 0, 0.22);
+      ACROSS.forEach((s) => {
+        const p = c.clone().addScaledVector(side, s * ww).normalize().multiplyScalar(1.004); pts.push(p.x, p.y, p.z);
+        const k = (0.09 + 0.3 * Math.pow(Math.abs(s), 3)) * along; col.push(red.r * k, red.g * k, red.b * k);
+      });
+      if (i < N) for (let j = 0; j < M - 1; j++) { const a = i * M + j, b = a + M; idx.push(a, a + 1, b, a + 1, b + 1, b); }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setIndex(idx); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
   }, [w]);
   const edges = useMemo(() => {
     const A = ll(P0.lat, P0.lon), B = ll(CITY.lat, CITY.lon); const N = 80;
@@ -119,10 +127,10 @@ const Band: React.FC<{ w: number; grow: number }> = ({ w, grow }) => {
     });
   }, [w]);
   const n = Math.floor(80 * Math.min(1, grow));
-  geo.setDrawRange(0, n * 6); edges.forEach((l) => l.geometry.setDrawRange(0, n + 1));
+  geo.setDrawRange(0, n * 6 * (ACROSS.length - 1)); edges.forEach((l) => l.geometry.setDrawRange(0, n + 1));
   return (
     <group>
-      <mesh geometry={geo}><meshBasicMaterial color={RED} transparent opacity={0.2} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} /></mesh>
+      <mesh geometry={geo}><meshBasicMaterial vertexColors transparent blending={THREE.AdditiveBlending} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} /></mesh>
       {edges.map((l, i) => <primitive key={i} object={l} />)}
     </group>
   );
