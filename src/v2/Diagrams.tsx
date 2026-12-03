@@ -431,18 +431,18 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const a = interpolate(f, [0, 20, 270, 300], [0, 1, 1, 0], clamp), b = interpolate(f, [300, 330], [0, 1], clamp);
   const col = (title: string, rows: string[], c: string) => (
-    <div style={{ width: 640 }}>
-      <div style={{ fontFamily: OSW, fontSize: 40, letterSpacing: 10, color: c }}>{title}</div>
-      <div style={{ width: 40, height: 2, background: c, margin: '14px 0 26px' }} />
-      {rows.map((r) => <div key={r} style={{ fontFamily: MONO, fontSize: 22, color: '#c9ced6', marginBottom: 16, lineHeight: 1.4 }}>{r}</div>)}
+    <div style={{ width: 760 }}>
+      <div style={{ fontFamily: OSW, fontSize: 60, letterSpacing: 12, color: c }}>{title}</div>
+      <div style={{ width: 56, height: 3, background: c, margin: '16px 0 34px' }} />
+      {rows.map((r) => <div key={r} style={{ fontFamily: MONO, fontSize: 30, color: '#d3d8df', marginBottom: 22, lineHeight: 1.35 }}>{r}</div>)}
     </div>
   );
   const head = (t: string) => <div style={{ fontFamily: OSW, fontSize: 22, letterSpacing: 5, color: '#e9ecf1', marginTop: 16, marginBottom: 4 }}>{t}</div>;
   const line = (t: string) => <div style={{ fontFamily: MONO, fontSize: 23, color: '#8a93a1', lineHeight: 1.5 }}>{t}</div>;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ opacity: a, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 120 }}>
-        {col('REAL', ['13 asteroids have been spotted before impact', 'Chelyabinsk, 2013: unseen, from the Sun', '2019 OK passed inside the Moon\'s orbit', 'DART moved an asteroid in 2022'], AMBER)}
+      <AbsoluteFill style={{ opacity: a, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 330, boxSizing: 'border-box', gap: 90 }}>
+        {col('REAL', ['13 asteroids spotted before impact', 'Chelyabinsk, 2013: unseen, from the Sun', '2019 OK passed inside the Moon\'s orbit', 'DART moved an asteroid in 2022'], AMBER)}
         {col('FICTION', ['A 60-metre rock out of the Sun', 'The six-hour countdown', 'The observer, the city, the alert'], '#e9ecf1')}
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: b, padding: '50px 200px', boxSizing: 'border-box' }}>

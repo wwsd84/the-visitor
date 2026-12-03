@@ -29,13 +29,17 @@ export const ArchiveStill: React.FC<{ dur: number; src: string; from: KB; to: KB
   );
 };
 
-export const ArchiveVideo: React.FC<{ src: string; startSec: number; rate?: number; credit: string; kind?: string; zoom?: KB; dur?: number; grade?: string }> = ({ src, startSec, rate = 1, credit, kind = 'REAL FOOTAGE', zoom, dur = 1, grade }) => {
+export const ArchiveVideo: React.FC<{ src: string; startSec: number; rate?: number; credit: string; kind?: string; zoom?: KB; dur?: number; grade?: string; square?: boolean }> = ({ src, startSec, rate = 1, credit, kind = 'REAL FOOTAGE', zoom, dur = 1, grade, square = false }) => {
   const f = useCurrentFrame(); const t = interpolate(f, [0, dur], [0, 1], clamp);
   const s = zoom ? 1 + (zoom.s - 1) * t : 1;
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      {/* square footage letterboxed in a 16:9 file: fill the sides with a blurred, dark copy of itself instead of black bars */}
+      {square && <OffthreadVideo src={staticFile(`assets/archive/use/${src}`)} startFrom={Math.round(startSec * 30)} playbackRate={rate} muted
+        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(2.1)', filter: 'blur(28px) brightness(0.38) saturate(0.8)' }} />}
+      {square && <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(0,0,0,0.55) 100%)' }} />}
       <OffthreadVideo src={staticFile(`assets/archive/use/${src}`)} startFrom={Math.round(startSec * 30)} playbackRate={rate} muted
-        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: zoom ? `${zoom.x * 100}% ${zoom.y * 100}%` : '50% 50%', transform: `scale(${s})`, filter: grade }} />
+        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: zoom ? `${zoom.x * 100}% ${zoom.y * 100}%` : '50% 50%', transform: `scale(${s})`, filter: grade, clipPath: square ? 'inset(2.3% 23.4% 2.3% 23.4%)' : undefined, boxShadow: undefined }} />
       <Finish /><Tag kind={kind} credit={credit} />
     </AbsoluteFill>
   );
@@ -64,5 +68,5 @@ export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
   surveyorRender: ({ dur }) => <ArchiveStill dur={dur} src="neo_surveyor_artist_concept.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.55, y: 0.5, s: 1.15 }} credit={C.jpl} kind="NASA ILLUSTRATION · NEO SURVEYOR" />,
 };
 export const DracoApproach: React.FC<{ dur: number }> = ({ dur }) => (
-  <ArchiveVideo dur={dur} src="dart_draco_final_approach.mp4" startSec={35.1 - (dur / 30) * 1.25} rate={1.25} credit={C.apl} kind="REAL FOOTAGE · DART'S CAMERA, 26 SEPTEMBER 2022" />
+  <ArchiveVideo dur={dur} src="dart_draco_final_approach.mp4" startSec={35.1 - (dur / 30) * 1.25} rate={1.25} credit={C.apl} kind="REAL FOOTAGE · DART'S CAMERA, 26 SEPTEMBER 2022" square />
 );
