@@ -16,6 +16,9 @@ Every finished 1440p shot was checked at full resolution and at phone size (540p
 | Every bright sky (Chelyabinsk 09, Paranal 19, dashcam, field) | A pale ring across the sky: the lens vignettes ramped linearly from 55 % of the frame, and on a smooth sky the eye reads that kink as a halo | One shared eased (quadratic) vignette everywhere; no kink, no ring |
 | Twilight survey (19) | The "TWILIGHT SURVEY" label sat on top of the photo credit: four lines in one crowded block | Label lifted clear of the credit |
 | Pop-card sub-labels (06, 10) | 20 px, under the phone-size minimum | 24 px |
+| Globe labels (07, 23, 24, 34) | Site sub-lines ("ARIZONA", "19 HOURS WARNING") in saturated blue/amber at about 15 px: unreadable on a phone. In the corridor shot, the city label grew with the camera's push-in until it ran off the frame | Sub-lines larger, in a light tint; labels scaled up; the corridor label keeps a constant size on screen |
+| DART comparison (25) | The launch line sat on Dimorphos; bar labels 20 px | Photo lowered; labels 24 px |
+| City at night (26) | Lit "far windows" were landing on a blank wall, a chimney and the rooftop railing: flat squares that broke the photo | Lights only on the real facades (the glass tower, the arched block), as thin dim office strips |
 | 60 m lineup (17) | Forced perspective: the person and car stood 33 m from camera, the rock 98 m, so the rock looked 11× a person instead of 33×; shadow acne striped the rock | Person and car at the rock's foot, true scale, ringed with leader lines; shadow bias fixed (the rock's shading is now natural) |
 | Phone alert (27) | The fictional alert had no DRAMATIZATION tag | "DRAMATIZATION · NOT A REAL ALERT" |
 | Airburst (29) | The plume was a flat orange blob for seconds | Incandescence only in the core and gone in about two seconds; the column is dark, shaded, billowing smoke |
