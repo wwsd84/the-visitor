@@ -428,10 +428,10 @@ export const ShotPercent3D: React.FC<{ dur: number }> = ({ dur }) => {
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
         <Label cam={cam} at={[E[0], -0.42, E[2]]} text="EARTH" color="#9cc2ff" />
-        <div style={{ position: 'absolute', right: 130, bottom: 120, fontFamily: MONO, fontSize: 20, letterSpacing: 3, lineHeight: 1.9, textAlign: 'right' }}>
+        <div style={{ position: 'absolute', right: 130, bottom: 110, fontFamily: MONO, fontSize: 26, letterSpacing: 3, lineHeight: 1.8, textAlign: 'right', textShadow: '0 2px 10px #000' }}>
           <div style={{ color: AMBER, opacity: showFound }}>● FOUND</div>
-          <div style={{ color: '#a9b4c6', opacity: showLost }}>● STILL OUT THERE</div>
-          <div style={{ color: '#5b6472', fontSize: 22, opacity: showFound }}>NEAR-EARTH ASTEROIDS LARGER THAN 140 M · ILLUSTRATIVE ORBITS</div>
+          <div style={{ color: '#d3dae6', opacity: showLost }}>● STILL OUT THERE</div>
+          <div style={{ color: '#8f99a8', fontSize: 21, opacity: showFound }}>NEAR-EARTH ASTEROIDS LARGER THAN 140 M · ILLUSTRATIVE ORBITS</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
