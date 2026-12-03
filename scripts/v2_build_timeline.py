@@ -4,6 +4,7 @@ Writes src/v2/timeline.ts (shots, caption lines, clock, cards), story/video2-six
 and story/video2-six-hours/Six_Hours.en.srt."""
 import json, re
 FPS = 30
+SLAMS = {'−6:00', '−3:00', '−0:10'}  # countdown values that slam full-screen
 D = 'story/video2-six-hours/'
 seg = json.load(open(D + 'segments_a.json')) + json.load(open(D + 'segments_b.json'))
 assert len(seg) == 51, len(seg)
@@ -75,7 +76,9 @@ for sid, ls, lead, tail, mn, ck in SHOTS:
     shots.append({'id': sid, 'from': round(start * FPS), 'dur': round(end * FPS) - round(start * FPS)})
     if ck is not None:
         clock.append({'from': round(start * FPS), 'value': ck[0], 'sub': ck[1], **({'tone': ck[2]} if ck[2] else {}),
-                      **({'slam': True} if ck[2] == 'warn' and ck[0] != '0' else {})})  # countdown jumps slam full-screen
+                      **({'slam': True} if ck[0] in SLAMS else {})})
+        # only the milestones slam full-screen (the start of the six hours, halfway, the last minutes): slammed at every jump
+        # the same centre card turned into a template by the third; the other values arrive in the running corner clock
     t = end
 total = round(t * FPS)
 shot = {s['id']: s for s in shots}

@@ -527,7 +527,10 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
     // in the dusk plate instead of glowing on it
     for (const k of ['tc3', 'cx1', 'bx1', 'rock60', 'chel'] as const) o[k].traverse((m) => {
       const mesh = m as THREE.Mesh; if (!mesh.isMesh) return;
-      const mat = (mesh.material as THREE.MeshStandardMaterial).clone(); mat.color = new THREE.Color('#8c8070'); mesh.material = mat;
+      const mat = (mesh.material as THREE.MeshStandardMaterial).clone(); mat.color = new THREE.Color('#8c8070');
+      // blown up to 18-60 m, the 1 m scan's fine normal detail turned into bright aliased streaks: soften it, and no glints
+      if (k === 'rock60' || k === 'chel') { mat.normalScale = new THREE.Vector2(0.35, 0.35); mat.roughness = 1; mat.metalness = 0; }
+      mesh.material = mat;
     });
     return o;
   }, [r1, r4, r7, r2, r5, car]);
@@ -578,9 +581,9 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
             <primitive object={objs.bx1} position={L.bx1} scale={a.bx1} />
             <primitive object={objs.car} position={L.car} rotation={[0, yaw - 1.35, 0]} />
           </>)}
-          <hemisphereLight args={['#c9d6e6', '#6b5a3c', 0.25]} />
-          <directionalLight position={[sun.x, sun.y, sun.z]} intensity={1.3} color="#ffe6c8" castShadow shadow-mapSize={[2048, 2048]}
-            shadow-camera-left={big ? -160 : -20} shadow-camera-right={big ? 160 : 20} shadow-camera-top={big ? 160 : 20} shadow-camera-bottom={big ? -160 : -20} shadow-camera-far={big ? 1000 : 100} shadow-bias={big ? -0.002 : -0.0004} shadow-normalBias={big ? 0.6 : 0.02} />
+          <hemisphereLight args={['#c9d6e6', '#6b5a3c', big ? 0.6 : 0.25]} />
+          <directionalLight position={[sun.x, sun.y, sun.z]} intensity={1.3} color="#ffe6c8" castShadow shadow-mapSize={big ? [4096, 4096] : [2048, 2048]}
+            shadow-camera-left={big ? -160 : -20} shadow-camera-right={big ? 160 : 20} shadow-camera-top={big ? 160 : 20} shadow-camera-bottom={big ? -160 : -20} shadow-camera-far={big ? 1000 : 100} shadow-bias={big ? -0.006 : -0.0004} shadow-normalBias={big ? 1.6 : 0.02} />
         </PlateStage>
         {big ? (<>
           {tag(label(L.chel, 20), 'CHELYABINSK', '≈ 18 M · 2013', '#f2efe8', a.chel)}

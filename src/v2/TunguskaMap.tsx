@@ -97,7 +97,7 @@ export const ShotTunguskaMap: React.FC<{ dur: number }> = ({ dur }) => {
       </svg>
       <div style={{ position: 'absolute', left: e.x + 64, top: e.y - 70, fontFamily: MONO, letterSpacing: 4, background: 'rgba(6,8,12,0.72)', padding: '8px 14px 10px', opacity: cross }}>
         <div style={{ fontSize: 28, fontWeight: 600, color: '#ffe7c2' }}>EPICENTRE</div>
-        <div style={{ fontSize: 24, color: '#e9e6df', marginTop: 2 }}>30 JUNE 1908</div>
+        <div style={{ fontSize: 24, color: '#e9e6df', marginTop: 2 }}>BURST ≈ 5–10 KM UP</div>
       </div>
       <div style={{ position: 'absolute', left: L.x, top: L.y - 22, width: 600, whiteSpace: 'nowrap', fontFamily: MONO, letterSpacing: 4, opacity: lab, background: 'rgba(6,8,12,0.72)', padding: '10px 16px 12px' }}>
         <div style={{ fontSize: 30, fontWeight: 600, color: '#ffb066' }}>FOREST FLATTENED</div>

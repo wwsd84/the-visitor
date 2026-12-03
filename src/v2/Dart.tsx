@@ -7,6 +7,7 @@ import { keys } from '../lib/ease';
 import { mulberry32 } from '../lib/random';
 import { AMBER, MONO, OSW } from '../ui/DocOverlay';
 import { cueIn } from './Diagrams';
+import * as TL from './timeline';
 import { usePHModel, usePHTex, tiled, fitModel, useTexFile } from '../lib/ph';
 import { SkyPhoto } from './Fx';
 import { DracoApproach } from './Archive';
@@ -95,8 +96,11 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
   const didyG = usePHModel('moon_rock_03'), dimoG = usePHModel('moon_rock_05'); const mw = useTexFile('assets/milky_way.jpg');
   const rock = usePHTex('rock_face'); const dGeo = useMemo(() => didymosGeo(390), []);
   const hit = cueIn('dart', 'In 2022', 24) + 226; // lands on "…into an asteroid" (word-aligned)
+  const CARD_END = (TL.CARDS.find((c) => c.type === 'file' && c.title === 'DART')?.to ?? 11769) - (TL.SHOTS.find((x) => x.id === 'dart')?.from ?? 11367);
   const ORBIT = 1190; // Dimorphos's distance from Didymos, metres (approx.)
-  const ang = -0.9 + f * 0.0018; const mpos = new THREE.Vector3(Math.cos(ang) * ORBIT, 0, Math.sin(ang) * ORBIT);
+  // after the hit Dimorphos rides the new, tighter orbit (it stayed on the old radius, off both drawn rings)
+  const shrink = 1 - 0.045 * interpolate(f, [hit + 100, hit + 150], [0, 1], clamp);
+  const ang = -0.9 + f * 0.0018; const mpos = new THREE.Vector3(Math.cos(ang) * ORBIT * shrink, 0, Math.sin(ang) * ORBIT * shrink);
   // the spacecraft comes in from behind the camera's side
   const k = interpolate(f, [hit - 70, hit], [0, 1], clamp);
   const craft = mpos.clone().add(new THREE.Vector3(0, 60, 1).normalize().multiplyScalar(2600 * (1 - k)));
@@ -109,7 +113,8 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
   const cam = {
     pos: [keys(f, [0, hit], [880, 520]) * (1 - zoom) + 300 * zoom, keys(f, [0, hit], [300, 210]) * (1 - zoom) + 2400 * zoom, keys(f, [0, hit], [2250, 1880]) * (1 - zoom) + 2600 * zoom] as [number, number, number],
     // aim left of the pair once zoomed out, so the file card on the left doesn't cover Didymos
-    target: [mpos.x * 0.5 * (1 - zoom) - interpolate(f, [hit, dur], [520, 420], { ...clamp, easing: (x) => x * x * (3 - 2 * x) }), 0, mpos.z * 0.5 * (1 - zoom)] as [number, number, number], fov: 40,
+    // (only while the card is up: after it goes the pair recentres, rather than leave the left 40% of the frame empty)
+    target: [mpos.x * 0.5 * (1 - zoom) - interpolate(f, [hit, CARD_END, CARD_END + 70], [520, 470, 0], { ...clamp, easing: (x) => x * x * (3 - 2 * x) }), 0, mpos.z * 0.5 * (1 - zoom)] as [number, number, number], fov: 40,
   };
   if (!didyG || !dimoG || !mw || !rock) return null;
   return (

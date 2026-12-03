@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import { useThree } from '@react-three/fiber';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { Stage } from '../scenes/Stage';
 import { Starfield } from '../scenes/parts';
@@ -48,8 +49,13 @@ const labelTex = (() => {
 const Site: React.FC<{ lat: number; lon: number; label: string; sub?: string; color: string; t: number; scale?: number; left?: boolean }> = ({ lat, lon, label, sub = '', color, t, scale = 1, left = false }) => {
   const p = ll(lat, lon, 1.002); const n = p.clone().normalize();
   const q = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n), [lat, lon]); // eslint-disable-line react-hooks/exhaustive-deps
+  const camera = useThree((st) => st.camera);
   if (t <= 0) return null;
-  const a = Math.min(1, t / 12); const ping = (t % 45) / 45;
+  // labels draw without depth test (so the globe's limb can't clip them): fade a site's label out as it turns to the far side
+  const facing = n.dot(camera.position.clone().sub(p).normalize());
+  const vis = THREE.MathUtils.smoothstep(facing, 0.02, 0.2);
+  if (vis <= 0) return null;
+  const a = Math.min(1, t / 12) * vis; const ping = (t % 45) / 45;
   const lp = ll(lat, lon, 1.03);
   return (
     <group>
@@ -85,7 +91,7 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(24 + 92)} />
         {sites.map((s, i) => <Site key={i} {...s} t={f - s.at} scale={1.4} />)}
       </Stage>
-      <div style={{ position: 'absolute', right: 110, bottom: 90, textAlign: 'right', fontFamily: MONO, fontSize: 20, letterSpacing: 3, color: '#9fb8e8' }}>TELESCOPES STILL IN DARKNESS TAKE THEIR TURN</div>
+      <div style={{ position: 'absolute', left: 110, bottom: 150, textAlign: 'left', fontFamily: MONO, fontSize: 22, lineHeight: 1.5, letterSpacing: 3, color: '#9fb8e8', textShadow: '0 2px 10px #000' }}>TELESCOPES STILL IN DARKNESS<br />TAKE THEIR TURN</div>
     </AbsoluteFill>
   );
 };

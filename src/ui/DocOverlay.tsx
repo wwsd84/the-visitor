@@ -278,12 +278,27 @@ const Slam: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   );
 };
 
+/** "−5:40" → minutes before impact (0 for "0"), or null for anything else. */
+const mins = (v: string | undefined) => { if (v === '0') return 0; const m = v ? /^[−-](\d+):(\d\d)$/.exec(v) : null; return m ? +m[1] * 60 + +m[2] : null; };
+const fmt = (m: number) => `−${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+/** The running clock: between two countdown values it counts down a minute at a time (it used to sit on −6:00 for five
+ *  shots), so the next value arrives as one more tick rather than a jump. */
+const runningValue = (CLOCK: Clock[], i: number, f: number) => {
+  const c = CLOCK[i], n = CLOCK[i + 1]; const m0 = mins(c.value), m1 = mins(n?.value);
+  if (m0 === null || m1 === null || m1 >= m0 || !n) return c.value;
+  const t0 = c.from + (c.slam ? SLAM + 10 : 14), t = Math.min(1, Math.max(0, (f - t0) / (n.from - t0)));
+  return fmt(m1 + Math.ceil((m0 - m1) * (1 - t) - 1e-9) || m1 + 1);
+};
+
 const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const idx = CLOCK.reduce((acc, c, i) => (f >= c.from ? i : acc), -1);
   if (idx < 0) return null;
-  const c = CLOCK[idx];
-  if (!c.value) return null;
-  const prev = idx > 0 ? CLOCK[idx - 1] : null;
+  const c0 = CLOCK[idx];
+  if (!c0.value) return null;
+  const c = { ...c0, value: runningValue(CLOCK, idx, f) };
+  const p0 = idx > 0 ? CLOCK[idx - 1] : null;
+  // what the corner showed just before this value arrived (with a running clock, one minute more)
+  const prev = p0 ? { ...p0, value: runningValue(CLOCK, idx - 1, c0.from - 1) } : null;
   const d0 = c.slam ? SLAM - 4 : 0; // a slammed value arrives in the corner as the full-screen one lands there
   const s = interpolate(f, [c.from + 2 + d0, c.from + 14 + d0], [0, 1], clamp);
   // the old value rolls up and out, the new one rolls in. On a slam, the old corner value goes as the new value hits the

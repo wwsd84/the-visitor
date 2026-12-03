@@ -56,7 +56,10 @@ export const ShotDartCompareX: React.FC<{ dur: number }> = ({ dur }) => {
           </g>
         ) : (
           <g opacity={act2}>
-            <text x={x0} y={barY - 120} fill={DIM} fontFamily={MONO} fontSize={24} letterSpacing={5}>THE FLIGHT · 10 MONTHS</text>
+            {/* the label follows the zoom: at the end the bar shows only the flight's final hours, not the 10 months */}
+            {([['THE FLIGHT · 10 MONTHS', W > 900], ["THE FLIGHT'S LAST WEEKS", W <= 900 && W > 60], ["THE FLIGHT'S FINAL HOURS", W <= 60]] as const).map(([txt, on]) => (
+              <text key={txt} x={x0} y={barY - 120} fill={DIM} fontFamily={MONO} fontSize={24} letterSpacing={5} opacity={on ? 1 : 0}>{txt}</text>
+            ))}
             <rect x={x0} y={barY} width={Math.max(0, Math.min(x1, X(T - 3)) - x0)} height={40} fill={WHITE} opacity={0.9} />
             <rect x={X(T - 3)} y={barY} width={Math.max(2, X(T) - X(T - 3))} height={40} fill={RED} opacity={0.3 + redOn * 0.7} />
             {ticks.map((t, i) => { const x = X(t.h); if (x < x0 - 2 || x > x1 + 2) return null; return (

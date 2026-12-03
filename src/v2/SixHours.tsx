@@ -28,7 +28,7 @@ const DRAMA_RUNS = TL.SHOTS.reduce<{ from: number; to: number; text: string }[]>
 const DramaTag: React.FC<{ dur: number; text: string }> = ({ dur, text }) => {
   const f = useCurrentFrame();
   const o = interpolate(f, [0, 10, dur - 6, dur], [0, 1, 1, 0], clamp);
-  return <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: 'rgba(244,240,232,0.85)', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: o }}>{text}</div>;
+  return <div style={{ position: 'absolute', left: 58, bottom: 48, padding: '7px 10px 7px 14px', background: 'rgba(5,6,9,0.62)', fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: 'rgba(244,240,232,0.9)', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: o }}>{text}</div>;
 };
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;

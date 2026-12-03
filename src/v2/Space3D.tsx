@@ -139,39 +139,50 @@ export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur
   const f = useCurrentFrame(); const ready = useAssetsReady();
   const rockG = usePHModel('moon_rock_06'); const mw = useTexFile('assets/milky_way.jpg');
   const rock = useMemo(() => fitModel(rockG, 0.09), [rockG]);
-  const R = 8; const d = R / 5.4; // the pass, a fifth of the way to the Moon (distances not to scale with sizes)
-  const p = miss ? interpolate(f, [0, dur], [0.5, 0.62]) : ramp(f, 20, dur - 20);
-  const A = new THREE.Vector3(-13, d * 0.9, -4), B = new THREE.Vector3(13, d * 1.1, 4); const P = A.clone().lerp(B, p);
-  const moonA = -0.9 + f * 0.0012; const M: V3 = [Math.cos(moonA) * R, 0, Math.sin(moonA) * R];
+  // the geometry is laid out as it was: the pass in the Moon's orbital plane, a fifth of the way out (R / 5), the Moon on the
+  // far side of Earth from it, and the camera looking steeply down so distances on screen read true. (Seen from a low angle,
+  // the path appeared to graze the Moon, and the close-up's miss appeared to touch Earth.) Sizes are not to scale.
+  const R = 8, ER = 0.78, d = R / 5;
+  const p = miss ? interpolate(f, [0, dur], [0.44, 0.56]) : ramp(f, 20, dur - 20);
+  const A = new THREE.Vector3(-13, 0.12, d + 13 * 0.09), B = new THREE.Vector3(13, 0.12, d - 13 * 0.09); const P = A.clone().lerp(B, p);
+  const moonA = -1.75 + f * 0.0012; const M: V3 = [Math.cos(moonA) * R, 0, Math.sin(moonA) * R];
   const z = miss ? ease(interpolate(f, [0, dur], [0, 1], clamp)) : 0;
-  const cam: Cam = { pos: [2 - z * 1.5, 9 - z * 6.4, 16 - z * 11.5], target: [0, z * 0.9, 0], fov: 40 };
+  // 13: the whole system from high above; 15: down onto Earth and the gap
+  const cam: Cam = miss
+    ? { pos: [0.4 - z * 0.2, 15 - z * 9.4, 10.5 - z * 7.2], target: [0, 0, 0.4 + z * 0.5], fov: 44 - z * 4 }
+    : { pos: [interpolate(f, [0, dur], [-3.4, -2.6]), 12.2, 8.6], target: [-3.3, 0, -0.2], fov: 46 };
   const ring = useMemo(() => { const pts = Array.from({ length: 241 }, (_, i) => { const a = i / 240 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R); });
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#8a93a3', dashSize: 0.25, gapSize: 0.2, transparent: true, opacity: 0.6 })); l.computeLineDistances(); return l; }, []);
-  // the rock passes just under the Moon on screen: the Moon's label sits above it here, so the two labels never meet;
-  // the rock's label fades out at the frame's edge instead of being cut off
-  const rockAt: V3 = [P.x, P.y + 0.55, P.z];
+  // closest approach, and the point on Earth's surface under it (the gap's measuring line runs between them)
+  const dir = B.clone().sub(A).normalize(); const C = A.clone().addScaledVector(dir, -A.dot(dir));
+  const S = C.clone().setY(0).normalize().multiplyScalar(ER * 1.04);
+  const rockAt: V3 = [P.x, P.y + 0.5, P.z + 0.35];
   const sR = project(cam, rockAt);
   const edgeO = Math.min(1, Math.max(0, (1720 - sR.x) / 120), Math.max(0, (sR.x - 200) / 120));
+  const gapO = ramp(f, 20, 45);
+  // the orbit's label fades as the push-in carries it off the frame, rather than being cut by the edge
+  const orbAt: V3 = [Math.cos(-0.5) * R, 0, Math.sin(-0.5) * R + 0.5]; const sO = project(cam, orbAt);
+  const orbO = Math.min(1, Math.max(0, (1500 - sO.x) / 200), Math.max(0, (sO.y - 60) / 80), Math.max(0, (1020 - sO.y) / 80));
   if (!ready || !rock || !mw) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={cam} bloom={1.0} bloomThreshold={0.75} background="#000" far={100000}>
         <SkyPhoto tex={mw} radius={500} k={0.2} rotation={[0.2, 2.2, 0.1]} />
-        <PhotoEarth radius={1} spin={f * 0.003} tilt={0.41} sunDir={[-0.6, 0.2, 0.8]} />
-        <group position={M}><PhotoMoon radius={0.27} spin={moonA} sunDir={[-0.6, 0.2, 0.8]} /></group>
+        <PhotoEarth radius={ER} spin={f * 0.003} tilt={0.41} sunDir={[-0.6, 0.5, 0.6]} />
+        <group position={M}><PhotoMoon radius={0.26} spin={moonA} sunDir={[-0.6, 0.5, 0.6]} /></group>
         <primitive object={ring} />
         <PathLine a={A} b={miss ? B : P} color="#ffb24a" o={1} />
         <primitive object={rock} position={P} rotation={[f * 0.03, f * 0.02, 0]} />
-        {miss && <PathLine a={new THREE.Vector3(0, 1, 0)} b={new THREE.Vector3(P.x * 0.02, d, P.z * 0.02)} color="#eef1f4" o={ramp(f, 20, 45)} />}
+        {miss && <PathLine a={S} b={C} color="#eef1f4" o={gapO} />}
         <ambientLight intensity={0.02} />
-        <directionalLight position={[-6, 2, 8]} intensity={3.0} color="#fff1dc" />
+        <directionalLight position={[-6, 5, 6]} intensity={3.0} color="#fff1dc" />
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
-        <Label cam={cam} at={[0, -1.6, 0]} text="EARTH" />
-        <Label cam={cam} at={[M[0], M[1] + (miss ? -0.7 : 0.75), M[2]]} text="MOON" />
+        <Label cam={cam} at={[0, 0, -ER - 0.55]} text="EARTH" />
+        <Label cam={cam} at={[M[0], M[1], M[2] - 0.6]} text="MOON" />
         <Label cam={cam} at={rockAt} text="2019 OK · ≈ 100 M" color={AMBER} o={ramp(f, 10, 30) * edgeO} />
-        {miss && <Label cam={cam} at={[0.35, d * 0.55, 0]} text="≈ 70,000 KM" o={ramp(f, 20, 45)} align="left" />}
-        {miss && <Label cam={cam} at={[R * 0.75, 0, R * 0.75]} text="MOON ≈ 384,000 KM" color="#8a93a3" o={ramp(f, 20, 45)} />}
+        {miss && <Label cam={cam} at={[S.x * 0.5 + C.x * 0.5 + 0.18, 0, S.z * 0.5 + C.z * 0.5]} text="≈ 70,000 KM" o={gapO} align="left" />}
+        {miss && <Label cam={cam} at={orbAt} text="MOON'S ORBIT ≈ 384,000 KM" color="#8a93a3" o={gapO * orbO} />}
         <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -299,15 +310,19 @@ export const ShotProbability3D: React.FC<{ dur: number }> = ({ dur }) => {
   const lines = useMemo(() => Array.from({ length: N }, () => new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ transparent: true, toneMapped: false }))), []);
   lines.forEach((l, i) => {
     const k = (i - (N - 1) / 2) / ((N - 1) / 2); const off = k * 3.2 * spread; // where this solution crosses Earth's distance
-    const through = Math.abs(off) < 0.62;
     // misses sweep on past Earth; hits end at the planet
-    const tEnd = through ? 0.98 : 1.25;
-    const pts = Array.from({ length: 70 }, (_, j) => { const t = (j / 69) * tEnd; return new THREE.Vector3(-16 + t * 17.5, off * t * t + (1 - t) * 0.4 * k, -off * 0.3 * t); });
+    const tEnd = 1.25;
+    let pts = Array.from({ length: 140 }, (_, j) => { const t = (j / 139) * tEnd; return new THREE.Vector3(-16 + t * 17.5, off * t * t + (1 - t) * 0.4 * k, -off * 0.3 * t); });
+    // a hit stops where it meets the planet's surface (running on, it pierced the globe)
+    const E = new THREE.Vector3(1.5, 0, 0); const cut = pts.findIndex((q) => q.distanceTo(E) < 0.6);
+    const through = cut > 0; // red only if it really reaches the surface
+    if (cut > 0) { const a = pts[cut - 1], b = pts[cut]; let lo = 0, hi = 1; for (let it = 0; it < 12; it++) { const m = (lo + hi) / 2; if (a.clone().lerp(b, m).distanceTo(E) < 0.6) hi = m; else lo = m; } pts = [...pts.slice(0, cut), a.clone().lerp(b, lo)]; }
     l.geometry.setFromPoints(pts);
     const m = l.material as THREE.LineBasicMaterial;
     m.color.set(through ? '#ff5a3c' : '#dfe6f2'); m.opacity = through ? 0.95 : 0.22;
   });
-  const cam: Cam = { pos: [interpolate(f, [0, dur], [-5, -3]), 2.6, interpolate(f, [0, dur], [10.5, 9])], target: [-3.5, 0, 0], fov: 42 };
+  // aimed nearer Earth and narrower: framed at the edge of a wide lens the globe came out as an oval
+  const cam: Cam = { pos: [interpolate(f, [0, dur], [-4.2, -2.4]), 2.4, interpolate(f, [0, dur], [12.5, 11])], target: [-1.6, 0, 0], fov: 36 };
   if (!ready || !mw) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
@@ -323,7 +338,7 @@ export const ShotProbability3D: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 6, color: '#8a93a3' }}>IMPACT PROBABILITY</div>
           <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, letterSpacing: 2, color: v >= 38 ? RED : WHITE, lineHeight: 1.1 }}>{v}%</div>
         </div>
-        <div style={{ position: 'absolute', left: 130, bottom: 120, fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: '#6f7784' }}>EACH LINE: ONE POSSIBLE ORBIT · RED: IT HITS · NASA · ESA</div>
+        <div style={{ position: 'absolute', left: 130, bottom: 120, fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: '#6f7784' }}>EACH LINE: ONE POSSIBLE ORBIT · RED: IT HITS</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -492,7 +507,8 @@ export const ShotHeadOn3D: React.FC<{ dur: number }> = ({ dur }) => {
         <PathLine a={posB(0)} b={EARTH} color="#8a93a3" o={0.5} />
         {/* sight lines at each exposure: A's sweep, B's stack */}
         {stamps.map((s) => <PathLine key={`a${s.i}`} a={EARTH} b={posA(s.at)} color={AMBER} o={0.85 - 0.15 * (stamps.length - 1 - s.i)} />)}
-        {stamps.map((s) => <PathLine key={`b${s.i}`} a={EARTH} b={posB(s.at).clone().multiplyScalar(1)} color="#9aa4b2" o={0.85} />)}
+        {/* B's sight lines all lie along its own path: drawn as one (four stacked dashed lines aliased into a ragged double line) */}
+        {stamps.length > 0 && <PathLine a={EARTH} b={posB(stamps[stamps.length - 1].at)} color="#9aa4b2" o={0.85} />}
         <primitive object={rockA} position={A} rotation={[f * 0.02, f * 0.015, 0]} />
         <primitive object={rockB} position={B} rotation={[f * 0.015, f * 0.02, 0.3]} />
         <ambientLight intensity={0.04} />
@@ -500,9 +516,10 @@ export const ShotHeadOn3D: React.FC<{ dur: number }> = ({ dur }) => {
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
         <Label cam={cam} at={[EARTH.x, -1.25, EARTH.z]} text="EARTH" />
-        <Label cam={cam} at={[A.x + 0.1, A.y - 0.95, A.z]} text="CROSSES OUR VIEW" sub="MOVES ACROSS THE SKY · FLAGGED" color={AMBER} o={labA} />
+        {/* pinned near the near end of A's path (riding under the rock, early on it sat across both paths) */}
+        <Label cam={cam} at={[0.9, -0.7, 2.9]} text="CROSSES OUR VIEW" sub="MOVES ACROSS THE SKY · FLAGGED" color={AMBER} o={labA} />
         <Label cam={cam} at={[B.x + 0.4, B.y + 0.85, B.z]} text="HEADS STRAIGHT AT US" sub="STAYS PUT · IGNORED" color={WHITE} o={labB} />
-        <div style={{ position: 'absolute', right: 110, bottom: 150, width: 340, opacity: inset }}>
+        <div style={{ position: 'absolute', right: 110, bottom: 150, width: 340, opacity: inset, transform: 'scale(1.3)', transformOrigin: 'right bottom' }}>
           <div style={{ fontFamily: MONO, fontSize: 20, letterSpacing: 2, color: '#c9ced6', marginBottom: 10, whiteSpace: 'nowrap' }}>WHAT THE TELESCOPE SEES</div>
           <svg width={340} height={220} style={{ display: 'block', background: '#0b0c0e', border: '1px solid rgba(230,230,230,0.25)' }}>
             {Array.from({ length: 70 }, (_, i) => { const r = Math.sin(i * 91.7) * 43758.5; const x = (r - Math.floor(r)) * 340; const r2 = Math.sin(i * 17.3) * 9631.3; const y = (r2 - Math.floor(r2)) * 220; return <circle key={i} cx={x} cy={y} r={i % 9 ? 1 : 1.8} fill="#e6e6e6" opacity={i % 9 ? 0.45 : 0.8} />; })}
