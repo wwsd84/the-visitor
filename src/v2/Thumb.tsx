@@ -63,7 +63,7 @@ export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' | 'D' }> = ({ variant
       <Sequence from={-160}><ShotControlRoom dur={222} mode="watch" /></Sequence>
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 30% 45%, rgba(255,40,20,0.18), rgba(0,0,0,0) 60%)' }} />
       <Caption big="6 HOURS" small="OF WARNING" color="#ff4a2e" x={1010} y={34} />
-      <Arrow x1={1600} y1={720} x2={1095} y2={448} color="#ff4a2e" />
+      <Arrow x1={300} y1={930} x2={700} y2={500} color="#ff4a2e" />
     </AbsoluteFill>
   );
   return (
