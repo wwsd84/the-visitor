@@ -133,7 +133,7 @@ if WORDS:
       pop(11, 'hiroshima', value='×30', label='HIROSHIMA BOMBS', icons=30, side='right'),
       pop(13, 'fifteen', value='1,500', count=1500, label='PEOPLE HURT', sub='MOSTLY BY FLYING GLASS', side='left'),
       pop(B(15), 'thousand', value='×1,000', label='HIROSHIMA BOMBS', tone='warn', side='right'),
-      pop(B(16), 'eighty', dur=84, value='80,000,000', count=80000000, label='TREES FLATTENED', sub='TUNGUSKA, 1908', side='right'),
+      pop(B(16), 'eighty', dur=84, value='80,000,000', count=80000000, label='TREES FLATTENED', sub='TUNGUSKA, 1908', side='right', back=True),
       pop(B(20), 'two', value='2,000+', label='NEW ASTEROIDS', sub='IN RUBIN\'S FIRST WEEKS', side='right'),
     ]
 

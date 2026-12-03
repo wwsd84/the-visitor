@@ -22,7 +22,7 @@ export type Card =
   | { type: 'hook'; from: number; to: number; text: string }
   | { type: 'quote'; from: number; to: number; text: string; who: string; cite: string; ref?: string }
   | { type: 'chapter'; from: number; to: number; num: string; title: string }
-  | { type: 'pop'; from: number; to: number; value: string; label: string; sub?: string; side?: 'left' | 'right' | 'center'; count?: number; icons?: number; tone?: 'warn' };
+  | { type: 'pop'; from: number; to: number; value: string; label: string; sub?: string; side?: 'left' | 'right' | 'center'; count?: number; icons?: number; tone?: 'warn'; back?: boolean };
 export type Clock = { from: number; value: string; sub: string; tone?: 'warn' | 'rewind'; slam?: boolean };
 /** Frames a slammed countdown value spends full-screen before settling into the corner. */
 export const SLAM = 30;
@@ -129,8 +129,9 @@ const Pop: React.FC<{ c: Extract<Card, { type: 'pop' }>; f: number }> = ({ c, f 
       <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 168, letterSpacing: 6, lineHeight: 1, color: '#f6f5f1', transform: `scale(${sc})`, transformOrigin: c.side === 'left' ? 'left center' : c.side === 'center' ? 'center' : 'right center', textShadow: `0 0 50px ${col}44, 0 8px 40px rgba(0,0,0,0.9)` }}>{shown}</div>
       <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 30, letterSpacing: 8, color: col, marginTop: 10, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)',
         // the warning pop lands on a bright, smoke-filled sky (the airburst): red on pale grey needs a solid backing
-        ...(c.tone === 'warn' ? { background: 'rgba(10,6,6,0.78)', padding: '6px 10px 8px 18px', marginTop: 14 } : {}) }}>{c.label}</div>
-      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 24, letterSpacing: 4, color: '#e3e6ea', marginTop: 8, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)' }}>{c.sub}</div>}
+        // (and so does any pop flagged `back`: small text on a busy photograph)
+        ...(c.tone === 'warn' || c.back ? { background: 'rgba(10,6,6,0.78)', padding: '6px 10px 8px 18px', marginTop: 14 } : {}) }}>{c.label}</div>
+      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 24, letterSpacing: 4, color: '#e3e6ea', marginTop: c.back ? 0 : 8, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)', ...(c.back ? { background: 'rgba(10,6,6,0.78)', padding: '2px 10px 8px 18px' } : {}) }}>{c.sub}</div>}
       {c.icons && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 22px)', gap: 8, marginTop: 18 }}>
           {Array.from({ length: c.icons }, (_, i) => { const a = interpolate(t, [6 + i * 1.2, 9 + i * 1.2], [0, 1], clamp); return (
