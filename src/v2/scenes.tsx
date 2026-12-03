@@ -5,7 +5,7 @@ import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
 import * as I from './Impact';
 import { ShotDart } from './Dart';
-import { ShotColdOpen } from './ColdOpen';
+import { ShotColdOpen, ShotColdOpenP } from './ColdOpen';
 import * as PS from './PlateShots';
 import { ShotTitleFx } from './Title';
 import { ShotRelayGlobe, ShotCorridorGlobe, ShotImpactGlobe, ShotAtlasGlobe } from './Globe';
@@ -15,7 +15,7 @@ import * as DS from './DataShots';
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
 export type SceneFC = React.FC<{ dur: number }>;
 export const SCENES: Record<string, SceneFC> = {
-  coldOpen: ({ dur }) => <ShotColdOpen dur={dur} />,
+  coldOpen: ({ dur }) => <ShotColdOpenP dur={dur} />,
   dashcam: ({ dur }) => <PS.ShotDashcamP dur={dur} />,
   blink: ({ dur }) => <ShotBlink dur={dur} />,
   trajectory: ({ dur }) => <ShotTrajectory3D dur={dur} />,
@@ -38,7 +38,7 @@ export const SCENES: Record<string, SceneFC> = {
   probability: ({ dur }) => <ShotProbability3D dur={dur} />,
   corridor: ({ dur }) => <ShotCorridorGlobe dur={dur} />,
   dartCompare: ({ dur }) => <DS.ShotDartCompareX dur={dur} />,
-  phoneAlert: ({ dur }) => <ShotColdOpen dur={dur} alert />,
+  phoneAlert: ({ dur }) => <ShotColdOpenP dur={dur} alert />,
   atlas: ({ dur }) => <ShotAtlasGlobe dur={dur} />,
   percent: ({ dur }) => <ShotPercent3D dur={dur} />,
   credits: ({ dur }) => <D.ShotCredits dur={dur} />,

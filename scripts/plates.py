@@ -32,6 +32,9 @@ PLATES = {
     'cityDay':   ('sunset_jhbcentral', 92, -6, 70, -0.6, 'none'),
     'field':     ('dry_field', 60, -4, 52, -0.4, 'none'),
     'fieldWide': ('dry_field', 60, 10, 80, -0.4, 'none'),
+    'hotelBed':  ('hotel_room', 152, -42, 46, -1.0, 'none'),
+    'hotelWin':  ('hotel_room', 112, 2, 74, -1.4, 'none'),
+    'hotelPhone': ('hotel_room', 150, -52, 26, -1.0, 'none'),
 }
 
 
@@ -172,3 +175,18 @@ def city_lit():
 
 if __name__ == '__main__' and '--city' in sys.argv:
     city_lit()
+
+
+def winmask(name, thr=0.5):
+    """<name>_win.png: white where the plate's window/curtain is bright (light comes through), feathered. Used as a CSS mask."""
+    im = cv2.imread(os.path.join(OUT, f'{name}.jpg')).astype(np.float32) / 255
+    L = cv2.GaussianBlur(im.mean(axis=2), (0, 0), 6)
+    m = np.clip((L - thr) / 0.12, 0, 1)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
+    m = cv2.GaussianBlur(m, (0, 0), 10)
+    cv2.imwrite(os.path.join(OUT, f'{name}_win.png'), (m * 255 + 0.5).astype(np.uint8))
+    print('winmask', name, f'{m.mean():.2f}')
+
+
+if __name__ == '__main__' and '--win' in sys.argv:
+    winmask('hotelWin')

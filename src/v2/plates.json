@@ -58,5 +58,23 @@
   "yaw": 60,
   "pitch": 10,
   "hfov": 80
+ },
+ "hotelBed": {
+  "hdri": "hotel_room",
+  "yaw": 152,
+  "pitch": -42,
+  "hfov": 46
+ },
+ "hotelWin": {
+  "hdri": "hotel_room",
+  "yaw": 112,
+  "pitch": 2,
+  "hfov": 74
+ },
+ "hotelPhone": {
+  "hdri": "hotel_room",
+  "yaw": 150,
+  "pitch": -52,
+  "hfov": 26
  }
 }

@@ -1,13 +1,14 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { Stage } from '../scenes/Stage';
 import { keys } from '../lib/ease';
 import { mulberry32 } from '../lib/random';
 import { OSW, MONO } from '../ui/DocOverlay';
 import { Sky } from './Places';
 import { Meteor, meteorHead, shake, V3, SkyPhoto, Env } from './Fx';
-import { usePHHdri, usePHTex, usePHModel, tiled, fitBase, PBR } from '../lib/ph';
+import { usePHHdri, usePHTex, usePHModel, tiled, fitBase, PBR, useTexFile } from '../lib/ph';
+import { PlateStage, PlateName, plateInfo, toPx } from './Plates';
 
 /**
  * The hook (fiction, flash-forward): a phone glows on a nightstand with the alert; the camera rises to the window as the
@@ -159,6 +160,74 @@ const Lines: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
       <div style={{ position: 'absolute', opacity: o3, textAlign: 'center' }}>
         <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 64, letterSpacing: 12, color: '#ffb24a' }}>◀◀ 6 HOURS EARLIER</div>
       </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- the hook, on real photographs (review round 2)
+/**
+ * Cut A: a phone lying on a real hotel bed (Poly Haven hotel_room, CC0), buzzing with the alert.
+ * Cut B: the same room's window behind sheer curtains; the fireball crosses behind the fabric as a moving, swelling glow
+ * that lights the room, until the white-out. `alert`: the 05:52 variant mid-film, cut A only, at night.
+ */
+const CUT = 50;
+const BED_Y = -0.82; // the bed's top surface, below the panorama's camera
+const onSurface = (name: PlateName, x: number, y: number, planeY: number): V3 => {
+  const I = plateInfo(name); const d = I.f.clone().addScaledVector(I.r, x * I.tx).addScaledVector(I.u, y * I.ty).normalize();
+  const t = planeY / d.y; return [d.x * t, planeY, d.z * t];
+};
+export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur, alert = false }) => {
+  const f = useCurrentFrame();
+  const bed = useTexFile('assets/ph/plates/hotelPhone.jpg'), env = usePHHdri('hotel_room');
+  const win = staticFile('assets/ph/plates/hotelWin.jpg'), mask = staticFile('assets/ph/plates/hotelWin_win.png');
+  const isB = !alert && f >= CUT;
+  const k = interpolate(f, [T.fly0, T.burst], [0, 1], clamp);
+  const glow = alert ? 0 : interpolate(f, [CUT, T.fly0 + 30, T.burst - 30, T.burst - 4, T.burst], [0.05, 0.25, 0.9, 2.2, 4], clamp);
+  const rumble = alert ? 0 : interpolate(f, [T.fly0 + 30, T.burst], [0, 1], { ...clamp, easing: (x) => x * x });
+  const white = alert ? 0 : interpolate(f, [T.burst - 3, T.burst, T.black - 1], [0, 1, 1], clamp);
+  const isBlack = !alert && f >= T.black;
+  const buzz = (f < 14 || (f > 30 && f < 44) || (alert && f > 60 && f < 74)) ? Math.sin(f * 9.1) * 0.0016 : 0;
+  const phoneAt = useMemo(() => onSurface('hotelPhone', 0.02, -0.08, BED_Y), []);
+  const phonePx = toPx('hotelPhone', phoneAt);
+  const pushA = 1 + (alert ? 0.14 : 0.06) * ease(interpolate(f, [0, alert ? dur : CUT], [0, 1], clamp));
+  // the fireball behind the curtain: from high on the left of the window to low right, swelling as it comes
+  const fx = interpolate(k, [0, 1], [0.32, 0.86]) * 1920, fy = interpolate(k, [0, 1], [0.08, 0.5]) * 1080 + Math.sin(k * Math.PI) * 40;
+  const fr = 60 + k * k * 520;
+  const sh = shake(f, rumble * 8 + (f > T.burst - 10 ? 14 : 0), 3);
+  if (!bed || !env) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      {!isB && !isBlack && (
+        <AbsoluteFill style={{ transform: `scale(${pushA})`, transformOrigin: `${phonePx.x / 19.2}% ${phonePx.y / 10.8}%`, filter: alert ? 'brightness(0.32) saturate(0.6) hue-rotate(-12deg)' : 'brightness(0.62) saturate(0.85)' }}>
+          <PlateStage name="hotelPhone" plate={bed} k={0.95} bloom={1.1} bloomThreshold={0.85} far={50}>
+            <Env tex={env} k={0.7} />
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BED_Y + 0.001, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={0.45} /></mesh>
+            <group position={[phoneAt[0] + buzz, phoneAt[1] + 0.005, phoneAt[2]]} rotation={[0, 0.5 + Math.PI, 0]}>
+              <mesh castShadow><boxGeometry args={[0.075, 0.009, 0.158]} /><meshStandardMaterial color="#101114" roughness={0.3} metalness={0.4} /></mesh>
+              <mesh position={[0, 0.0047, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.069, 0.148]} /><meshBasicMaterial map={phoneTex(alert)} toneMapped={false} color={new THREE.Color(alert ? 1.15 : 1.4, alert ? 1.15 : 1.4, alert ? 1.15 : 1.4)} /></mesh>
+            </group>
+            <directionalLight position={[2, 3, -1]} intensity={0.6} color="#dfe6f2" castShadow shadow-mapSize={[1024, 1024]} />
+          </PlateStage>
+        </AbsoluteFill>
+      )}
+      {/* the screen's light on the bedding */}
+      {!isB && !isBlack && <AbsoluteFill style={{ background: `radial-gradient(circle at ${phonePx.x}px ${phonePx.y}px, rgba(190,210,255,${alert ? 0.3 : 0.16}) 0px, rgba(190,210,255,0) 620px)`, mixBlendMode: 'screen' }} />}
+      {isB && !isBlack && (
+        <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 18}deg) scale(${1.03 + (f - CUT) * 0.0004})` }}>
+          <Img src={win} style={{ position: 'absolute', width: 1920, height: 1080, filter: `brightness(${0.42 + glow * 0.32}) saturate(${0.8 + glow * 0.1}) sepia(${Math.min(0.35, glow * 0.12)})` }} />
+          {/* light through the sheer curtains: the fireball as a moving glow behind the fabric, a smear along its path */}
+          <AbsoluteFill style={{ WebkitMaskImage: `url(${mask})`, maskImage: `url(${mask})`, WebkitMaskSize: '1920px 1080px', maskSize: '1920px 1080px', mixBlendMode: 'screen' }}>
+            <AbsoluteFill style={{ background: `radial-gradient(circle at ${fx}px ${fy}px, rgba(255,250,235,${Math.min(1, 0.5 + glow * 0.5)}) 0px, rgba(255,214,150,${Math.min(0.9, 0.2 + glow * 0.35)}) ${fr * 0.35}px, rgba(255,160,80,0) ${fr * 1.6}px)` }} />
+            <div style={{ position: 'absolute', left: fx - 900, top: fy - 70, width: 900, height: 140, transform: 'rotate(18deg)', transformOrigin: '100% 50%', background: `linear-gradient(90deg, rgba(255,190,120,0) 0%, rgba(255,210,160,${0.25 * Math.min(1, glow)}) 70%, rgba(255,240,220,${0.6 * Math.min(1, glow)}) 100%)`, filter: 'blur(22px)', opacity: k > 0 ? 1 : 0 }} />
+            <AbsoluteFill style={{ background: '#ffe9c8', opacity: Math.min(0.75, glow * 0.18) }} />
+          </AbsoluteFill>
+          {/* the whole room catching it */}
+          <AbsoluteFill style={{ background: `radial-gradient(ellipse at ${fx}px ${fy}px, rgba(255,200,140,${Math.min(0.55, glow * 0.14)}) 0%, rgba(255,170,100,${Math.min(0.3, glow * 0.07)}) 60%, rgba(0,0,0,0) 100%)`, mixBlendMode: 'screen' }} />
+        </AbsoluteFill>
+      )}
+      <AbsoluteFill style={{ background: '#fffaf0', opacity: isBlack ? 0 : white }} />
+      {!isBlack && !alert && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 23, letterSpacing: 4, color: 'rgba(240,236,228,0.6)', opacity: 1 - white }}>DRAMATIZATION</div>}
+      {isBlack && <Lines f={f} dur={dur} />}
     </AbsoluteFill>
   );
 };
