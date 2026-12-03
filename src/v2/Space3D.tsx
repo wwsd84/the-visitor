@@ -424,10 +424,10 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
         <SkyPhoto tex={mw} radius={800} k={0.08} rotation={[0.2, 2.0, 0]} />
         <SunBody at={SUN} r={14} f={f} photo={sdo} />
         <primitive object={rock} position={[0, 0.2, 0]} rotation={[0.4 + f * 0.004, f * 0.006, 0.2]} />
-        {/* the Sun behind it: only a rim of the rock is lit; the face toward us (and toward Earth) is dark */}
-        <directionalLight position={[0, 0.6, -220]} intensity={6} color="#fff1dc" />
-        {/* the Sun sits just off the rock's edge: a thin crescent of its far side catches the light */}
-        <directionalLight position={[160, 50, -70]} intensity={7} color="#ffe2b8" />
+        {/* the Sun is behind it: the face toward us (and toward Earth) is dark, and only the limb on the side where the
+            Sun appears on screen catches a thin crescent. The real angle is a few degrees; it is exaggerated so the
+            crescent reads, and it follows the camera's drift so it is always on the Sun's side (on the disc: a silhouette) */}
+        <directionalLight position={[cam.pos[0] * 36, 14, -60]} intensity={13} color="#ffe6c4" />
         <ambientLight intensity={0.03} color="#8aa0c8" />
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
