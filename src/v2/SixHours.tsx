@@ -52,7 +52,7 @@ const Transitions: React.FC = () => {
   if (!t) return null;
   const d = f - t.at;
   if (t.kind === 'white') return <AbsoluteFill style={{ background: '#fff8ec', opacity: interpolate(d, [-4, 0, 14], [0, 0.95, 0], clamp) }} />;
-  if (t.kind === 'dust') return <AbsoluteFill style={{ background: '#6e5f50', opacity: interpolate(d, [-2, 0, 10], [1, 1, 0], clamp) }} />;
+  if (t.kind === 'dust') return <AbsoluteFill style={{ background: '#6e5f50', opacity: interpolate(d, [-8, -1, 0, 10], [0, 0.9, 1, 0], clamp) }} />;
   if (t.kind === 'glow') return <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 55%, rgba(140,180,255,0.55), rgba(20,30,60,0.0) 70%)', opacity: interpolate(d, [-6, 0, 12], [0, 1, 0], clamp), mixBlendMode: 'screen' }} />;
   return <AbsoluteFill style={{ background: '#000', opacity: interpolate(d, [-7, -1, 1, 7], [0, 1, 1, 0], clamp) }} />;
 };

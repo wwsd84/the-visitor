@@ -326,13 +326,15 @@ export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
   const wall = useMemo(() => { const r = mulberry32(61); return Array.from({ length: 340 }, () => ({ x: (r() - 0.5) * 3.4, back: r() * r() * 320, h: Math.pow(r(), 1.5), s: 0.6 + r() * 0.8, rot: r() * 6.28, sh: 0.75 + r() * 0.25 })); }, []);
   const debris = useMemo(() => { const r = mulberry32(62); return Array.from({ length: 180 }, () => ({ x: (r() - 0.5) * 3, ahead: r() * 120, h: 5 + r() * 120, s: 0.5 + r() * 2.4, ph: r() * 6.28 })); }, []);
   const dirH = (x: number) => { const d = I.f.clone().addScaledVector(I.r, x * I.tx); d.y = 0; return d.normalize(); };
+  // after it reaches us the front keeps going, past and behind the camera: the view clears to a haze
+  const Rm = f <= fPass ? R : -(f - fPass) * 32;
   const puffs: Puff[] = wall.map((q) => {
-    const rr = Math.max(8, R + q.back); const p = dirH(q.x).multiplyScalar(rr);
+    const along = Rm + q.back; const rr = Math.max(8, along); const p = dirH(q.x).multiplyScalar(rr);
     p.y = G + 20 + q.h * (300 - q.back * 0.4) + Math.sin(f * 0.05 + q.rot) * 6;
     const c = (0.34 + 0.22 * q.h) * q.sh;
     // dust right at the lens thins out, so the frame becomes a brown haze with the city still in it, never a blank card
-    const nearFade = Math.min(1, Math.max(0, (rr - 40) / 220));
-    return { p, size: (110 + q.h * 190) * q.s, c: [c * 1.22, c * 1.03, c * 0.88], a: (0.94 - q.back / 700) * nearFade, rot: q.rot + f * 0.01 };
+    const nearFade = Math.pow(Math.min(1, Math.max(0, (rr - 50) / 650)), 1.4);
+    return { p, size: (110 + q.h * 190) * q.s, c: [c * 1.22, c * 1.03, c * 0.88], a: along < 8 ? 0 : (0.94 - q.back / 700) * nearFade, rot: q.rot + f * 0.01 };
   });
   const bits: Puff[] = debris.map((q) => {
     const rr = Math.max(4, R - q.ahead); const p = dirH(q.x).multiplyScalar(rr); p.y = G + q.h + Math.sin(f * 0.3 + q.ph) * 3;
@@ -341,7 +343,7 @@ export const ShotShockwaveP: React.FC<{ dur: number }> = ({ dur }) => {
   const near = interpolate(f, [fPass - 50, fPass], [0, 1], clamp);
   const sh = shake(f, near * near * 26, 5);
   // the dust swallows the view but never to a blank frame: the buildings stay faintly visible through it
-  const engulf = interpolate(f, [fPass - 8, fPass + 8, dur], [0, 0.5, 0.42], clamp);
+  const engulf = interpolate(f, [fPass - 14, fPass + 4, dur], [0, 0.38, 0.3], clamp);
   // the dust rises behind the skyline until the front reaches the nearest blocks, then it is in front of everything
   const fgOpacity = interpolate(R, [180, 420], [0, 1], clamp);
   const dim = interpolate(f, [0, fPass], [0, 0.35], clamp);
