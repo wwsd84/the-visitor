@@ -41,15 +41,15 @@ void main(){
   float ndl = dot(N, uSun);
   float dayMix = smoothstep(-0.12, 0.2, dot(Ng, uSun));
   vec3 col = day * (0.02 + 1.25 * max(ndl, 0.0));
-  vec3 H = normalize(uSun + vView);
+  vec3 Hs = uSun + vView; vec3 H = Hs * inversesqrt(max(dot(Hs, Hs), 1e-8));
   // sunglint: a tight hot spot with a faint wider sheen (one broad lobe read as a white smudge on the ocean)
-  float nh = max(dot(Ng, H), 0.0);
+  float nh = clamp(dot(Ng, H), 0.0, 1.0);
   col += vec3(1.0, 0.92, 0.8) * (pow(nh, 260.0) * 0.55 + pow(nh, 24.0) * 0.06) * water * dayMix;
   col = mix(night * vec3(1.3, 1.05, 0.8) * 1.4, col, dayMix);
   // Thin blue haze toward the limb on the day side
-  float fres = pow(1.0 - max(dot(Ng, vView), 0.0), 3.0);
+  float fres = pow(clamp(1.0 - dot(Ng, vView), 0.0, 1.0), 3.0); // clamped: extrapolated varyings at the silhouette
   col += vec3(0.25, 0.45, 0.9) * fres * 0.6 * dayMix;
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(clamp(col, 0.0, 4.0), 1.0);
   #include <colorspace_fragment>
 }`;
 

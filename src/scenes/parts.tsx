@@ -68,6 +68,8 @@ export const VoxelPlanet: React.FC<{
 };
 
 // ---------- Atmosphere rim glow ----------
+// (the clamp: with multisampling, silhouette pixels extrapolate the varyings, |dot| can pass 1, and pow of a negative
+// base gave NaN/Inf that the bloom spread into a one-frame cyan flash)
 export const Atmosphere: React.FC<{ radius: number; color: string; power?: number; strength?: number }> = ({
   radius, color, power = 3.2, strength = 1.3,
 }) => {
@@ -78,7 +80,7 @@ export const Atmosphere: React.FC<{ radius: number; color: string; power?: numbe
         vertexShader: `varying vec3 vN; varying vec3 vV;
           void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
         fragmentShader: `uniform vec3 uColor; uniform float uPower; uniform float uStrength; varying vec3 vN; varying vec3 vV;
-          void main(){ float f = pow(1.0 - abs(dot(vN, vV)), uPower); gl_FragColor = vec4(uColor * f * uStrength, f); }`,
+          void main(){ float f = pow(clamp(1.0 - abs(dot(vN, vV)), 0.0, 1.0), uPower); gl_FragColor = vec4(uColor * f * uStrength, f); }`,
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
