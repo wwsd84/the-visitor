@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { Stage, Cam } from '../scenes/Stage';
-import { MocapCharacter } from '../scenes/Mocap';
+import { MocapCharacter, setSilhouetteRim } from '../scenes/Mocap';
 import { keys } from '../lib/ease';
 import { drawField, Mover } from './Survey';
 import { Billboards, softTex, Puff, Env } from './Fx';
@@ -226,6 +226,13 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
         position={[0.12, 0, -0.62]} rotationY={Math.PI + (mode === 'watch' ? 0.25 : 0.05)} relaxHands={0.35}
         lookAt={{ target: mode === 'watch' ? [-0.55, 1.95, -2.55] : [0, 1.1, -1.5], weight: 1 }} />
       {/* light */}
+      {(() => { // the rim on the observer's edges: from the window at dawn, from the wall display in the watch, from the monitors otherwise
+        if (mode === 'dawn') setSilhouetteRim([2.2, 0.6, -2.1], '#ffb27a', 1.6);
+        else if (mode === 'watch') setSilhouetteRim([-0.67, 0.6, -1.9], '#ff6a50', 0.7);
+        else if (mode === 'act3') setSilhouetteRim([2.2, 0.6, -2.1], '#9db8ff', 0.6);
+        else setSilhouetteRim([0, 0.25, -1], '#86a8ff', 0.3);
+        return null;
+      })()}
       <ambientLight intensity={0.05 + sun * 0.3} color={sun > 0 ? '#ffd9b0' : '#8fa6c8'} />
       <pointLight position={[0.45, 1.05, -0.9]} intensity={mode === 'dawn' ? 0.4 : 1.1} distance={2.5} decay={2} color="#ffbf80" />
       {sun > 0 && <directionalLight position={[3.2, 2.2, -4.5]} intensity={sun * 4.0} color="#ffc48a" castShadow shadow-mapSize={[2048, 2048]} />}
@@ -240,7 +247,8 @@ const CAMS: Record<RoomMode, (f: number, d: number) => Cam> = {
   // establishing, from the back right: the desk of monitors, the observer, the telescopes outside the window
   discover: (f, d) => ({ pos: [keys(f, [0, d], [3.1, 2.75]), 1.65, keys(f, [0, d], [1.7, 1.35])], target: [-0.35, 1.2, -1.7], fov: 46 }),
   // over the shoulder: the observer a black shape against the telescopes in the window, as the six hours start
-  act3: (f, d) => ({ pos: [keys(f, [0, d], [-1.05, -0.9]), 1.62, keys(f, [0, d], [0.42, 0.3])], target: [1.15, 1.45, -2.4], fov: 44 }),
+  // (aimed a little left of the window's centre, so the figure's head sits right of the chapter title at frame centre)
+  act3: (f, d) => ({ pos: [keys(f, [0, d], [-1.05, -0.9]), 1.62, keys(f, [0, d], [0.42, 0.3])], target: [0.8, 1.45, -2.4], fov: 44 }),
   // low, behind: the figure dark against the corridor on the wall display
   watch: (f, d) => ({ pos: [keys(f, [0, d], [0.55, 0.45]), 0.62, keys(f, [0, d], [1.7, 1.35])], target: [-0.35, 1.85, -2.5], fov: 50 }),
   // morning: from the far left, across the room to the window and the telescopes in daylight

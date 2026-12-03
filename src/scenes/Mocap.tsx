@@ -87,6 +87,23 @@ const PLASTER_SMOOTH = new THREE.MeshStandardMaterial({ color: '#e4dfd6', roughn
 // Physical, with the specular cut to a tenth: a standard (4 % reflectance) material lights up blue-grey under the
 // room's point lights however black its albedo, and the body read as a lit anatomical mannequin at 1440p.
 const SILHOUETTE = new THREE.MeshPhysicalMaterial({ color: '#030304', roughness: 0.9, metalness: 0, specularIntensity: 0.1, envMapIntensity: 0.02 });
+// A rim of light on the edges that face the light behind the figure (the window at dawn, the screens at night): with the
+// matte black body alone, a figure against a bright window read as a cut-out hole in the frame.
+const RIM = { dir: { value: new THREE.Vector3(0, 0, -1) }, color: { value: new THREE.Color(0, 0, 0) } };
+SILHOUETTE.onBeforeCompile = (sh) => {
+  sh.uniforms.uRimDirW = RIM.dir; sh.uniforms.uRimColor = RIM.color;
+  sh.fragmentShader = 'uniform vec3 uRimDirW; uniform vec3 uRimColor;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  {
+    vec3 rd = normalize((viewMatrix * vec4(uRimDirW, 0.0)).xyz);
+    float fr = pow(clamp(1.0 - dot(normal, normalize(vViewPosition)), 0.0, 1.0), 7.0); // a thin edge, not a lit body
+    float side = clamp(dot(normal, rd) * 0.5 + 0.5, 0.0, 1.0);
+    totalEmissiveRadiance += uRimColor * fr * side * side * side;
+  }`);
+};
+/** Set the silhouette's rim light: world direction toward the light, its colour and strength (0 turns it off). */
+export const setSilhouetteRim = (dir: [number, number, number], color: string, k: number) => {
+  RIM.dir.value.set(...dir).normalize(); RIM.color.value.set(color).multiplyScalar(k);
+};
 export const MocapCharacter: React.FC<{
   file: string; height: number; source: string; clip?: string; time: number;
   position?: [number, number, number]; rotationY?: number; hide?: RegExp;
