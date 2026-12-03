@@ -126,7 +126,7 @@ const Pop: React.FC<{ c: Extract<Card, { type: 'pop' }>; f: number }> = ({ c, f 
     <div style={{ position: 'absolute', top: '50%', display: 'flex', flexDirection: 'column', transform: 'translateY(-50%)', opacity: inn * out, padding: '40px 50px', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 72%)', ...pos }}>
       <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 168, letterSpacing: 6, lineHeight: 1, color: '#f6f5f1', transform: `scale(${sc})`, transformOrigin: c.side === 'left' ? 'left center' : c.side === 'center' ? 'center' : 'right center', textShadow: `0 0 50px ${col}44, 0 8px 40px rgba(0,0,0,0.9)` }}>{shown}</div>
       <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 30, letterSpacing: 8, color: col, marginTop: 10, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)' }}>{c.label}</div>
-      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 20, letterSpacing: 4, color: '#e3e6ea', marginTop: 8, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)' }}>{c.sub}</div>}
+      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 24, letterSpacing: 4, color: '#e3e6ea', marginTop: 8, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)' }}>{c.sub}</div>}
       {c.icons && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 22px)', gap: 8, marginTop: 18 }}>
           {Array.from({ length: c.icons }, (_, i) => { const a = interpolate(t, [6 + i * 1.2, 9 + i * 1.2], [0, 1], clamp); return (
