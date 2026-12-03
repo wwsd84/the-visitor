@@ -6,9 +6,13 @@ import { MocapCharacter } from '../scenes/Mocap';
 import { keys } from '../lib/ease';
 import { drawField, Mover } from './Survey';
 import { Billboards, softTex, Puff, Env } from './Fx';
-import { usePHHdri, usePHTex, usePHModel, tiled, fitBase, PBR } from '../lib/ph';
+import { usePHHdri, usePHTex, usePHModel, tiled, fitBase, PBR, useTexFile } from '../lib/ph';
 
-type Kit = { floor: PBR; wall: PBR; sky: THREE.Texture; desk: THREE.Group; desk2: THREE.Group; lamp: THREE.Group; laptop: THREE.Group; books: THREE.Group };
+/** The window's view: the right-hand half of the ESO photo (the Unit Telescopes and the stars), cropped to the window's shape. */
+const windowView = (t: THREE.Texture, day = false) => { const c = t.clone(); c.wrapS = c.wrapT = THREE.ClampToEdgeWrapping; if (day) { c.repeat.set(0.78, 0.73); c.offset.set(0.1, 0.16); } else { c.repeat.set(0.7, 0.88); c.offset.set(0.28, 0.06); } c.needsUpdate = true; return c; };
+
+type Kit = { floor: PBR; wall: PBR; sky: THREE.Texture; view: THREE.Texture; desk: THREE.Group; desk2: THREE.Group; desk3: THREE.Group; lamp: THREE.Group; laptop: THREE.Group; books: THREE.Group;
+  shelves: THREE.Group; drawers: THREE.Group; clock: THREE.Group; pads: THREE.Group; pads2: THREE.Group; stationery: THREE.Group; clip: THREE.Group; plant: THREE.Group; radio: THREE.Group; chair: THREE.Group; binders: THREE.Group; tubes: THREE.Group; tubes2: THREE.Group };
 const Put: React.FC<{ o: THREE.Group; at: [number, number, number]; ry?: number }> = ({ o, at, ry = 0 }) => <primitive object={o} position={at} rotation={[0, ry, 0]} />;
 import { mulberry32 } from '../lib/random';
 
@@ -143,15 +147,20 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
     <group>
       {/* floor, walls, ceiling */}
       <Env tex={kit.sky} k={mode === 'dawn' ? 0.35 : 0.08} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[12, 12]} /><meshStandardMaterial {...tiled(kit.floor, 5, 5)} color="#8a8e94" roughness={1} /></mesh>
-      <mesh position={[0, 1.5, -2.6]} receiveShadow><planeGeometry args={[12, 3]} /><meshStandardMaterial {...tiled(kit.wall, 4, 1)} color={mode === 'dawn' ? '#6f747c' : '#383b41'} roughness={1} /></mesh>
-      <mesh position={[-3.2, 1.5, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow><planeGeometry args={[8, 3]} /><meshStandardMaterial {...tiled(kit.wall, 3, 1)} color={mode === 'dawn' ? '#6a6f77' : '#34373c'} roughness={1} /></mesh>
-      <mesh position={[0, 3, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[12, 12]} /><meshStandardMaterial color="#0c0d10" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[12, 12]} /><meshStandardMaterial {...tiled(kit.floor, 8, 8)} color="#6d7178" roughness={1} /></mesh>
+      {/* back wall, with the window opening (x 1.02..3.68, y 0.82..2.48) */}
+      {[[-2.49, 1.5, 7.02, 3], [6.84, 1.5, 6.32, 3], [2.35, 0.41, 2.66, 0.82], [2.35, 2.74, 2.66, 0.52]].map(([x, y, w, h], i) => (
+        <mesh key={`w${i}`} position={[x, y, -2.6]} receiveShadow><planeGeometry args={[w, h]} /><meshStandardMaterial {...tiled(kit.wall, Math.max(1, Math.round(w / 2.5)), 1)} color={mode === 'dawn' ? '#8a8378' : '#4a4642'} roughness={1} /></mesh>
+      ))}
+      <mesh position={[-3.2, 1.5, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow><planeGeometry args={[8, 3]} /><meshStandardMaterial {...tiled(kit.wall, 3, 1)} color={mode === 'dawn' ? '#837c72' : '#45413d'} roughness={1} /></mesh>
+      <mesh position={[0, 3, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[12, 12]} /><meshStandardMaterial {...tiled(kit.wall, 4, 4)} color={mode === 'dawn' ? '#5d5852' : '#1c1b1a'} roughness={1} /></mesh>
+      <mesh position={[4.4, 1.5, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow><planeGeometry args={[8, 3]} /><meshStandardMaterial {...tiled(kit.wall, 3, 1)} color={mode === 'dawn' ? '#837c72' : '#45413d'} roughness={1} /></mesh>
       {/* window in the right part of the back wall */}
-      <mesh position={[2.35, 1.65, -2.58]}><planeGeometry args={[1.3, 1.62]} /><meshBasicMaterial map={win.t} toneMapped={false} color={new THREE.Color(1.3 + sun, 1.3 + sun * 0.8, 1.3 + sun * 0.5)} /></mesh>
+      {/* the real observatory outside: ESO's Very Large Telescope on Paranal under the stars (ESO/M. Claro, CC BY 4.0) */}
+      <mesh position={[2.35, 1.65, -2.7]}><planeGeometry args={[2.6, 1.62]} /><meshBasicMaterial map={kit.view} toneMapped={false} color={new THREE.Color(...(mode === 'dawn' ? [0.95 + sun * 0.1, 0.92 + sun * 0.08, 0.88] : mode === 'watch' ? [0.62, 0.66, 0.8] : [0.42, 0.46, 0.62]) as [number, number, number])} /></mesh>
       {/* dawn light falling through the window onto the floor */}
       {sun > 0 && <mesh position={[1.7, 0.012, -1.2]} rotation={[-Math.PI / 2, 0, 0.5]}><planeGeometry args={[1.1, 2.6]} /><meshBasicMaterial color="#ffb877" transparent opacity={0.10 * sun} toneMapped={false} /></mesh>}
-      {[[2.35, 2.48, 1.42, 0.06], [2.35, 0.82, 1.42, 0.06], [1.67, 1.65, 0.06, 1.72], [3.03, 1.65, 0.06, 1.72], [2.35, 1.65, 0.04, 1.62]].map(([x, y, w, h], i) => (
+      {[[2.35, 2.48, 2.72, 0.06], [2.35, 0.82, 2.72, 0.06], [1.02, 1.65, 0.06, 1.72], [3.68, 1.65, 0.06, 1.72], [1.8, 1.65, 0.04, 1.62], [2.9, 1.65, 0.04, 1.62]].map(([x, y, w, h], i) => (
         <mesh key={i} position={[x, y, -2.56]}><boxGeometry args={[w, h, 0.05]} /><meshStandardMaterial color="#0d0e11" /></mesh>
       ))}
       <Shaft strength={sun * 0.1} />
@@ -165,6 +174,21 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       <Put o={kit.lamp} at={[1.22, 0.75, -1.45]} ry={-2.4} />
       <Put o={kit.laptop} at={[-1.18, 0.75, -1.12]} ry={0.5} />
       <Put o={kit.books} at={[1.3, 0.75, -1.5]} ry={0.2} />
+      {/* the clutter of a working night: a third desk, shelves of binders, notepads, a radio, a clock, a plant */}
+      <Put o={kit.desk3} at={[-2.45, 0, -1.35]} ry={Math.PI / 2} />
+      <Put o={kit.shelves} at={[-2.75, 0, 0.7]} ry={Math.PI / 2} />
+      <Put o={kit.binders} at={[-2.72, 1.02, 0.7]} ry={Math.PI / 2} />
+      <Put o={kit.radio} at={[-2.4, 0.755, -1.75]} ry={Math.PI / 2} />
+      <Put o={kit.drawers} at={[1.75, 0, -2.25]} />
+      <Put o={kit.plant} at={[3.9, 0, -2.2]} ry={0.6} />
+      <Put o={kit.pads} at={[-0.35, 0.755, -1.0]} ry={0.25} />
+      <Put o={kit.pads2} at={[-2.4, 0.755, -1.0]} ry={1.2} />
+      <Put o={kit.stationery} at={[0.95, 0.755, -1.05]} ry={-0.4} />
+      <Put o={kit.clip} at={[-2.55, 0.755, -1.3]} ry={0.3} />
+      <Put o={kit.chair} at={[-1.55, 0, -0.35]} ry={2.2} />
+      <group position={[-1.6, 2.35, -2.57]}><Put o={kit.clock} at={[0, 0, 0]} /></group>
+      <Put o={kit.tubes} at={[-0.6, 2.86, -0.9]} />
+      <Put o={kit.tubes2} at={[1.8, 2.86, -0.9]} />
       <Screen tex={list.t} size={[0.56, 0.35]} pos={[-0.72, 1.06, -1.38]} rotY={0.32} glow={1.2} />
       <Screen tex={mon.t} size={[0.72, 0.405]} pos={[0, 1.1, -1.5]} glow={(mode === 'dawn' ? 1.0 : 1.5) * (1 + 0.05 * Math.sin(f * 1.7) * Math.sin(f * 0.43))} />
       <Screen tex={chart.t} size={[0.56, 0.35]} pos={[0.72, 1.06, -1.38]} rotY={-0.32} glow={1.2} />
@@ -184,23 +208,30 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
 };
 
 const CAMS: Record<RoomMode, (f: number, d: number) => Cam> = {
-  // over the shoulder, slow push toward the monitor
-  discover: (f, d) => ({ pos: [keys(f, [0, d], [1.55, 1.2]), 1.62, keys(f, [0, d], [1.6, 1.1])], target: [-0.1, 1.15, -1.45], fov: 38 }),
+  // establishing, from the back right: the desk of monitors, the observer, the telescopes outside the window
+  discover: (f, d) => ({ pos: [keys(f, [0, d], [3.1, 2.75]), 1.65, keys(f, [0, d], [1.7, 1.35])], target: [-0.35, 1.2, -1.7], fov: 46 }),
   // side on: the observer in profile, dark against the glowing monitors, as the six hours start
   act3: (f, d) => ({ pos: [keys(f, [0, d], [-1.55, -1.35]), 1.52, keys(f, [0, d], [-0.7, -0.78])], target: [0.5, 1.32, -1.05], fov: 38 }),
-  // behind her, wide: the corridor on the wall, the figure dark against it
-  watch: (f, d) => ({ pos: [keys(f, [0, d], [0.9, 0.75]), 1.45, keys(f, [0, d], [2.6, 2.2])], target: [-0.3, 1.55, -2.4], fov: 42 }),
-  // side view, the window glowing, slow drift
-  dawn: (f, d) => ({ pos: [keys(f, [0, d], [-2.2, -2.0]), 1.4, keys(f, [0, d], [0.3, 0.1])], target: [0.8, 1.25, -1.6], fov: 44 }),
+  // low, behind: the figure dark against the corridor on the wall display
+  watch: (f, d) => ({ pos: [keys(f, [0, d], [0.55, 0.45]), 0.62, keys(f, [0, d], [1.7, 1.35])], target: [-0.35, 1.85, -2.5], fov: 50 }),
+  // morning: from the far left, across the room to the window and the telescopes in daylight
+  dawn: (f, d) => ({ pos: [keys(f, [0, d], [-2.0, -1.75]), 1.45, keys(f, [0, d], [1.9, 1.6])], target: [1.6, 1.3, -2.3], fov: 48 }),
 };
 
 export const ShotControlRoom: React.FC<{ dur: number; mode: RoomMode }> = ({ dur, mode }) => {
   const f = useCurrentFrame();
-  const floor = usePHTex('concrete_floor_02'), wall = usePHTex('brushed_concrete'), sky = usePHHdri('winter_sky');
+  const floor = usePHTex('dirty_carpet'), wall = usePHTex('painted_plaster_wall'), sky = usePHHdri('winter_sky');
   const deskG = usePHModel('metal_office_desk'), lampG = usePHModel('desk_lamp_arm_01'), lapG = usePHModel('classic_laptop'), bookG = usePHModel('book_encyclopedia_set_01');
-  const kit = useMemo(() => (floor && wall && sky && deskG && lampG && lapG && bookG ? {
-    floor, wall, sky, desk: fitBase(deskG, 0.75)!, desk2: fitBase(deskG, 0.75)!, lamp: fitBase(lampG, 0.48)!, laptop: fitBase(lapG, 0.24)!, books: fitBase(bookG, 0.2)!,
-  } : null), [floor, wall, sky, deskG, lampG, lapG, bookG]);
+  const shelfG = usePHModel('steel_frame_shelves_01'), drawG = usePHModel('drawer_cabinet'), clockG = usePHModel('wall_clock'), padG = usePHModel('office_notepads'), statG = usePHModel('stationery_supplies');
+  const clipG = usePHModel('clipboard'), plantG = usePHModel('potted_plant_02'), radioG = usePHModel('vintage_radio_transceiver'), chairG = usePHModel('modern_arm_chair_01'), binderG = usePHModel('binder_notebook'), tubeG = usePHModel('mounted_fluorescent_lights');
+  // night: the telescopes under the stars; morning: a Unit Telescope in the first sunlight (both ESO, CC BY 4.0)
+  const view = useTexFile(mode === 'dawn' ? 'assets/archive/use/eso_paranal_unit_telescope_twilight.jpg' : 'assets/archive/use/eso_paranal_vlt_twilight_moon.jpg');
+  const all = [floor, wall, sky, view, deskG, lampG, lapG, bookG, shelfG, drawG, clockG, padG, statG, clipG, plantG, radioG, chairG, binderG, tubeG];
+  const kit = useMemo(() => (all.every(Boolean) ? {
+    floor: floor!, wall: wall!, sky: sky!, view: windowView(view!, mode === 'dawn'), desk: fitBase(deskG, 0.75)!, desk2: fitBase(deskG, 0.75)!, desk3: fitBase(deskG, 0.75)!, lamp: fitBase(lampG, 0.48)!, laptop: fitBase(lapG, 0.24)!, books: fitBase(bookG, 0.2)!,
+    shelves: fitBase(shelfG, 1.85)!, drawers: fitBase(drawG, 0.72)!, clock: fitBase(clockG, 0.32, 'max')!, pads: fitBase(padG, 0.24, 'max')!, pads2: fitBase(padG, 0.24, 'max')!, stationery: fitBase(statG, 0.16, 'max')!,
+    clip: fitBase(clipG, 0.33, 'max')!, plant: fitBase(plantG, 0.9)!, radio: fitBase(radioG, 0.42, 'max')!, chair: fitBase(chairG, 0.85)!, binders: fitBase(binderG, 0.3, 'max')!, tubes: fitBase(tubeG, 1.25, 'max')!, tubes2: fitBase(tubeG, 1.25, 'max')!,
+  } : null), all); // eslint-disable-line react-hooks/exhaustive-deps
   if (!kit) return null;
   return (
     <AbsoluteFill>
