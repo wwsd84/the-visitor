@@ -2,12 +2,13 @@ import React from 'react';
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, Audio, staticFile, getStaticFiles } from 'remotion';
 import * as TL from './timeline';
 
-const CUTS = new Set(TL.SHOTS.flatMap((s) => [s.from, s.from + s.dur]));
 import { DocOverlay, MONO, OSW } from '../ui/DocOverlay';
 import { useAssetsReady } from '../lib/assets';
 import { SCENES } from './scenes';
 import { BROLL } from './Broll';
 import { ARCHIVE } from './Archive';
+const CUTS = new Set(TL.SHOTS.flatMap((s) => [s.from, s.from + s.dur]));
+const INS_STARTS = new Set(TL.INSERTS.map((b) => b.from)), INS_ENDS = new Set(TL.INSERTS.map((b) => b.from + b.dur));
 const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCHIVE };
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -80,8 +81,9 @@ export const SixHours: React.FC = () => {
         );
       })}
       {TL.INSERTS.map((b, i) => { const B = INSERT_FX[b.kind]; if (!B) return null;
-        // a short dissolve inside a shot; a hard cut where the insert meets a cut (a dissolve there showed the shot underneath)
-        const inF = CUTS.has(b.from) ? 0 : 5, outF = CUTS.has(b.from + b.dur) ? 0 : 5;
+        // a short dissolve inside a shot; a hard cut where the insert meets a cut or another insert (a dissolve there
+        // showed the shot underneath: two inserts fading out and in back to back dipped to the 3D shot for a few frames)
+        const inF = CUTS.has(b.from) || INS_ENDS.has(b.from) ? 0 : 5, outF = CUTS.has(b.from + b.dur) || INS_STARTS.has(b.from + b.dur) ? 0 : 5;
         return (
         <Sequence key={`b${i}`} from={b.from} durationInFrames={b.dur} name={`broll:${b.kind}`}><Fade dur={b.dur} inF={inF} outF={outF}><B dur={b.dur} /></Fade></Sequence>
       ); })}

@@ -42,6 +42,8 @@ Every finished 1440p shot was checked at full resolution and at phone size (540p
 | DART (37) | Didymos, a scanned boulder, read as a brick | A boulder-strewn spinning top with its equatorial ridge |
 | Every photoreal Earth (03, 13, 15, 22, …) | The ocean sunglint was one broad white smudge | A tight hot spot with a faint sheen |
 | Cold open (00, 27) | The DRAMATIZATION tag was faint grey on the curtains | Brighter, with a soft shadow |
+| Every photoreal Earth (found in 12 at 1440p) | A blue flash on Earth's limb for single frames (8 in 150): at the north pole the sphere's tangents are zero, the shader's normalize(0) gave NaN pixels, and bloom spread each into a blob | Pole tangents rebuilt on the CPU, the shader falls back to the plain normal where the basis degenerates; scripts/flicker_check.py now scans every rendered shot for one-frame flashes |
+| Back-to-back archive inserts (09 Chelyabinsk photos, 33 Rubin footage) | Where one real photo handed over to the next inside a shot, both faded, and the 3D shot underneath showed for 3–4 frames (the snowfield, the illustrated dome) | Inserts that meet each other cut, like inserts that meet a shot cut |
 | Not changed | 01 "seam": the sensor's readout line, deliberate. 17 "trees over the rock" and 22 "squashed Earth": not found in the frames. 38 plant shadow: a cast shadow from the window, consistent | — |
 
 Machine guardrail added: the stills script deletes its bundle (a full copy of public/) when it finishes, and stale bundles are cleared after 15 minutes. A full disk mid-review was the trigger.

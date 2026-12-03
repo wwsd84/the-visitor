@@ -13,7 +13,8 @@ attribute vec4 tangent;
 void main(){
   vUv = uv;
   vNw = normalize(mat3(modelMatrix) * normal);
-  vTw = normalize(mat3(modelMatrix) * tangent.xyz);
+  // no normalize here: at the poles the tangent is zero and normalize(0) is NaN (bloom spread it into a blue flash)
+  vTw = mat3(modelMatrix) * tangent.xyz;
   vBw = cross(vNw, vTw) * tangent.w;
   vec4 wp = modelMatrix * vec4(position,1.0);
   vView = normalize(cameraPosition - wp.xyz);
@@ -28,8 +29,15 @@ void main(){
   vec3 night = texture2D(uNight, vUv).rgb;
   vec3 nm = texture2D(uNormal, vUv).xyz * 2.0 - 1.0;
   float water = texture2D(uSpec, vUv).r;
-  vec3 N = normalize(mat3(normalize(vTw), normalize(vBw), normalize(vNw)) * vec3(nm.xy * 1.2, nm.z));
   vec3 Ng = normalize(vNw);
+  // normal-mapped normal, falling back to the geometric one where the tangent basis degenerates (the poles)
+  vec3 N = Ng;
+  float lt = dot(vTw, vTw), lb = dot(vBw, vBw);
+  if (lt > 1e-6 && lb > 1e-6) {
+    vec3 Np = mat3(vTw * inversesqrt(lt), vBw * inversesqrt(lb), Ng) * vec3(nm.xy * 1.2, nm.z);
+    float ln = dot(Np, Np);
+    if (ln > 1e-6) N = Np * inversesqrt(ln);
+  }
   float ndl = dot(N, uSun);
   float dayMix = smoothstep(-0.12, 0.2, dot(Ng, uSun));
   vec3 col = day * (0.02 + 1.25 * max(ndl, 0.0));
@@ -69,6 +77,16 @@ void main(){
 const sphere = (r: number) => {
   const g = new THREE.SphereGeometry(r, 256, 192);
   g.computeTangents();
+  // the pole rows have zero UV area, so their tangents come out zero or non-finite: replace them with the analytic
+  // direction of increasing u, cross(up, n) (at the exact pole, +x)
+  const t = g.getAttribute('tangent') as THREE.BufferAttribute; const n = g.getAttribute('normal') as THREE.BufferAttribute;
+  for (let i = 0; i < t.count; i++) {
+    const x = t.getX(i), y = t.getY(i), z = t.getZ(i), w = t.getW(i); const l = Math.hypot(x, y, z);
+    if (Number.isFinite(l) && l > 1e-4 && Number.isFinite(w) && w !== 0) continue;
+    let ax = n.getZ(i), az = -n.getX(i); const la = Math.hypot(ax, az);
+    if (la < 1e-6) { ax = 1; az = 0; } else { ax /= la; az /= la; }
+    t.setXYZW(i, ax, 0, az, 1);
+  }
   return g;
 };
 
