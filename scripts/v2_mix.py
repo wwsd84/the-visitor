@@ -128,7 +128,7 @@ def sfx():
     place(out, cue('Around fifteen') - 18 / FPS, clip('glass_large'), -5)
     # ---- the fiction's airburst: a felt rumble under the white-out; the front's wind building; the hit as it reaches us
     place(out, S['airburst'] + 24 / FPS, clip('rumble', 3.0, 6.0, fin=0.2, fout=1.5), -6)
-    sw = S['shockwave']; fpass = (np.hypot(400, 6580) - 5200) / 1500 * DURS['shockwave']
+    sw = S['shockwave']; fpass = round(DURS['shockwave'] * FPS * 0.74) / FPS  # matches fPass in ShotShockwaveP (src/v2/PlateShots.tsx)
     place(out, sw, clip('wind', 55.86 - fpass, fpass + 0.6, fin=0.5), -6, swell=(0.2, 1.0))
     place(out, sw + fpass - 0.05, clip('debris', 16.3, 3.0), -2); place(out, sw + fpass - 0.05, clip('boom', 0.0, 2.5), -4)
     place(out, S['emptyRoom'] + 26 / FPS, clip('glass', 0.0, 4.5), -4)
