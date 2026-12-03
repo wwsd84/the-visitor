@@ -154,6 +154,9 @@ if WORDS:
     inserts += [{'from': ex, 'dur': hp - ex, 'kind': 'chelTrail1'}, {'from': hp, 'dur': E('chelyabinsk') - hp, 'kind': 'chelTrail2'},
                 {'from': W(5, 'students'), 'dur': E('tc3') - W(5, 'students'), 'kind': 'tc3Fragment'},
                 {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'}]
+# the Tunguska file card leaves as Kulik's photograph arrives (its 80 million is the pop that follows)
+for c in cards:
+    if c.get('title') == 'TUNGUSKA, SIBERIA': c['to'] = W(B(16), 'siberia') + 10
 # light-based transitions at chosen cuts: white (fireball into the window), dust (shock front into the room), glow (monitor light), dip (chapter breaks)
 trans = [{'at': S('window'), 'kind': 'white'}, {'at': S('emptyRoom'), 'kind': 'dust'}, {'at': S('controlRoom'), 'kind': 'glow'}, {'at': S('controlRoom2'), 'kind': 'glow'},
          {'at': S('chelyabinsk'), 'kind': 'dip'}, {'at': S('rubin'), 'kind': 'dip'}, {'at': S('tc3'), 'kind': 'dip'}]
