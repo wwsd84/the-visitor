@@ -81,7 +81,7 @@ export const SixHours: React.FC = () => {
         <Sequence key={`b${i}`} from={b.from} durationInFrames={b.dur} name={`broll:${b.kind}`}><Fade dur={b.dur} inF={5} outF={5}><B dur={b.dur} /></Fade></Sequence>
       ) : null; })}
       <Transitions />
-      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} />
+      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} />
       {has('six_hours_mix.m4a') && <Audio src={staticFile('six_hours_mix.m4a')} />}
     </AbsoluteFill>
   );

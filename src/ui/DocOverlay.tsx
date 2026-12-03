@@ -306,15 +306,17 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   );
 };
 
-export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [number, number][] }> = ({ CLOCK, CARDS, hideClock = [] }) => {
+export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [number, number][]; vignetteOff?: [number, number][] }> = ({ CLOCK, CARDS, hideClock = [], vignetteOff = [] }) => {
   const f = useCurrentFrame();
+  // a white-out fills the frame edge to edge: the lens vignette fades out under it (else it reads as a grey oval)
+  const vig = vignetteOff.reduce((v, [a, b]) => Math.min(v, f < a || f >= b ? 1 : Math.min(1, Math.max(0, 1 - (f - a) / 4))), 1);
   const cards = CARDS.filter((c) => f >= c.from && f < c.to);
   const clockOff = hideClock.some(([a, b]) => f >= a && f < b);
   return (
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       <RoughDefs />
       {/* Lens vignette + letterbox */}
-      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)' }} />
+      <div style={{ position: 'absolute', inset: 0, opacity: vig, background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)' }} />
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       {!clockOff && <Countdown f={f} CLOCK={CLOCK} />}
