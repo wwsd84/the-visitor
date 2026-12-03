@@ -86,25 +86,25 @@ export const ShotNeocpX: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const rows = [['P21kR1x', '04:52', '19.2', '100', 'NEW'], ['A11bQ3z', '03:10', '21.8', '41', ''], ['C44kT9a', '02:47', '22.1', '12', ''], ['ZTF0bF2', '01:58', '20.9', '63', ''], ['P21kM0c', '00:31', '21.4', '8', ''], ['K25Wq7e', '23:02', '22.0', '27', '']];
   const drop = ramp(f, 10, 26);
-  const z = 1 + 0.12 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const z = 1 + 0.06 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   const scan = (f * 9) % 1300;
   const obs = ['MAUNA KEA', 'CERRO PACHÓN', 'LA SILLA', 'HALEAKALĀ', 'MT LEMMON', 'SUTHERLAND', 'TENERIFE', 'CATALINA'];
   return (
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 40% 40%, #0c1220 0%, #020306 75%)', overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: '30% 34%' }}>
-        <div style={{ position: 'absolute', left: 130, top: 150, width: 1240, padding: '34px 44px', background: 'rgba(14,20,32,0.92)', border: '1px solid #2a3446', boxShadow: '0 0 0 1px rgba(255,178,74,0.05), 0 40px 120px rgba(0,0,0,0.7)' }}>
-          <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 6, color: DIM, marginBottom: 26 }}>NEAR-EARTH OBJECT CONFIRMATION LIST · PUBLIC</div>
-          <div style={{ fontFamily: MONO, fontSize: 38, display: 'grid', gridTemplateColumns: '300px 220px 180px 250px 1fr', rowGap: 22 }}>
-            {['OBJECT', 'POSTED', 'MAG', 'NEO SCORE', ''].map((h) => <div key={h} style={{ color: '#4b5566', fontSize: 22, letterSpacing: 4 }}>{h}</div>)}
+      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: '42% 50%' }}>
+        <div style={{ position: 'absolute', left: 110, top: 210, width: 1240, padding: '40px 48px', background: 'rgba(14,20,32,0.92)', border: '1px solid #2a3446', boxShadow: '0 0 0 1px rgba(255,178,74,0.05), 0 40px 120px rgba(0,0,0,0.7)' }}>
+          <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 6, color: '#b5bfcd', marginBottom: 30 }}>NEAR-EARTH OBJECT CONFIRMATION LIST · PUBLIC</div>
+          <div style={{ fontFamily: MONO, fontSize: 44, display: 'grid', gridTemplateColumns: '300px 220px 170px 250px 1fr', rowGap: 26 }}>
+            {['OBJECT', 'POSTED', 'MAG', 'NEO SCORE', ''].map((h) => <div key={h} style={{ color: '#7d8796', fontSize: 24, letterSpacing: 4 }}>{h}</div>)}
             {rows.map((r, i) => r.map((c, j) => (
               <div key={`${i}${j}`} style={{ color: i === 0 ? (j === 4 ? '#111' : AMBER) : '#9aa4b4', opacity: i === 0 ? drop : 0.85, transform: i === 0 ? `translateY(${(1 - drop) * -26}px)` : `translateY(${drop * 0}px)`, background: i === 0 && j === 4 ? AMBER : 'none', padding: i === 0 && j === 4 ? '0 14px' : 0, justifySelf: 'start', textShadow: i === 0 ? '0 0 18px rgba(255,178,74,0.45)' : 'none' }}>{c}</div>
             )))}
           </div>
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 154, height: 64, background: `rgba(255,178,74,${0.08 * drop})`, borderTop: `1px solid rgba(255,178,74,${0.4 * drop})`, borderBottom: `1px solid rgba(255,178,74,${0.4 * drop})` }} />
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 172, height: 72, background: `rgba(255,178,74,${0.08 * drop})`, borderTop: `1px solid rgba(255,178,74,${0.4 * drop})`, borderBottom: `1px solid rgba(255,178,74,${0.4 * drop})` }} />
         </div>
         {/* observatories pulling the new object, one after another */}
-        <div style={{ position: 'absolute', left: 1430, top: 170, width: 380, fontFamily: MONO, fontSize: 21, lineHeight: 2.05, color: '#8792a3' }}>
-          <div style={{ color: DIM, letterSpacing: 5, marginBottom: 10 }}>FOLLOW-UP REQUESTS</div>
+        <div style={{ position: 'absolute', left: 1420, top: 230, width: 440, fontFamily: MONO, fontSize: 29, lineHeight: 1.95, color: '#aab4c2' }}>
+          <div style={{ color: DIM, fontSize: 24, letterSpacing: 4, marginBottom: 12 }}>FOLLOW-UP REQUESTS</div>
           {obs.map((o, i) => { const a = ramp(f, 30 + i * 11, 38 + i * 11); return <div key={o} style={{ opacity: a, transform: `translateX(${(1 - a) * 30}px)` }}><span style={{ color: AMBER }}>→</span> {o}</div>; })}
         </div>
       </AbsoluteFill>
