@@ -140,9 +140,19 @@ def skymask(name):
         x0, y0, w0, h0, area = stats[i]
         if area < 6000 and y0 + h0 < fgc.shape[0] - 2:
             filled[lab2 == i] = 1
-    filled = cv2.dilate(filled, np.ones((7, 7), np.uint8))  # grow the sky 3 px: no bright rim around the buildings
+    filled = cv2.dilate(filled, np.ones((9, 9), np.uint8))  # grow the sky 4 px: no bright rim around the buildings
     a = 1 - cv2.GaussianBlur(filled.astype(np.float32), (0, 0), 1.2)
-    rgba = np.dstack([im[..., ::-1] if False else im, a])
+    # The photo itself has a bright halo along every edge against the sky (lens, sharpening). Over smoke or dust it showed
+    # as a white outline traced round the skyline. In a band just inside the edge, take the colour from the building's
+    # interior (inpainted inward) wherever the edge is brighter than that.
+    fgm = (1 - filled).astype(np.uint8)
+    dist = cv2.distanceTransform(fgm, cv2.DIST_L2, 5)
+    band = ((dist > 0) & (dist < 7)).astype(np.uint8)
+    u8 = (im * 255).astype(np.uint8)
+    inner = cv2.inpaint(u8, cv2.bitwise_or(band, filled.astype(np.uint8)), 6, cv2.INPAINT_TELEA).astype(np.float32) / 255
+    w = (np.clip((im.mean(axis=2) - inner.mean(axis=2)) / 0.06, 0, 1) * band)[..., None]
+    im = im * (1 - w) + inner * w
+    rgba = np.dstack([im, a])
     cv2.imwrite(os.path.join(OUT, f'{name}_fg.png'), (rgba * 255 + 0.5).astype(np.uint8))
     print('mask', name, f'sky={filled.mean():.2f}')
 
