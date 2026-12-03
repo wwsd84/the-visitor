@@ -23,3 +23,20 @@ The round-5 cold reviewer scored the 1440p render shot by shot. Everything under
 | Credits (40), upload notes | | The shock-wave front is credited to the Taji haboob photograph (Ahodges7, Wikimedia Commons, public domain). Solar System Scope (CC BY 4.0) is credited for the Earth, Moon and Milky Way maps, which had been missing. |
 
 Left as they are: 17 (the 60 m rock already has contact shadows; the scan's fine detail at that scale is a known limit); the intentional flashes the detector finds in 09, 10 and 29.
+
+## Round-6 cold review (1440p, contact sheets and full frames)
+
+Scores: 00 6 · 01 7 · 02 4 · 03 5 · 04 5 · 05 7 · 06 5 · 07 5 · 08 5 · 09 6 · 10 5 · 11 6 · 12 5 · 13 5 · 14 5 · 15 4 · 16 6 · 17 5 · 18 5 · 19 7 · 20 6 · 21 5 · 22 6 · 23 6 · 24 6 · 25 5 · 26 4 · 27 5 · 28 4 · 29 3 · 30 8 · 31 5 · 32 4 · 33 7 · 34 6 · 35 5 · 36 6 · 37 5 · 38 5 · 39 7 · 40 6.
+
+The reviewer is harsher each round, and several scores come from the sampled frames alone: 29's white flash falls between the 8% and 35% samples, 07 and 37 were caught mid-typing, 09's 30 dots were still counting, 16's tag already has its solid backing, and the Mount Lemmon marker in 23 is in Arizona (checked at full size).
+
+Fixed in round 7 (concrete defects, not taste):
+
+| Shot | Complaint | Change |
+|---|---|---|
+| Chapter cards (06, 09, 16, 33) | "CAUGHT IN TIME" and "SIX HOURS" were light grey on a pale sky | A dark band behind the title, which is also larger. Only the chapter frames were re-rendered (`scripts/v2_patch.sh`). |
+| 14 | The back exposures' labels printed over each other | Each label shows only until the next exposure arrives. |
+| 15 | 2019 OK was a 3 px smudge | An amber ring marks the rock as it passes. |
+| 25 | "LAUNCH 24 NOV 2021 → IMPACT 26 SEP 2022" was dark grey on black | Light grey. |
+
+Not addressed, and why: the control room (02, 28, 38) and the city windows (26) are the reviewer's lowest set pieces; rebuilding them is a new round of work, not a fix. The window in 28 stays at dawn while the clock says the morning has passed (the observatory's 04:52 + 6 h). The reviewer also wants a bigger climax in 29 (light raking the facades), a real dashcam in 04, and a desert plate for the Sudan shot in 06 (the plate is grassland with mesas).
