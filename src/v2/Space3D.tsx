@@ -32,7 +32,7 @@ const Label: React.FC<{ cam: Cam; at: V3; text: string; sub?: string; color?: st
   return (
     <div style={{ position: 'absolute', left: s.x + dx, top: s.y + dy, transform: `translate(${tx}, -50%)`, textAlign: align, opacity: o, whiteSpace: 'nowrap', textShadow: '0 2px 12px rgba(0,0,0,0.95)' }}>
       <div style={{ fontFamily: OSW, fontSize: 26, letterSpacing: 5, color }}>{text}</div>
-      {sub && <div style={{ fontFamily: MONO, fontSize: 16, letterSpacing: 2, color: '#aeb6c2', marginTop: 4 }}>{sub}</div>}
+      {sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: '#aeb6c2', marginTop: 4 }}>{sub}</div>}
     </div>
   );
 };
@@ -117,7 +117,7 @@ export const ShotBlindSun3D: React.FC<{ dur: number; fiction?: boolean }> = ({ d
         <Label cam={cam} at={[-4, -1.6, 0]} text="TOO BRIGHT · CAN'T SEE HERE" color={RED} o={coneO} />
         <Label cam={cam} at={[EARTH[0], 1.75, 0]} text="NIGHT SKY · WHERE WE LOOK" color={BLUE} o={ramp(f, 0, 30)} />
         <Label cam={cam} at={[A.x, A.y + 0.7, A.z]} text={fiction ? 'THE ROCK (FICTION)' : 'CHELYABINSK, 2013'} color={AMBER} o={ramp(f, 30, 50)} align="left" />
-        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -156,7 +156,7 @@ export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur
         <Label cam={cam} at={[P.x, P.y + 0.55, P.z]} text="2019 OK · ≈ 100 M" color={AMBER} o={ramp(f, 10, 30)} />
         {miss && <Label cam={cam} at={[0.35, d * 0.55, 0]} text="≈ 70,000 KM" o={ramp(f, 20, 45)} align="left" />}
         {miss && <Label cam={cam} at={[R * 0.75, 0, R * 0.75]} text="MOON ≈ 384,000 KM" color="#8a93a3" o={ramp(f, 20, 45)} />}
-        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -266,7 +266,7 @@ export const ShotSurveyor3D: React.FC<{ dur: number }> = ({ dur }) => {
         <Label cam={cam} at={[EARTH[0], 1.75, 0]} text="TELESCOPES ON THE GROUND" color={BLUE} o={g1} />
         <Label cam={cam} at={[L1[0], -0.45, 0]} text="SPACE TELESCOPE" color={WHITE} o={g2} />
         <Label cam={cam} at={[-1.8, 4.3, 0]} text="NEO SURVEYOR · INFRARED" sub="LOOKS MUCH CLOSER TO THE SUN" color={AMBER} o={g2} />
-        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -307,7 +307,7 @@ export const ShotProbability3D: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 6, color: '#8a93a3' }}>IMPACT PROBABILITY</div>
           <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, letterSpacing: 2, color: v >= 38 ? RED : WHITE, lineHeight: 1.1 }}>{v}%</div>
         </div>
-        <div style={{ position: 'absolute', left: 130, bottom: 120, fontFamily: MONO, fontSize: 18, letterSpacing: 2, color: '#6f7784' }}>EACH LINE: ONE POSSIBLE ORBIT · RED: IT HITS · NASA · ESA</div>
+        <div style={{ position: 'absolute', left: 130, bottom: 120, fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: '#6f7784' }}>EACH LINE: ONE POSSIBLE ORBIT · RED: IT HITS · NASA · ESA</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -349,7 +349,7 @@ export const ShotTrajectory3D: React.FC<{ dur: number }> = ({ dur }) => {
         <Label cam={cam} at={[rockP.x, rockP.y + 0.45, rockP.z]} text="P21kR1x" sub="FLAGGED 04:52" color={AMBER} o={ramp(f, 4, 20)} />
         <Label cam={cam} at={[0.2, -1.35, 0.2]} text="EARTH" o={ramp(f, 10, 30)} />
         <Label cam={cam} at={[H.x * 1.05, H.y * 1.05 + 0.32, H.z * 1.05]} text="ORBIT RUN FORWARD · ENDS HERE" color="#ff5a4a" o={hitOn} />
-        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -400,7 +400,7 @@ export const ShotPercent3D: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ position: 'absolute', right: 130, bottom: 120, fontFamily: MONO, fontSize: 20, letterSpacing: 3, lineHeight: 1.9, textAlign: 'right' }}>
           <div style={{ color: AMBER, opacity: showFound }}>● FOUND</div>
           <div style={{ color: '#a9b4c6', opacity: showLost }}>● STILL OUT THERE</div>
-          <div style={{ color: '#5b6472', fontSize: 15, opacity: showFound }}>NEAR-EARTH ASTEROIDS LARGER THAN 140 M · ILLUSTRATIVE ORBITS</div>
+          <div style={{ color: '#5b6472', fontSize: 22, opacity: showFound }}>NEAR-EARTH ASTEROIDS LARGER THAN 140 M · ILLUSTRATIVE ORBITS</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -433,7 +433,7 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
         <div style={{ position: 'absolute', left: 130, bottom: 150, opacity: label, textShadow: '0 2px 18px rgba(0,0,0,0.9)' }}>
           <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 8, color: AMBER }}>THE ROCK · 60 M</div>
-          <div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 4, color: '#9aa4b2', marginTop: 8 }}>FICTION · COMING FROM THE DIRECTION OF THE SUN</div>
+          <div style={{ fontFamily: MONO, fontSize: 23, letterSpacing: 4, color: '#9aa4b2', marginTop: 8 }}>FICTION · COMING FROM THE DIRECTION OF THE SUN</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

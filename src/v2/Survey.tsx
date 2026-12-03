@@ -115,7 +115,7 @@ const Readout: React.FC<{ x: number; y: number; on: number; lines: string[] }> =
   const shown = Math.min(total, Math.floor(interpolate(on, [0.8, 1], [0, 1], clamp) * total + 0));
   let left = shown;
   return (
-    <div style={{ position: 'absolute', left: x, top: y, fontFamily: MONO, fontSize: 18, lineHeight: 1.55, color: 'rgba(255,200,120,0.9)', textShadow: '0 0 6px #000', whiteSpace: 'pre' }}>
+    <div style={{ position: 'absolute', left: x, top: y, fontFamily: MONO, fontSize: 23, lineHeight: 1.55, color: 'rgba(255,200,120,0.9)', textShadow: '0 0 6px #000', whiteSpace: 'pre' }}>
       {lines.map((l, i) => { const v = l.slice(0, Math.max(0, left)); left -= l.length; return <div key={i}>{v}</div>; })}
     </div>
   );

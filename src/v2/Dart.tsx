@@ -109,7 +109,7 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 6, color: '#f2f2f0' }}>DIMORPHOS'S ORBIT</div>
         <div style={{ fontFamily: MONO, fontSize: 22, color: '#a7afba', marginTop: 10 }}>BEFORE · 11 H 55 MIN</div>
         <div style={{ fontFamily: MONO, fontSize: 22, color: AMBER, marginTop: 6 }}>AFTER · 11 H 22 MIN</div>
-        <div style={{ fontFamily: MONO, fontSize: 15, color: '#6b7380', marginTop: 12 }}>ORBIT CHANGE EXAGGERATED FOR VISIBILITY</div>
+        <div style={{ fontFamily: MONO, fontSize: 22, color: '#6b7380', marginTop: 12 }}>ORBIT CHANGE EXAGGERATED FOR VISIBILITY</div>
       </div>
     </AbsoluteFill>
   );

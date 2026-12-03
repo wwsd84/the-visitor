@@ -46,7 +46,7 @@ export const ShotDartCompareX: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 200, lineHeight: 1.05, color: WHITE, opacity: ramp(f, c3 - 120, c3 - 100), letterSpacing: 2 }}>{days} <span style={{ fontSize: 90, letterSpacing: 8 }}>{days === 1 ? 'DAY' : 'DAYS'}</span></div>
         <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 4, color: DIM, opacity: ramp(f, c3 - 110, c3 - 90) }}>LAUNCH 24 NOV 2021 → IMPACT 26 SEP 2022</div>
       </div>
-      <div style={{ position: 'absolute', left: 120, bottom: 70, fontFamily: MONO, fontSize: 16, letterSpacing: 3, color: 'rgba(230,230,230,0.6)', opacity: 1 - act2 }}>● REAL IMAGE · DIDYMOS AND DIMORPHOS FROM DART'S CAMERA · NASA / JOHNS HOPKINS APL</div>
+      <div style={{ position: 'absolute', left: 120, bottom: 70, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: 'rgba(230,230,230,0.6)', opacity: 1 - act2 }}>● REAL IMAGE · DIDYMOS AND DIMORPHOS FROM DART'S CAMERA · NASA / JOHNS HOPKINS APL</div>
       {/* the bar: the whole flight, then the zoom */}
       <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
         {act2 < 0.02 ? (

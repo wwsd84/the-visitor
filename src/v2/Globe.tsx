@@ -30,10 +30,15 @@ const labelTex = (() => {
   return (text: string, sub: string, color: string, right = false) => {
     const k = text + sub + color + (right ? 'R' : ''); if (cache.has(k)) return cache.get(k)!;
     const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const g = c.getContext('2d')!;
-    g.shadowColor = 'rgba(0,0,0,0.95)'; g.shadowBlur = 12;
-    g.textAlign = right ? 'right' : 'left'; const X = right ? 1016 : 8;
-    g.fillStyle = '#f2f2f0'; g.font = '500 54px Oswald, sans-serif'; g.fillText(text, X, 66);
-    if (sub) { g.fillStyle = color; g.font = '500 34px "IBM Plex Mono", monospace'; g.fillText(sub, X + (right ? 0 : 2), 124); }
+    // a dark backing plate under the label, so it reads over bright desert and cloud
+    g.font = '600 56px Oswald, sans-serif'; const w1 = g.measureText(text).width;
+    g.font = '500 36px "IBM Plex Mono", monospace'; const w2 = sub ? g.measureText(sub).width : 0;
+    const bw = Math.min(1016, Math.max(w1, w2) + 36); const bx = right ? 1020 - bw : 2;
+    g.fillStyle = 'rgba(4,6,10,0.62)'; g.fillRect(bx, 4, bw, sub ? 150 : 86);
+    g.shadowColor = 'rgba(0,0,0,0.95)'; g.shadowBlur = 8;
+    g.textAlign = right ? 'right' : 'left'; const X = right ? 1002 : 18;
+    g.fillStyle = '#f6f5f2'; g.font = '600 56px Oswald, sans-serif'; g.fillText(text, X, 68);
+    if (sub) { g.fillStyle = color; g.font = '500 36px "IBM Plex Mono", monospace'; g.fillText(sub, X + (right ? 0 : 2), 128); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache.set(k, t); return t;
   };
 })();

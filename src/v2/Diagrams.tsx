@@ -121,7 +121,7 @@ const MapView: React.FC<{ lon: [number, number]; lat: [number, number]; sites: S
               <circle cx={x} cy={y} r={7 + (ring ? pulse * 28 : 18 * (1 - p) + 12)} fill="none" stroke={c} strokeWidth={1.5} opacity={ring ? 1 - pulse : 0.6} />
               <line x1={x + (s.left ? -9 : 9)} y1={y - 9} x2={x + (s.left ? -40 : 40)} y2={y - 40} stroke={c} strokeWidth={1.2} />
               <T x={x + (s.left ? -46 : 46)} y={y - 44} s={26} c={WHITE} a={s.left ? 'end' : 'start'}>{s.label}</T>
-              {s.sub && <T x={x + (s.left ? -46 : 46)} y={y - 16} s={18} c={c} f={MONO} ls={1} a={s.left ? 'end' : 'start'}>{s.sub}</T>}
+              {s.sub && <T x={x + (s.left ? -46 : 46)} y={y - 16} s={23} c={c} f={MONO} ls={1} a={s.left ? 'end' : 'start'}>{s.sub}</T>}
             </g>
           );
         })}
@@ -181,7 +181,7 @@ export const ShotScale: React.FC<{ dur: number }> = ({ dur }) => {
               <g key={i} opacity={p}>
                 <path d={rock(x, G - r, r, i + 3)} fill="#1a1d22" stroke={AMBER} strokeWidth={1.6} />
                 <T x={x} y={G - 2 * r - 34} s={24} a="middle">{l}</T>
-                <T x={x} y={G - 2 * r - 8} s={18} c={AMBER} a="middle" f={MONO} ls={1}>{s}</T>
+                <T x={x} y={G - 2 * r - 8} s={23} c={AMBER} a="middle" f={MONO} ls={1}>{s}</T>
               </g>
             );
           })}
@@ -208,16 +208,16 @@ export const ShotSize60: React.FC<{ dur: number }> = ({ dur }) => {
         <g opacity={ramp(f, 8, 30)}>
           <path d={rock(x0 + 380, G - 30 * M, 30 * M, 7)} fill="#16191e" stroke={AMBER} strokeWidth={2} />
           <T x={x0 + 380} y={G - 60 * M - 40} s={30} a="middle">THE ROCK · 60 M</T>
-          <T x={x0 + 380} y={G - 60 * M - 10} s={18} c={AMBER} a="middle" f={MONO} ls={1}>FICTION</T>
+          <T x={x0 + 380} y={G - 60 * M - 10} s={23} c={AMBER} a="middle" f={MONO} ls={1}>FICTION</T>
         </g>
         <g opacity={ramp(f, 50, 75)}>
           <path d={rock(x0 + 880, G - 9 * M, 9 * M, 2)} fill="#16191e" stroke={WHITE} strokeWidth={1.6} />
           <T x={x0 + 880} y={G - 18 * M - 36} s={24} a="middle">CHELYABINSK</T>
-          <T x={x0 + 880} y={G - 18 * M - 10} s={18} c={DIM} a="middle" f={MONO} ls={1}>≈ 18 M · 2013</T>
+          <T x={x0 + 880} y={G - 18 * M - 10} s={23} c={DIM} a="middle" f={MONO} ls={1}>≈ 18 M · 2013</T>
         </g>
         <g opacity={ramp(f, 80, 100)}>
           <path d={person(x0 + 1180, G, 1.8 * M)} fill={WHITE} />
-          <T x={x0 + 1180} y={G - 40} s={18} c={DIM} a="middle" f={MONO} ls={1}>PERSON</T>
+          <T x={x0 + 1180} y={G - 40} s={23} c={DIM} a="middle" f={MONO} ls={1}>PERSON</T>
         </g>
       </Svg>
     </Bg>
@@ -374,7 +374,7 @@ export const ShotDartCompare: React.FC<{ dur: number }> = ({ dur }) => {
     <Bg>
       <Svg>
         <T x={300} y={360} s={30}>FLYING A SPACECRAFT TO AN ASTEROID</T>
-        <T x={300} y={394} s={18} c={DIM} f={MONO} ls={1}>DART · LAUNCH NOV 2021 → IMPACT SEP 2022</T>
+        <T x={300} y={394} s={23} c={DIM} f={MONO} ls={1}>DART · LAUNCH NOV 2021 → IMPACT SEP 2022</T>
         <rect x={300} y={420} width={W * ramp(f, 10, 60)} height={34} fill={WHITE} opacity={0.85} />
         <T x={300 + W + 20} y={448} s={28} c={WHITE} o={ramp(f, 50, 70)}>10 MONTHS</T>
         <T x={300} y={620} s={30} c={RED} o={ramp(f, 70, 90)}>TIME LEFT</T>
@@ -395,7 +395,7 @@ export const ShotPhoneAlert: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ width: '100%', height: '100%', borderRadius: 42, background: `linear-gradient(#141a26, #0a0d14)`, opacity: 0.3 + on * 0.7, padding: '70px 22px', boxSizing: 'border-box' }}>
           <div style={{ fontFamily: OSW, fontSize: 64, color: '#dfe6f2', textAlign: 'center', letterSpacing: 2 }}>05:52</div>
           <div style={{ marginTop: 60, background: 'rgba(235,238,245,0.95)', borderRadius: 22, padding: '22px 22px', opacity: on }}>
-            <div style={{ fontFamily: MONO, fontSize: 17, color: '#b3261e', fontWeight: 500, letterSpacing: 1 }}>⚠ EMERGENCY ALERT</div>
+            <div style={{ fontFamily: MONO, fontSize: 23, color: '#b3261e', fontWeight: 500, letterSpacing: 1 }}>⚠ EMERGENCY ALERT</div>
             <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 22, color: '#111', marginTop: 10, lineHeight: 1.35 }}>
               Extreme threat. Stay indoors. Move to an inner room, <b>away from windows</b>, and stay there until told it is safe.
             </div>
@@ -437,15 +437,15 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
       {rows.map((r) => <div key={r} style={{ fontFamily: MONO, fontSize: 22, color: '#c9ced6', marginBottom: 16, lineHeight: 1.4 }}>{r}</div>)}
     </div>
   );
-  const head = (t: string) => <div style={{ fontFamily: OSW, fontSize: 22, letterSpacing: 5, color: '#e9ecf1', marginTop: 26, marginBottom: 6 }}>{t}</div>;
-  const line = (t: string) => <div style={{ fontFamily: MONO, fontSize: 17, color: '#8a93a1', lineHeight: 1.5 }}>{t}</div>;
+  const head = (t: string) => <div style={{ fontFamily: OSW, fontSize: 22, letterSpacing: 5, color: '#e9ecf1', marginTop: 16, marginBottom: 4 }}>{t}</div>;
+  const line = (t: string) => <div style={{ fontFamily: MONO, fontSize: 23, color: '#8a93a1', lineHeight: 1.5 }}>{t}</div>;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ opacity: a, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 120 }}>
         {col('REAL', ['13 asteroids have been spotted before impact', 'Chelyabinsk, 2013: unseen, from the Sun', '2019 OK passed inside the Moon\'s orbit', 'DART moved an asteroid in 2022'], AMBER)}
         {col('FICTION', ['A 60-metre rock out of the Sun', 'The six-hour countdown', 'The observer, the city, the alert'], '#e9ecf1')}
       </AbsoluteFill>
-      <AbsoluteFill style={{ opacity: b, padding: '120px 300px', boxSizing: 'border-box' }}>
+      <AbsoluteFill style={{ opacity: b, padding: '50px 200px', boxSizing: 'border-box' }}>
         <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 54, letterSpacing: 14, color: '#f0e6d2' }}>SIX HOURS</div>
         {head('SOURCES')}
         {line('[1] Jenniskens et al. (2009), Nature 458, 485. [2] ESA NEO Coordination Centre, past impactors.')}
@@ -462,7 +462,7 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
         {line('Chelyabinsk: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped) · Rubin video re-encoded, images cropped and graded; survey fields cut from Rubin’s Virgo cluster image')}
         {head('3D ASSETS · SOUND')}
         {line('Models, textures, HDRIs and the background photographs of the reconstructions: Poly Haven (CC0) · Sound effects: Epidemic Sound')}
-        <div style={{ fontFamily: MONO, fontSize: 15, color: '#59606b', marginTop: 30 }}>Made by hand, without AI-generated video.</div>
+        <div style={{ fontFamily: MONO, fontSize: 22, color: '#59606b', marginTop: 30 }}>Made by hand, without AI-generated video.</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -487,8 +487,8 @@ export const ShotNightEarth: React.FC<{ dur: number }> = ({ dur }) => {
       ]} />
       <div style={{ position: 'absolute', top: 0, bottom: 0, left: term, right: 0, background: 'linear-gradient(90deg, rgba(120,150,200,0.0) 0%, rgba(150,170,210,0.22) 12%, rgba(150,170,210,0.28) 100%)', mixBlendMode: 'screen' }} />
       <div style={{ position: 'absolute', top: 0, bottom: 0, left: term - 1, width: 2, background: 'rgba(255,200,140,0.5)' }} />
-      <div style={{ position: 'absolute', top: 960, left: term + 18, fontFamily: MONO, fontSize: 18, letterSpacing: 2, color: '#ffd2a0' }}>DAYLIGHT →</div>
-      <div style={{ position: 'absolute', top: 960, left: term - 18, transform: 'translateX(-100%)', fontFamily: MONO, fontSize: 18, letterSpacing: 2, color: '#9fb8e8' }}>← STILL DARK</div>
+      <div style={{ position: 'absolute', top: 960, left: term + 18, fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: '#ffd2a0' }}>DAYLIGHT →</div>
+      <div style={{ position: 'absolute', top: 960, left: term - 18, transform: 'translateX(-100%)', fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: '#9fb8e8' }}>← STILL DARK</div>
     </AbsoluteFill>
   );
 };
@@ -518,15 +518,15 @@ export const ShotSurveyor: React.FC<{ dur: number }> = ({ dur }) => {
         <path d={wedge(L1, 45, 125, 900)} fill={AMBER} opacity={0.12 * g2} />
         <path d={wedge(L1, 235, 315, 900)} fill={AMBER} opacity={0.12 * g2} />
         <T x={L1[0] - 330} y={L1[1] - 360} s={22} c={AMBER} a="middle" o={g2}>NEO SURVEYOR · INFRARED</T>
-        <T x={L1[0] - 330} y={L1[1] - 332} s={18} c={AMBER} a="middle" f={MONO} ls={1} o={g2}>LOOKS MUCH CLOSER TO THE SUN</T>
+        <T x={L1[0] - 330} y={L1[1] - 332} s={23} c={AMBER} a="middle" f={MONO} ls={1} o={g2}>LOOKS MUCH CLOSER TO THE SUN</T>
         <circle cx={E[0]} cy={E[1]} r={28} fill="#2a6fd6" />
         <T x={E[0]} y={E[1] + 70} s={24} a="middle">EARTH</T>
         <g opacity={g2}>
           <rect x={L1[0] - 8} y={L1[1] - 8} width={16} height={16} fill={WHITE} />
           <line x1={L1[0] - 30} y1={L1[1]} x2={L1[0] + 30} y2={L1[1]} stroke={WHITE} strokeWidth={2} />
-          <T x={L1[0]} y={L1[1] + 46} s={18} c={WHITE} a="middle" f={MONO} ls={1}>SPACE TELESCOPE</T>
+          <T x={L1[0]} y={L1[1] + 46} s={23} c={WHITE} a="middle" f={MONO} ls={1}>SPACE TELESCOPE</T>
         </g>
-        <T x={1800} y={1000} s={16} c={DIM} a="end" f={MONO} ls={1}>NOT TO SCALE</T>
+        <T x={1800} y={1000} s={22} c={DIM} a="end" f={MONO} ls={1}>NOT TO SCALE</T>
       </Svg>
     </Bg>
   );

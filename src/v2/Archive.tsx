@@ -12,8 +12,8 @@ type KB = { x: number; y: number; s: number }; // pan centre (0..1) and zoom
 
 const Tag: React.FC<{ kind: string; credit: string }> = ({ kind, credit }) => (
   <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
-    <div style={{ fontSize: 17, color: 'rgba(255,214,150,0.92)' }}>● {kind}</div>
-    <div style={{ fontSize: 15, color: 'rgba(235,235,230,0.7)', marginTop: 4 }}>{credit}</div>
+    <div style={{ fontSize: 23, color: 'rgba(255,214,150,0.92)' }}>● {kind}</div>
+    <div style={{ fontSize: 22, color: 'rgba(235,235,230,0.7)', marginTop: 4 }}>{credit}</div>
   </div>
 );
 const Finish: React.FC = () => <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%)' }} />;

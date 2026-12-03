@@ -92,7 +92,7 @@ export const ShotDashcam: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.10) 0px, rgba(0,0,0,0.10) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 3px)' }} />
       <div style={{ position: 'absolute', left: 44, top: 34, fontFamily: MONO, fontSize: 34, color: '#f2f2f2', textShadow: '0 0 3px #000, 0 0 1px #000', letterSpacing: 2 }}>2013/02/15 09:20:{String(sec).padStart(2, '0')}</div>
       <div style={{ position: 'absolute', right: 48, top: 34, fontFamily: MONO, fontSize: 30, color: '#ff4a3a', textShadow: '0 0 3px #000' }}>● REC</div>
-      <div style={{ position: 'absolute', left: 44, bottom: 40, fontFamily: MONO, fontSize: 18, letterSpacing: 4, color: 'rgba(255,255,255,0.75)', textShadow: '0 0 3px #000' }}>CHELYABINSK, RUSSIA · RECONSTRUCTION</div>
+      <div style={{ position: 'absolute', left: 44, bottom: 40, fontFamily: MONO, fontSize: 23, letterSpacing: 4, color: 'rgba(255,255,255,0.75)', textShadow: '0 0 3px #000' }}>CHELYABINSK, RUSSIA · RECONSTRUCTION</div>
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: caption }}>
         <div style={{ textAlign: 'center', background: 'rgba(0,0,0,0.55)', padding: '26px 54px' }}>
           <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 96, letterSpacing: 6, color: '#f4f1ea' }}>THIS ONE WAS REAL.</div>

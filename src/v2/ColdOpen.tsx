@@ -142,7 +142,7 @@ export const ShotColdOpen: React.FC<{ dur: number; alert?: boolean }> = ({ dur, 
         </Stage>
       )}
       <AbsoluteFill style={{ background: '#fffaf0', opacity: isBlack ? 0 : white }} />
-      {!isBlack && !alert && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 17, letterSpacing: 4, color: 'rgba(240,236,228,0.55)', opacity: 1 - white }}>DRAMATIZATION</div>}
+      {!isBlack && !alert && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 23, letterSpacing: 4, color: 'rgba(240,236,228,0.55)', opacity: 1 - white }}>DRAMATIZATION</div>}
       {isBlack && <Lines f={f} dur={dur} />}
     </AbsoluteFill>
   );

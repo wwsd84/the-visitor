@@ -107,7 +107,7 @@ export const ShotRubin: React.FC<{ dur: number }> = ({ dur }) => {
       <div style={{ position: 'absolute', left: 120, bottom: 150, opacity: lab }}>
         <div style={{ width: 40, height: 2, background: '#ffb24a', marginBottom: 16 }} />
         <div style={{ fontFamily: OSW, fontSize: 34, letterSpacing: 8, color: '#f2f2f0' }}>VERA C. RUBIN OBSERVATORY</div>
-        <div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: '#a7afba', marginTop: 8 }}>CERRO PACHÓN, CHILE · ILLUSTRATION</div>
+        <div style={{ fontFamily: MONO, fontSize: 23, letterSpacing: 3, color: '#a7afba', marginTop: 8 }}>CERRO PACHÓN, CHILE · ILLUSTRATION</div>
       </div>
     </AbsoluteFill>
   );

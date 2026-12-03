@@ -68,13 +68,13 @@ const FileCard: React.FC<{ c: Extract<Card, { type: 'file' }>; f: number }> = ({
   return (
     <div style={{ position: 'absolute', left: 110, top: '50%', transform: `translateY(-50%) translateY(${(1 - o) * 14}px)`, opacity: o, width: 640 }}>
       <Panel>
-        {c.ref && <div style={{ position: 'absolute', right: 18, top: 12, fontFamily: MONO, fontSize: 18, color: AMBER }}>{c.ref}</div>}
+        {c.ref && <div style={{ position: 'absolute', right: 18, top: 12, fontFamily: MONO, fontSize: 23, color: AMBER }}>{c.ref}</div>}
         <Plate>{c.title}</Plate>
         <div style={{ height: 22 }} />
         {c.rows.map((r, i) => (
           <Typed key={i} text={r} start={c.from + 14 + i * 16} f={f} style={{ fontFamily: MONO, fontSize: 22, lineHeight: 1.75, color: '#dfe3e8', letterSpacing: 0.5 }} />
         ))}
-        {c.source && <div style={{ marginTop: 18, fontFamily: MONO, fontSize: 13, letterSpacing: 1.5, color: GREY, textTransform: 'uppercase' }}>{c.source}</div>}
+        {c.source && <div style={{ marginTop: 18, fontFamily: MONO, fontSize: 22, letterSpacing: 1.5, color: GREY, textTransform: 'uppercase' }}>{c.source}</div>}
       </Panel>
       {c.image && (
         <div style={{ position: 'absolute', left: 700, top: -40, width: 860, opacity: interpolate(f, [c.from + 20, c.from + 40], [0, 1], clamp) }}>
@@ -82,7 +82,7 @@ const FileCard: React.FC<{ c: Extract<Card, { type: 'file' }>; f: number }> = ({
             <div style={{ position: 'absolute', inset: -12, background: '#ecebe6', filter: 'url(#rough)' }} />
             <Img src={staticFile(c.image)} style={{ position: 'relative', display: 'block', width: 860, height: 484, objectFit: 'cover' }} />
           </div>
-          {c.imageCredit && <div style={{ marginTop: 16, fontFamily: MONO, fontSize: 12, letterSpacing: 1.2, color: GREY, textTransform: 'uppercase' }}>{c.imageCredit}</div>}
+          {c.imageCredit && <div style={{ marginTop: 16, fontFamily: MONO, fontSize: 22, letterSpacing: 1.2, color: GREY, textTransform: 'uppercase' }}>{c.imageCredit}</div>}
         </div>
       )}
     </div>
@@ -96,7 +96,7 @@ const Label: React.FC<{ c: Extract<Card, { type: 'label' }>; f: number }> = ({ c
     <div style={{ position: 'absolute', left: 110, bottom: 118, opacity: o }}>
       <div style={{ width: bar, height: 4, background: AMBER, marginBottom: 12 }} />
       <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 30, letterSpacing: 9, color: '#f4f4f1', textShadow: '0 2px 14px rgba(0,0,0,0.9)' }}>{c.text}</div>
-      {c.sub && <div style={{ fontFamily: MONO, fontSize: 16, letterSpacing: 2.5, color: '#b9c0c8', marginTop: 6, textShadow: '0 2px 10px #000' }}>{c.sub}</div>}
+      {c.sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 2.5, color: '#b9c0c8', marginTop: 6, textShadow: '0 2px 10px #000' }}>{c.sub}</div>}
     </div>
   );
 };
@@ -106,7 +106,7 @@ const Stat: React.FC<{ c: Extract<Card, { type: 'stat' }>; f: number }> = ({ c, 
   return (
     <div style={{ position: 'absolute', left: 110, top: '50%', transform: 'translateY(-50%)', opacity: o }}>
       <Panel>
-        {c.ref && <div style={{ position: 'absolute', right: 18, top: 12, fontFamily: MONO, fontSize: 18, color: AMBER }}>{c.ref}</div>}
+        {c.ref && <div style={{ position: 'absolute', right: 18, top: 12, fontFamily: MONO, fontSize: 23, color: AMBER }}>{c.ref}</div>}
         <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 92, letterSpacing: 6, color: '#f6f5f1', lineHeight: 1 }}>{c.value}</div>
         <Typed text={c.text} start={c.from + 10} f={f} style={{ fontFamily: MONO, fontSize: 20, letterSpacing: 2, color: '#c9ced5', marginTop: 16, textTransform: 'uppercase' }} />
       </Panel>
@@ -143,7 +143,7 @@ const Term: React.FC<{ c: Extract<Card, { type: 'term' }>; f: number }> = ({ c, 
     <div style={{ position: 'absolute', ...(c.side === 'right' ? { right: 110 } : { left: 110 }), top: '50%', transform: 'translateY(-50%)', opacity: o, width: 700 }}>
       <Panel>
         <Plate size={32}>{c.title}</Plate>
-        <div style={{ fontFamily: MONO, fontSize: 18, fontStyle: 'italic', color: GREY, marginTop: 18 }}>{c.kind}</div>
+        <div style={{ fontFamily: MONO, fontSize: 23, fontStyle: 'italic', color: GREY, marginTop: 18 }}>{c.kind}</div>
         <Typed text={c.body} start={c.from + 12} f={f} cps={45} style={{ fontFamily: MONO, fontSize: 23, lineHeight: 1.6, color: '#e3e6ea', marginTop: 8 }} />
       </Panel>
     </div>
@@ -154,7 +154,7 @@ const Measure: React.FC<{ c: Extract<Card, { type: 'measure' }>; f: number }> = 
   const o = inOut(f, c.from, c.to);
   const w = interpolate(f, [c.from + 8, c.from + 30], [0, 1], clamp);
   return (
-    <div style={{ position: 'absolute', left: 110, top: '50%', transform: 'translateY(-50%)', opacity: o, width: 560 }}>
+    <div style={{ position: 'absolute', left: 110, top: '50%', transform: 'translateY(-50%)', opacity: o, width: 660 }}>
       <Panel>
         <Plate size={28}>{c.title}</Plate>
         <svg width={480} height={70} style={{ display: 'block', marginTop: 26 }}>
@@ -198,10 +198,10 @@ const Graph: React.FC<{ c: Extract<Card, { type: 'graph' }>; f: number }> = ({ c
             {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <line key={i} x1={x0 + (i / 8) * (x1 - x0)} y1={y0} x2={x0 + (i / 8) * (x1 - x0)} y2={y0 + 6} />)}
           </g>
           {curves.map((pts, k) => <polyline key={k} points={pts} fill="none" stroke={k === 0 ? '#ecebe6' : k === 1 ? '#d9dadb' : AMBER} strokeWidth={2.2} />)}
-          <text x={x1} y={y0 + 30} textAnchor="end" fill={GREY} fontFamily={MONO} fontSize={14} letterSpacing={2}>TIME (WEEKS) →</text>
-          <text x={x0 - 14} y={y1 + 4} textAnchor="end" fill={GREY} fontFamily={MONO} fontSize={14} transform={`rotate(-90 ${x0 - 14} ${y1 + 4})`} letterSpacing={2}>BRIGHTER →</text>
+          <text x={x1} y={y0 + 30} textAnchor="end" fill={GREY} fontFamily={MONO} fontSize={22} letterSpacing={2}>TIME (WEEKS) →</text>
+          <text x={x0 - 14} y={y1 + 4} textAnchor="end" fill={GREY} fontFamily={MONO} fontSize={22} transform={`rotate(-90 ${x0 - 14} ${y1 + 4})`} letterSpacing={2}>BRIGHTER →</text>
         </svg>
-        <div style={{ fontFamily: MONO, fontSize: 13, letterSpacing: 1.2, color: GREY, marginTop: 10 }}>ILLUSTRATIVE · EACH PEAK IS ONE STAR, BRIEFLY MAGNIFIED</div>
+        <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 1.2, color: GREY, marginTop: 10 }}>ILLUSTRATIVE · EACH PEAK IS ONE STAR, BRIEFLY MAGNIFIED</div>
       </Panel>
     </div>
   );
@@ -219,13 +219,13 @@ const Hook: React.FC<{ c: Extract<Card, { type: 'hook' }>; f: number }> = ({ c, 
 const Quote: React.FC<{ c: Extract<Card, { type: 'quote' }>; f: number }> = ({ c, f }) => {
   const o = inOut(f, c.from, c.to);
   return (
-    <div style={{ position: 'absolute', left: 110, top: '50%', transform: 'translateY(-50%)', opacity: o, width: 620 }}>
+    <div style={{ position: 'absolute', left: 110, top: '50%', transform: 'translateY(-50%)', opacity: o, width: 680 }}>
       <Panel>
-        {c.ref && <div style={{ position: 'absolute', right: 18, top: 12, fontFamily: MONO, fontSize: 18, color: AMBER }}>{c.ref}</div>}
+        {c.ref && <div style={{ position: 'absolute', right: 18, top: 12, fontFamily: MONO, fontSize: 23, color: AMBER }}>{c.ref}</div>}
         <div style={{ fontFamily: "'Cinzel', serif", fontSize: 80, lineHeight: 0.6, color: AMBER, height: 34 }}>“</div>
         <Typed text={c.text} start={c.from + 8} f={f} cps={38} style={{ fontFamily: MONO, fontSize: 25, lineHeight: 1.55, color: '#eef0f2' }} />
         <div style={{ marginTop: 18, fontFamily: OSW, fontWeight: 500, fontSize: 20, letterSpacing: 5, color: '#f2f2ef' }}>{c.who}</div>
-        <div style={{ marginTop: 4, fontFamily: MONO, fontSize: 13, letterSpacing: 1.3, color: GREY }}>{c.cite}</div>
+        <div style={{ marginTop: 4, fontFamily: MONO, fontSize: 22, letterSpacing: 1.3, color: GREY }}>{c.cite}</div>
       </Panel>
     </div>
   );
@@ -293,7 +293,7 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
         {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, opacity: 1 - roll }}>{prev.value}</div>}
         <div style={{ position: 'absolute', top: (1 - roll) * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value ? roll : s }}>{c.value}</div>
       </div>
-      {c.sub && <div style={{ fontFamily: MONO, fontSize: 14, letterSpacing: 3, color: '#aeb5bd', marginTop: 2, opacity: s }}>{c.sub}</div>}
+      {c.sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#aeb5bd', marginTop: 2, opacity: s }}>{c.sub}</div>}
       {prNow !== undefined && (
         <div style={{ position: 'relative', width: 300, height: 14, marginTop: 12, opacity: 0.9 }}>
           <div style={{ position: 'absolute', top: 6, left: 0, right: 0, height: 2, background: 'rgba(236,235,230,0.35)' }} />
