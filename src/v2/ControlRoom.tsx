@@ -123,7 +123,7 @@ const Dust: React.FC<{ f: number; warm: number }> = ({ f, warm }) => {
     // brighter inside the window's beam
     const rel = p.clone().sub(new THREE.Vector3(2.35, 1.65, -2.55)); const along = rel.dot(SHAFT_DIR); const off = rel.clone().addScaledVector(SHAFT_DIR, -along).length();
     const inBeam = along > 0 && along < 3.6 ? Math.max(0, 1 - off / (0.85 + along * 0.05)) * (1 - along / 3.6) : 0;
-    const lit = (warm > 0 ? 0.06 : 0.035) + inBeam * 2.5 * warm;
+    const lit = (warm > 0 ? 0.06 : 0.01) + inBeam * 2.5 * warm;
     return { p, size: m.s, c: warm > 0 ? [lit * 1.4, lit * 1.05, lit * 0.7] : [lit * 0.7, lit * 0.85, lit * 1.3], a: 0.8 };
   });
   return <Billboards puffs={puffs} max={220} map={softTex()} additive toneMapped={false} renderOrder={3} />;
@@ -202,6 +202,8 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       <ambientLight intensity={0.05 + sun * 0.3} color={sun > 0 ? '#ffd9b0' : '#8fa6c8'} />
       <pointLight position={[0.45, 1.05, -0.9]} intensity={mode === 'dawn' ? 0.4 : 1.1} distance={2.5} decay={2} color="#ffbf80" />
       {sun > 0 && <directionalLight position={[3.2, 2.2, -4.5]} intensity={sun * 4.0} color="#ffc48a" castShadow shadow-mapSize={[2048, 2048]} />}
+      {/* cold spill from the window on the right wall */}
+      {mode !== 'dawn' && <pointLight position={[3.9, 1.7, -1.9]} intensity={0.35} distance={3.5} decay={2} color="#6f87b8" />}
       <pointLight position={[2.3, 1.6, -2.0]} intensity={0.5 + dawn * 2.0} distance={4} decay={2} color={dawn > 0.5 ? '#ffc690' : '#6f87b8'} />
     </group>
   );
@@ -210,8 +212,8 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
 const CAMS: Record<RoomMode, (f: number, d: number) => Cam> = {
   // establishing, from the back right: the desk of monitors, the observer, the telescopes outside the window
   discover: (f, d) => ({ pos: [keys(f, [0, d], [3.1, 2.75]), 1.65, keys(f, [0, d], [1.7, 1.35])], target: [-0.35, 1.2, -1.7], fov: 46 }),
-  // side on: the observer in profile, dark against the glowing monitors, as the six hours start
-  act3: (f, d) => ({ pos: [keys(f, [0, d], [-1.55, -1.35]), 1.52, keys(f, [0, d], [-0.7, -0.78])], target: [0.5, 1.32, -1.05], fov: 38 }),
+  // over the shoulder: the observer a black shape against the telescopes in the window, as the six hours start
+  act3: (f, d) => ({ pos: [keys(f, [0, d], [-1.05, -0.9]), 1.62, keys(f, [0, d], [0.42, 0.3])], target: [1.15, 1.45, -2.4], fov: 44 }),
   // low, behind: the figure dark against the corridor on the wall display
   watch: (f, d) => ({ pos: [keys(f, [0, d], [0.55, 0.45]), 0.62, keys(f, [0, d], [1.7, 1.35])], target: [-0.35, 1.85, -2.5], fov: 50 }),
   // morning: from the far left, across the room to the window and the telescopes in daylight

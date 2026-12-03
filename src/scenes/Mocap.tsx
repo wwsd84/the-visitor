@@ -84,7 +84,7 @@ const PLASTER = new THREE.MeshStandardMaterial({ color: '#eef1f3', roughness: 0.
 /** Smooth, slightly warm plaster for a sculpted (not low-poly) statue look. */
 const PLASTER_SMOOTH = new THREE.MeshStandardMaterial({ color: '#e4dfd6', roughness: 0.62, metalness: 0 });
 /** A dark figure: near-black, slightly glossy, so it reads as a silhouette with screen light catching its edges. */
-const SILHOUETTE = new THREE.MeshStandardMaterial({ color: '#08090a', roughness: 0.7, metalness: 0 });
+const SILHOUETTE = new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.82, metalness: 0, envMapIntensity: 0.03 });
 export const MocapCharacter: React.FC<{
   file: string; height: number; source: string; clip?: string; time: number;
   position?: [number, number, number]; rotationY?: number; hide?: RegExp;
