@@ -63,6 +63,9 @@ export const ShotTunguskaMap: React.FC<{ dur: number }> = ({ dur }) => {
   const edge = scr(at(PH, K * shape(PH)));
   const L = { x: 120, y: 820 };
   const bar = (20000 / MPP) * s; // a 20 km scale bar
+  // from frame 181 Kulik's photograph covers this shot (an insert that fades out over its last 5 frames): under it, black,
+  // so the fade dips to black instead of showing the map's labels through the photo
+  if (f >= 190) return <AbsoluteFill style={{ background: '#000' }} />;
   return (
     <AbsoluteFill style={{ background: '#05070a', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: 4420, height: 3584, transformOrigin: '0 0', transform: `translate(${AT.x}px, ${AT.y}px) scale(${s}) translate(${-E.x}px, ${-E.y}px)` }}>
