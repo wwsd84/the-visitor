@@ -267,7 +267,7 @@ export const ShotStaticStrip: React.FC<{ dur: number }> = ({ dur }) => {
             const dx = D.x * T, dy = D.y * T;
             return (
               <div key={k} style={{ position: 'absolute', left: -T / 2, top: -T / 2, width: T, height: T, transform: `translateZ(${-k * sp}px)`, opacity: interpolate(f, [0, 8], [0, 1], clamp) }}>
-                <div style={{ position: 'absolute', left: 0, top: -50, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: 'rgba(230,230,230,0.85)', opacity: (0.35 + 0.65 * on) * (k > 0 ? Math.max(0, 1 - 2.5 * sw) : 1), whiteSpace: 'nowrap' }}>EXPOSURE {k + 1} · {times([2, 12, 40], k).replace(' LOCAL', '')}</div>
+                <div style={{ position: 'absolute', left: 0, top: -50, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: 'rgba(230,230,230,0.85)', opacity: k === 0 ? 0.35 + 0.65 * on : on * (k < 3 ? 1 - interpolate(f, [6 + (k + 1) * 12, 16 + (k + 1) * 12], [0, 1], clamp) : Math.max(0, 1 - 2.5 * sw)), whiteSpace: 'nowrap' }}>EXPOSURE {k + 1} · {times([2, 12, 40], k).replace(' LOCAL', '')}</div>
                 <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', clipPath: `inset(0 0 ${(1 - read) * 100}% 0)`, background: '#0d0d0d', opacity: on * (k === 0 ? 1 - 0.45 * sw : 0.86 - 0.3 * sw) }}>
                   <Img src={staticFile('assets/archive/use/field_d.jpg')} style={{ position: 'absolute', width: 1920 * Z, height: 1080 * Z, left: T * D.x - C.x * 1920 * Z + jx, top: T * D.y - C.y * 1080 * Z + jy, filter: `brightness(${sky}) contrast(1.1)` }} />
                   <svg width={T} height={T} style={{ position: 'absolute', inset: 0 }}>

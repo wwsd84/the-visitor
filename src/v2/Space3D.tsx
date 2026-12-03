@@ -207,6 +207,9 @@ export const ShotEarthMoon3D: React.FC<{ dur: number; miss?: boolean }> = ({ dur
         <Label cam={cam} at={[M[0], M[1], M[2] - 0.75]} text="MOON" />
         {!miss && <Label cam={cam} at={[Math.cos(-0.3) * R + 0.2, 0, Math.sin(-0.3) * R + 0.6]} text="MOON'S ORBIT" color="#8a93a3" o={ramp(f, 30, 60)} />}
         <Label cam={cam} at={rockAt} text="2019 OK · ≈ 100 M" color={AMBER} o={ramp(f, 10, 30) * edgeO} />
+        {/* round 6: the rock itself was a 3 px smudge; a ring marks where it is as it passes */}
+        {miss && (() => { const sP = project(cam, [P.x, P.y, P.z]); const o = ramp(f, 10, 30) * Math.min(1, Math.max(0, (1800 - sP.x) / 100), Math.max(0, (sP.x - 120) / 100));
+          return <div style={{ position: 'absolute', left: sP.x - 22, top: sP.y - 22, width: 44, height: 44, borderRadius: 22, border: `2px solid ${AMBER}`, boxShadow: `0 0 14px ${AMBER}88`, opacity: o }} />; })()}
         {miss && <Label cam={cam} at={[S.x * 0.5 + C.x * 0.5 + 0.18, 0, S.z * 0.5 + C.z * 0.5]} text="≈ 70,000 KM" o={gapO} align="left" />}
         {miss && <Label cam={cam} at={orbAt} text="MOON'S ORBIT ≈ 384,000 KM" color="#8a93a3" o={gapO * orbO} />}
         <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
