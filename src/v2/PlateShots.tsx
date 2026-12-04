@@ -365,6 +365,8 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
 // ---------------------------------------------------------------- the airburst over the city
 
 
+// the glass in the foreground block's windows (composition pixels)
+const GLASS: [number, number, number, number][] = [[18, 954, 102, 1038], [126, 954, 216, 1038], [234, 954, 318, 1038], [336, 954, 414, 1038], [558, 954, 624, 1038], [724, 954, 930, 1038], [1038, 954, 1104, 1038]];
 export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const P: PlateName = 'airburst';
@@ -410,6 +412,27 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         <PhotoTrail from={T0} to={T1} reveal={reveal} across={across} day flip feather={0.14} filter="saturate(0.35) contrast(0.72) brightness(1.02) sepia(0.15) blur(1.2px)" opacity={0.95 * (1 - 0.35 * flash)} />
         <Spill x={head.x} y={head.y} r={1100} a={f < t0 ? 0.08 + 0.3 * reveal : 0} />
         <Spill x={bp.x} y={bp.y} r={3200} a={flash * 0.55} color="255,236,210" />
+        {/* round 8: the light rakes the city. The plate's own relief (scripts/r8_airburst_maps.py) lit at a grazing angle:
+            from the left and low while the fireball comes in, then from overhead at the burst, fading with the flash */}
+        <Img src={staticFile('assets/ph/plates/airburst_rakeL.png')} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'overlay', opacity: f < t0 ? Math.min(1, 0.15 + 1.1 * reveal * reveal) : interpolate(f, [t0, t0 + 8], [1, 0], clamp) }} />
+        <Img src={staticFile('assets/ph/plates/airburst_rakeT.png')} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'overlay', opacity: Math.min(1, flash * 0.75 * (1 - white) + ember * 0.3) }} />
+        {/* glass catches it: the windows below mirror the fireball as it crosses (its reflection runs the other way), then all
+            of them flare at the burst; the tower's glass carries a highlight that slides across its facets with the light */}
+        {GLASS.map(([x0, y0, x1, y1], i) => {
+          const cx = (x0 + x1) / 2, mirror = 1920 - head.x;
+          const sweep = f < t0 ? reveal * Math.exp(-(((cx - mirror) / 260) ** 2)) : 0;
+          const a = Math.min(1, sweep * 0.8 + flash * (0.85 - 0.04 * (i % 3)));
+          return a <= 0.01 ? null : <div key={i} style={{ position: 'absolute', left: x0, top: y0, width: x1 - x0, height: y1 - y0, opacity: a, mixBlendMode: 'screen',
+            background: 'linear-gradient(170deg, rgba(255,250,240,0.95) 0%, rgba(255,240,220,0.55) 55%, rgba(255,230,200,0.25) 100%)' }} />;
+        })}
+        {(() => {
+          const lx = f < t0 ? head.x : bp.x; const k = f < t0 ? 0.25 + 0.6 * reveal : flash;
+          const bx = interpolate(lx, [0, 1920], [940, 1095], clamp); // the facet turned toward the light (between it and the lens)
+          return <div style={{ position: 'absolute', left: 918, top: 412, width: 198, height: 430, clipPath: 'polygon(0% 8%, 100% 8%, 100% 100%, 0% 100%)', mixBlendMode: 'screen', opacity: k,
+            background: `radial-gradient(ellipse 46px 420px at ${bx - 918}px 40%, rgba(255,246,232,0.9) 0%, rgba(255,236,210,0.3) 50%, rgba(255,230,200,0) 100%)` }} />;
+        })()}
+        {/* shafts of light through the cloud, out from the burst */}
+        <Img src={staticFile('assets/ph/plates/airburst_rays.png')} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'screen', opacity: f < t0 ? 0 : Math.min(1, flash * 0.9 + ember * 0.18) }} />
       </AbsoluteFill>
       {/* the burning remnant: a hot core, a halo, and its warm light over the rooftops (soft-light keeps the plate's detail) */}
       <AbsoluteFill style={{ background: `radial-gradient(circle ${er * 4.5}px at ${ep.x}px ${ep.y}px, rgba(${ec.join(',')},0.55) 0%, rgba(${ec.join(',')},0.18) 45%, rgba(${ec.join(',')},0) 100%)`, opacity: ember, mixBlendMode: 'screen' }} />

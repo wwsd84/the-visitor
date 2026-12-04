@@ -34,7 +34,7 @@ const useCanvasTex = (w: number, h: number) => useMemo(() => {
 const MOVER: Mover = { x: 0.56, y: 0.47, dx: 0.016, dy: -0.006, mag: 0.6 };
 
 /** The laptop: a terminal printing the orbit fit as observations come in (its screen was a blank panel). */
-const drawTerm = (g: CanvasRenderingContext2D, w: number, h: number, f: number, mode: RoomMode) => {
+export const drawTerm = (g: CanvasRenderingContext2D, w: number, h: number, f: number, mode: RoomMode) => {
   g.fillStyle = '#050a07'; g.fillRect(0, 0, w, h);
   const lines = mode === 'dawn'
     ? ['$ nightly_summary --date today', 'fields observed ....... 612', 'candidates ............ 4,118', 'new NEOs .............. 2', 'follow-up queued ...... 2', 'status: normal', '$ _']
@@ -46,7 +46,7 @@ const drawTerm = (g: CanvasRenderingContext2D, w: number, h: number, f: number, 
   g.fillStyle = 'rgba(0,0,0,0.25)'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1);
 };
 
-const drawList = (g: CanvasRenderingContext2D, w: number, h: number, f: number, alert: boolean) => {
+export const drawList = (g: CanvasRenderingContext2D, w: number, h: number, f: number, alert: boolean) => {
   g.fillStyle = '#05080d'; g.fillRect(0, 0, w, h);
   g.font = '500 22px "IBM Plex Mono"'; g.fillStyle = '#7f93ad'; g.fillText('CANDIDATES · TONIGHT', 24, 40);
   const rows = ['P21kQ7a  V=21.4  main belt', 'P21kQ9c  V=20.9  main belt', 'P21kR02  V=22.1  main belt', 'P21kR1x  V=19.2  NEO?', 'P21kR3b  V=21.8  main belt', 'P21kR5m  V=22.3  known'];
@@ -65,7 +65,7 @@ const drawChart = (g: CanvasRenderingContext2D, w: number, h: number, f: number)
   g.fillStyle = '#ffb347'; const p = ((f * 0.6) % w); g.beginPath(); g.arc(p, h * 0.75 - Math.sin(p / w * Math.PI) * h * 0.5, 5, 0, Math.PI * 2); g.fill();
 };
 /** Wall display during the countdown: the impact corridor narrowing on a stylised map. */
-const drawCorridor = (g: CanvasRenderingContext2D, w: number, h: number, f: number) => {
+export const drawCorridor = (g: CanvasRenderingContext2D, w: number, h: number, f: number) => {
   g.fillStyle = '#050a10'; g.fillRect(0, 0, w, h);
   g.strokeStyle = '#13212e'; g.lineWidth = 1;
   for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo((w * i) / 12, 0); g.lineTo((w * i) / 12, h); g.stroke(); }

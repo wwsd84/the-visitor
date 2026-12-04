@@ -14,7 +14,7 @@ const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCH
 // every fictional shot says so on screen, in the cold open's style: the scenes of the made-up night, and the diagrams of
 // the made-up rock (shots that label their fiction themselves, the cold open and the phone alert, are left out)
 const DRAMA: Record<string, string> = {
-  controlRoom: 'DRAMATIZATION', controlRoom2: 'DRAMATIZATION', observerWatch: 'DRAMATIZATION', dawnNormal: 'DRAMATIZATION',
+  controlRoom: 'DRAMATIZATION', controlRoom2: 'DRAMATIZATION', observerWatch: 'DRAMATIZATION',
   neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
   trajectory: 'FICTIONAL SCENARIO', probability: 'FICTIONAL SCENARIO', nightEarth: 'FICTIONAL SCENARIO', corridor: 'FICTIONAL SCENARIO',
 };

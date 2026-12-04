@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShotBlink, ShotHeadOn, ShotStaticStrip } from './Survey';
-import { ShotControlRoom } from './ControlRoom';
+import * as RR from './RealRoom';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
 import * as I from './Impact';
@@ -23,10 +23,10 @@ export const SCENES: Record<string, SceneFC> = {
   headOn: ({ dur }) => <ShotHeadOn3D dur={dur} />,
   staticDot: ({ dur }) => <ShotStaticStrip dur={dur} />,
   blink2: ({ dur }) => <ShotBlink dur={dur} twilight />,
-  controlRoom: ({ dur }) => <ShotControlRoom dur={dur} mode="discover" />,
-  controlRoom2: ({ dur }) => <ShotControlRoom dur={dur} mode="act3" />,
-  observerWatch: ({ dur }) => <ShotControlRoom dur={dur} mode="watch" />,
-  dawnNormal: ({ dur }) => <ShotControlRoom dur={dur} mode="dawn" />,
+  controlRoom: ({ dur }) => <RR.ShotControlExterior dur={dur} />,
+  controlRoom2: ({ dur }) => <RR.ShotConsoleNight dur={dur} />,
+  observerWatch: ({ dur }) => <RR.ShotDeskDay dur={dur} />,
+  dawnNormal: ({ dur }) => <RR.ShotRoomToday dur={dur} />,
   title: ({ dur }) => <ShotTitleFx dur={dur} />,
   impactMap: ({ dur }) => <ShotImpactGlobe dur={dur} />,
   scale: ({ dur }) => <PS.ShotLineupP dur={dur} />,
