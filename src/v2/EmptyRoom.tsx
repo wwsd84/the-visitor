@@ -41,7 +41,8 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const cur = useImg(P + 'room_curtains.png');
   const curRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null), airRef = useRef<HTMLCanvasElement>(null), glintRef = useRef<HTMLCanvasElement>(null);
   // the draft: one hard gust as the wave's wind arrives (the shot opens on it), then the air keeps coming in
-  const whip = sstep(0, 6, f) * Math.exp(-Math.max(0, f - 6) / 22) * (1 + 0.25 * Math.sin(Math.max(0, f - 6) * 0.35));
+  const whipAt = (t: number) => sstep(0, 6, t) * Math.exp(-Math.max(0, t - 6) / 22) * (1 + 0.25 * Math.sin(Math.max(0, t - 6) * 0.35));
+  const whip = whipAt(f);
   const gust = (t: number) => 0.6 + 0.4 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1) + 0.25 * Math.sin(t * 0.11);
   useLayoutEffect(() => {
     // the left curtain, row by row (1px rows, so no steps): the edge on the wall is held where it hangs, the cloth is
@@ -56,6 +57,11 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       const throw_ = 0.2 + 0.17 * gust(f - y * 0.04) + 0.06 * (1 + rip) + 1.05 * whip * (0.85 + 0.15 * Math.sin(y * 0.006 - f * 0.3));
       const lift = k * (20 + 14 * gust(f - y * 0.02) + 40 * whip);
       g.drawImage(cur, 560, y, 380, 1, 560, y - lift, 380 * (1 + k * throw_), 2);
+      // the right-hand curtain gets the same air a few frames later and more gently: its rows are shifted into the
+      // opening (never stretched), so its cut edge keeps its shape and the plate's own curtain stays covered behind it
+      const wR = whipAt(f - 5), kR = Math.pow(y / 1080, 1.6);
+      const sR = kR * (34 * wR + 10 * gust(f - 5 + 30 - y * 0.03) + 5 * Math.sin(f * 0.13 - y * 0.01 + 1));
+      g.drawImage(cur, 1420, y, 500, 1, 1420 - sR, y - lift * 0.35 * (kR / Math.max(1e-3, k)), 500, 2);
     }
     // the cloth turning in the wind: bands of light and shade run down it with the billow
     g.globalCompositeOperation = 'source-atop';
@@ -131,7 +137,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const outside = (dx: number, dy: number) => (
     <div style={{ ...full, transform: `translate(${dx}px, ${dy}px) scale(${1 - 0.09 * tu})`, transformOrigin: '1230px 480px' }}>
       <div style={{ ...full, background: 'linear-gradient(180deg, rgb(206,196,178) 0%, rgb(196,184,164) 55%, rgb(170,156,136) 100%)' }} />
-      <Img src={staticFile('assets/ph/plates/shock.jpg')} style={{ position: 'absolute', left: 640, top: 40, width: 1500, height: 844, filter: 'grayscale(0.5) sepia(0.45) brightness(0.5) contrast(0.95) blur(1.4px)', opacity: 0.9 }} />
+      <Img src={staticFile('assets/ph/plates/shock.jpg')} style={{ position: 'absolute', left: 380, top: -20, width: 1600, height: 900, filter: 'grayscale(0.5) sepia(0.45) brightness(0.5) contrast(0.95) blur(1.4px)', opacity: 0.9 }} />
       {/* the far air: the city fades into it with distance, the tower stands out of it */}
       <div style={{ ...full, background: 'linear-gradient(180deg, rgba(208,196,176,0.5) 0%, rgba(204,192,172,0.3) 50%, rgba(196,182,160,0.42) 100%)' }} />
       {([[0.55, 0.45, 0.9, 120], [1.3, 0.35, 1.6, 340], [3.2, 0.3, 2.6, 520]] as const).map(([v, op, sc, top], i) => (
@@ -150,23 +156,24 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         {/* what is left of the glass: no outline, no drawn crack. Each piece shows the scene behind it shifted by its
             own refraction (two groups of pieces at two tilts, loose in the frame, trembling in the draft), a shade
             darker and greener, as soft as the photograph; only the break edges facing the light catch it */}
-        {([['A', 6, -3, 0.93], ['B', -4, 5, 0.9]] as const).map(([id, dx, dy, b]) => {
+        {([['A', 6, -3, 0.97], ['B', -4, 5, 0.92]] as const).map(([id, dx, dy, b]) => {
           const m = `url(${staticFile(P + `room_rem${id}.png`)})`;
           const jx = dx + 0.8 * Math.sin(f * 0.37 + dy), jy = dy + 0.6 * Math.sin(f * 0.29 + dx);
           return (
             <div key={id} style={{ ...full, WebkitMaskImage: m, maskImage: m, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}>
               <div style={{ ...full, filter: `brightness(${b}) blur(0.8px)` }}>{outside(jx * 2.2, jy * 2.2)}</div>
               {/* the room reflected in the piece: the dark curtain and the wall, faint and soft, different in each tilt */}
-              <Img src={staticFile(P + 'room.jpg')} style={{ ...full, transform: `scaleX(-1) translate(${dx * 14}px, ${dy * 10}px)`, filter: 'blur(2.5px) brightness(0.85)', opacity: 0.3 }} />
-              <div style={{ ...full, background: 'rgb(220,236,228)', mixBlendMode: 'multiply', opacity: 0.3 }} />
+              <Img src={staticFile(P + 'room.jpg')} style={{ ...full, transform: `scaleX(-1) translate(${dx * 14}px, ${dy * 10}px)`, filter: 'blur(3px) brightness(0.9)', opacity: 0.14, mixBlendMode: 'screen' }} />
+              <div style={{ ...full, background: 'rgb(200,228,214)', mixBlendMode: 'multiply', opacity: 0.32 }} />
             </div>
           );
         })}
         {/* the glass's own shading, multiplied over the pieces (white everywhere else) */}
         <Img src={staticFile(P + 'room_shade.png')} style={{ ...full, mixBlendMode: 'multiply' }} />
+        {/* the break edges and the cracks, seen through the glass's thickness: dark, in short broken runs */}
+        <Img src={staticFile(P + 'room_edge.png')} style={full} />
         <div style={{ ...full, ...mask }}><canvas ref={airRef} width={1920} height={1080} style={full} /></div>
         <Img src={staticFile(P + 'room_spec.png')} style={{ ...full, mixBlendMode: 'screen', opacity: 0.85 + 0.15 * Math.sin(f * 0.21) }} />
-        <Img src={staticFile(P + 'room_spec.png')} style={{ ...full, mixBlendMode: 'screen', filter: 'blur(4px)', opacity: 0.6 }} />
         <Img src={staticFile(P + 'room_floor.png')} style={full} />
         {/* the light coming through the opening: a wedge of dusty air down to the floor */}
         <div style={{ ...full, mixBlendMode: 'screen', clipPath: `polygon(${SHAFT.map(([x, y]) => `${x}px ${y}px`).join(',')})`, filter: 'blur(26px)',

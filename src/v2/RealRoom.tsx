@@ -124,7 +124,7 @@ const CR2 = TL.SHOTS.find((s) => s.id === 'controlRoom2');
 const CH3 = TL.CARDS.find((c) => c.type === 'chapter' && CR2 && c.from >= CR2.from && c.from < CR2.from + CR2.dur);
 // the camera closes in on monitor B, 2x at most (the photograph is soft beyond that): scaling about this plate point
 // lands the screen's centre in the middle of the frame at s = 2
-const CR2_S = 2.0, CR2_BC = [B_SCREEN.reduce((a, p) => a + p[0], 0) / 4, B_SCREEN.reduce((a, p) => a + p[1], 0) / 4];
+const CR2_S = 1.6, CR2_BC = [B_SCREEN.reduce((a, p) => a + p[0], 0) / 4, B_SCREEN.reduce((a, p) => a + p[1], 0) / 4];
 const CR2_O = [(CR2_S * CR2_BC[0] - 1920) / (CR2_S - 1), (CR2_S * CR2_BC[1] - 1080) / (CR2_S - 1)];
 /** The desk and keyboards in front of the monitors, cut from the same plate with a feathered top edge. */
 const FG_TOP = 1630;
@@ -132,15 +132,16 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   // the chapter title sits over the middle of the frame: the list comes up on its monitor once the title has gone
   const chEnd = CH3 && CR2 ? CH3.to - CR2.from : 0;
-  const listOn = interpolate(f, [chEnd - 8, chEnd + 4], [0, 1], clamp);
-  const rowsOn = interpolate(f, [chEnd, chEnd + 18], [0, 1], clamp);
+  // round 15: the screen stays dark until the chapter title has fully gone (they read as one mess on the same monitor)
+  const listOn = interpolate(f, [chEnd + 1, chEnd + 7], [0, 1], clamp);
+  const rowsOn = interpolate(f, [chEnd + 4, chEnd + 20], [0, 1], clamp);
   // round 14: one continuous push from the first frame (under the -6:00 and the title) in to the one screen that matters
   const s = 1 + (CR2_S - 1) * ease(interpolate(f, [0, dur - 2], [0, 1], clamp));
   // parallax: the desk is nearer the camera than the screens, so it grows a little faster as the camera moves in
   const sFg = s * (1 + 0.1 * (s - 1));
   const flick = 1 + 0.02 * Math.sin(f * 1.3) * Math.sin(f * 0.37);
   const q = B_SCREEN; const cx = (q[2][0] + q[3][0]) / 2, cy = (q[2][1] + q[3][1]) / 2, wq = Math.abs(q[2][0] - q[3][0]);
-  const screenLook = `blur(${(1.1 + 0.4 * (s - 1)).toFixed(2)}px) contrast(0.95) saturate(0.82) brightness(${(1.08 * flick).toFixed(3)})`;
+  const screenLook = `blur(${(1.5 + 0.4 * (s - 1)).toFixed(2)}px) contrast(0.92) saturate(0.8) brightness(${(1.05 * flick).toFixed(3)})`;
   // the grade: true blacks (the photograph's lifted, noisy darks pulled down to black), the screens left hot
   const plateGrade = 'url(#cr2-levels) saturate(0.9)';
   const fgMask = `linear-gradient(180deg, rgba(0,0,0,0) ${FG_TOP - 60}px, #000 ${FG_TOP + 40}px)`;
@@ -149,10 +150,14 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <svg width={0} height={0} style={{ position: 'absolute' }}>
         <filter id="cr2-levels" colorInterpolationFilters="sRGB">
-          <feComponentTransfer>
-            <feFuncR type="gamma" amplitude={1.2} exponent={1.55} offset={-0.035} />
-            <feFuncG type="gamma" amplitude={1.2} exponent={1.55} offset={-0.035} />
-            <feFuncB type="gamma" amplitude={1.22} exponent={1.48} offset={-0.03} />
+          {/* round 15: an unsharp mask at the photograph's own resolution (it is shown downscaled, so it stays crisp
+              through the push), then black point and gamma: deep blacks, but the room's mid-tones kept */}
+          <feGaussianBlur in="SourceGraphic" stdDeviation={2.2} result="bl" />
+          <feComposite in="SourceGraphic" in2="bl" operator="arithmetic" k1={0} k2={1.9} k3={-0.9} k4={0} result="sh" />
+          <feComponentTransfer in="sh">
+            <feFuncR type="gamma" amplitude={1.15} exponent={1.32} offset={-0.03} />
+            <feFuncG type="gamma" amplitude={1.15} exponent={1.32} offset={-0.03} />
+            <feFuncB type="gamma" amplitude={1.18} exponent={1.25} offset={-0.022} />
           </feComponentTransfer>
         </filter>
       </svg>
@@ -160,7 +165,13 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
         <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: plateGrade }} />
         {/* the practicals: the screens left in the room bloom a little into the dark (only what is bright survives) */}
         <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: 'brightness(0.55) contrast(4) saturate(0.8) blur(26px)', mixBlendMode: 'screen', opacity: 0.55 }} />
+        {/* the screens light the room: a cool wash from the wall of monitors falling across the shelves and the desk, and a
+            rim along the desk's edge and the monitor stands (so the room reads as lit by its screens, not underexposed) */}
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160, mixBlendMode: 'screen', opacity: 0.55,
+          background: 'radial-gradient(ellipse 1500px 520px at 1700px 1560px, rgba(96,128,180,0.42), rgba(60,84,130,0.12) 60%, rgba(0,0,0,0) 100%), radial-gradient(ellipse 1300px 700px at 2400px 420px, rgba(80,110,165,0.3), rgba(0,0,0,0) 80%)' }} />
         <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => drawScreen(g, w, h, f, rowsOn, listOn)} style={{ filter: screenLook }} />
+        {/* the panel's glow, as on the real screens round it */}
+        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => drawScreen(g, w, h, f, rowsOn, listOn)} style={{ filter: 'blur(9px) brightness(1.2)', mixBlendMode: 'screen', opacity: 0.32 * listOn }} />
         {/* the neighbouring screen is turned down a little as the list comes up: it stays lit, but B is the brightest */}
         <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.A), background: '#05070a', opacity: 0.32 * listOn }} />
         {/* its light on the desk and the monitor stand in front of it, and a faint halo off the panel into the dark */}
