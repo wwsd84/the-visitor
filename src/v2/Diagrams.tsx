@@ -438,14 +438,14 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
     </div>
   );
   const head = (t: string) => <div style={{ fontFamily: OSW, fontSize: 22, letterSpacing: 5, color: '#e9ecf1', marginTop: 16, marginBottom: 4 }}>{t}</div>;
-  const line = (t: string) => <div style={{ fontFamily: MONO, fontSize: 23, color: '#8a93a1', lineHeight: 1.4 }}>{t}</div>;
+  const line = (t: string) => <div style={{ fontFamily: MONO, fontSize: 22, color: '#8a93a1', lineHeight: 1.36 }}>{t}</div>;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ opacity: a, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 330, boxSizing: 'border-box', gap: 90 }}>
         {col('REAL', ['13 asteroids spotted before impact', 'Chelyabinsk, 2013: unseen, from the Sun', '2019 OK passed inside the Moon\'s orbit', 'DART moved an asteroid in 2022'], AMBER)}
         {col('FICTION', ['A 60-metre rock out of the Sun', 'The six-hour countdown', 'The observer, the city, the alert'], '#e9ecf1')}
       </AbsoluteFill>
-      <AbsoluteFill style={{ opacity: b, padding: '40px 200px', boxSizing: 'border-box' }}>
+      <AbsoluteFill style={{ opacity: b, padding: '30px 180px', boxSizing: 'border-box' }}>
         <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 54, letterSpacing: 14, color: '#f0e6d2' }}>SIX HOURS</div>
         {head('SOURCES')}
         {line('[1] Jenniskens et al. (2009), Nature 458, 485. [2] ESA NEO Coordination Centre, past impactors.')}
