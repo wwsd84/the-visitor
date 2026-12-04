@@ -2,9 +2,11 @@
 photograph of shattered glass:
 
   room_panes.png     the door's four glazed panes as an alpha mask (from room_mattes.png, G), for the outside air
-  room_remnants.png  what is left of the glass: jagged teeth still held by each frame, cut from the plate's own pane
-                     pixels and turned to backlit glass (a shade darker, a green-grey cast, a dark refracting edge and a
-                     thin bright rim where the break catches the light); radial cracks run from the tips to the frame
+  room_remA/B.png    what is left of the glass (round 13): jagged pieces still held by each frame, as masks in two groups;
+                     the shot renders each group as the scene behind it refracted by its own offset. No drawn edges
+  room_shade.png     each piece's shading (multiply): darker where the frame holds it, clearer toward the broken tip,
+                     a broad reflection at its own angle
+  room_spec.png      the light the breaks catch: a thin, broken specular rim on the break edges facing the sun only
   room_floor.png     the glass on the floor and the sill: fragments lying flat (squashed into the floor's perspective),
                      each filled with a patch of the real photograph of the shattered pane (Chelyabinsk school, 2013)
   src/v2/room_glints.json   points on the fragments and the break edges that catch the light as the camera moves
