@@ -13,7 +13,7 @@ const GREY = '#8d949e';
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 export type Card =
-  | { type: 'file'; from: number; to: number; title: string; rows: string[]; source?: string; ref?: string; image?: string; imageCredit?: string; fast?: boolean }
+  | { type: 'file'; from: number; to: number; title: string; rows: string[]; source?: string; ref?: string; image?: string; imageCredit?: string; fast?: boolean; big?: boolean }
   | { type: 'label'; from: number; to: number; text: string; sub?: string }
   | { type: 'stat'; from: number; to: number; value: string; text: string; ref?: string }
   | { type: 'term'; from: number; to: number; title: string; kind: string; body: string; side?: 'left' | 'right' }
@@ -67,15 +67,15 @@ const Panel: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }
 const FileCard: React.FC<{ c: Extract<Card, { type: 'file' }>; f: number }> = ({ c, f }) => {
   const o = inOut(f, c.from, c.to);
   return (
-    <div style={{ position: 'absolute', left: 110, top: '50%', transform: `translateY(-50%) translateY(${(1 - o) * 14}px)`, opacity: o, width: 640 }}>
+    <div style={{ position: 'absolute', left: 110, top: '50%', transform: `translateY(-50%) translateY(${(1 - o) * 14}px)`, opacity: o, width: c.big ? 860 : 640 }}>
       <Panel>
         {c.ref && <div style={{ position: 'absolute', right: 18, top: 12, fontFamily: MONO, fontSize: 23, color: AMBER }}>{c.ref}</div>}
         <Plate>{c.title}</Plate>
         <div style={{ height: 22 }} />
         {c.rows.map((r, i) => (
-          <Typed key={i} text={r} start={c.from + (c.fast ? 8 : 14) + i * (c.fast ? 9 : 16)} f={f} cps={c.fast ? 85 : 40} style={{ fontFamily: MONO, fontSize: 22, lineHeight: 1.75, color: '#dfe3e8', letterSpacing: 0.5 }} />
+          <Typed key={i} text={r} start={c.from + (c.fast ? 8 : 14) + i * (c.fast ? 9 : 16)} f={f} cps={c.fast ? 85 : 40} style={{ fontFamily: MONO, fontSize: c.big ? 32 : 22, lineHeight: c.big ? 1.6 : 1.75, color: '#dfe3e8', letterSpacing: 0.5 }} />
         ))}
-        {c.source && <div style={{ marginTop: 18, fontFamily: MONO, fontSize: 22, letterSpacing: 1.5, color: GREY, textTransform: 'uppercase' }}>{c.source}</div>}
+        {c.source && <div style={{ marginTop: 18, fontFamily: MONO, fontSize: c.big ? 26 : 22, letterSpacing: 1.5, color: c.big ? '#b9c0c9' : GREY, textTransform: 'uppercase' }}>{c.source}</div>}
       </Panel>
       {c.image && (
         <div style={{ position: 'absolute', left: 700, top: -40, width: 860, opacity: interpolate(f, [c.from + 20, c.from + 40], [0, 1], clamp) }}>

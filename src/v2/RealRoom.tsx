@@ -49,41 +49,65 @@ export const ShotControlExterior: React.FC<{ dur: number }> = () => (
 );
 
 // ------------------------------------------------------------------ 16: the console at night
-/** The candidate list as this monitor shows it (round 10): four rows, type large enough to read on a phone, the panel's
- * black lifted to the grey of the real screens round it, and the faint line structure of an LCD up close. */
-const drawListBig = (g: CanvasRenderingContext2D, w: number, h: number, f: number) => {
-  g.fillStyle = '#141b24'; g.fillRect(0, 0, w, h);
-  g.font = '600 36px "IBM Plex Mono"'; g.fillStyle = '#9fb3ca'; g.fillText('CANDIDATES', 22, 50);
-  const rows = ['P21kQ9c  main belt', 'P21kR02  main belt', 'P21kR1x  NEO?', 'P21kR3b  known'];
-  g.font = '600 34px "IBM Plex Mono"';
-  rows.forEach((r, i) => {
-    const hot = i === 2; const y = 126 + i * 62;
-    if (hot) { g.fillStyle = `rgba(255,170,60,${0.3 + 0.15 * Math.sin(f * 0.3)})`; g.fillRect(10, y - 40, w - 20, 54); }
-    g.fillStyle = hot ? '#ffd79a' : '#7d90a6'; g.fillText(r, 22, y);
+/** The candidate list as this monitor shows it (round 12): drawn at twice the monitor's plate size so it stays sharp
+ * when the camera closes in; a lit LCD (bright type on a dark-blue field, the selected row in amber), faint scanlines,
+ * a blinking cursor under the list. */
+const LW = 860, LH = 712;
+const drawListBig = (g: CanvasRenderingContext2D, w: number, h: number, f: number, rowsOn: number) => {
+  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#0e1a2c'); bg.addColorStop(1, '#0a1322');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#1c3150'; g.fillRect(0, 0, w, 92);
+  g.font = '600 50px "IBM Plex Mono"'; g.fillStyle = '#d6e4f5'; g.fillText('CANDIDATES', 34, 64);
+  g.font = '500 38px "IBM Plex Mono"'; g.fillStyle = '#8fb0d4'; g.fillText('04:52', w - 150, 62);
+  const rows: [string, string][] = [['P21kQ9c', 'main belt'], ['P21kR02', 'main belt'], ['P21kR1x', 'NEO?'], ['P21kR3b', 'known']];
+  rows.forEach(([id, kind], i) => {
+    const on = Math.min(1, Math.max(0, rowsOn * 4 - i)); if (on <= 0) return;
+    const hot = i === 2; const y = 192 + i * 112;
+    g.globalAlpha = on;
+    if (hot) { g.fillStyle = `rgba(255,172,58,${0.88 + 0.12 * Math.sin(f * 0.35)})`; g.fillRect(16, y - 70, w - 32, 96); }
+    g.font = '600 60px "IBM Plex Mono"'; g.fillStyle = hot ? '#1a0f02' : '#c3d3e6'; g.fillText(id, 40, y);
+    g.font = hot ? '700 60px "IBM Plex Mono"' : '500 56px "IBM Plex Mono"'; g.fillStyle = hot ? '#1a0f02' : '#7f97b3'; g.fillText(kind, 420, y);
+    g.globalAlpha = 1;
   });
-  g.fillStyle = 'rgba(0,0,0,0.16)'; for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1);
+  // the prompt under the list, its cursor blinking
+  if (rowsOn >= 1) { g.font = '500 52px "IBM Plex Mono"'; g.fillStyle = '#9fc2e8'; g.fillText('>', 40, 650); if (Math.floor(f / 12) % 2 === 0) { g.fillStyle = '#cfe2f7'; g.fillRect(84, 610, 30, 52); } }
+  g.fillStyle = 'rgba(0,0,0,0.22)'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 2);
 };
 const CR2 = TL.SHOTS.find((s) => s.id === 'controlRoom2');
 const CH3 = TL.CARDS.find((c) => c.type === 'chapter' && CR2 && c.from >= CR2.from && c.from < CR2.from + CR2.dur);
+// the camera closes in on monitor B: scaling about this plate point lands B's centre in the middle of the frame at s = 3
+const CR2_S = 3.0, CR2_BC = [(CONSOLE.B[0][0] + CONSOLE.B[2][0]) / 2, (CONSOLE.B[0][1] + CONSOLE.B[2][1]) / 2];
+const CR2_O = [(CR2_S * CR2_BC[0] - 1920) / (CR2_S - 1), (CR2_S * CR2_BC[1] - 1080) / (CR2_S - 1)];
 export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
-  const f = useCurrentFrame(); const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const f = useCurrentFrame();
   // the chapter title sits over the middle of the frame: the list comes up on its monitor once the title has gone
   const chEnd = CH3 && CR2 ? CH3.to - CR2.from : 0;
-  const listOn = interpolate(f, [chEnd - 4, chEnd + 12], [0, 1], clamp);
+  const listOn = interpolate(f, [chEnd - 8, chEnd + 4], [0, 1], clamp);
+  const rowsOn = interpolate(f, [chEnd, chEnd + 18], [0, 1], clamp);
+  // a slow drift under the title, then the push in to the one screen that matters
+  const s = f < chEnd - 10 ? 1 + 0.5 * ease(interpolate(f, [0, chEnd - 10], [0, 1], clamp)) : 1.5 + (CR2_S - 1.5) * (1 - Math.pow(1 - interpolate(f, [chEnd - 10, dur - 4], [0, 1], clamp), 2.2));
   const flick = 1 + 0.025 * Math.sin(f * 1.3) * Math.sin(f * 0.37);
+  const q = CONSOLE.B; const cx = (q[2][0] + q[3][0]) / 2, cy = (q[2][1] + q[3][1]) / 2, wq = Math.abs(q[2][0] - q[3][0]);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <Plate s={1 + 0.11 * t} ox={1520} oy={1200}>
-        <Img src={staticFile('assets/archive/use/cr_console_night.jpg')} style={{ position: 'absolute', width: 3840, height: 2160 }} />
-        <Monitor p={CONSOLE.B} w={430} h={356} f={f} draw={(g, w, h) => { drawListBig(g, w, h, f); if (listOn < 1) { g.fillStyle = `rgba(5,8,13,${1 - listOn})`; g.fillRect(0, 0, w, h); } }}
-          style={{ filter: `brightness(${1.12 * flick}) contrast(0.92) blur(1.9px)` }} />
+      <Plate s={s} ox={CR2_O[0]} oy={CR2_O[1]}>
+        {/* the room stays dark: the photograph's other screens pulled down, the one that matters lifted on top */}
+        <Img src={staticFile('assets/archive/use/cr_console_night.jpg')} style={{ position: 'absolute', width: 3840, height: 2160, filter: `brightness(${0.8 - 0.18 * listOn}) contrast(1.05) saturate(0.9)` }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160,
+          background: `radial-gradient(ellipse 900px 760px at ${CR2_BC[0]}px ${CR2_BC[1] + 120}px, rgba(0,0,0,0) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,${0.35 + 0.25 * listOn}) 100%)` }} />
+        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => { drawListBig(g, w, h, f, rowsOn); if (listOn < 1) { g.fillStyle = `rgba(4,6,10,${1 - listOn})`; g.fillRect(0, 0, w, h); } }}
+          style={{ filter: `brightness(${1.05 * flick}) blur(0.6px)` }} />
+        {/* bloom: the lit panel bleeds a little light past its own edges */}
+        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => { drawListBig(g, w, h, f, rowsOn); }}
+          style={{ filter: 'blur(16px) brightness(1.3)', mixBlendMode: 'screen', opacity: 0.55 * listOn }} />
         {/* the glass: a faint reflection across the panel, as on the real ones */}
-        <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.B),
-          background: 'linear-gradient(115deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.03) 70%, rgba(255,255,255,0) 100%)' }} />
-        {/* its light falls on the desk and the keyboard in front of it */}
-        {(() => { const q = CONSOLE.B; const cx = (q[2][0] + q[3][0]) / 2, cy = (q[2][1] + q[3][1]) / 2, wq = Math.abs(q[2][0] - q[3][0]);
-          return <div style={{ position: 'absolute', left: cx - wq * 1.3, top: cy - wq * 0.15, width: wq * 2.6, height: wq * 1.1, mixBlendMode: 'screen', opacity: 0.3 * listOn * flick,
-            background: 'radial-gradient(ellipse 50% 45% at 50% 20%, rgba(150,170,200,0.55), rgba(120,140,170,0.15) 55%, rgba(0,0,0,0) 100%)' }} />; })()}
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, q),
+          background: 'linear-gradient(115deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.03) 70%, rgba(255,255,255,0) 100%)' }} />
+        {/* its light falls on the desk, the keyboard and the monitor stand in front of it */}
+        <div style={{ position: 'absolute', left: cx - wq * 1.4, top: cy - wq * 0.1, width: wq * 2.8, height: wq * 1.3, mixBlendMode: 'screen', opacity: 0.6 * listOn * flick,
+          background: 'radial-gradient(ellipse 50% 45% at 50% 18%, rgba(140,165,205,0.6), rgba(110,135,175,0.18) 55%, rgba(0,0,0,0) 100%)' }} />
+        <div style={{ position: 'absolute', left: q[0][0] - 260, top: q[0][1] - 220, width: wq + 520, height: Math.abs(q[3][1] - q[0][1]) + 440, mixBlendMode: 'screen', opacity: 0.35 * listOn,
+          background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(120,150,200,0.35), rgba(0,0,0,0) 70%)' }} />
       </Plate>
       <Finish />
     </AbsoluteFill>

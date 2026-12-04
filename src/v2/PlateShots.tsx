@@ -139,42 +139,139 @@ export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 // ---------------------------------------------------------------- 2008 TC3 over the desert, before dawn
+/**
+ * Round 12: the fireball is the event. Before it: the prediction ("we knew exactly where") as a dashed track and a
+ * reticle on the real pre-dawn sky. Then the fireball runs that track for two and a half seconds, a green-white head
+ * with an ionised trail glowing behind it, ends in a terminal flash that lights the desert floor and the horizon, and
+ * leaves its train hanging high up, caught by the Sun still under the horizon, slowly twisting in the upper winds.
+ * Everything that moves is drawn on one canvas over the photograph (screen-blended light, no 3D billboards).
+ */
+const TC3_F0 = 505, TC3_FB = 580; // entry (end of "...before it hit") and the burst ("exploded")
+const TC3_P0 = { x: -160, y: 70 }, TC3_PB = { x: 1300, y: 318 };
 export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const P: PlateName = 'tc3';
   const plate = usePlate(P), env = usePHHdri('aarfontein_pan');
-  const hit = cueIn('tc3', 'Nineteen hours later', Math.round(dur * 0.4));
-  const A = useMemo(() => onPlate(P, -1.35, 1.0, 4600), []), B = useMemo(() => onPlate(P, 0.3, 0.12, 3600), []);
-  const k = interpolate(f, [hit - 10, hit + 50], [0, 1], clamp);
-  const flash = interpolate(f, [hit + 40, hit + 50, hit + 85], [0, 1, 0], clamp);
-  // straight path; the train behind it is the photographed trail texture (PhotoTrail), thin and dim before dawn
-  const headW = meteorHead(A, B, f, hit - 10, hit + 50, 0); const head = toPx(P, headW);
-  const T0 = useMemo(() => toPx(P, meteorHead(A, B, 0, 0, 1, 0)), []), T1 = useMemo(() => toPx(P, meteorHead(A, B, 1, 0, 1, 0)), []);
-  const reveal = interpolate(f, [hit - 10, hit + 50], [0, 1], clamp);
+  const ref = React.useRef<HTMLCanvasElement>(null);
+  const F0 = TC3_F0, FB = TC3_FB, P0 = TC3_P0, PB = TC3_PB;
+  const dx = PB.x - P0.x, dy = PB.y - P0.y, Lp = Math.hypot(dx, dy), ux = dx / Lp, uy = dy / Lp, nx = -uy, ny = ux;
+  // the head speeds up across the sky as it comes down (perspective), so s(t) eases in
+  const sAt = (t: number) => 0.35 * t + 0.65 * t * t;
+  const tOf = (s: number) => { const a = 0.65, b = 0.35; return (-b + Math.sqrt(b * b + 4 * a * s)) / (2 * a); };
+  const tH = interpolate(f, [F0, FB], [0, 1], clamp), sH = sAt(tH);
+  const flash = f < FB - 3 ? 0 : f < FB ? (f - FB + 3) / 3 : Math.exp(-(f - FB) / 5) + 0.3 * Math.exp(-(f - FB) / 26);
+  const puffs = useMemo(() => { const r = mulberry32(81); return Array.from({ length: 340 }, (_, i) => ({ s: Math.min(1, (i + r()) / 330), o: (r() - 0.5) * 2, r0: 5 + r() * 12, a: 0.5 + r() * 0.5, ph: r() * 6.28 })); }, []);
+  const sparks = useMemo(() => { const r = mulberry32(5); return Array.from({ length: 11 }, () => ({ v: 4 + r() * 9, a: (r() - 0.5) * 0.5, l: 8 + r() * 16 })); }, []);
+  React.useLayoutEffect(() => {
+    const g = ref.current?.getContext('2d'); if (!g) return;
+    g.clearRect(0, 0, 1920, 1080);
+    if (f < F0) return;
+    g.globalCompositeOperation = 'lighter';
+    const at = (s: number, age: number) => {
+      // the train twists in the upper winds and drifts, more the longer it has hung there
+      // (three incommensurate waves under an uneven envelope: the wind shear bends some stretches and leaves others)
+      const A = age <= 0 ? 0 : Math.min(40, 2 + age * 0.14) * (0.35 + 0.65 * Math.pow(Math.sin(s * 4.3 + 1.7), 2));
+      const n = A * (Math.sin(s * 9.7 + f * 0.022) + 0.55 * Math.sin(s * 23.3 - f * 0.037 + 1.3) + 0.3 * Math.sin(s * 47.9 + f * 0.05 + 4.1));
+      const drift = Math.max(0, age) * 0.06;
+      return { x: P0.x + dx * s + nx * n + drift * 1.4, y: P0.y + dy * s + ny * n + drift * 0.5 };
+    };
+    // 1. the train: dust and smoke left along the path, lit from below the horizon (warm), spreading with age
+    g.filter = 'blur(5px)';
+    for (const p of puffs) {
+      if (p.s > sH) continue;
+      const age = f - (F0 + tOf(p.s) * (FB - F0));
+      const knots = 0.55 + 0.45 * Math.sin(p.s * 17 + 2.1) * Math.sin(p.s * 7.3 + 0.4); // clumps and thin stretches
+      const ageB = f - FB; // the burst cloud: hot and bright at first, then just dust, spreading
+      const dense = (0.35 + 0.65 * Math.pow(p.s, 2.2)) * knots + (p.s > 0.9 ? 0.7 * Math.exp(-Math.max(0, ageB) / 14) : 0);
+      const grow = Math.min(1, age / 16);
+      const q = at(p.s, age); const r = p.r0 * (1 + age / 90) * (p.s > 0.93 ? 1.2 : 1);
+      const off = p.o * (6 + age * 0.12) * (p.s > 0.93 ? 1.8 : 1); // the burst's dust is thrown wider, unevenly
+      const a = 0.09 * p.a * dense * grow * (1 - 0.25 * Math.min(1, age / 200));
+      g.fillStyle = `rgba(255,${Math.round(150 + 40 * p.s)},${Math.round(120 + 30 * p.s)},${a})`;
+      g.beginPath(); g.arc(q.x + nx * off, q.y + ny * off, r, 0, Math.PI * 2); g.fill();
+    }
+    // 2. the ionised trail: a hot green-white line that cools fast behind the head
+    const N = 260;
+    for (const [w, k, bl] of [[34, 0.1, 12], [12, 0.26, 4], [3.5, 0.6, 1]] as const) {
+      g.filter = bl ? `blur(${bl}px)` : 'none'; g.lineWidth = w; g.lineCap = 'round';
+      for (let i = 0; i < N; i++) {
+        const s0 = (i / N) * sH, s1 = ((i + 1) / N) * sH;
+        const age = f - (F0 + tOf(s1) * (FB - F0));
+        const hot = (Math.exp(-Math.max(0, age) / 9) * (0.25 + 0.75 * s1) + 0.1 * Math.exp(-Math.max(0, age) / 60)) * (0.75 + 0.25 * Math.sin(s1 * 90 + f * 0.9));
+        if (hot < 0.01) continue;
+        const a = at(s0, age), b = at(s1, age);
+        g.strokeStyle = `rgba(${Math.round(170 + 85 * hot)},255,${Math.round(200 + 40 * hot)},${Math.min(1, hot * k)})`;
+        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      }
+    }
+    g.filter = 'none';
+    // 3. the head, brightening as it comes down, until the burst
+    const h = at(sH, 0);
+    if (f <= FB + 1) {
+      const pw = 0.25 + 0.75 * tH * tH;
+      for (const [R, a, c] of [[260 * pw, 0.16, '190,255,215'], [70 * pw + 10, 0.55, '215,255,232'], [14 + 10 * pw, 1, '250,255,250']] as const) {
+        const A = a * Math.min(1, tH * 8);
+        const gr = g.createRadialGradient(h.x, h.y, 0, h.x, h.y, R); gr.addColorStop(0, `rgba(${c},${A})`); gr.addColorStop(0.2, `rgba(${c},${A * 0.45})`); gr.addColorStop(0.5, `rgba(${c},${A * 0.12})`); gr.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = gr; g.fillRect(h.x - R, h.y - R, 2 * R, 2 * R);
+      }
+    }
+    // 4. the terminal flash, and the pieces it throws on along the path
+    if (flash > 0.005) {
+      for (const [R, a, c] of [[1300, 0.5, '255,244,226'], [520, 0.8, '255,250,240'], [160, 1, '255,255,255']] as const) {
+        const A = a * Math.min(1, flash);
+        const gr = g.createRadialGradient(PB.x, PB.y, 0, PB.x, PB.y, R * (0.6 + 0.4 * Math.min(1, flash))); gr.addColorStop(0, `rgba(${c},${A})`); gr.addColorStop(0.12, `rgba(${c},${A * 0.55})`); gr.addColorStop(0.4, `rgba(${c},${A * 0.14})`); gr.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = gr; g.fillRect(PB.x - R, PB.y - R, 2 * R, 2 * R);
+      }
+    }
+    const ds = f - FB;
+    if (ds > 0 && ds < 26) for (const sp of sparks) {
+      const L = sp.v * ds, ca = Math.cos(sp.a), sa = Math.sin(sp.a);
+      const vx = ux * ca - uy * sa, vy = uy * ca + ux * sa;
+      const x = PB.x + vx * L, y = PB.y + vy * L + 0.05 * ds * ds;
+      g.strokeStyle = `rgba(255,236,200,${0.8 * (1 - ds / 26)})`; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(x - vx * sp.l, y - vy * sp.l); g.lineTo(x, y); g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }, [f, puffs, sparks, plate, env]); // (the canvas mounts only once the plate has loaded)
   const push = 1 + 0.12 * ease(interpolate(f, [0, dur], [0, 1], clamp));
-  // a few stars still out in the pre-dawn sky
-  const stars = useMemo(() => { const r = mulberry32(17); return Array.from({ length: 70 }, () => ({ x: r() * 1920, y: r() * 420, s: 0.6 + r() * 1.6, a: 0.25 + r() * 0.6, tw: r() * 6 })); }, []);
+  // the prediction, drawn on the sky while the narration says it: a dashed track to a reticle where it would come in
+  const pred = interpolate(f, [398, 446], [0, 1], clamp), predO = interpolate(f, [380, 394, FB - 30, FB - 6], [0, 1, 1, 0], clamp);
+  const lab = interpolate(f, [440, 452], [0, 1], clamp);
+  const pe = { x: P0.x + dx * pred, y: P0.y + dy * pred };
+  const stars = useMemo(() => { const r = mulberry32(17); return Array.from({ length: 150 }, () => ({ x: r() * 1920, y: r() * 470, s: 0.6 + r() * 1.5, a: 0.25 + r() * 0.65, tw: r() * 6 })); }, []);
+  const lift = flash > 0 ? Math.min(1, flash) : 0;
   if (!plate || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '60% 45%', filter: `brightness(${0.82 + flash * 0.05 + k * 0.04})` }}>
-        <PlateStage name={P} plate={plate} k={0.9} bloom={1.4} bloomThreshold={0.86}>
-          <Env tex={env} k={0.5} />
-          <Meteor from={A} to={B} f={f} f0={hit - 10} f1={hit + 50} size={90} smoke={0.01} puffs={1} sag={0} power={1.2 + k * 1.4} seed={2} wind={[5, 2, 0]} smokeLit={[0.85, 0.72, 0.7]} smokeDark={[0.42, 0.4, 0.46]} />
-          <Glow at={B} size={110} power={Math.pow(flash, 2) * 1.4} />
-        </PlateStage>
-        <AbsoluteFill style={{ mixBlendMode: 'screen' }}><PhotoTrail from={T0} to={T1} reveal={reveal} across={0.3 + 0.12 * interpolate(f, [hit, dur], [0, 1], clamp)} opacity={0.42 * (1 - 0.4 * flash)} filter="blur(3.2px) sepia(0.3) hue-rotate(-12deg) brightness(1.05)" />{/* the train high up catches the light before the ground does: it glows faintly over the sky (screen), soft-edged, never a grey strip laid on it */}</AbsoluteFill>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '60% 45%' }}>
+        <AbsoluteFill style={{ filter: `brightness(${0.62 + 0.55 * lift}) saturate(${0.9 - 0.3 * lift})` }}>
+          <PlateStage name={P} plate={plate} k={0.9} bloom={1.2} bloomThreshold={0.9}>
+            <Env tex={env} k={0.5} />
+          </PlateStage>
+        </AbsoluteFill>
+        {/* nautical twilight: the sky deepens upward, the glow stays low on the horizon */}
+        <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(2,4,14,0.62) 0%, rgba(4,8,22,0.38) 32%, rgba(6,10,24,0.08) 52%, rgba(0,0,0,0) 58%)' }} />
         <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
-          {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y * (0.6 + s.y / 1100)} r={s.s} fill="#eef2ff" opacity={s.a * (0.75 + 0.25 * Math.sin(f * 0.2 + s.tw)) * (1 - flash)} />)}
+          {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.s} fill="#eef2ff" opacity={s.a * (0.75 + 0.25 * Math.sin(f * 0.2 + s.tw)) * (1 - lift) * (1 - 0.6 * s.y / 470)} />)}
         </svg>
-        <Spill x={head.x} y={head.y} r={1300} a={k > 0 && k < 1 ? 0.08 + k * 0.1 : 0} />
-        <Spill x={toPx(P, B).x} y={toPx(P, B).y} r={1800} a={flash * 0.6} />
+        {predO > 0 && (
+          <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: predO }}>
+            <line x1={P0.x} y1={P0.y} x2={pe.x} y2={pe.y} stroke="#ffb24a" strokeWidth={3} strokeDasharray="16 12" strokeLinecap="round" opacity={0.9} />
+            <g opacity={lab} transform={`translate(${PB.x} ${PB.y})`}>
+              <circle r={36} fill="none" stroke="#ffb24a" strokeWidth={3} />
+              {[0, 90, 180, 270].map((a) => <line key={a} x1={0} y1={-46} x2={0} y2={-24} stroke="#ffb24a" strokeWidth={3} transform={`rotate(${a})`} />)}
+              <rect x={58} y={-30} width={470} height={88} fill="rgba(6,8,12,0.72)" />
+              <text x={76} y={2} fontFamily={MONO} fontSize={30} fontWeight={600} fill="#ffcf8a" letterSpacing={1}>PREDICTED ENTRY</text>
+              <text x={76} y={42} fontFamily={MONO} fontSize={26} fill="#e6e8ea" letterSpacing={1}>02:46 UTC · N. SUDAN</text>
+            </g>
+          </svg>
+        )}
+        <canvas ref={ref} width={1920} height={1080} style={{ position: 'absolute', inset: 0, mixBlendMode: 'screen' }} />
+        {/* the flash lights the desert floor and the horizon under the burst */}
+        <AbsoluteFill style={{ opacity: Math.min(1, flash) * 0.85, mixBlendMode: 'screen', background: 'linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(255,232,200,0.55) 58%, rgba(255,226,190,0.42) 75%, rgba(255,220,180,0.25) 100%)',
+          WebkitMaskImage: `radial-gradient(ellipse 70% 90% at ${(PB.x / 19.2).toFixed(1)}% 62%, #000, rgba(0,0,0,0.25) 70%, rgba(0,0,0,0.1) 100%)` }} />
       </AbsoluteFill>
-      {/* round 10: the flash is a local light, from the burst: the sky round it and the ground under it catch it, the rest
-          of the frame barely moves (it was a flat lift of the whole frame) */}
-      <AbsoluteFill style={{ opacity: flash * 0.75, mixBlendMode: 'screen', background: `radial-gradient(ellipse 45% 70% at ${(toPx(P, B).x / 19.2).toFixed(1)}% ${(toPx(P, B).y / 10.8).toFixed(1)}%, rgba(255,246,232,0.85), rgba(255,236,210,0.25) 40%, rgba(0,0,0,0) 75%)` }} />
-      <AbsoluteFill style={{ opacity: flash * 0.4, mixBlendMode: 'screen', background: `linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(255,226,190,0.5) 70%, rgba(255,226,190,0.15) 100%)`,
-        WebkitMaskImage: `radial-gradient(ellipse 60% 80% at ${(toPx(P, B).x / 19.2).toFixed(1)}% 70%, #000, rgba(0,0,0,0) 80%)` }} />
+      {vignette(0.4)}
     </AbsoluteFill>
   );
 };
