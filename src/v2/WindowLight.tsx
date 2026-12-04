@@ -33,8 +33,12 @@ const inPoly = (x: number, y: number, q: number[][]) => { let c = false; for (le
 const jit = Array.from({ length: 64 }, (_, i) => ((i * 0.6180339) % 1));
 
 /** Where the fireball is, as a direction from the room (azimuth from the window's normal toward the right, elevation). */
+/** The room runs to ROOM_CUT, then 29 cuts outside to see the bolide cross and burst. The room carries the approach: the light
+ * grows from a glow to a window blown fully white, its shadows sweeping hard across the wall, flickering as the rock breaks up. */
+export const ROOM_CUT = 40;
+const roomLight = (f: number) => { const k = Math.min(1, Math.max(0, f) / ROOM_CUT); return 0.12 + 7.5 * Math.pow(k, 2.3) + (f > 22 && f < 28 ? 0.9 * Math.sin(((f - 22) / 6) * Math.PI) : 0) + (f > 31 && f < 36 ? 1.4 * Math.sin(((f - 31) / 5) * Math.PI) : 0); };
 const dirAt = (f: number) => {
-  const k = ease(interpolate(f, [0, AB_BURST], [0, 1], clamp));
+  const k = ease(interpolate(f, [0, ROOM_CUT], [0, 1], clamp));
   const az = (100 - 52 * k) * (Math.PI / 180), el = (4 + 22 * k) * (Math.PI / 180);
   return [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
 };
@@ -99,7 +103,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
   const matteImg = useLoaded('assets/ph/plates/room_mattes.png');
   const rays = useRef<Px[] | null>(null);
   const dodge = useRef<HTMLCanvasElement>(null), glass = useRef<HTMLCanvasElement>(null), beams = useRef<HTMLCanvasElement>(null);
-  const L = lightAt(f), s = dirAt(Math.min(f, AB_BURST)), tint = tintAt(f);
+  const L = roomLight(f), s = dirAt(Math.min(f, ROOM_CUT)), tint = tintAt(f);
   // the camera's exposure chases the light with a lag: the burst clips before it clamps, then the room drops for a beat
   const e = expo(f);
   useLayoutEffect(() => {
@@ -135,12 +139,15 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
 
   const push = 1 + 0.045 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   // the flash clips the sensor for a few frames, falling off from the window
-  const clip = interpolate(f, [AB_BURST - 1, AB_BURST + 1, AB_BURST + 8, AB_BURST + 15], [0, 0.9, 0.75, 0], clamp);
+  const clip = interpolate(f, [ROOM_CUT - 7, ROOM_CUT - 1], [0, 0.8], clamp);
+  // the building shudders as the light peaks (the sound arrives later; this is a hand on the camera flinching)
+  const flinch = f > ROOM_CUT - 9 ? (f - (ROOM_CUT - 9)) / 9 : 0;
+  const fx = 9 * flinch * Math.sin(f * 2.7), fy = 6 * flinch * Math.sin(f * 3.3 + 1);
   const base = 0.42 * (0.35 + 0.65 * e);
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '42% 55%' }}>
+      <AbsoluteFill style={{ transform: `translate(${fx}px, ${fy}px) scale(${push})`, transformOrigin: '42% 55%' }}>
         <div style={{ ...full, isolation: 'isolate' }}>
           <Img src={staticFile('assets/ph/plates/room.jpg')} style={{ ...full, filter: `brightness(${base}) saturate(0.85) contrast(1.04)` }} />
           <canvas ref={dodge} width={MW} height={MH} style={{ ...full, mixBlendMode: 'color-dodge', filter: 'blur(1.6px)' }} />
@@ -160,7 +167,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
 
 const EXPO: number[] = (() => {
   const out: number[] = []; let e = 1;
-  for (let f = 0; f < 400; f++) { const target = 1 / (1 + 0.5 * lightAt(f)); e += (target - e) * (target < e ? 0.2 : 0.06); out.push(e); }
+  for (let f = 0; f < 400; f++) { const target = 1 / (1 + 0.18 * roomLight(f)); e += (target - e) * (target < e ? 0.2 : 0.06); out.push(e); }
   return out;
 })();
 const expo = (f: number) => EXPO[Math.max(0, Math.min(EXPO.length - 1, Math.round(f)))];
@@ -171,5 +178,5 @@ const expo = (f: number) => EXPO[Math.max(0, Math.min(EXPO.length - 1, Math.roun
  */
 export const ShotAirburstCut: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  return f < AB_BURST - 1 ? <ShotWindowFlash dur={dur} /> : <ShotAirburstP dur={dur} />;
+  return f < ROOM_CUT ? <ShotWindowFlash dur={dur} /> : <ShotAirburstP dur={dur} />;
 };

@@ -115,9 +115,9 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   // the train: the real smoke, white and sunlit; it grows behind the head and spreads once the gas rises
   const reveal = interpolate(f, [F_IN + 4, AB_BURST], [0, 0.86], clamp);
   const T0 = A, T1 = { x: A.x + (B.x - A.x) / 0.86, y: A.y + (B.y - A.y) / 0.86 };
-  const across = 0.2 + 0.36 * Math.pow(age, 0.6);
+  const across = 0.17 + 0.55 * Math.pow(age, 0.7); // the train billows out as the hot gas rises and the wind takes it
   const trainLit = Math.min(1.75, (1.35 + 0.15 * Math.min(3, Le)) * (0.72 + 0.28 * e)); // lit by the point and the low sun
-  const push = 1 + 0.05 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const push = 1 + 0.12 * ease(interpolate(f, [40, dur], [0, 1], clamp)); // a slow push in toward the burst, all through
   // lens: a horizontal streak and bloom that scale with what the sensor sees of the point
   const bloomR = 26 + 120 * Math.sqrt(Math.min(Le, 12));
   const haloR = 120 + 520 * Math.sqrt(Math.min(Le, 12));
@@ -164,10 +164,10 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {wake > 0 && <div style={{ position: 'absolute', left: h.x, top: h.y - 2, width: 420, height: 4, transformOrigin: '0 50%', transform: `rotate(${(dir * 180) / Math.PI + 180}deg)`, opacity: wake,
           background: 'linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(230,240,255,0.5) 25%, rgba(220,230,255,0) 100%)', filter: 'blur(1.5px)' }} />}
         <AbsoluteFill style={{ background: `radial-gradient(circle ${bloomR}px at ${core.x}px ${core.y}px, rgba(255,255,255,${coreA}) 0%, rgba(${cc},${0.55 * coreA}) 18%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen' }} />
-        {post && (() => { const hot = Math.exp(-(f - AB_BURST) / 60); const R = 150 + 300 * Math.pow(age, 0.5);
+        {post && (() => { const hot = Math.exp(-(f - AB_BURST) / 80); const R = 230 + 380 * Math.pow(age, 0.5);
           // five lobes of hot gas, each its own size and drift: the burst's light cloud swells and cools from white to orange
           const lobes = [[0, 0, 1], [-70, 18, 0.75], [60, -26, 0.7], [-140, 34, 0.55], [110, 12, 0.5]];
-          return <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: Math.min(1, 0.3 + 0.95 * hot), filter: 'blur(6px)' }}>
+          return <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: Math.min(1, 0.4 + 1.0 * hot), filter: 'blur(6px)' }}>
             {lobes.map(([dx, dy, k], i) => { const r = R * k * (1 + 0.12 * Math.sin(f * 0.07 + i * 1.9)); const x = core.x - 40 + dx * (0.5 + age), y = core.y + 10 + dy * (0.5 + age) - 30 * age * k;
               return <AbsoluteFill key={i} style={{ background: `radial-gradient(ellipse ${r * 1.35}px ${r}px at ${x}px ${y}px, rgba(255,${Math.round(244 - 70 * cool)},${Math.round(215 - 130 * cool)},${0.95 * k}) 0%, rgba(255,${Math.round(205 - 55 * cool)},${Math.round(150 - 85 * cool)},${0.5 * k}) 28%, rgba(255,165,100,${0.12 * k}) 62%, rgba(255,160,100,0) 100%)` }} />; })}
           </AbsoluteFill>; })()}
@@ -178,6 +178,9 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {post && <div style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'screen', opacity: Math.min(0.85, 1.1 * Math.exp(-(f - AB_BURST) / 75)),
           background: `radial-gradient(ellipse 1500px 900px at ${core.x}px ${core.y - 120}px, rgba(255,214,160,0.9) 0%, rgba(255,190,130,0.45) 45%, rgba(255,170,110,0.08) 100%)`,
           WebkitMaskImage: `url(${staticFile(`${PL}airburst_fg.png`)})`, WebkitMaskSize: '100% 100%', maskImage: `url(${staticFile(`${PL}airburst_fg.png`)})`, maskSize: '100% 100%' }} />}
+        {/* the rim: the faces turned toward the burst flare with its light, then cool */}
+        {post && <Img src={staticFile(`${PL}airburst_rake35.png`)} style={{ position: 'absolute', width: 1920, height: 1080,
+          opacity: Math.min(0.55, 0.7 * Math.exp(-(f - AB_BURST) / 55)), filter: `blur(5px) sepia(1) saturate(${1.6 - 0.6 * cool}) hue-rotate(-8deg) contrast(1.15) brightness(0.85)`, mixBlendMode: 'soft-light' }} />}
         {/* the light swings across their relief with the point */}
         {FAN.map((a, i) => fan[i] <= 0 ? null : (
           <Img key={a} src={staticFile(`${PL}airburst_rake${a}.png`)} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'overlay', opacity: Math.min(1, rakeK * fan[i] / fanSum * (post ? 1.4 : 1)), filter: post ? `sepia(${0.7 * cool}) saturate(${1 + 1.5 * cool})` : undefined }} />

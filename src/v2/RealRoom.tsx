@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { AbsoluteFill, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { drawCorridor, drawList } from './ControlRoom';
 import { Finish, Tag } from './Archive';
-import { countdownAt } from '../ui/DocOverlay';
+import { countdownAt, vignette } from '../ui/DocOverlay';
 import * as TL from './timeline';
 import CONSOLE from './cr_console';
 import DESK from './cr_desk';
@@ -91,6 +91,35 @@ const drawListBig = (g: CanvasRenderingContext2D, w: number, h: number, f: numbe
   for (let y = -oy; y < h; y += 256) for (let x = -ox; x < w; x += 256) g.drawImage(n, x, y);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 };
+/** The list as the glass shows it (round 14): the panel's image bowed slightly (rows and columns pulled in toward the
+ * corners, in two separable passes), a soft glow off the bright type, and the room's own reflections on the glass: the
+ * ceiling lights, a diagonal sheen. */
+let BUF: HTMLCanvasElement[] = [];
+const buf = (i: number, w: number, h: number) => {
+  if (!BUF[i]) BUF[i] = document.createElement('canvas');
+  if (BUF[i].width !== w || BUF[i].height !== h) { BUF[i].width = w; BUF[i].height = h; }
+  return BUF[i];
+};
+const drawScreen = (g: CanvasRenderingContext2D, w: number, h: number, f: number, rowsOn: number, on: number) => {
+  const a = buf(0, w, h), b = buf(1, w, h); const ga = a.getContext('2d'), gb = b.getContext('2d'); if (!ga || !gb) return;
+  ga.clearRect(0, 0, w, h); drawListBig(ga, w, h, f, rowsOn);
+  if (on < 1) { ga.fillStyle = `rgba(6,8,12,${1 - on})`; ga.fillRect(0, 0, w, h); }
+  const K = 0.045;
+  gb.fillStyle = '#05070a'; gb.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y++) { const v = (2 * y) / h - 1, sx = 1 - K * v * v; gb.drawImage(a, 0, y, w, 1, (w * (1 - sx)) / 2, y, w * sx, 1); }
+  g.fillStyle = '#05070a'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x++) { const u = (2 * x) / w - 1, sy = 1 - K * u * u; g.drawImage(b, x, 0, 1, h, x, (h * (1 - sy)) / 2, 1, h * sy); }
+  // the glow off the bright type and the amber bar
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28 * on; g.filter = 'blur(7px)'; g.drawImage(g.canvas, 0, 0); g.restore();
+  // reflections on the glass: two ceiling lights and a soft diagonal sheen, as on the screens round it
+  g.save(); g.globalCompositeOperation = 'screen';
+  for (const [x, y, r, al] of [[0.22, 0.12, 0.09, 0.16], [0.71, 0.07, 0.06, 0.12]] as const) {
+    const gr = g.createRadialGradient(w * x, h * y, 0, w * x, h * y, w * r); gr.addColorStop(0, `rgba(220,226,235,${al})`); gr.addColorStop(1, 'rgba(220,226,235,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }
+  const sh = g.createLinearGradient(0, 0, w, h); sh.addColorStop(0, 'rgba(255,255,255,0.07)'); sh.addColorStop(0.35, 'rgba(255,255,255,0.0)'); sh.addColorStop(0.55, 'rgba(255,255,255,0.035)'); sh.addColorStop(0.7, 'rgba(255,255,255,0)');
+  g.fillStyle = sh; g.fillRect(0, 0, w, h); g.restore();
+};
 const CR2 = TL.SHOTS.find((s) => s.id === 'controlRoom2');
 const CH3 = TL.CARDS.find((c) => c.type === 'chapter' && CR2 && c.from >= CR2.from && c.from < CR2.from + CR2.dur);
 // the camera closes in on monitor B, 2x at most (the photograph is soft beyond that): scaling about this plate point
@@ -105,42 +134,47 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const chEnd = CH3 && CR2 ? CH3.to - CR2.from : 0;
   const listOn = interpolate(f, [chEnd - 8, chEnd + 4], [0, 1], clamp);
   const rowsOn = interpolate(f, [chEnd, chEnd + 18], [0, 1], clamp);
-  // a slow drift under the title, then the push in to the one screen that matters
-  const s = f < chEnd - 10 ? 1 + 0.25 * ease(interpolate(f, [0, chEnd - 10], [0, 1], clamp)) : 1.25 + (CR2_S - 1.25) * (1 - Math.pow(1 - interpolate(f, [chEnd - 10, dur - 4], [0, 1], clamp), 2.2));
+  // round 14: one continuous push from the first frame (under the -6:00 and the title) in to the one screen that matters
+  const s = 1 + (CR2_S - 1) * ease(interpolate(f, [0, dur - 2], [0, 1], clamp));
   // parallax: the desk is nearer the camera than the screens, so it grows a little faster as the camera moves in
   const sFg = s * (1 + 0.1 * (s - 1));
   const flick = 1 + 0.02 * Math.sin(f * 1.3) * Math.sin(f * 0.37);
   const q = B_SCREEN; const cx = (q[2][0] + q[3][0]) / 2, cy = (q[2][1] + q[3][1]) / 2, wq = Math.abs(q[2][0] - q[3][0]);
-  // the screen sits in the photograph: about the plate's own softness at this zoom, its contrast and saturation
-  const screenLook = `blur(${(1.4 + 0.5 * (s - 1)).toFixed(2)}px) contrast(0.9) saturate(0.78) brightness(${(1.0 * flick).toFixed(3)})`;
-  const plateGrade = `brightness(${0.8 - 0.18 * listOn}) contrast(1.05) saturate(0.9)`;
+  const screenLook = `blur(${(1.1 + 0.4 * (s - 1)).toFixed(2)}px) contrast(0.95) saturate(0.82) brightness(${(1.08 * flick).toFixed(3)})`;
+  // the grade: true blacks (the photograph's lifted, noisy darks pulled down to black), the screens left hot
+  const plateGrade = 'url(#cr2-levels) saturate(0.9)';
   const fgMask = `linear-gradient(180deg, rgba(0,0,0,0) ${FG_TOP - 60}px, #000 ${FG_TOP + 40}px)`;
+  const plate = staticFile('assets/archive/use/cr_console_night.jpg');
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <svg width={0} height={0} style={{ position: 'absolute' }}>
+        <filter id="cr2-levels" colorInterpolationFilters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="gamma" amplitude={1.22} exponent={1.75} offset={-0.045} />
+            <feFuncG type="gamma" amplitude={1.22} exponent={1.75} offset={-0.045} />
+            <feFuncB type="gamma" amplitude={1.24} exponent={1.65} offset={-0.04} />
+          </feComponentTransfer>
+        </filter>
+      </svg>
       <Plate s={s} ox={CR2_O[0]} oy={CR2_O[1]}>
-        {/* the room stays dark: the photograph's other screens pulled down, the one that matters lifted on top */}
-        <Img src={staticFile('assets/archive/use/cr_console_night.jpg')} style={{ position: 'absolute', width: 3840, height: 2160, filter: plateGrade }} />
-        <div style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160,
-          background: `radial-gradient(ellipse 900px 760px at ${CR2_BC[0]}px ${CR2_BC[1] + 120}px, rgba(0,0,0,0) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,${0.35 + 0.25 * listOn}) 100%)` }} />
-        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => { drawListBig(g, w, h, f, rowsOn); if (listOn < 1) { g.fillStyle = `rgba(6,8,12,${1 - listOn})`; g.fillRect(0, 0, w, h); } }}
-          style={{ filter: screenLook }} />
-        {/* the glass: a faint reflection across the panel, as on the real ones */}
-        <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, q),
-          background: 'linear-gradient(115deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.025) 70%, rgba(255,255,255,0) 100%)' }} />
-        {/* the neighbouring screen, white in the photograph, turned down so only one screen in the room is lit */}
-        <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.A), background: '#05070a', opacity: 0.12 + 0.4 * listOn }} />
-        {/* a little of its light on the desk in front of it */}
-        <div style={{ position: 'absolute', left: cx - wq * 1.1, top: cy, width: wq * 2.2, height: wq * 0.9, mixBlendMode: 'screen', opacity: 0.18 * listOn * flick,
+        <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: plateGrade }} />
+        {/* the practicals: the screens left in the room bloom a little into the dark (only what is bright survives) */}
+        <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: 'brightness(0.55) contrast(4) saturate(0.8) blur(26px)', mixBlendMode: 'screen', opacity: 0.55 }} />
+        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => drawScreen(g, w, h, f, rowsOn, listOn)} style={{ filter: screenLook }} />
+        {/* the neighbouring screen is turned down a little as the list comes up: it stays lit, but B is the brightest */}
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.A), background: '#05070a', opacity: 0.32 * listOn }} />
+        {/* its light on the desk and the monitor stand in front of it, and a faint halo off the panel into the dark */}
+        <div style={{ position: 'absolute', left: cx - wq * 1.1, top: cy, width: wq * 2.2, height: wq * 0.9, mixBlendMode: 'screen', opacity: 0.22 * listOn * flick,
           background: 'radial-gradient(ellipse 50% 45% at 50% 12%, rgba(140,160,190,0.5), rgba(0,0,0,0) 100%)' }} />
+        <div style={{ position: 'absolute', left: q[0][0] - 120, top: q[0][1] - 110, width: wq + 240, height: Math.abs(q[3][1] - q[0][1]) + 220, mixBlendMode: 'screen', opacity: 0.3 * listOn,
+          background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(120,145,185,0.32), rgba(0,0,0,0) 72%)' }} />
       </Plate>
       {/* the desk and keyboards, nearer the camera: the same photograph, moving slightly faster */}
       <Plate s={sFg} ox={CR2_O[0]} oy={CR2_O[1]}>
-        <Img src={staticFile('assets/archive/use/cr_console_night.jpg')} style={{ position: 'absolute', width: 3840, height: 2160,
+        <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160,
           filter: `${plateGrade} blur(${(0.6 + 1.2 * (s - 1)).toFixed(2)}px)`, WebkitMaskImage: fgMask, maskImage: fgMask }} />
-        <div style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160, WebkitMaskImage: fgMask, maskImage: fgMask,
-          background: `radial-gradient(ellipse 900px 760px at ${CR2_BC[0]}px ${CR2_BC[1] + 120}px, rgba(0,0,0,0) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,${0.35 + 0.25 * listOn}) 100%)` }} />
       </Plate>
-      <Finish />
+      <AbsoluteFill style={{ background: vignette(0.4) }} />
     </AbsoluteFill>
   );
 };

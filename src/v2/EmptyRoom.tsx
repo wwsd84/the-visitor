@@ -40,9 +40,8 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const cur = useImg(P + 'room_curtains.png');
   const curRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null), airRef = useRef<HTMLCanvasElement>(null), glintRef = useRef<HTMLCanvasElement>(null);
-  const airA = useRef<HTMLCanvasElement>(null), airB = useRef<HTMLCanvasElement>(null);
   // the draft: one hard gust as the wave's wind arrives (the shot opens on it), then the air keeps coming in
-  const whip = sstep(0, 5, f) * Math.exp(-Math.max(0, f - 5) / 13);
+  const whip = sstep(0, 6, f) * Math.exp(-Math.max(0, f - 6) / 22) * (1 + 0.25 * Math.sin(Math.max(0, f - 6) * 0.35));
   const gust = (t: number) => 0.6 + 0.4 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1) + 0.25 * Math.sin(t * 0.11);
   useLayoutEffect(() => {
     // the left curtain, row by row (1px rows, so no steps): the edge on the wall is held where it hangs, the cloth is
@@ -54,8 +53,8 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       const k = Math.pow(y / 1080, 1.4);
       const rip = 0.55 * Math.sin(f * 0.16 - y * 0.012) + 0.45 * Math.sin(f * 0.09 - y * 0.005 + 1.3);
       // the wind keeps coming through the open frame: the cloth stays blown out into the room and keeps working
-      const throw_ = 0.2 + 0.17 * gust(f - y * 0.04) + 0.06 * (1 + rip) + 0.42 * whip * (0.9 + 0.1 * Math.sin(y * 0.004 - f * 0.3));
-      const lift = k * (24 + 18 * gust(f - y * 0.02) + 46 * whip);
+      const throw_ = 0.2 + 0.17 * gust(f - y * 0.04) + 0.06 * (1 + rip) + 1.05 * whip * (0.85 + 0.15 * Math.sin(y * 0.006 - f * 0.3));
+      const lift = k * (20 + 14 * gust(f - y * 0.02) + 40 * whip);
       g.drawImage(cur, 560, y, 380, 1, 560, y - lift, 380 * (1 + k * throw_), 2);
     }
     // the cloth turning in the wind: bands of light and shade run down it with the billow
@@ -88,27 +87,30 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
     }
   }, [f, motes, whip]);
 
+  // beyond the window: grit and paper in the dust, at three depths (far: fine and slow; near: larger, faster, soft)
+  const debris = useMemo(() => { const r = rng(17); return Array.from({ length: 150 }, () => { const d = r(); return { x: r() * 2400, y: 60 + r() * 900, d, s: d < 0.5 ? 0.8 + r() * 1.2 : d < 0.85 ? 1.5 + r() * 2.5 : 4 + r() * 6, v: d < 0.5 ? 2 + r() * 2 : d < 0.85 ? 5 + r() * 5 : 12 + r() * 10, wob: r() * 6, dark: r() < 0.6 }; }); }, []);
   useLayoutEffect(() => {
-    // the outside air through the holes: dust the wave raised, rolling past, lit by the day
     const g = airRef.current?.getContext('2d'); if (!g) return;
-    const W = 96, H = 54, img = g.createImageData(W, H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const u = i / W, v = j / H;
-      const n = 0.5 + 0.25 * Math.sin(u * 9 - f * 0.05 + Math.sin(v * 5 + f * 0.02)) + 0.25 * Math.sin(v * 7 + u * 3 + f * 0.035) * Math.sin(u * 13 - f * 0.07);
-      const m = (j * W + i) * 4; img.data[m] = 214; img.data[m + 1] = 200; img.data[m + 2] = 176; img.data[m + 3] = 255 * (0.08 + 0.26 * n);
+    g.clearRect(0, 0, 1920, 1080);
+    for (const q of debris) {
+      const x = ((q.x - q.v * (f + 30 * (1 - Math.exp(-f / 12)))) % 2400 + 2400) % 2400 - 240, y = q.y + 18 * Math.sin(f * 0.05 * (1 + q.d) + q.wob) + q.v * 0.25 * f * 0.3;
+      if (x < 900 || x > 1560) continue;
+      const a = q.d < 0.5 ? 0.35 : q.d < 0.85 ? 0.45 : 0.3;
+      g.fillStyle = q.dark ? `rgba(70,62,54,${a})` : `rgba(240,232,216,${a})`;
+      if (q.d > 0.85) { g.save(); g.filter = 'blur(2px)'; }
+      g.beginPath(); g.ellipse(x, y, q.s * 1.3, q.s * 0.8, q.wob + f * 0.1, 0, Math.PI * 2); g.fill();
+      if (q.d > 0.85) g.restore();
     }
-    g.putImageData(img, 0, 0);
-    for (const r of [airA, airB]) r.current?.getContext('2d')?.putImageData(img, 0, 0);
-  }, [f]);
+  }, [f, debris]);
 
   useLayoutEffect(() => {
     // glints: a broken edge or a piece on the floor turns to the light for a moment as the camera moves
     const g = glintRef.current?.getContext('2d'); if (!g) return;
     g.clearRect(0, 0, 1920, 1080);
     for (const [x, y, ph, floor] of GLINTS as number[][]) {
-      const tw = Math.pow(Math.max(0, Math.sin(ph * 40 + f * (floor ? 0.09 : 0.06) + x * 0.013)), 14);
-      const a = (floor ? 0.85 : 0.7) * tw; if (a < 0.02) continue;
-      const r = floor ? 5 : 7;
+      const tw = Math.pow(Math.max(0, Math.sin(ph * 40 + f * (floor ? 0.09 : 0.06) + x * 0.013)), 8);
+      const a = (floor ? 1 : 0.9) * tw; if (a < 0.02) continue;
+      const r = floor ? 6 : 8;
       const gr = g.createRadialGradient(x, y, 0, x, y, r * 2.4); gr.addColorStop(0, `rgba(255,252,244,${a})`); gr.addColorStop(0.25, `rgba(255,246,230,${a * 0.45})`); gr.addColorStop(1, 'rgba(255,246,230,0)');
       g.fillStyle = gr; g.fillRect(x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8);
       g.fillStyle = `rgba(255,255,250,${a * 0.25})`; g.fillRect(x - r * 1.1, y - 0.5, r * 2.2, 1);
@@ -117,33 +119,43 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
 
   const tu = ease(interpolate(f, [0, dur - 10], [0, 1], clamp));
   // the gust also shoves the camera once, a small hand-held recoil
-  const sh = 7 * whip;
+  const sh = 12 * whip;
   const xf = `translate(${sh * Math.sin(f * 2.1)}px, ${sh * 0.6 * Math.sin(f * 2.9 + 1)}px) scale(${1.06 + 0.16 * tu})`, xo = '57% 46%';
   const fade = interpolate(f, [dur - 16, dur - 1], [0, 1], clamp);
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
   const panes = `url(${staticFile(P + 'room_panes.png')})`;
+  const mask: React.CSSProperties = { WebkitMaskImage: panes, maskImage: panes, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' };
+  // the outside: the same city as 31 (the shock-wave plate), seconds later, through the dust the wave raised. It is
+  // far away, so it grows less than the room as the camera pushes in. The dust rolls past in three layers at three speeds
+  const tex = staticFile('assets/archive/use/haboob_tex.jpg');
+  const outside = (dx: number, dy: number) => (
+    <div style={{ ...full, transform: `translate(${dx}px, ${dy}px) scale(${1 - 0.09 * tu})`, transformOrigin: '1230px 480px' }}>
+      <div style={{ ...full, background: 'linear-gradient(180deg, rgb(206,196,178) 0%, rgb(196,184,164) 55%, rgb(170,156,136) 100%)' }} />
+      <Img src={staticFile('assets/ph/plates/shock.jpg')} style={{ position: 'absolute', left: 640, top: 40, width: 1500, height: 844, filter: 'grayscale(0.5) sepia(0.45) brightness(0.5) contrast(0.95) blur(1.4px)', opacity: 0.9 }} />
+      {/* the far air: the city fades into it with distance, the tower stands out of it */}
+      <div style={{ ...full, background: 'linear-gradient(180deg, rgba(208,196,176,0.5) 0%, rgba(204,192,172,0.3) 50%, rgba(196,182,160,0.42) 100%)' }} />
+      {([[0.55, 0.45, 0.9, 120], [1.3, 0.35, 1.6, 340], [3.2, 0.3, 2.6, 520]] as const).map(([v, op, sc, top], i) => (
+        <div key={i} style={{ position: 'absolute', left: 0, top: top - 300 * sc * 0.3, width: 1920, height: 300 * sc * 1.4, opacity: op * (1 + 0.25 * Math.sin(f * 0.03 + i)),
+          backgroundImage: `url(${tex})`, backgroundRepeat: 'repeat-x', backgroundSize: `${2100 * sc}px ${300 * sc * 1.4}px`, backgroundPosition: `${-(f + 40 * (1 - Math.exp(-f / 12))) * v * 3}px 0px`,
+          filter: `blur(${1 + i * 2}px) brightness(1.05)`, mixBlendMode: i === 2 ? 'screen' : 'normal' }} />
+      ))}
+    </div>
+  );
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: xf, transformOrigin: xo, filter: 'sepia(0.2) saturate(0.8) brightness(0.9) contrast(1.08)' }}>
         <Img src={staticFile(P + 'room_clean.jpg')} style={full} />
         {/* the holes: no glass between the room and the day, the outside air rolling past, thick with dust */}
-        <div style={{ ...full, WebkitMaskImage: panes, maskImage: panes, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}>
-          <canvas ref={airRef} width={96} height={54} style={{ ...full, filter: 'blur(18px)' }} />
-        </div>
+        <div style={{ ...full, ...mask }}>{outside(0, 0)}</div>
         {/* what is left of the glass: no outline, no drawn crack. Each piece shows the scene behind it shifted by its
             own refraction (two groups of pieces at two tilts, loose in the frame, trembling in the draft), a shade
             darker and greener, as soft as the photograph; only the break edges facing the light catch it */}
-        {([['A', 6, -3, 0.93, airA], ['B', -4, 5, 0.9, airB]] as const).map(([id, dx, dy, b, ref]) => {
+        {([['A', 6, -3, 0.93], ['B', -4, 5, 0.9]] as const).map(([id, dx, dy, b]) => {
           const m = `url(${staticFile(P + `room_rem${id}.png`)})`;
           const jx = dx + 0.8 * Math.sin(f * 0.37 + dy), jy = dy + 0.6 * Math.sin(f * 0.29 + dx);
           return (
             <div key={id} style={{ ...full, WebkitMaskImage: m, maskImage: m, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}>
-              <div style={{ ...full, transform: `translate(${jx}px, ${jy}px)`, filter: `brightness(${b}) blur(0.8px)` }}>
-                <Img src={staticFile(P + 'room_clean.jpg')} style={full} />
-                <div style={{ ...full, WebkitMaskImage: panes, maskImage: panes, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}>
-                  <canvas ref={ref} width={96} height={54} style={{ ...full, filter: 'blur(18px)' }} />
-                </div>
-              </div>
+              <div style={{ ...full, filter: `brightness(${b}) blur(0.8px)` }}>{outside(jx * 2.2, jy * 2.2)}</div>
               {/* the room reflected in the piece: the dark curtain and the wall, faint and soft, different in each tilt */}
               <Img src={staticFile(P + 'room.jpg')} style={{ ...full, transform: `scaleX(-1) translate(${dx * 14}px, ${dy * 10}px)`, filter: 'blur(2.5px) brightness(0.85)', opacity: 0.3 }} />
               <div style={{ ...full, background: 'rgb(220,236,228)', mixBlendMode: 'multiply', opacity: 0.3 }} />
@@ -152,9 +164,9 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         })}
         {/* the glass's own shading, multiplied over the pieces (white everywhere else) */}
         <Img src={staticFile(P + 'room_shade.png')} style={{ ...full, mixBlendMode: 'multiply' }} />
-        {/* the dust outside takes the glare off the day: the opening is bright but no longer blank */}
-        <div style={{ ...full, WebkitMaskImage: panes, maskImage: panes, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', background: 'rgb(214,204,188)', mixBlendMode: 'multiply' }} />
-        <Img src={staticFile(P + 'room_spec.png')} style={{ ...full, mixBlendMode: 'screen', opacity: 0.8 + 0.2 * Math.sin(f * 0.21) }} />
+        <div style={{ ...full, ...mask }}><canvas ref={airRef} width={1920} height={1080} style={full} /></div>
+        <Img src={staticFile(P + 'room_spec.png')} style={{ ...full, mixBlendMode: 'screen', opacity: 0.85 + 0.15 * Math.sin(f * 0.21) }} />
+        <Img src={staticFile(P + 'room_spec.png')} style={{ ...full, mixBlendMode: 'screen', filter: 'blur(4px)', opacity: 0.6 }} />
         <Img src={staticFile(P + 'room_floor.png')} style={full} />
         {/* the light coming through the opening: a wedge of dusty air down to the floor */}
         <div style={{ ...full, mixBlendMode: 'screen', clipPath: `polygon(${SHAFT.map(([x, y]) => `${x}px ${y}px`).join(',')})`, filter: 'blur(26px)',
