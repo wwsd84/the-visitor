@@ -37,7 +37,7 @@ export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' | 'D' }> = ({ variant
   // D: the rock an instant before it bursts over the real city skyline, its trail (the real Chelyabinsk trail) behind it
   if (variant === 'D') return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <Sequence from={-21}><ShotAirburstP dur={267} /></Sequence>
+      <Sequence from={-62}><ShotAirburstP dur={267} /></Sequence>
       <AbsoluteFill style={{ background: 'linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.35) 34%, rgba(0,0,0,0) 55%)' }} />
       <Caption big="6 HOURS" small="WOULD WE SEE IT COMING?" color="#ff7a3a" x={80} y={640} />
     </AbsoluteFill>

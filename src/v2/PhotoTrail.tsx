@@ -28,7 +28,9 @@ export const PhotoTrail: React.FC<{
   opacity?: number; day?: boolean; flip?: boolean;
   /** the soft edge at the head, as a fraction of the trail's length */
   feather?: number; filter?: string;
-}> = ({ from, to, reveal, across, opacity = 1, day = false, flip = false, feather = 0.06, filter }) => {
+  /** another grade of the same matte (same size and axis), e.g. chelyabinsk_trail_white_flip.png */
+  file?: string;
+}> = ({ from, to, reveal, across, opacity = 1, day = false, flip = false, feather = 0.06, filter, file }) => {
   if (reveal <= 0) return null;
   const { t: T, a: A0 } = AX(flip);
   const Ls = Math.hypot(to.x - from.x, to.y - from.y), As = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
@@ -41,7 +43,7 @@ export const PhotoTrail: React.FC<{
       transformOrigin: `0px ${BOX_H / 2}px`, transform: `rotate(${As}deg) scale(${s}, ${s * across})`,
       WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat',
     }}>
-      <Img src={staticFile(`assets/archive/use/chelyabinsk_trail_${day ? 'day' : 'matte'}${flip ? '_flip' : ''}.png`)} style={{
+      <Img src={staticFile(`assets/archive/use/${file ?? `chelyabinsk_trail_${day ? 'day' : 'matte'}${flip ? '_flip' : ''}.png`}`)} style={{
         position: 'absolute', left: -T.x, top: BOX_H / 2 - T.y, width: TW, height: TH,
         transformOrigin: `${T.x}px ${T.y}px`, transform: `rotate(${-A0}deg)`,
       }} />

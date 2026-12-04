@@ -41,7 +41,7 @@ Fixed straight after the review:
 | 04 | The caption was readable for about 1 s before the cut; a flat grey slab behind it | The flash moves to frame 52, so the caption holds the last 1.5 s. A soft dark pool replaces the box. The push keeps the camera's date stamp in frame. |
 | 26 | Day-lit facade under a twilight sky; phone glows read as specks | Facade down about 1 stop under a cool blue cast. The phone screens are twice the size, with a brighter glow. |
 | 16 | The chapter title sat on the candidates list; the insert was too crisp | The list comes up after the title has gone. The insert is softened to the photo's sharpness. |
-| 29 | The remnant was a soft orange disc; the flash a flat global white; the trail flat beige | A small hot core that cools and fades by about 4 s. The global white is halved and the light falls off from the burst point. The exposure clamps down after the flash and recovers. The trail is whiter and sunlit. |
+| 29 | The remnant was a soft orange disc; the flash a flat global white; the trail flat beige | Rebuilt: see below. |
 | 29, 31, 32 | The clock dropped from −H:MM to a bare "0" | It reads 0:00. |
 | 40 | A 10 s wall of small grey text; "made by hand" nearly invisible | Two pages, 27 px type in a brighter grey. The made-by-hand line is warm and legible. REAL/FICTION is lower in frame. |
 
@@ -50,4 +50,20 @@ Not changed, and why:
 - **38, still panorama:** its length is set by the narration.
 - **06, "19 hours":** the figure used by NASA and in the coverage of the event; discovery at 06:39 UTC to impact at 02:46 UTC is 20.1 h, so "about 19 hours" understates slightly. Kept as sourced.
 - **"13 asteroids":** checked and correct. The reviewer counted 11 by the end of 2024; ESA's NEO Coordination Centre newsletter of October 2026 names 2026 RW1 (6 September 2026, Indian Ocean) as the 13th asteroid detected before impact, with 2026 JN4 (May 2026, Australia) before it.
-- **29, rebuild:** the reviewer wants it rebuilt around a moving point source with sweeping shadows. That would be a new shot, not a fix, and it is the first item for the next round.
+- **29:** rebuilt from scratch straight after this review (below).
+
+## 29 rebuilt (round 9)
+
+The reviewer's brief: a small overexposed point crossing the sky in 2–3 s, light and shadows swinging as it passes, the camera's exposure pumping, a white sunlit train, and a core that fades rather than an orange disc. The new shot (`src/v2/Airburst.tsx`) drops the 3D fireball and builds everything in 2D over the real plate, with the plate's own matte holding the buildings in front of the sky effects.
+
+| Element | How |
+|---|---|
+| The point | A hard white point with bloom and a horizontal lens streak, crossing from the left edge to a point right of the tower in 2.2 s. It brightens steeply and flares twice as it breaks up. A short ionised wake trails it. |
+| Timing | The burst lands on "explodes" in the narration (frame 67 of the shot, `AB_BURST`). Two fragments go off after it (frames 76 and 86). |
+| Swinging light | Six rake maps of the plate's own relief, lit from 160° to 35° (`scripts/r8_airburst_maps.py`), crossfaded by the point's direction from the buildings. The tower's glass highlight and the window glints follow the point. |
+| Moving shadows | Shafts of light through the air: the open sky round the point, radially blurred out from it on a canvas every frame. The buildings block it, so the tower and the white block throw dark wedges that swing as the point moves. |
+| Auto-exposure | The camera chases the light with a lag: the flash blows out before the exposure clamps, the city drops to near-silhouette for about a second after the burst, then recovers. |
+| Burst and core | A bright point that blooms and fades over about 4 s, cooling slightly. There is no disc and no flat global white: the glare falls off from the burst point. |
+| Train | The real Chelyabinsk train, regraded white (`chelyabinsk_trail_white_flip.png`: the blue sky showing through its thin parts removed, soft sunlit shading kept). A graduated grade darkens the sky so it reads. |
+| Sound | The music drains away while the point crosses (the real one was silent), holds low through the burst, and returns over 2.5 s. The rumble lands on the burst. |
+

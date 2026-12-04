@@ -11,6 +11,7 @@ DUR = int(re.search(r'DURATION = (\d+)', t).group(1)) / FPS
 SHOTS = json.loads(re.search(r'SHOTS = (\[.*?\]);', t).group(1))
 S = {s['id']: s['from'] / FPS for s in SHOTS}
 DURS = {s['id']: s['dur'] / FPS for s in SHOTS}
+AB_BURST = int(re.search(r'export const AB_BURST = (\d+);', open('src/v2/Airburst.tsx').read()).group(1))  # the burst frame in shot 29
 LINES = json.loads(re.search(r'LINES: .*?= (\[.*?\]);', t).group(1))
 cue = lambda text: next(l['from'] for l in LINES if text in l['text']) / FPS
 # Epidemic Sound: 'Question Mark' (Dream Cave), 'Mystical Tension' (Dream Cave), 'Never the End' (Stefan Ekström); kept out of git (licensed)
@@ -128,7 +129,7 @@ def sfx():
     place(out, cue('It exploded'), clip('boom', 0.0, 4.0), -9)
     place(out, cue('Around fifteen') - 18 / FPS, clip('glass_large'), -5)
     # ---- the fiction's airburst: a felt rumble under the white-out; the front's wind building; the hit as it reaches us
-    place(out, S['airburst'] + 24 / FPS, clip('rumble', 3.0, 6.0, fin=0.2, fout=1.5), -6)
+    place(out, S['airburst'] + (AB_BURST - 2) / FPS, clip('rumble', 3.0, 6.0, fin=0.2, fout=1.5), -6)  # on the burst (frame AB_BURST of the shot)
     # Tunguska's map: a distant, quieter rumble as the drawn blast front runs out from the epicentre (frames 16-96 of TunguskaMap)
     place(out, S['tunguska'] + 16 / FPS, clip('rumble', 3.0, 3.4, fin=0.25, fout=1.4), -15, swell=(1.0, 0.5))
     sw = S['shockwave']; fpass = round(DURS['shockwave'] * FPS * 0.74) / FPS  # matches fPass in ShotShockwaveP (src/v2/PlateShots.tsx)
@@ -158,8 +159,11 @@ for path, a, b, off in parts:
     seg /= max(1e-6, np.sqrt(np.mean(seg ** 2)))  # equal loudness per part
     bed[int(a * SR):int(a * SR) + n] += seg * 0.045  # ≈2.5 dB under the first cut
 # silence the bed for the airburst beat, then let it return
-for c, w in ((S['airburst'] - 0.3, 2.5),):
-    i0, i1 = int(c * SR), int((c + w) * SR); bed[i0:i1] *= np.linspace(0.05, 1, i1 - i0)[:, None] ** 2
+# round 9: the music drains away while the point crosses the sky (silent, as the real one was), holds low through the
+# burst, and comes back after it
+ab = S['airburst'] + AB_BURST / FPS
+for c0, c1, g0, g1 in ((S['airburst'] + 0.1, ab - 0.1, 1.0, 0.06), (ab - 0.1, ab + 0.6, 0.06, 0.06), (ab + 0.6, ab + 3.2, 0.06, 1.0)):
+    i0, i1 = int(c0 * SR), int(c1 * SR); bed[i0:i1] *= np.linspace(np.sqrt(g0), np.sqrt(g1), i1 - i0)[:, None] ** 2
 # the dashcam jolt plays without music (the real flash was silent); the music comes back on the title
 i0, i1, i2 = int((S['dashcam'] - 0.25) * SR), int(S['dashcam'] * SR), int(S['title'] * SR)
 bed[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None]; bed[i1:i2] = 0
