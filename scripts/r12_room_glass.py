@@ -32,6 +32,7 @@ print('panes', [list(st[i][:4]) for i in panes])
 
 pane_all = np.zeros((H, W), np.float32)
 remg = [np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)]
+hole_c = []
 spec = np.zeros((H, W), np.float32)
 shade_all = np.ones((H, W), np.float32)
 edge_all = np.zeros((H, W), np.float32); crack_all = np.zeros((H, W), np.float32)
@@ -93,6 +94,7 @@ for k, i in enumerate(panes):
     for q in range(1, ncc):
         if scc[q][4] < 150 or not (ring & (lcc == q)).any(): r_mask0[lcc == q] = 0
     hole0 = ((pm > 0) & (r_mask0 == 0)).astype(np.uint8)
+    _ys, _xs = np.nonzero(hole0); hole_c.append((float(_xs.mean()), float(_ys.mean()), w, h, (pm > 0).copy()))
     # radial cracks: from the break out through what is left, toward the frame, wandering
     crk = np.zeros((H, W), np.uint8)
     eb = np.argwhere((cv2.dilate(hole0, np.ones((3, 3), np.uint8)) > 0) & (r_mask0 > 0))
@@ -182,14 +184,21 @@ for gi, m_ in enumerate(remg):
 sh = cv2.GaussianBlur(np.clip(shade_all, 0, 1), (0, 0), 1.0)
 cv2.imwrite(P + 'room_shade.png', (np.dstack([sh] * 3) * 255).astype(np.uint8))
 band = np.clip(cv2.GaussianBlur(band_all, (0, 0), 0.6) * 0.42 * (0.6 + 0.4 * breaks), 0, 1)
-crk_d = cv2.GaussianBlur(crack_all, (0, 0), 0.6) * 0.45
-crk_h = np.clip(np.roll(crack_all, (-1, 1), (0, 1)) - crack_all, 0, 1) * 0.3 * hi_var    # the crack's lit face
+crk_d = cv2.GaussianBlur(crack_all, (0, 0), 0.6) * 0.18          # (r19) the drawn cracks only faintly: the photographed ones lead
+crk_h = np.clip(np.roll(crack_all, (-1, 1), (0, 1)) - crack_all, 0, 1) * 0.12 * hi_var    # the crack's lit face
 hi = np.clip(cv2.GaussianBlur(hi_all, (0, 0), 0.5) * 1.0 + crk_h, 0, 1)
 dk = np.clip(band + crk_d, 0, 1)
-th = np.clip(cv2.GaussianBlur(thick_all, (0, 0), 0.6) * 0.62 * (0.7 + 0.3 * breaks), 0, 1)
+# (r19) no drawn green outline: the thickness only where you look through the edge, a faint grey-green, broken up,
+# and along the break the light bends irregularly, bright here and dark there
+_e = cv2.GaussianBlur(rng2.standard_normal((H, W)).astype(np.float32), (0, 0), 2.2); _e /= _e.std()
+th = np.clip(cv2.GaussianBlur(thick_all * (thick_all > 0.55), (0, 0), 0.6) * 0.22 * breaks, 0, 1)
+edge_band = cv2.GaussianBlur(thick_all, (0, 0), 0.8)
+refr_hi = np.clip(edge_band * np.clip(_e - 0.6, 0, 1.5) * 0.45, 0, 1)
+refr_dk = np.clip(edge_band * np.clip(-_e - 0.6, 0, 1.5) * 0.4, 0, 1)
+band = band * 0.6 * breaks
 # layers, bottom to top: green thickness, dark line, specular rim (RGB)
 rgb = np.zeros((H, W, 3), np.float32); a_ = np.zeros((H, W), np.float32)
-for al, col in ((th, (74, 118, 100)), (dk, (28, 40, 36)), (hi, (250, 252, 246))):
+for al, col in ((th, (122, 134, 128)), (refr_dk, (40, 42, 40)), (refr_hi, (236, 238, 232)), (dk * 0.7, (40, 46, 44)), (hi, (250, 252, 246))):
     rgb = (rgb * (a_ * (1 - al))[..., None] + np.array(col, np.float32) * al[..., None]) / (a_ * (1 - al) + al + 1e-6)[..., None]   # 'over'
     a_ = a_ * (1 - al) + al
 # the chromatic fringes, in the open air just beside the break: warm on one side, cool on the other
@@ -203,6 +212,28 @@ cv2.imwrite(P + 'room_edge.png', np.dstack([rgb[..., ::-1], a_ * 255]).clip(0, 2
 shards = sorted(shards, key=lambda q: q[5])[:5]                         # 3 to 5 of them is plenty
 for q in shards: q[3] = min(q[3], 38.0)
 json.dump(shards, open('src/v2/room_shards.json', 'w')); print('shards', shards)
+
+# (r19) the cracks themselves from a photograph: a pane cracked radially round its impact (CC0, Flickr via Openverse,
+# "cracked glass 1", 24154309383). Its bright crack lines (the photo minus its blurred background) are placed on each
+# pane with the impact on the hole, so the radial cracks run out through the glass that is left; kept only on glass
+cp = cv2.imread('assets_src/r19_crack/c1.jpg').astype(np.float32)
+cl_ = cp.mean(2); hp = np.clip(cl_ - cv2.GaussianBlur(cl_, (0, 0), 6), 0, None)
+hp = cv2.GaussianBlur(np.clip((hp - 10) / 50, 0, 1), (0, 0), 0.5)
+icx, icy = 555, 490                                                       # the impact in the photograph
+glass_all = np.clip(remg[0] + remg[1], 0, 1)
+crk_ph = np.zeros((H, W), np.float32)
+for qi, (hx, hy, w_, h_, pmask) in enumerate(hole_c):
+    sc = max(w_, h_) * (1.5 + 0.3 * qi % 2) / 768
+    ang = [0, 140, 70, 210][qi % 4]
+    M = cv2.getRotationMatrix2D((icx, icy), ang, sc); M[0, 2] += hx - icx; M[1, 2] += hy - icy
+    crk_ph = np.maximum(crk_ph, cv2.warpAffine(hp, M, (W, H)) * pmask)
+crk_ph *= glass_all
+crk_dk = np.clip(np.roll(crk_ph, (1, 1), (0, 1)) - crk_ph, 0, 1)             # the shadowed side of each crack
+cr = np.zeros((H, W, 4), np.float32)
+a1 = np.clip(crk_ph * 0.55, 0, 1); a2 = np.clip(crk_dk * 0.25, 0, 1)
+cr[..., :3] = (np.array([238, 242, 240], np.float32) * a1[..., None] + np.array([40, 44, 42], np.float32) * a2[..., None] * (1 - a1[..., None])) / (a1 + a2 * (1 - a1) + 1e-6)[..., None]
+cr[..., 3] = (a1 + a2 * (1 - a1)) * 255
+cv2.imwrite(P + 'room_cracks.png', cr.clip(0, 255).astype(np.uint8))
 sp = cv2.GaussianBlur(spec, (0, 0), 0.7)
 cv2.imwrite(P + 'room_spec.png', np.dstack([np.full((H, W), 236, np.uint8), np.full((H, W), 246, np.uint8), np.full((H, W), 255, np.uint8), (np.clip(sp * 1.3, 0, 1) * 255).astype(np.uint8)]))
 pa = cv2.GaussianBlur(pane_all, (0, 0), 1.2)
