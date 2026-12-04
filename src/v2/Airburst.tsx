@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { vignette } from '../ui/DocOverlay';
-import { PhotoTrail } from './PhotoTrail';
+import { RealTrain } from './RealTrain';
 
 /**
  * 29: the airburst over the city. Round 9 rebuild (cold review, round 8: "a white wash with no direction"; the reviewer
@@ -35,7 +35,7 @@ export const lightAt = (f: number) => {
   if (f < F_IN) return 0;
   if (f < AB_BURST - 3) {
     const k = (f - F_IN) / (AB_BURST - 3 - F_IN);
-    return 0.06 + 1.6 * Math.pow(k, 2.2) + bump(f, 41, 0.7, 7) + bump(f, 54, 1.1, 7); // brightening, flaring as it breaks up
+    return 0.12 + 3.2 * Math.pow(k, 2.2) + bump(f, 41, 1.4, 7) + bump(f, 54, 2.2, 7); // brighter than the sun before it bursts, flaring as it breaks up
   }
   const up = interpolate(f, [AB_BURST - 3, AB_BURST + 1], [1.7, 14], clamp);
   const t = Math.max(0, f - AB_BURST - 1);
@@ -117,9 +117,9 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   // the train: the real smoke, white and sunlit; it grows behind the head and spreads once the gas rises
   const reveal = interpolate(f, [F_IN + 4, AB_BURST], [0, 0.86], clamp);
   const T0 = A, T1 = { x: A.x + (B.x - A.x) / 0.86, y: A.y + (B.y - A.y) / 0.86 };
-  const across = 0.17 + 0.55 * Math.pow(age, 0.7); // the train billows out as the hot gas rises and the wind takes it
+  const thick = 190 + 330 * Math.pow(age, 0.7); // the train billows out as the hot gas rises and the wind takes it
   const trainLit = Math.min(1.75, (1.35 + 0.15 * Math.min(3, Le)) * (0.72 + 0.28 * e)); // lit by the point and the low sun
-  const push = 1 + 0.12 * ease(interpolate(f, [40, dur], [0, 1], clamp)); // a slow push in toward the burst, all through
+  const push = 1 + 0.24 * ease(interpolate(f, [40, dur], [0, 1], clamp)); // a push in toward the burst, all through
   // lens: a horizontal streak and bloom that scale with what the sensor sees of the point
   const bloomR = 26 + 120 * Math.sqrt(Math.min(Le, 12));
   const haloR = 120 + 520 * Math.sqrt(Math.min(Le, 12));
@@ -128,7 +128,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const coreA = post ? Math.min(1, Le * 1.4 + 0.15 * (1 - cool)) * interpolate(f, [AB_BURST + 80, AB_BURST + 140], [1, 0], clamp) : Math.min(1, 0.4 + Le);
   // the ionised wake right behind the head (before the burst)
   const dir = Math.atan2(B.y - A.y, B.x - A.x);
-  const cs = 7 + 7 * Math.min(1, Le / 5);
+  const cs = 11 + 12 * Math.min(1, Le / 5);
   // the burst clips the sensor: near-white for about eight frames, falling off from the burst point
   const clip = interpolate(f, [AB_BURST - 2, AB_BURST, AB_BURST + 4, AB_BURST + 16], [0, 1, 1, 0], clamp);
   // a hand on the camera: a slow drift all through, a jolt of surprise at the flash
@@ -154,16 +154,15 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         <Shafts x={core.x} y={core.y} power={Le} f={f} />
         {/* the train */}
         {/* a train has depth: a diffuse envelope of thinner smoke round it, a sunlit top and a grey, shadowed underside */}
-        {post && <PhotoTrail from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 - 6 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y - 6 }} reveal={reveal} across={across * 1.9} day flip file="chelyabinsk_trail_white_flip.png" feather={0.2}
-          filter={`brightness(${trainLit * 0.95}) blur(18px)`} opacity={0.65 * ease(Math.min(1, age * 3))} />}
-        <PhotoTrail from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 + 6 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y + 6 }} reveal={reveal} across={across * 1.15} day flip file="chelyabinsk_trail_white_flip.png" feather={post ? 0.14 : 0.03}
-          filter={`brightness(0.7) sepia(0.15) hue-rotate(185deg) saturate(0.5) blur(14px)`} opacity={0.45} />
-        <PhotoTrail from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y }} reveal={reveal} across={across} day flip file="chelyabinsk_trail_white_flip.png" feather={post ? 0.14 : 0.03}
-          filter={`brightness(${trainLit}) contrast(0.8) blur(${post ? 2.6 + 2 * age : 0.8}px)`} opacity={0.9} />
+        {/* real smoke (a launch's exhaust column, NASA): a soft envelope of thinner smoke round it, then the train itself */}
+        {post && <RealTrain from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y }} reveal={reveal} thick={thick * 1.7} frame={f - 40 + 12}
+          filter={`brightness(${trainLit * 0.9}) blur(16px)`} opacity={0.5 * ease(Math.min(1, age * 3))} />}
+        <RealTrain from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y }} reveal={reveal} thick={thick} frame={f - 40}
+          feather={post ? 0.1 : 0.02} filter={`brightness(${trainLit * 0.85}) contrast(1.2) blur(${post ? 0.6 + 1.2 * age : 0.8}px)`} opacity={0.96} />
         {/* the lit flank of the train: the burst lights it from the head end */}
         {post && <AbsoluteFill style={{ background: `radial-gradient(ellipse 900px 260px at ${B.x - 260}px ${B.y - 20}px, rgba(255,250,240,${Math.min(0.5, 0.08 * Le)}) 0%, rgba(255,250,240,0) 100%)`, mixBlendMode: 'screen' }} />}
         {/* the ionised wake and the point itself */}
-        {wake > 0 && <div style={{ position: 'absolute', left: h.x, top: h.y - 2, width: 420, height: 4, transformOrigin: '0 50%', transform: `rotate(${(dir * 180) / Math.PI + 180}deg)`, opacity: wake,
+        {wake > 0 && <div style={{ position: 'absolute', left: h.x, top: h.y - 2, width: 760, height: 7, transformOrigin: '0 50%', transform: `rotate(${(dir * 180) / Math.PI + 180}deg)`, opacity: wake,
           background: 'linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(230,240,255,0.5) 25%, rgba(220,230,255,0) 100%)', filter: 'blur(1.5px)' }} />}
         <AbsoluteFill style={{ background: `radial-gradient(circle ${bloomR}px at ${core.x}px ${core.y}px, rgba(255,255,255,${coreA}) 0%, rgba(${cc},${0.55 * coreA}) 18%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen' }} />
         {post && (() => { const hot = Math.exp(-(f - AB_BURST) / 80); const R = 230 + 380 * Math.pow(age, 0.5);

@@ -35,6 +35,13 @@ remg = [np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)]
 spec = np.zeros((H, W), np.float32)
 shade_all = np.ones((H, W), np.float32)
 edge_all = np.zeros((H, W), np.float32); crack_all = np.zeros((H, W), np.float32)
+# (round 16) the glass has thickness: along every break a thin bright line where the cut face catches the day, and
+# inside it a band of dark green (the light running through the glass's edge); the cracks the same, finer
+hi_all = np.zeros((H, W), np.float32); band_all = np.zeros((H, W), np.float32)
+rng2 = np.random.default_rng(161)                     # (its own stream, so the round-15 break shapes stay as they are)
+_v = cv2.GaussianBlur(rng2.standard_normal((H, W)).astype(np.float32), (0, 0), 5); _v /= _v.std()
+hi_var = np.clip(0.72 + 0.3 * _v, 0.3, 1.0)            # the bright line comes and goes along the edge
+shards = []
 # a few short runs of the edge face the light and flash; most of it is dark
 _z = cv2.GaussianBlur(rng.standard_normal((H, W)).astype(np.float32), (0, 0), 5); _z /= _z.std()
 rare = (_z > 1.3).astype(np.float32)
@@ -131,6 +138,32 @@ for k, i in enumerate(panes):
     ep = np.argwhere(spec > 0.5)
     for j in rng.choice(len(ep), size=min(len(ep), 8), replace=False):
         glints.append([int(ep[j][1]), int(ep[j][0]), round(float(rng.random()), 3), 0])
+    gl_ = r_mask0 > 0
+    hi = gl_ & (d_hole <= 1.3)
+    band = gl_ & (d_hole > 1.3) & (d_hole <= 6.5)
+    hi_all[hi] = np.maximum(hi_all[hi], hi_var[hi])
+    band_all[band] = np.maximum(band_all[band], (1 - (d_hole[band] - 1.3) / 5.2) ** 0.7)
+    # loose shards still hanging, cracked off but held at one corner: pivots on the frame's top edge or on a break edge
+    # with glass above and open air below, deep enough for the shard to hang in
+    def depth(xc, y0):
+        d_ = 0
+        while d_ < 220 and y0 + d_ < H and hole0[y0 + d_, xc]: d_ += 1
+        return d_
+    cand = []
+    for xc in range(x + 22, x + w - 22, 3):
+        col = hole0[y:y + h, xc]
+        for yy_ in range(4, h - 50):
+            if col[yy_] and not col[yy_ - 1] and (r_mask0[y + yy_ - 2, xc] or yy_ <= 6):
+                dp = depth(xc, y + yy_)
+                if dp >= 50: cand.append((xc, y + yy_, dp))
+    taken = []
+    for _ in range(2 if k in (0, 1) else 1):
+        cc = [c for c in cand if all(abs(c[0] - t[0]) > 70 or abs(c[1] - t[1]) > 120 for t in taken)]
+        if not cc: break
+        xc, yc_, dp = cc[int(rng2.integers(0, len(cc)))]; taken.append((xc, yc_))
+        L = min(60 + rng2.random() * 90, dp * 0.85)
+        shards.append([int(xc), int(yc_), round(float(L), 1), round(float(14 + rng2.random() * 0.3 * L), 1),
+                       round(float((rng2.random() - 0.5) * 0.3), 3), round(float(rng2.random()), 3)])
 
 # soften the pieces' outlines to the plate's own softness
 for gi, m_ in enumerate(remg):
@@ -138,8 +171,18 @@ for gi, m_ in enumerate(remg):
     cv2.imwrite(P + f'room_rem{"AB"[gi]}.png', np.dstack([np.full((H, W, 3), 255, np.uint8), (m_ * 255).astype(np.uint8)]))
 sh = cv2.GaussianBlur(np.clip(shade_all, 0, 1), (0, 0), 1.0)
 cv2.imwrite(P + 'room_shade.png', (np.dstack([sh] * 3) * 255).astype(np.uint8))
-ed = np.clip(cv2.GaussianBlur(edge_all, (0, 0), 0.6) * 0.8 + cv2.GaussianBlur(crack_all, (0, 0), 0.5) * 0.5, 0, 1)
-cv2.imwrite(P + 'room_edge.png', np.dstack([np.full((H, W), 34, np.uint8), np.full((H, W), 44, np.uint8), np.full((H, W), 40, np.uint8), (ed * 255).astype(np.uint8)]))
+band = np.clip(cv2.GaussianBlur(band_all, (0, 0), 0.7) * 0.75 * (0.75 + 0.25 * breaks), 0, 1)
+crk_d = cv2.GaussianBlur(crack_all, (0, 0), 0.6) * 0.6
+crk_h = np.clip(np.roll(crack_all, (-1, 1), (0, 1)) - crack_all, 0, 1) * 0.45 * hi_var    # the crack's lit face
+hi = np.clip(cv2.GaussianBlur(hi_all, (0, 0), 0.5) * 0.95 + crk_h, 0, 1)
+dk = np.clip(band + crk_d, 0, 1)
+a_ = np.clip(hi + dk * (1 - hi), 0, 1)
+wt = hi / (a_ + 1e-6)
+rgb = np.stack([38 + (238 - 38) * wt, 60 + (246 - 60) * wt, 50 + (242 - 50) * wt], -1)      # dark green / glass white (RGB)
+cv2.imwrite(P + 'room_edge.png', np.dstack([rgb[..., ::-1], a_ * 255]).clip(0, 255).astype(np.uint8))
+shards = sorted(shards, key=lambda q: q[5])[:5]                         # 3 to 5 of them is plenty
+for q in shards: q[3] = min(q[3], 38.0)
+json.dump(shards, open('src/v2/room_shards.json', 'w')); print('shards', shards)
 sp = cv2.GaussianBlur(spec, (0, 0), 0.7)
 cv2.imwrite(P + 'room_spec.png', np.dstack([np.full((H, W), 236, np.uint8), np.full((H, W), 246, np.uint8), np.full((H, W), 255, np.uint8), (np.clip(sp * 1.3, 0, 1) * 255).astype(np.uint8)]))
 pa = cv2.GaussianBlur(pane_all, (0, 0), 1.2)

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { AbsoluteFill, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { vignette } from '../ui/DocOverlay';
 import GLINTS from './room_glints.json';
+import SHARDS from './room_shards.json';
 
 /**
  * 32, rebuilt (round 12): the same room as 29, seconds after the shock wave. "But the rooms behind them are empty."
@@ -17,6 +18,35 @@ const ease = (x: number) => x * x * (3 - 2 * x);
 const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const rng = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const P = 'assets/ph/plates/';
+
+// (round 16) shards still hanging in the holes, cracked off but held at one corner (pivots and sizes from
+// scripts/r12_room_glass.py): each a sliver of glass that sways on its corner in the draft and turns a little, so it
+// catches the light now and then. Returns the outline on screen and how much the face is turned to the light
+const SUN2: [number, number] = [0.35, -0.94];
+const shardGeo = (sd: number[], f: number, kick: number) => {
+  const [px, py, L, w, a0, ph] = sd;
+  const r = rng(Math.floor(ph * 1e6) + 7);
+  // a broken piece, not an icicle: wide at the top where it tore from the glass, ragged sides of short straight runs
+  // (each side split into a few segments with small kinks), a crooked point
+  const W2 = Math.max(w, L * 0.45);
+  const base: [number, number][] = [[-W2 * 0.5, -6], [W2 * (0.2 + 0.2 * r()), -6 - 3 * r()], [W2 * 0.5, -4], [W2 * (0.34 + 0.12 * r()), L * (0.32 + 0.1 * r())],
+    [W2 * (0.06 + 0.12 * r()), L * (0.72 + 0.1 * r())], [W2 * 0.04 * (r() - 0.5), L], [-W2 * (0.1 + 0.1 * r()), L * (0.6 + 0.15 * r())],
+    [-W2 * (0.36 + 0.1 * r()), L * (0.28 + 0.1 * r())]];
+  const loc: [number, number][] = [];
+  base.forEach(([x0, y0], j) => {
+    const [x1, y1] = base[(j + 1) % base.length]; loc.push([x0, y0]);
+    if (j < 2) return;                                                       // the top, hidden in the glass it hangs from
+    const n = 2 + Math.floor(r() * 3), dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) + 1e-6;
+    for (let q = 1; q < n; q++) { const t = q / n + (r() - 0.5) * 0.15, j_ = (r() - 0.5) * Math.min(4, l * 0.08); loc.push([x0 + dx * t - dy / l * j_, y0 + dy * t + dx / l * j_]); }
+  });
+  const ang = a0 + 0.035 * Math.sin(f * (0.09 + ph * 0.05) + ph * 20) + 0.16 * kick * Math.sin(f * 0.55 + ph * 9);
+  const turn = Math.sin(f * (0.05 + ph * 0.03) + ph * 13);                 // turning about its own hanging line
+  const sx = 0.55 + 0.45 * Math.abs(Math.cos(0.9 * turn));
+  const c = Math.cos(ang), sn = Math.sin(ang);
+  const pts = loc.map(([x, y]) => [px + (x * sx) * c - y * sn, py + (x * sx) * sn + y * c] as [number, number]);
+  const ctch = Math.pow(Math.max(0, Math.sin(f * (0.05 + ph * 0.03) + ph * 13 + 0.9)), 14);
+  return { pts, ctch, ph };
+};
 
 const useImg = (file: string) => {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -43,6 +73,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   // the draft: one hard gust as the wave's wind arrives (the shot opens on it), then the air keeps coming in
   const whipAt = (t: number) => sstep(0, 6, t) * Math.exp(-Math.max(0, t - 6) / 22) * (1 + 0.25 * Math.sin(Math.max(0, t - 6) * 0.35));
   const whip = whipAt(f);
+  const shardsNow = (SHARDS as number[][]).map((sd) => shardGeo(sd, f, whipAt(f - 2 - sd[5] * 4)));
   const gust = (t: number) => 0.6 + 0.4 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1) + 0.25 * Math.sin(t * 0.11);
   useLayoutEffect(() => {
     // the left curtain, row by row (1px rows, so no steps): the edge on the wall is held where it hangs, the cloth is
@@ -76,6 +107,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
 
   // dust in the room: fine specks drifting in on the draft, bright where they cross the light, a few soft ones near the lens
   const motes = useMemo(() => { const r = rng(5); return Array.from({ length: 260 }, () => { const near = r() < 0.12; return { x: 700 + r() * 900, y: 80 + r() * 900, life: 90 + r() * 140, off: r(), s: near ? 6 + r() * 10 : 0.8 + r() * 1.8, a: near ? 0.08 + r() * 0.1 : 0.35 + r() * 0.5, dx: -(120 + r() * 520), dy: 30 + r() * 220, near }; }); }, []);
+  const inflow = useMemo(() => { const r = rng(29); return Array.from({ length: 46 }, () => ({ x: 1000 + r() * 470, y: 140 + r() * 720, life: 45 + r() * 70, off: r(), s: 1 + r() * 2.2, a: 0.35 + r() * 0.45, dark: r() < 0.55 })); }, []);
   useLayoutEffect(() => {
     const g = dustRef.current?.getContext('2d'); if (!g) return;
     g.clearRect(0, 0, 1920, 1080);
@@ -91,7 +123,21 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         g.fillStyle = gr; g.fillRect(x - m.s, y - m.s, 2 * m.s, 2 * m.s);
       } else { g.fillStyle = `rgba(246,236,218,${a})`; g.beginPath(); g.arc(x, y, m.s, 0, Math.PI * 2); g.fill(); }
     }
-  }, [f, motes, whip]);
+    // (round 16) grit and flakes blown in through the opening: each leaves the window plane, comes toward the lens
+    // (spreading out from the opening and growing) and is carried left and down by the draft
+    for (const q of inflow) {
+      const t = ((f + q.off * q.life) % q.life) / q.life;
+      const k = t * t * (1 + 2.5 * whip);
+      const x = q.x + (q.x - 1240) * 1.4 * k - 300 * t + 8 * Math.sin(f * 0.2 + q.off * 11);
+      const y = q.y + (q.y - 470) * 1.4 * k + 140 * t * t + 6 * Math.sin(f * 0.17 + q.off * 5);
+      const a = q.a * sstep(0.15, 0.35, t) * (1 - sstep(0.75, 1, t));
+      if (a < 0.01) continue;
+      const sz = q.s * (0.4 + (q.dark ? 0.9 : 2.2) * k);
+      g.fillStyle = q.dark ? `rgba(62,52,42,${a})` : `rgba(236,224,204,${a})`;
+      g.save(); if (sz > 3) g.filter = `blur(${(sz - 3) * 0.5}px)`;
+      g.beginPath(); g.ellipse(x, y, sz * 1.3, sz * 0.7, q.off * 6 + f * 0.15 * (q.off - 0.5), 0, Math.PI * 2); g.fill(); g.restore();
+    }
+  }, [f, motes, whip, inflow]);
 
   // beyond the window: grit and paper in the dust, at three depths (far: fine and slow; near: larger, faster, soft)
   const debris = useMemo(() => { const r = rng(17); return Array.from({ length: 150 }, () => { const d = r(); return { x: r() * 2400, y: 60 + r() * 900, d, s: d < 0.5 ? 0.8 + r() * 1.2 : d < 0.85 ? 1.5 + r() * 2.5 : 4 + r() * 6, v: d < 0.5 ? 2 + r() * 2 : d < 0.85 ? 5 + r() * 5 : 12 + r() * 10, wob: r() * 6, dark: r() < 0.6 }; }); }, []);
@@ -121,6 +167,13 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       g.fillStyle = gr; g.fillRect(x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8);
       g.fillStyle = `rgba(255,255,250,${a * 0.25})`; g.fillRect(x - r * 1.1, y - 0.5, r * 2.2, 1);
     }
+    // a hanging shard turned to the light flashes along its edge
+    for (const { pts, ctch } of shardsNow) {
+      if (ctch < 0.05) continue;
+      const [x, y] = pts[2], r = 10;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, `rgba(255,252,244,${ctch})`); gr.addColorStop(0.25, `rgba(255,246,230,${ctch * 0.4})`); gr.addColorStop(1, 'rgba(255,246,230,0)');
+      g.fillStyle = gr; g.fillRect(x - r * 3, y - r * 3, r * 6, r * 6);
+    }
   }, [f]);
 
   const tu = ease(interpolate(f, [0, dur - 10], [0, 1], clamp));
@@ -137,13 +190,16 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const outside = (dx: number, dy: number) => (
     <div style={{ ...full, transform: `translate(${dx}px, ${dy}px) scale(${1 - 0.09 * tu})`, transformOrigin: '1230px 480px' }}>
       <div style={{ ...full, background: 'linear-gradient(180deg, rgb(206,196,178) 0%, rgb(196,184,164) 55%, rgb(170,156,136) 100%)' }} />
-      <Img src={staticFile('assets/ph/plates/shock.jpg')} style={{ position: 'absolute', left: 380, top: -20, width: 1600, height: 900, filter: 'grayscale(0.5) sepia(0.45) brightness(0.5) contrast(0.95) blur(1.4px)', opacity: 0.9 }} />
+      {/* (round 16) after the blast: the city's contrast flattened by the dust, its blacks lifted into a warm brown
+          haze, softened; the haze breathes and thickens as the dust keeps rising */}
+      <Img src={staticFile('assets/ph/plates/shock.jpg')} style={{ position: 'absolute', left: 380, top: -20, width: 1600, height: 900, filter: 'grayscale(0.6) sepia(0.7) brightness(0.62) contrast(0.78) blur(2px)', opacity: 1 }} />
+      <div style={{ ...full, background: 'rgb(124,92,62)', opacity: 0.16 + 0.05 * sstep(0, 120, f) }} />
       {/* the far air: the city fades into it with distance, the tower stands out of it */}
-      <div style={{ ...full, background: 'linear-gradient(180deg, rgba(208,196,176,0.5) 0%, rgba(204,192,172,0.3) 50%, rgba(196,182,160,0.42) 100%)' }} />
-      {([[0.55, 0.45, 0.9, 120], [1.3, 0.35, 1.6, 340], [3.2, 0.3, 2.6, 520]] as const).map(([v, op, sc, top], i) => (
+      <div style={{ ...full, background: 'linear-gradient(180deg, rgba(196,170,136,0.42) 0%, rgba(188,160,124,0.2) 50%, rgba(170,140,106,0.3) 100%)' }} />
+      {([[0.8, 0.5, 0.9, 120], [1.8, 0.4, 1.6, 340], [4.2, 0.34, 2.6, 520], [2.6, 0.22, 3.4, 60]] as const).map(([v, op, sc, top], i) => (
         <div key={i} style={{ position: 'absolute', left: 0, top: top - 300 * sc * 0.3, width: 1920, height: 300 * sc * 1.4, opacity: op * (1 + 0.25 * Math.sin(f * 0.03 + i)),
           backgroundImage: `url(${tex})`, backgroundRepeat: 'repeat-x', backgroundSize: `${2100 * sc}px ${300 * sc * 1.4}px`, backgroundPosition: `${-(f + 40 * (1 - Math.exp(-f / 12))) * v * 3}px 0px`,
-          filter: `blur(${1 + i * 2}px) brightness(1.05)`, mixBlendMode: i === 2 ? 'screen' : 'normal' }} />
+          filter: `blur(${1 + i * 2}px) brightness(1.05) sepia(0.4)`, mixBlendMode: i === 2 ? 'screen' : 'normal' }} />
       ))}
     </div>
   );
@@ -172,6 +228,35 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         <Img src={staticFile(P + 'room_shade.png')} style={{ ...full, mixBlendMode: 'multiply' }} />
         {/* the break edges and the cracks, seen through the glass's thickness: dark, in short broken runs */}
         <Img src={staticFile(P + 'room_edge.png')} style={full} />
+        {/* the shards still hanging in the holes: each refracts the scene behind it by its own tilt, a shade greener,
+            with the glass's thickness at its edges (dark green inside, a bright cut face where it meets the light) */}
+        <div style={{ ...full, ...mask }}>
+          {shardsNow.map(({ pts, ctch, ph }, i) => {
+            const poly = `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+            const ox = 9 * Math.cos(ph * 23 + 0.3 * Math.sin(f * 0.07)), oy = 6 * Math.sin(ph * 17);
+            return (
+              <div key={i} style={{ ...full, clipPath: poly }}>
+                <div style={{ ...full, filter: 'brightness(0.95) blur(0.6px)' }}>{outside(ox, oy)}</div>
+                <div style={{ ...full, background: 'rgb(192,224,206)', mixBlendMode: 'multiply', opacity: 0.42 }} />
+                <div style={{ ...full, background: 'rgb(255,250,236)', opacity: 0.08 + 0.45 * ctch }} />
+                <svg width={1920} height={1080} style={{ position: 'absolute', left: 0, top: 0 }}>
+                  {pts.map(([x0, y0], j) => {
+                    if (j < 2) return null;                                           // the top: still part of the glass
+                    const [x1, y1] = pts[(j + 1) % pts.length]; const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) + 1e-6;
+                    const lit = Math.max(0, (dy * SUN2[0] - dx * SUN2[1]) / l);          // edge faces the light
+                    const v = 0.5 + 0.5 * Math.sin(j * 2.7 + ph * 30);                  // each run its own weight
+                    return (
+                      <g key={j}>
+                        <line x1={x0} y1={y0} x2={x1} y2={y1} stroke="rgb(36,58,48)" strokeWidth={5} strokeOpacity={0.25 + 0.3 * v} strokeLinecap="round" />
+                        <line x1={x0} y1={y0} x2={x1} y2={y1} stroke="rgb(244,250,246)" strokeWidth={2.2} strokeOpacity={Math.min(1, 0.15 + 0.35 * v + 0.6 * lit * v + 0.6 * ctch)} />
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+            );
+          })}
+        </div>
         <div style={{ ...full, ...mask }}><canvas ref={airRef} width={1920} height={1080} style={full} /></div>
         <Img src={staticFile(P + 'room_spec.png')} style={{ ...full, mixBlendMode: 'screen', opacity: 0.85 + 0.15 * Math.sin(f * 0.21) }} />
         <Img src={staticFile(P + 'room_floor.png')} style={full} />

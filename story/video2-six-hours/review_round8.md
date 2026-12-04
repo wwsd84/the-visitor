@@ -159,3 +159,30 @@ Round-14 changes:
 - **16 (fork A):** levels to true black, practical bloom, a barrel-warped phosphor screen with glass reflections, and a push from frame 0.
 - **26 (fork A):** rewritten at plate resolution. Real curtains under varied room light (lamp, ceiling, tube, TV), occasional silhouettes, hand-held phone points, and a blue-hour facade.
 - **Clock:** the post-impact clock now reads "+2 MIN" / "+3 MIN".
+
+## Round 14–15 cold scores → Round 16 (builder notes)
+
+Round-14 cold scores: 16 6.0, 26 5.0, 29 5.0, 31 4.5, 32 6.0. Round 15 tuned the same techniques and scored 16 6.5, 26 5.5, 29 5.0, 31 3.0, 32 6.0.
+
+Five rounds of procedural dust for 31 (noise masks, painted fronts, textured cards) never got past 5; the reviewer kept seeing a flat, blotchy 2D layer. Rule 1 says a shot under 6 is rebuilt with a different technique. So with the user's go-ahead, round 16 replaces the procedural smoke with **real footage**: NASA's 4K causeway camera at an Artemis launch ("Causeway Main Launch dust removal", NASA Image and Video Library, public domain).
+
+The cloud is keyed off its flat blue sky by `scripts/r16_dust_key.py`. The key fits a sky model per frame, separates by chroma distance and fills holes. The launch towers and birds are painted out. The cloud is then graded by luminance onto a dust or smoke ramp, sped up, and written as RGBA WebP sequences in gitignored `public/assets`. No launch or rocket is shown.
+
+- **31 shockwave, rebuilt:**
+  - The ground cloud at 250–306 s (every 6th frame) is the dust wall. It rises behind the real city plate's skyline, above the foreground matte, and grows as it comes. The lobes stay framed in the sky, and a second, darker mass sits behind its flank. The sky and the light on the city go brown as it takes the sun.
+  - A near front of the same footage rolls over the rooftops from the right. The windows blow out just ahead of its flank.
+  - At the hit, the camera jolts and pushes into the cloud's lobes, which darken. Then the hard cut to 32 (no flat brown card).
+  - The procedural mask, core, debris and lens cards are all gone.
+- **29 rooftop:**
+  - The train is real smoke: the launch's exhaust column at 90–110 s (every 2nd frame), graded as sunlit white smoke. Three time-offset copies are laid end to end along the path, the middle one reversed, in `src/v2/RealTrain.tsx`. It keeps boiling and spreading through the shot.
+  - The bolide is twice as bright before the burst, with a bigger core and a longer wake. The push in doubles.
+  - The clock now swaps to 0:00 on the cut, so "−0:01" and "0:00" no longer overlap.
+- **32 (fork B):** the glass has a cut-face highlight and a green inner edge. Five ragged shards hang and sway, refracting the outside. The outside is hazed, warm and lower in contrast, with four dust layers and grit drifting in. The clock starts on +3 MIN (an instant swap on the cut).
+- **16 (fork A):**
+  - The list is integrated into the screen: no even halo, and scanlines after the warp.
+  - The dead-black middle gets screen spill and haze. The push to 1.72× is sharper.
+  - A soft shadow sits over the top-left corner so the counter reads.
+- **26 (fork A):**
+  - The facade is about 1.3 stops darker, with falloff down the building.
+  - The phone glows are bigger and light the curtains and frames, with two faint silhouettes.
+  - Rooms light up across the whole shot.

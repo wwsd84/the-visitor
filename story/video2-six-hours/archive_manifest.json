@@ -9,7 +9,7 @@
    "author": "Ahodges7 (Wikimedia Commons)",
    "license": "Public domain",
    "credit": "Ahodges7 / Wikimedia Commons",
-   "use": "shock-wave dust front (31); matted by scripts/haboob_matte.py from the 3840 px rendition"
+   "use": "shock-wave dust front (31); matted by scripts/haboob_matte.py from the 3840 px rendition — no longer used from round 16 (replaced by NASA footage)"
   }
  ],
  "skipped": [
@@ -434,6 +434,15 @@
    "license": "CC0",
    "credit": "Mostafa Meraji / Wikimedia Commons",
    "notes": "Shot 26 (scripts/r8_city.py). From Meraji's Parand mobile-photography series on Commons."
+  },
+  {
+   "file": "public/assets/ph/dust/d_000.webp … d_279.webp",
+   "source": "https://images.nasa.gov/details/Causeway%20Main%20Launch%20dust%20removal",
+   "title": "Causeway Main Launch dust removal (4K)",
+   "author": "NASA Kennedy Space Center",
+   "license": "Public domain (NASA)",
+   "credit": "NASA",
+   "use": "shock-wave dust cloud (31): 250–306 s, every 6th frame, keyed off the sky and recoloured by scripts/r16_dust_key.py; no launch shown"
   }
  ]
 }

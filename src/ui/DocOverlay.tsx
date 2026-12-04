@@ -23,7 +23,7 @@ export type Card =
   | { type: 'quote'; from: number; to: number; text: string; who: string; cite: string; ref?: string }
   | { type: 'chapter'; from: number; to: number; num: string; title: string }
   | { type: 'pop'; from: number; to: number; value: string; label: string; sub?: string; side?: 'left' | 'right' | 'center'; count?: number; icons?: number; tone?: 'warn'; back?: boolean };
-export type Clock = { from: number; value: string; sub: string; tone?: 'warn' | 'rewind'; slam?: boolean };
+export type Clock = { from: number; value: string; sub: string; tone?: 'warn' | 'rewind'; slam?: boolean; cut?: boolean };
 /** Frames a slammed countdown value spends full-screen before settling into the corner. */
 export const SLAM = 30;
 
@@ -310,7 +310,8 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   // what the corner showed just before this value arrived (with a running clock, one minute more)
   const prev = p0 ? { ...p0, value: hm(runningValue(CLOCK, idx - 1, c0.from - 1)) } : null;
   const d0 = c.slam ? SLAM - 4 : 0; // a slammed value arrives in the corner as the full-screen one lands there
-  const s = interpolate(f, [c.from + 2 + d0, c.from + 14 + d0], [0, 1], clamp);
+  // a cut value swaps on the picture cut itself: no roll, no two values on screen at once
+  const s = c.cut ? 1 : interpolate(f, [c.from + 2 + d0, c.from + 14 + d0], [0, 1], clamp);
   // the old value rolls up and out, the new one rolls in. On a slam, the old corner value goes as the new value hits the
   // screen (a big −5:40 next to a corner still reading −6:00 contradicted itself), and the new one lands in the corner
   const gone = c.slam ? interpolate(f, [c.from, c.from + 4], [1, 0], clamp) : 1;
