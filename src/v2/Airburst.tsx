@@ -100,7 +100,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const core = post ? { x: B.x + 30 * ease(age), y: B.y - 40 * ease(age) } : h;
   const cool = interpolate(f, [AB_BURST, AB_BURST + 30, AB_BURST + 110], [0, 0.45, 1], clamp);
   const cc = `255,${Math.round(250 - 70 * cool)},${Math.round(240 - 150 * cool)}`;
-  const relK = (0.15 + 0.55 * Le) * interpolate(f, [F_IN, F_IN + 6, REL1 - 16, REL1], [0, 1, 1, 0], clamp);
+  const relK = (0.06 + 0.3 * Le) * interpolate(f, [F_IN, F_IN + 6, REL1 - 16, REL1], [0, 1, 1, 0], clamp);
   // the camera: base dawn exposure scaled by the auto-exposure; the scene's light added on top
   const eS = 0.3 + 0.7 * e; // what the pump does to the plate: a dip, not a blackout
   const base = 0.93 * eS;
@@ -148,7 +148,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {/* a graduated grade on the sky, so the sunlit train reads white against it */}
         <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(40,46,60,0.34) 0%, rgba(40,46,60,0.18) 30%, rgba(40,46,60,0) 55%)', mixBlendMode: 'multiply' }} />
         {/* the sky lights up round the point (behind the buildings) */}
-        <AbsoluteFill style={{ background: `radial-gradient(circle ${haloR}px at ${core.x}px ${core.y}px, rgba(${cc},${Math.min(1, 0.35 + 0.12 * Le) * (post ? 0.3 + 0.7 * gone : 1)}) 0%, rgba(${cc},${Math.min(0.75, 0.2 + 0.07 * Le)}) 8%, rgba(${cc},${Math.min(0.4, 0.04 * Le)}) 32%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen', opacity: post ? 1 : 0.8 }} />
+        <AbsoluteFill style={{ background: `radial-gradient(circle ${haloR}px at ${core.x}px ${core.y}px, rgba(${cc},${Math.min(1, 0.35 + 0.12 * Le) * (post ? 0.3 + 0.7 * gone : 1)}) 0%, rgba(${cc},${Math.min(0.75, 0.2 + 0.07 * Le)}) 8%, rgba(${cc},${Math.min(0.4, 0.04 * Le)}) 32%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen', opacity: post ? 1 : 0.6 }} />
         {/* shafts of light and shadow through the open sky, behind the buildings */}
         <Shafts x={core.x} y={core.y} power={Le} f={f} />
         {/* the train */}
