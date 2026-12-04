@@ -28,7 +28,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `scale(${1.02 + 0.07 * t})`, transformOrigin: '50% 42%', filter: 'brightness(0.86) saturate(0.95)' }}>
-        <Img src={staticFile(DARK)} style={{ position: 'absolute', width: 1920, height: 1080 }} />
+        <Img src={staticFile(DARK)} style={{ position: 'absolute', width: 1920, height: 1080, filter: 'brightness(0.68) saturate(0.9)' }} />{/* the facade sinks back so the rooms carry the shot */}
         {list.map((w, i) => {
           const p = interpolate(f, [w.phone, w.phone + 3], [0, 1], clamp);
           if (p <= 0) return null;

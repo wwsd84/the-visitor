@@ -176,5 +176,5 @@ M = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
 # one fixed gain to −14 LUFS (never dynamic, so quiet moments stay quiet), then a limiter so the booms can't clip
 gain = -14.0 - float(M['input_i']) + 2.5  # what the limiter takes off the peaks
 af = f"volume={gain:.2f}dB,alimiter=limit=0.6:attack=5:release=120:level=false"
-subprocess.run(['ffmpeg', '-v', 'error', '-y', *RAW, '-af', af, '-ar', str(SR), '-c:a', 'aac', '-b:a', '256k', 'public/six_hours_mix.m4a'], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', *RAW, '-af', af, '-ar', str(SR), '-c:a', 'aac', '-aac_coder', 'twoloop', '-b:a', '256k', 'public/six_hours_mix.m4a'], check=True)  # twoloop: the default coder threw a one-sample spike to +0.2 dBFS at 4:55
 print('wrote public/six_hours_mix.m4a', round(DUR, 2), 's')
