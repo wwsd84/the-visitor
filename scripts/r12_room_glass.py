@@ -1,12 +1,17 @@
 """Round 12: the room after the shock wave (shot 32, src/v2/EmptyRoom.tsx). Builds, from the room plate itself and a real
 photograph of shattered glass:
 
-  room_panes.png     the door's four glazed panes as an alpha mask (from room_mattes.png, G), for the outside air
+  room_panes.png     the door's four glazed panes as an alpha mask (from room_mattes.png, G, holes filled), for the
+                     outside air
   room_remA/B.png    what is left of the glass (round 13): jagged pieces still held by each frame, as masks in two groups;
-                     the shot renders each group as the scene behind it refracted by its own offset. No drawn edges
+                     the shot renders each group as the scene behind it refracted by its own offset. Round 15: the
+                     break follows straight fracture lines with fine saw-teeth and chips, and radial cracks run
+                     through what is left, splitting it into pieces at their own tilts
+  room_edge.png      (round 15) the break edges and the cracks seen through the glass's thickness: dark green-grey,
+                     in short runs of varying weight
   room_shade.png     each piece's shading (multiply): darker where the frame holds it, clearer toward the broken tip,
                      a broad reflection at its own angle
-  room_spec.png      the light the breaks catch: a thin, broken specular rim on the break edges facing the sun only
+  room_spec.png      the light the breaks catch: a few short glints on the break edges facing the sun only
   room_floor.png     the glass on the floor and the sill: fragments lying flat (squashed into the floor's perspective),
                      each filled with a patch of the real photograph of the shattered pane (Chelyabinsk school, 2013)
   src/v2/room_glints.json   points on the fragments and the break edges that catch the light as the camera moves

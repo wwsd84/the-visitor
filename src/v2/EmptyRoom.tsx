@@ -38,7 +38,7 @@ const inShaft = (x: number, y: number) => {
 
 export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const cur = useImg(P + 'room_curtains.png');
+  const cur = useImg(P + 'room_curtains.png'), curR = useImg(P + 'room_curtainR.png');   // curR: the right one, its hem line cleaned
   const curRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null), airRef = useRef<HTMLCanvasElement>(null), glintRef = useRef<HTMLCanvasElement>(null);
   // the draft: one hard gust as the wave's wind arrives (the shot opens on it), then the air keeps coming in
   const whipAt = (t: number) => sstep(0, 6, t) * Math.exp(-Math.max(0, t - 6) / 22) * (1 + 0.25 * Math.sin(Math.max(0, t - 6) * 0.35));
@@ -48,7 +48,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
     // the left curtain, row by row (1px rows, so no steps): the edge on the wall is held where it hangs, the cloth is
     // thrown out across the opening and into the room, the hem most; a ripple runs down the folds. They only ever widen
     // over the window, so nothing a curtain covered in the photograph is uncovered.
-    const g = curRef.current?.getContext('2d'); if (!g || !cur) return;
+    const g = curRef.current?.getContext('2d'); if (!g || !cur || !curR) return;
     g.clearRect(0, 0, 1920, 1080);
     for (let y = 60; y < 1080; y++) {
       const k = Math.pow(y / 1080, 1.4);
@@ -58,10 +58,10 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       const lift = k * (20 + 14 * gust(f - y * 0.02) + 40 * whip);
       g.drawImage(cur, 560, y, 380, 1, 560, y - lift, 380 * (1 + k * throw_), 2);
       // the right-hand curtain gets the same air a few frames later and more gently: its rows are shifted into the
-      // opening (never stretched), so its cut edge keeps its shape and the plate's own curtain stays covered behind it
+      // opening (pinned at the frame's right edge, so it only stretches by a few per cent), so its hem keeps its shape and the plate's own curtain stays covered behind it
       const wR = whipAt(f - 5), kR = Math.pow(y / 1080, 1.6);
       const sR = kR * (34 * wR + 10 * gust(f - 5 + 30 - y * 0.03) + 5 * Math.sin(f * 0.13 - y * 0.01 + 1));
-      g.drawImage(cur, 1420, y, 500, 1, 1420 - sR, y - lift * 0.35 * (kR / Math.max(1e-3, k)), 500, 2);
+      g.drawImage(curR, 1380, y, 540, 1, 1380 - sR, y - lift * 0.35 * (kR / Math.max(1e-3, k)), 540 + sR, 2);   // (its wall side stays on the frame edge)
     }
     // the cloth turning in the wind: bands of light and shade run down it with the billow
     g.globalCompositeOperation = 'source-atop';
@@ -72,7 +72,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       g.fillRect(540, y, 700, 4);
     }
     g.globalCompositeOperation = 'source-over';
-  }, [f, cur, whip]);
+  }, [f, cur, curR, whip]);
 
   // dust in the room: fine specks drifting in on the draft, bright where they cross the light, a few soft ones near the lens
   const motes = useMemo(() => { const r = rng(5); return Array.from({ length: 260 }, () => { const near = r() < 0.12; return { x: 700 + r() * 900, y: 80 + r() * 900, life: 90 + r() * 140, off: r(), s: near ? 6 + r() * 10 : 0.8 + r() * 1.8, a: near ? 0.08 + r() * 0.1 : 0.35 + r() * 0.5, dx: -(120 + r() * 520), dy: 30 + r() * 220, near }; }); }, []);
@@ -178,10 +178,11 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         {/* the light coming through the opening: a wedge of dusty air down to the floor */}
         <div style={{ ...full, mixBlendMode: 'screen', clipPath: `polygon(${SHAFT.map(([x, y]) => `${x}px ${y}px`).join(',')})`, filter: 'blur(26px)',
           background: 'linear-gradient(215deg, rgba(236,222,198,0.3) 10%, rgba(236,222,198,0.12) 55%, rgba(236,222,198,0.03) 90%)', opacity: 0.85 + 0.15 * Math.sin(f * 0.07) }} />
+        {/* the glints are on the glass and the floor: behind the curtains */}
+        <canvas ref={glintRef} width={1920} height={1080} style={{ ...full, mixBlendMode: 'screen' }} />
         <canvas ref={curRef} width={1920} height={1080} style={full} />
         {/* the room fills with a little of the dust */}
         <div style={{ ...full, background: 'rgba(206,192,170,1)', opacity: 0.04 + 0.06 * sstep(0, 40, f), mixBlendMode: 'screen' }} />
-        <canvas ref={glintRef} width={1920} height={1080} style={{ ...full, mixBlendMode: 'screen' }} />
         <canvas ref={dustRef} width={1920} height={1080} style={full} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: vignette(0.5) }} />
