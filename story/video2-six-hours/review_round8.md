@@ -141,3 +141,21 @@ Round-12 cold scores: 06 7.0, 16 6.0, 26 6.5, 29 5.5, 31 5.0, 32 6.0. Changes:
 - **29 rooftop:** the train has depth: a diffuse envelope, a grey shaded underside, and a softer core. The fireball is five lobes of hot gas that swell and cool from white to orange. The flash lights the buildings' burst-facing sides with a warm wash that fades over about three seconds, and the rake relief is stronger after the burst. The ×1,000 card has a tight drop shadow instead of the dark radial blob.
 - **16 control room:** the list is pinned inside monitor B's lit panel with full perspective; it is matched to the photo's softness and black level. The glow spill is cut, the push is capped at 2×, and the desk is on its own parallax layer. The "UNTIL IMPACT" sub-label under the slam clocks is now 52 px semibold with a shadow.
 - **26 / 32:** see fork notes (city phone pools, room glass).
+
+## Round 13 cold scores → Round 14 (builder notes)
+
+Round-13 cold scores: 16 6.0, 26 5.5, 29 4.5, 31 4.5, 32 5.0. The "UNTIL IMPACT" slam sub-labels in 16, 24 and 28 now read at 540p. The reviewer flagged three more things: the slam holds for about 0.75 s; the small corner sub-label is about 6 px at 540p; "+0:02" reads as two seconds.
+
+Round-14 changes:
+- **29:** the room carries the approach alone. The light climbs to a fully blown window, with hard shadows sweeping the wall and a flinch, and the shot cuts outside at local 40. The bolide is then seen crossing and flaring for about 0.9 s before the burst. After the burst there is a bigger, longer fireball and a train that billows out, a soft rim light on the burst-facing sides, and a slow push all through.
+- **31:**
+  - The dust climbs each block from the street with a billowed crest, so the tower is swallowed from its foot instead of veiled all at once.
+  - A darker core thickens behind the edge.
+  - About 420 tumbling, motion-blurred debris fragments are thrown ahead of the front and toward the lens.
+  - The haboob wall is on the horizon from the first frame.
+  - The arrival lookup is noise-warped, so block boundaries billow.
+  - The shot ends buried in the cloud.
+- **32 (fork B):** the dusty real city (the 31 plate) now shows through the holes, with three dust layers and grit at three depths. The remnants refract it, the specular rims are stronger, and there is a strong first billow that settles.
+- **16 (fork A):** levels to true black, practical bloom, a barrel-warped phosphor screen with glass reflections, and a push from frame 0.
+- **26 (fork A):** rewritten at plate resolution. Real curtains under varied room light (lamp, ceiling, tube, TV), occasional silhouettes, hand-held phone points, and a blue-hour facade.
+- **Clock:** the post-impact clock now reads "+2 MIN" / "+3 MIN".
