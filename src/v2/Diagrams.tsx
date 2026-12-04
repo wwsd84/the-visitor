@@ -429,7 +429,9 @@ export const ShotPercent: React.FC<{ dur: number }> = ({ dur }) => {
 // ---------------------------------------------------------------- credits
 export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const a = interpolate(f, [0, 20, 270, 300], [0, 1, 1, 0], clamp), b = interpolate(f, [300, 330], [0, 1], clamp);
+  // round 8: the credits were one 10 s wall of small grey text; now two pages, larger and brighter
+  const a = interpolate(f, [0, 20, 270, 300], [0, 1, 1, 0], clamp);
+  const b = interpolate(f, [300, 318, 440, 452], [0, 1, 1, 0], clamp), b2 = interpolate(f, [452, 470], [0, 1], clamp);
   const col = (title: string, rows: string[], c: string) => (
     <div style={{ width: 760 }}>
       <div style={{ fontFamily: OSW, fontSize: 60, letterSpacing: 12, color: c }}>{title}</div>
@@ -437,33 +439,34 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
       {rows.map((r) => <div key={r} style={{ fontFamily: MONO, fontSize: 30, color: '#d3d8df', marginBottom: 22, lineHeight: 1.35 }}>{r}</div>)}
     </div>
   );
-  const head = (t: string) => <div style={{ fontFamily: OSW, fontSize: 22, letterSpacing: 5, color: '#e9ecf1', marginTop: 16, marginBottom: 4 }}>{t}</div>;
-  const line = (t: string) => <div style={{ fontFamily: MONO, fontSize: 22, color: '#8a93a1', lineHeight: 1.36 }}>{t}</div>;
+  const head = (t: string) => <div style={{ fontFamily: OSW, fontSize: 28, letterSpacing: 6, color: '#eef0f3', marginTop: 30, marginBottom: 8 }}>{t}</div>;
+  const line = (t: string) => <div style={{ fontFamily: MONO, fontSize: 27, color: '#b3bac5', lineHeight: 1.45, marginBottom: 6 }}>{t}</div>;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ opacity: a, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 330, boxSizing: 'border-box', gap: 90 }}>
+      <AbsoluteFill style={{ opacity: a, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 390, boxSizing: 'border-box', gap: 90 }}>
         {col('REAL', ['13 asteroids spotted before impact', 'Chelyabinsk, 2013: unseen, from the Sun', '2019 OK passed inside the Moon\'s orbit', 'DART moved an asteroid in 2022'], AMBER)}
         {col('FICTION', ['A 60-metre rock out of the Sun', 'The six-hour countdown', 'The observer, the city, the alert'], '#e9ecf1')}
       </AbsoluteFill>
-      <AbsoluteFill style={{ opacity: b, padding: '30px 180px', boxSizing: 'border-box' }}>
-        <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 54, letterSpacing: 14, color: '#f0e6d2' }}>SIX HOURS</div>
+      <AbsoluteFill style={{ opacity: b, padding: '0 220px', boxSizing: 'border-box', justifyContent: 'center' }}>
+        <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 64, letterSpacing: 16, color: '#f0e6d2', marginBottom: 6 }}>SIX HOURS</div>
         {head('SOURCES')}
-        {line('[1] Jenniskens et al. (2009), Nature 458, 485. [2] ESA NEO Coordination Centre, past impactors.')}
-        {line('[3] Popova et al. (2013), Science 342, 1069. [4] ESA Planetary Defence Office (2019).')}
-        {line('[5] Encyclopaedia Britannica, Tunguska event. [6] NASA / JPL CNEOS. [7] Thomas et al. (2023), Nature 616, 448.')}
+        {line('[1] Jenniskens et al. (2009), Nature 458, 485 · [2] ESA NEO Coordination Centre, past impactors')}
+        {line('[3] Popova et al. (2013), Science 342, 1069 · [4] ESA Planetary Defence Office (2019)')}
+        {line('[5] Encyclopaedia Britannica, Tunguska event · [6] NASA / JPL CNEOS · [7] Thomas et al. (2023), Nature 616, 448')}
         {head('MUSIC AND SOUND')}
-        {line('Epidemic Sound · "Question Mark" · Dream Cave · "Mystical Tension" · Dream Cave · "Never the End" · Stefan Ekström')}
-        {head('3D MODEL · CC BY 4.0')}
-        {line('Renderpeople · "Eric Rigged 001" (Sketchfab) · animation: Mixamo')}
-        {head('ARCHIVE IMAGERY')}
-        {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · ISS: NASA JSC Earth Science and Remote Sensing Unit')}
-        {line('NEO Surveyor: NASA/JPL-Caltech · Earth, Moon and Milky Way maps: Solar System Scope (CC BY 4.0), based on NASA imagery · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0) · Tunguska from orbit: EOX Sentinel-2 cloudless 2016, contains modified Copernicus Sentinel data (CC BY 4.0)')}
-        {line('Paranal: Enrico Sacchetti/ESO, ESO/M. Claro, Jean-Marc Lecleire/PNA/ESO (CC BY 4.0) · Catalina Sky Survey: Daniel Oberhaus (CC BY-SA 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik · Shock-wave dust front: haboob approaching Taji, Iraq, 2006, Ahodges7 / Wikimedia Commons')}
-        {line('Control room, Paranal: ESO/M. Zamani, E. Facon/ESO, ESO (CC BY 4.0; panoramas reprojected, photos relit, screens replaced) · City towers: Mostafa Meraji (CC0) · Chelyabinsk fireball dashcam, Magnitogorsk: Noo4891 / Wikimedia Commons (public domain)')}
-        {line('Chelyabinsk trail: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped, mirrored and composited) · Rubin video re-encoded, images cropped and graded; survey fields cut from Rubin’s Virgo cluster image')}
-        {head('3D ASSETS · SOUND')}
-        {line('Models, textures, HDRIs and the background photographs of the reconstructions: Poly Haven (CC0) · Sound effects: Epidemic Sound')}
-        <div style={{ fontFamily: MONO, fontSize: 22, color: '#59606b', marginTop: 18 }}>Made by hand, without AI-generated video.</div>
+        {line('Epidemic Sound · "Question Mark", Dream Cave · "Mystical Tension", Dream Cave · "Never the End", Stefan Ekström · Sound effects: Epidemic Sound')}
+        {head('3D')}
+        {line('Renderpeople · "Eric Rigged 001" (Sketchfab, CC BY 4.0) · animation: Mixamo · Models, textures, HDRIs and the background photographs of the reconstructions: Poly Haven (CC0)')}
+        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 2, color: '#e7d3b0', marginTop: 44 }}>Made by hand, without AI-generated video.</div>
+      </AbsoluteFill>
+      <AbsoluteFill style={{ opacity: b2, padding: '0 220px', boxSizing: 'border-box', justifyContent: 'center' }}>
+        {head('ARCHIVE IMAGERY AND FOOTAGE')}
+        {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · ISS: NASA JSC Earth Science and Remote Sensing Unit · NEO Surveyor: NASA/JPL-Caltech')}
+        {line('Earth, Moon and Milky Way maps: Solar System Scope (CC BY 4.0), based on NASA imagery · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0) · Tunguska from orbit: EOX Sentinel-2 cloudless 2016, contains modified Copernicus Sentinel data (CC BY 4.0)')}
+        {line('Paranal: Enrico Sacchetti/ESO, ESO/M. Claro, Jean-Marc Lecleire/PNA/ESO · Control rooms: ESO/M. Zamani, E. Facon/ESO, ESO (all CC BY 4.0; panoramas reprojected, photos relit, screens replaced)')}
+        {line('Catalina Sky Survey: Daniel Oberhaus (CC BY-SA 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik · Shock-wave dust front: haboob near Taji, Iraq, 2006, Ahodges7 / Wikimedia Commons')}
+        {line('Chelyabinsk fireball dashcam, Magnitogorsk: Noo4891 / Wikimedia Commons (public domain) · Chelyabinsk trail: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped, mirrored and composited) · City towers: Mostafa Meraji (CC0)')}
+        {line('Rubin video re-encoded, images cropped and graded; survey fields cut from Rubin’s Virgo cluster image')}
       </AbsoluteFill>
     </AbsoluteFill>
   );

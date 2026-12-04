@@ -389,13 +389,16 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   // round 5: after the flash the shot hung still for seven seconds. What is left of the rock keeps burning: a glowing
   // cloud at the burst point that rises and cools from white-hot through orange to a dull red, lighting the city warm
   // from above while the daylight under the trail dims
-  const ember = f < t0 ? 0 : interpolate(f, [t0, t0 + 14, t0 + 70, t0 + 150, dur], [0, 1, 0.9, 0.7, 0.55], clamp);
+  // round 8 (cold review: the remnant read as a soft orange disc): a small hot core that cools and fades out, as the
+  // Chelyabinsk fireball did, leaving the lit train
+  const ember = f < t0 ? 0 : interpolate(f, [t0, t0 + 8, t0 + 50, t0 + 130], [0, 1, 0.55, 0], clamp);
   const cool = interpolate(f, [t0, t0 + 40, t0 + 160], [0, 0.5, 1], clamp); // 0 white-hot, 1 dull red
   const ec = [255, Math.round(236 - 120 * cool), Math.round(200 - 160 * cool)];
   const rise = ease(age);
   const ep = { x: bp.x + 50 * rise, y: bp.y - 90 * rise };
-  const er = 70 + 110 * rise;
-  const dim = interpolate(f, [t0 + 60, dur], [0, 0.16], clamp);
+  const er = 34 + 40 * rise;
+  // the camera's exposure: clamped down by the flash, then recovering (the city goes dark for a beat after the white)
+  const dim = interpolate(f, [t0 + 60, dur], [0, 0.16], clamp) + interpolate(f, [t0 + 3, t0 + 12, t0 + 26, t0 + 70], [0, 0.42, 0.3, 0], clamp);
   const glowP = f < t0 - 2 ? 0 : Math.pow(flash, 1.6) * 2.4;
   const push = 1 + 0.06 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   const shake = f > t0 && f < t0 + 30 ? Math.sin(f * 2.1) * 3 * (1 - (f - t0) / 30) : 0;
@@ -409,7 +412,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
           <Meteor from={FROM} to={BURST} f={f} f0={t0 - FL} f1={t0} size={120} smoke={0.01} puffs={1} sag={0} power={1.4} seed={9} sparks={90} />
           <Glow at={BURST} size={1700} power={glowP} order={1} />
         </PlateStage>
-        <PhotoTrail from={T0} to={T1} reveal={reveal} across={across} day flip feather={0.14} filter="saturate(0.35) contrast(0.72) brightness(1.02) sepia(0.15) blur(1.2px)" opacity={0.95 * (1 - 0.35 * flash)} />
+        <PhotoTrail from={T0} to={T1} reveal={reveal} across={across} day flip feather={0.14} filter="saturate(0.2) contrast(0.95) brightness(1.12) blur(1px)" opacity={0.95 * (1 - 0.35 * flash)} />
         <Spill x={head.x} y={head.y} r={1100} a={f < t0 ? 0.08 + 0.3 * reveal : 0} />
         <Spill x={bp.x} y={bp.y} r={3200} a={flash * 0.55} color="255,236,210" />
         {/* round 8: the light rakes the city. The plate's own relief (scripts/r8_airburst_maps.py) lit at a grazing angle:
@@ -437,12 +440,10 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
       {/* the burning remnant: a hot core, a halo, and its warm light over the rooftops (soft-light keeps the plate's detail) */}
       <AbsoluteFill style={{ background: `radial-gradient(circle ${er * 4.5}px at ${ep.x}px ${ep.y}px, rgba(${ec.join(',')},0.55) 0%, rgba(${ec.join(',')},0.18) 45%, rgba(${ec.join(',')},0) 100%)`, opacity: ember, mixBlendMode: 'screen' }} />
       <AbsoluteFill style={{ background: `radial-gradient(circle ${er}px at ${ep.x}px ${ep.y}px, rgba(255,250,235,${0.95 - 0.5 * cool}) 0%, rgba(${ec.join(',')},0.7) 45%, rgba(${ec.join(',')},0) 100%)`, opacity: ember, mixBlendMode: 'screen', filter: 'blur(6px)' }} />
-      {/* as it cools the cloud reads as a body of glowing smoke, not a light: an orange mass the screen blend can't wash out */}
-      <AbsoluteFill style={{ background: `radial-gradient(ellipse ${er * 1.9}px ${er * 1.3}px at ${ep.x}px ${ep.y}px, rgba(${ec.join(',')},0.75) 0%, rgba(${Math.round(ec[0] * 0.8)},${Math.round(ec[1] * 0.6)},${Math.round(ec[2] * 0.5)},0.35) 50%, rgba(0,0,0,0) 100%)`, opacity: ember * cool * 0.8, filter: 'blur(10px)' }} />
       <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(${ec.join(',')},0.5) 0%, rgba(${ec.join(',')},0.22) 55%, rgba(${ec.join(',')},0.08) 100%)`, opacity: ember * 0.8, mixBlendMode: 'soft-light' }} />
       {/* the burst light falls on the city from above: the sky blows out and the street-facing walls glare */}
-      <AbsoluteFill style={{ background: `radial-gradient(ellipse 120% 90% at ${bp.x / 19.2}% ${bp.y / 10.8}%, rgba(255,246,230,1) 0%, rgba(255,232,200,0.55) 40%, rgba(255,220,180,0.25) 100%)`, opacity: flash * 0.5, mixBlendMode: 'screen' }} />
-      <AbsoluteFill style={{ background: '#fff8ee', opacity: white * 0.7, mixBlendMode: 'screen' }} />
+      <AbsoluteFill style={{ background: `radial-gradient(ellipse 120% 90% at ${bp.x / 19.2}% ${bp.y / 10.8}%, rgba(255,246,230,1) 0%, rgba(255,232,200,0.45) 30%, rgba(255,220,180,0.06) 100%)`, opacity: flash * 0.75, mixBlendMode: 'screen' }} />
+      <AbsoluteFill style={{ background: '#fff8ee', opacity: white * 0.4, mixBlendMode: 'screen' }} />
     </AbsoluteFill>
   );
 };

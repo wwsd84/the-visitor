@@ -90,8 +90,9 @@ def L(i):  # frames of narration line i
 cards = [
   {'type': 'hook', 'from': S('blink') + 8, 'to': S('blink') + 92, 'text': 'WOULD WE EVEN SEE IT COMING?'},
   {'type': 'chapter', 'from': S('tc3') + 6, 'to': S('tc3') + 72, 'num': 'I', 'title': 'CAUGHT IN TIME'},
+  # off before the photograph of the real fragment, which gets the frame to itself; the 19 hours are the pop's to say
   {'type': 'file', 'from': L(4)['from'], 'to': E('tc3') - 6, 'title': '2008 TC3', 'ref': '[1]',
-   'rows': ['FIRST ASTEROID SPOTTED {BEFORE IMPACT}', 'SIZE ≈ {4} METRES', 'WARNING: {19} HOURS', 'FELL: NUBIAN DESERT, SUDAN', 'METEORITES: {RECOVERED}'],
+   'rows': ['FIRST ASTEROID SPOTTED {BEFORE IMPACT}', 'SIZE ≈ {4} METRES', 'FELL: NUBIAN DESERT, SUDAN', 'METEORITES: {RECOVERED}'],
    'source': 'Source: Jenniskens et al., Nature, 2009'},
   {'type': 'stat', 'from': L(6)['from'], 'to': L(6)['to'] + 20, 'value': '13', 'text': 'Asteroids spotted before impact, 2008 to today', 'ref': '[2]'},
   {'type': 'chapter', 'from': S('chelyabinsk') + 6, 'to': S('chelyabinsk') + 72, 'num': 'II', 'title': 'THE BLIND SPOTS'},
@@ -127,6 +128,8 @@ def W(i, word, nth=1, lead=0.12):  # global frame where line i says `word` (nth 
 def pop(i, word, nth=1, dur=72, **kw):
     a = W(i, word, nth); return {'type': 'pop', 'from': a, 'to': a + dur, **kw}
 if WORDS:
+    for c in cards:  # (see the 2008 TC3 card above)
+        if c.get('title') == '2008 TC3': c['to'] = W(5, 'students') - 2
     cards += [
       pop(5, 'nineteen', value='19 HOURS', label='OF WARNING', sub='2008 TC3', side='right'),
       pop(10, 'nineteen', value='19 KM/S', label='≈ 68,000 KM/H', side='right'),

@@ -303,10 +303,11 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   if (idx < 0) return null;
   const c0 = CLOCK[idx];
   if (!c0.value) return null;
-  const c = { ...c0, value: runningValue(CLOCK, idx, f) };
+  const hm = (v: string) => (v === '0' ? '0:00' : v); // impact keeps the clock's H:MM form
+  const c = { ...c0, value: hm(runningValue(CLOCK, idx, f)) };
   const p0 = idx > 0 ? CLOCK[idx - 1] : null;
   // what the corner showed just before this value arrived (with a running clock, one minute more)
-  const prev = p0 ? { ...p0, value: runningValue(CLOCK, idx - 1, c0.from - 1) } : null;
+  const prev = p0 ? { ...p0, value: hm(runningValue(CLOCK, idx - 1, c0.from - 1)) } : null;
   const d0 = c.slam ? SLAM - 4 : 0; // a slammed value arrives in the corner as the full-screen one lands there
   const s = interpolate(f, [c.from + 2 + d0, c.from + 14 + d0], [0, 1], clamp);
   // the old value rolls up and out, the new one rolls in. On a slam, the old corner value goes as the new value hits the
@@ -346,7 +347,7 @@ export const vignette = (max: number, start = 0.4, rgb = '0,0,0', at = '50% 50%'
   return `radial-gradient(ellipse at ${at}, ${stops.join(', ')})`;
 };
 
-export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [number, number][]; vignetteOff?: [number, number][] }> = ({ CLOCK, CARDS, hideClock = [], vignetteOff = [] }) => {
+export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [number, number][]; vignetteOff?: [number, number][]; clockScrim?: [number, number][] }> = ({ CLOCK, CARDS, hideClock = [], vignetteOff = [], clockScrim = [] }) => {
   const f = useCurrentFrame();
   // a white-out fills the frame edge to edge: the lens vignette fades out under it (else it reads as a grey oval)
   const vig = vignetteOff.reduce((v, [a, b]) => Math.min(v, f < a || f >= b ? 1 : Math.min(1, Math.max(0, 1 - (f - a) / 4))), 1);
@@ -359,6 +360,8 @@ export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [
       <div style={{ position: 'absolute', inset: 0, opacity: vig, background: vignette(0.55) }} />
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 34, background: '#000' }} />
+      {/* over a bright plate (a sunlit window behind the corner) the clock gets a soft dark pool under it */}
+      {!clockOff && clockScrim.some(([a, b]) => f >= a && f < b) && <div style={{ position: 'absolute', left: 0, top: 0, width: 640, height: 260, background: 'radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,0,0,0.62), rgba(0,0,0,0.32) 50%, rgba(0,0,0,0) 100%)' }} />}
       {!clockOff && <Countdown f={f} CLOCK={CLOCK} />}
       {!clockOff && <Slam f={f} CLOCK={CLOCK} />}
       {cards.map((c, i) => {

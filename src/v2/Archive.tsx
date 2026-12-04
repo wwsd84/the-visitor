@@ -79,19 +79,19 @@ export const DracoApproach: React.FC<{ dur: number }> = ({ dur }) => (
 /**
  * 04: the real-event jolt, real this time. A dashcam on the road in Magnitogorsk, 15 February 2013 (public domain, via
  * Wikimedia Commons): the fireball low over the street, swelling to the flash. The camera's own date stamp (its clock
- * was ten minutes off) stays in; our tag goes top-left so it doesn't cover it. Clip = source 14-24 s; we play 18.0 s
- * on at 1.2x, so the brightest flash (source 21.2 s) lands on frame 80 and the caption follows it.
+ * was ten minutes off) stays in; our tag goes top-left so it doesn't cover it. Clip = source 14-24 s; we play 19.1 s
+ * on at 1.2x, so the brightest flash (source 21.2 s) lands on frame 52 and the caption has the last 1.5 s to itself.
  */
-export const DASH_FLASH = 80;
+export const DASH_FLASH = 52;
 export const DashcamReal: React.FC<{ dur: number }> = () => {
   const f = useCurrentFrame();
   const push = 1.03 + 0.09 * ease(interpolate(f, [0, DASH_FLASH], [0, 1], clamp)); // a slow lean in towards the fireball
   const caption = interpolate(f, [DASH_FLASH + 4, DASH_FLASH + 10], [0, 1], clamp);
-  const scrim = interpolate(f, [DASH_FLASH + 2, DASH_FLASH + 10], [0, 0.35], clamp);
+  const scrim = interpolate(f, [DASH_FLASH + 2, DASH_FLASH + 16, 105], [0, 0.4, 0.5], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <OffthreadVideo src={staticFile('assets/archive/use/chelyabinsk_dashcam_magnitogorsk.mp4')} startFrom={120} playbackRate={1.2} muted
-        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '38% 50%', transform: `scale(${push})`, filter: 'contrast(1.06)' }} />
+      <OffthreadVideo src={staticFile('assets/archive/use/chelyabinsk_dashcam_magnitogorsk.mp4')} startFrom={154} playbackRate={1.2} muted
+        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '38% 68%', transform: `scale(${push})`, filter: 'contrast(1.06)' }} />
       <Finish />
       <AbsoluteFill style={{ background: '#000', opacity: scrim }} />
       <div style={{ position: 'absolute', left: 0, top: 0, width: 1400, height: 220, background: 'radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,0,0,0.6), rgba(0,0,0,0.3) 45%, rgba(0,0,0,0) 100%)' }} />
@@ -100,9 +100,10 @@ export const DashcamReal: React.FC<{ dur: number }> = () => {
         <div style={{ fontSize: 22, color: 'rgba(235,235,230,0.85)', marginTop: 4 }}>15 FEBRUARY 2013 · PUBLIC DOMAIN (WIKIMEDIA COMMONS)</div>
       </div>
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: caption }}>
-        <div style={{ textAlign: 'center', background: 'rgba(0,0,0,0.55)', padding: '26px 54px' }}>
-          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 96, letterSpacing: 6, color: '#f4f1ea' }}>THIS ONE WAS REAL.</div>
-          <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 8, color: '#ffb24a', marginTop: 8 }}>NOBODY SAW IT COMING</div>
+        {/* no box: a soft dark pool under the words, as if the frame itself dimmed round them */}
+        <div style={{ textAlign: 'center', padding: '60px 140px', background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,0.6), rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 100%)' }}>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 104, letterSpacing: 6, color: '#f4f1ea', textShadow: '0 2px 18px rgba(0,0,0,0.8)' }}>THIS ONE WAS REAL.</div>
+          <div style={{ fontFamily: MONO, fontSize: 32, letterSpacing: 8, color: '#ffb24a', marginTop: 10, textShadow: '0 1px 10px rgba(0,0,0,0.9)' }}>NOBODY SAW IT COMING</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

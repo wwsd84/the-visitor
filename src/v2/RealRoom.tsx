@@ -49,15 +49,20 @@ export const ShotControlExterior: React.FC<{ dur: number }> = () => (
 );
 
 // ------------------------------------------------------------------ 16: the console at night
+const CR2 = TL.SHOTS.find((s) => s.id === 'controlRoom2');
+const CH3 = TL.CARDS.find((c) => c.type === 'chapter' && CR2 && c.from >= CR2.from && c.from < CR2.from + CR2.dur);
 export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame(); const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  // the chapter title sits over the middle of the frame: the list comes up on its monitor once the title has gone
+  const chEnd = CH3 && CR2 ? CH3.to - CR2.from : 0;
+  const listOn = interpolate(f, [chEnd - 4, chEnd + 12], [0, 1], clamp);
   const flick = 1 + 0.025 * Math.sin(f * 1.3) * Math.sin(f * 0.37);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <Plate s={1 + 0.11 * t} ox={1520} oy={1200}>
         <Img src={staticFile('assets/archive/use/cr_console_night.jpg')} style={{ position: 'absolute', width: 3840, height: 2160 }} />
-        <Monitor p={CONSOLE.B} w={430} h={356} f={f} draw={(g, w, h) => drawList(g, w, h, f, true)}
-          style={{ filter: `brightness(${1.25 * flick}) contrast(1.05)`, boxShadow: '0 0 60px 10px rgba(90,120,170,0.18)' }} />
+        <Monitor p={CONSOLE.B} w={430} h={356} f={f} draw={(g, w, h) => { drawList(g, w, h, f, true); if (listOn < 1) { g.fillStyle = `rgba(5,8,13,${0.92 * (1 - listOn)})`; g.fillRect(0, 0, w, h); } }}
+          style={{ filter: `brightness(${1.25 * flick}) contrast(1.05) blur(0.8px)`, boxShadow: '0 0 60px 10px rgba(90,120,170,0.18)' }} />
         {/* the glass: a faint reflection across the panel, as on the real ones */}
         <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.B),
           background: 'linear-gradient(115deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.03) 70%, rgba(255,255,255,0) 100%)' }} />

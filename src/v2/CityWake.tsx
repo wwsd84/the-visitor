@@ -28,7 +28,9 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `scale(${1.02 + 0.07 * t})`, transformOrigin: '50% 42%', filter: 'brightness(0.86) saturate(0.95)' }}>
-        <Img src={staticFile(DARK)} style={{ position: 'absolute', width: 1920, height: 1080, filter: 'brightness(0.68) saturate(0.9)' }} />{/* the facade sinks back so the rooms carry the shot */}
+        <Img src={staticFile(DARK)} style={{ position: 'absolute', width: 1920, height: 1080, filter: 'brightness(0.5) saturate(0.75)' }} />{/* the facade sinks back so the rooms carry the shot */}
+        {/* before dawn the walls take the sky's colour: a cool blue cast over the dark plate (under the windows) */}
+        <div style={{ position: 'absolute', width: 1920, height: 1080, background: 'linear-gradient(180deg, rgba(70,90,150,0.55), rgba(40,50,90,0.6))', mixBlendMode: 'multiply' }} />
         {list.map((w, i) => {
           const p = interpolate(f, [w.phone, w.phone + 3], [0, 1], clamp);
           if (p <= 0) return null;
@@ -38,12 +40,12 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
           const W = w.x1 - w.x0, H = w.y1 - w.y0;
           const crop: React.CSSProperties = { position: 'absolute', left: w.x0, top: w.y0, width: W, height: H, backgroundImage: `url(${lit})`, backgroundSize: '1920px 1080px', backgroundPosition: `${-w.x0}px ${-w.y0}px` };
           const phone = p * (1 - 0.6 * a) * (0.8 + 0.2 * Math.sin(f * 0.8 + w.ph));
-          const s = Math.max(1.8, W * 0.055);
+          const s = Math.max(3.4, W * 0.11);
           return (
             <React.Fragment key={i}>
               {/* the phone: a cold glow low in the dark room, lighting a little of the curtain round it */}
               <div style={{ ...crop, backgroundImage: undefined, opacity: phone * 0.9,
-                background: `radial-gradient(circle ${W * 0.55}px at ${w.px * 100}% ${w.py * 100}%, rgba(170,200,255,0.55) 0%, rgba(120,150,230,0.18) 45%, rgba(0,0,0,0) 100%)`, mixBlendMode: 'screen' }} />
+                background: `radial-gradient(circle ${W * 0.55}px at ${w.px * 100}% ${w.py * 100}%, rgba(170,200,255,0.8) 0%, rgba(120,150,230,0.3) 45%, rgba(0,0,0,0) 100%)`, mixBlendMode: 'screen' }} />
               <div style={{ position: 'absolute', left: w.x0 + W * w.px - s / 2, top: w.y0 + H * w.py - s * 0.8, width: s, height: s * 1.6, borderRadius: s * 0.3, background: '#eef4ff', opacity: phone, boxShadow: `0 0 ${s * 1.6}px ${s * 0.4}px rgba(170,200,255,0.6)` }} />
               {a > 0 && <>
                 <div style={{ ...crop, opacity: a * catchUp }} />

@@ -16,6 +16,7 @@ const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCH
 const DRAMA: Record<string, string> = {
   controlRoom: 'DRAMATIZATION', controlRoom2: 'DRAMATIZATION', observerWatch: 'DRAMATIZATION',
   neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
+  tc3: 'RECONSTRUCTION', // the real 2008 event, drawn: not footage
   trajectory: 'FICTIONAL SCENARIO', probability: 'FICTIONAL SCENARIO', nightEarth: 'FICTIONAL SCENARIO', corridor: 'FICTIONAL SCENARIO',
 };
 // contiguous runs with the same text, so the tag holds across a cut instead of blinking
@@ -24,7 +25,13 @@ const DRAMA_RUNS = TL.SHOTS.reduce<{ from: number; to: number; text: string }[]>
   const last = acc[acc.length - 1];
   if (last && last.text === t && last.to === s.from) last.to = s.from + s.dur; else acc.push({ from: s.from, to: s.from + s.dur, text: t });
   return acc;
-}, []);
+}, []).flatMap((r) => {
+  // a real photo cut into a dramatized shot carries its own REAL tag: the dramatization tag steps aside for it
+  let parts = [r];
+  for (const b of TL.INSERTS) parts = parts.flatMap((q) => b.from >= q.to || b.from + b.dur <= q.from ? [q]
+    : [{ ...q, to: b.from }, { ...q, from: b.from + b.dur }].filter((x) => x.to - x.from > 20));
+  return parts;
+});
 const DramaTag: React.FC<{ dur: number; text: string; solid?: boolean }> = ({ dur, text, solid }) => {
   const f = useCurrentFrame();
   const o = interpolate(f, [0, 10, dur - 6, dur], [0, 1, 1, 0], clamp);
@@ -109,7 +116,7 @@ export const SixHours: React.FC = () => {
       ); })}
       {DRAMA_RUNS.map((r, i) => <Sequence key={`d${i}`} from={r.from} durationInFrames={r.to - r.from} name={`tag:${r.text}`}><DramaTag dur={r.to - r.from} text={r.text} solid={TL.SHOTS.some((s) => s.id === 'controlRoom2' && r.from < s.from + s.dur && r.to > s.from)} /></Sequence>)}
       <Transitions />
-      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} />
+      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} clockScrim={TL.SHOTS.filter((x) => x.id === 'observerWatch').map((x) => [x.from, x.from + x.dur] as [number, number])} />
       {has('six_hours_mix.m4a') && <Audio src={staticFile('six_hours_mix.m4a')} />}
     </AbsoluteFill>
   );
