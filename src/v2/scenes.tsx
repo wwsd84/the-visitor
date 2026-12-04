@@ -2,7 +2,7 @@ import React from 'react';
 import { ShotBlink, ShotHeadOn, ShotStaticStrip } from './Survey';
 import * as RR from './RealRoom';
 import { ShotCityWake } from './CityWake';
-import { ShotWindowFlash } from './WindowLight';
+import { ShotAirburstCut } from './WindowLight';
 import { ShotBlastWave } from './BlastWave';
 import { ShotEmptyRoom } from './EmptyRoom';
 import { DashcamReal } from './Archive';
@@ -56,7 +56,7 @@ export const SCENES: Record<string, SceneFC> = {
   chelyabinsk: ({ dur }) => <PS.ShotChelyabinskP dur={dur} />,
   window: ({ dur }) => <PS.ShotWindowP dur={dur} />,
   emptyRoom: ({ dur }) => <ShotEmptyRoom dur={dur} />,
-  airburst: ({ dur }) => <ShotWindowFlash dur={dur} />,
+  airburst: ({ dur }) => <ShotAirburstCut dur={dur} />,
   shockwave: ({ dur }) => <ShotBlastWave dur={dur} />,
   tunguska: ({ dur }) => <ShotTunguskaMap dur={dur} />,
   nightEarth: ({ dur }) => <ShotRelayGlobe dur={dur} />,

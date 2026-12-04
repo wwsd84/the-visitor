@@ -125,7 +125,7 @@ const Pop: React.FC<{ c: Extract<Card, { type: 'pop' }>; f: number }> = ({ c, f 
   const shown = c.count !== undefined ? c.value.replace(/[\d,]+/, Math.round(c.count * ease(interpolate(t, [0, 26], [0, 1], clamp))).toLocaleString('en-US')) : c.value;
   const pos: React.CSSProperties = c.side === 'left' ? { left: 70, alignItems: 'flex-start' } : c.side === 'center' ? { left: 0, right: 0, alignItems: 'center' } : { right: 70, alignItems: 'flex-end' };
   return (
-    <div style={{ position: 'absolute', top: '50%', display: 'flex', flexDirection: 'column', transform: 'translateY(-50%)', opacity: inn * out, padding: '40px 50px', background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 72%)', ...pos }}>
+    <div style={{ position: 'absolute', top: '50%', display: 'flex', flexDirection: 'column', transform: 'translateY(-50%)', opacity: inn * out, padding: '40px 50px', background: c.tone === 'warn' ? 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.66) 0%, rgba(0,0,0,0.4) 48%, rgba(0,0,0,0) 74%)' : 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 72%)', ...pos }}>
       <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 168, letterSpacing: 6, lineHeight: 1, color: '#f6f5f1', transform: `scale(${sc})`, transformOrigin: c.side === 'left' ? 'left center' : c.side === 'center' ? 'center' : 'right center', textShadow: `0 0 50px ${col}44, 0 8px 40px rgba(0,0,0,0.9)` }}>{shown}</div>
       <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 30, letterSpacing: 8, color: col, marginTop: 10, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)',
         // the warning pop lands on a bright, smoke-filled sky (the airburst): red on pale grey needs a solid backing
@@ -325,7 +325,7 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
         {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, opacity: 1 - roll }}>{prev.value}</div>}
         <div style={{ position: 'absolute', top: (1 - roll) * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value && !c.slam ? roll : s }}>{c.value}</div>
       </div>
-      {c.sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#aeb5bd', marginTop: 2, opacity: c.slam && prev?.sub === c.sub ? Math.max(gone, s) : s }}>{c.sub}</div>}
+      {c.sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#aeb5bd', marginTop: 2, opacity: prev?.sub === c.sub ? (c.slam ? Math.max(gone, s) : 1) : s }}>{c.sub}</div>}
       {prNow !== undefined && (
         <div style={{ position: 'relative', width: 300, height: 14, marginTop: 12, opacity: 0.9 }}>
           <div style={{ position: 'absolute', top: 6, left: 0, right: 0, height: 2, background: 'rgba(236,235,230,0.35)' }} />

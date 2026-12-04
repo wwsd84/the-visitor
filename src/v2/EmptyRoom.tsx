@@ -1,14 +1,13 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AbsoluteFill, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { vignette } from '../ui/DocOverlay';
-import { BrokenPanes } from './PlateShots';
 
 /**
  * 32, rebuilt (round 10): the same room as 29, after the shock wave. "But the rooms behind them are empty."
- * The glass is gone: a jagged fringe is left in each frame, the curtains move in the air now coming straight through,
- * dust drifts in, and the glass lies across the floor. The camera starts low on the floor and tilts up to the window.
- * The curtains are cut from the plate (scripts/r10_room_curtains.py) and swayed strip by strip over a plate with them
- * painted out; the floor glass is drawn as broken edges and glints, not as flat pieces.
+ * The glass is gone, so the outside air comes straight in: the curtain fills out across the empty frame and dust
+ * drifts through the light. Nothing is drawn on the photograph (round 10 tried drawn shards and a pane fringe; they
+ * read as wireframes). The curtain is cut from the plate (scripts/r10_room_curtains.py) and moved row by row over a
+ * plate with it painted out. A slow push toward the opening, then black.
  */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -24,45 +23,23 @@ const useImg = (file: string) => {
 export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const cur = useImg('assets/ph/plates/room_curtains.png');
-  const curRef = useRef<HTMLCanvasElement>(null), glassRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null);
+  const curRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null);
   // the draft: gusts through the empty frame
   const gust = (t: number) => 0.6 + 0.4 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1) + 0.25 * Math.sin(t * 0.11);
   useLayoutEffect(() => {
+    // the left curtain, row by row (1px rows, so no steps): its wall-side edge is held where it hangs, the cloth fills
+    // out across the opening as the draft takes it, a ripple running down the folds. It only ever widens over the
+    // window, so nothing the curtain covered in the photograph is ever uncovered.
     const g = curRef.current?.getContext('2d'); if (!g || !cur) return;
     g.clearRect(0, 0, 1920, 1080);
-    const STRIP = 6;
-    for (const side of [0]) { // the left curtain: the draft catches it (the right one hangs as photographed, in the plate)
-      const x0 = side ? 1000 : 0, w = side ? 920 : 1000;
-      for (let y = 0; y < 1080; y += STRIP) {
-        const k = Math.pow(y / 1080, 1.7); // the hem moves, the rail holds
-        const wave = Math.sin(f * 0.13 + y * 0.009 + side * 2) * 0.6 + Math.sin(f * 0.07 - y * 0.004 + side) * 0.4;
-        // the air pushes the cloth into the room; its hem swings across the opening (always over the window, so the cloth
-        // never uncovers what was behind it in the photograph)
-        const dx = k * (gust(f + side * 40) * 22 * (side ? -1 : 1) + 10 * wave + 10 * (side ? -1 : 1));
-        const sx = 1 + k * 0.04 * gust(f); // billowing: the cloth fills out
-        g.drawImage(cur, x0, y, w, STRIP + 1, x0 + dx - (sx - 1) * w * 0.5, y - k * 6 * gust(f), w * sx, STRIP + 1);
-      }
+    const X0 = 560, W = 380; // the left curtain's columns in the cut-out
+    for (let y = 60; y < 1080; y++) {
+      const k = Math.pow(y / 1080, 1.4); // the rail holds, the hem moves most
+      const ripple = 0.55 * Math.sin(f * 0.16 - y * 0.012) + 0.45 * Math.sin(f * 0.09 - y * 0.005 + 1.3);
+      const sx = 1 + k * (0.1 * gust(f - y * 0.04) + 0.035 * (1 + ripple));
+      g.drawImage(cur, X0, y, W, 1, X0, y - k * 8 * gust(f), W * sx, 2);
     }
   }, [f, cur]);
-  // the glass on the floor: pieces as edges and glints (most of it landed within a couple of metres of the window)
-  const shards = useMemo(() => { const r = rng(32); return Array.from({ length: 520 }, () => {
-    const u = r(), v = Math.pow(r(), 0.7); // v: 0 at the sill, 1 near the camera
-    const y = 960 + v * 160 + (r() - 0.5) * 10, x = 360 + u * 800 + (u - 0.5) * v * 500;
-    const s = (3 + r() * r() * 22) * (0.6 + v * 0.9); const n = 3 + Math.floor(r() * 3); const a0 = r() * 6.28;
-    const pts = Array.from({ length: n }, (_, i) => { const a = a0 + (i / n) * 6.28 + (r() - 0.5) * 1.2, rr = s * (0.4 + r() * 0.8); return [x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.32]; });
-    return { pts, ph: r() * 6.28, sp: 0.02 + r() * 0.05, edge: 0.25 + r() * 0.5 }; }); }, []);
-  useLayoutEffect(() => {
-    const g = glassRef.current?.getContext('2d'); if (!g) return;
-    g.clearRect(0, 0, 1920, 1200);
-    for (const s of shards) {
-      const p = s.pts; const tw = Math.max(0, Math.sin(s.ph + f * s.sp)) ** 12;
-      g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath();
-      g.fillStyle = 'rgba(210,225,230,0.07)'; g.fill();
-      g.strokeStyle = `rgba(20,24,26,${0.35 * s.edge})`; g.lineWidth = 1.2; g.save(); g.translate(0.8, 1.2); g.stroke(); g.restore();
-      g.strokeStyle = `rgba(240,248,255,${s.edge * (0.5 + 0.5 * tw)})`; g.lineWidth = 0.9; g.stroke();
-      if (tw > 0.3) { const [x, y] = p[0]; const gr = g.createRadialGradient(x, y, 0, x, y, 9); gr.addColorStop(0, `rgba(255,255,255,${tw})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - 9, y - 9, 18, 18); }
-    }
-  }, [f, shards]);
   // dust drifting in through the empty frame, catching the light
   const motes = useMemo(() => { const r = rng(5); return Array.from({ length: 90 }, () => ({ x: 980 + r() * 420, y: 120 + r() * 780, life: 120 + r() * 120, off: r(), s: 40 + r() * 140, a: 0.06 + r() * 0.1, dx: -(80 + r() * 380), dy: 40 + r() * 160 })); }, []);
   useLayoutEffect(() => {
@@ -77,7 +54,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   }, [f, motes]);
 
   const tu = ease(interpolate(f, [0, dur - 10], [0, 1], clamp));
-  const xf = `scale(${1.45 - 0.2 * tu})`, xo = `58% ${97 - 50 * tu}%`;
+  const xf = `scale(${1.06 + 0.16 * tu})`, xo = '57% 46%';
   const fade = interpolate(f, [dur - 16, dur - 1], [0, 1], clamp);
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
   return (
@@ -91,11 +68,8 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       </svg>
       <AbsoluteFill style={{ transform: xf, transformOrigin: xo, filter: 'sepia(0.2) saturate(0.78) brightness(0.9) contrast(1.06)' }}>
         <Img src={staticFile('assets/ph/plates/room_clean.jpg')} style={full} />
-        {/* what is left of the glass in the frames */}
-        <BrokenPanes f={f} seed={8} blown />
         {/* the air coming through: a warm, dusty light from the opening */}
         <div style={{ ...full, mixBlendMode: 'screen', background: 'radial-gradient(ellipse 30% 50% at 62% 45%, rgba(236,214,182,0.32), rgba(236,214,182,0) 75%)' }} />
-        <canvas ref={glassRef} width={1920} height={1200} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1200 }} />
         <canvas ref={dustRef} width={960} height={540} style={{ ...full, filter: 'url(#er-billow) blur(4px)' }} />
         <canvas ref={curRef} width={1920} height={1080} style={full} />
       </AbsoluteFill>

@@ -161,9 +161,9 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
         <PlateStage name={P} plate={plate} k={0.9} bloom={1.4} bloomThreshold={0.86}>
           <Env tex={env} k={0.5} />
           <Meteor from={A} to={B} f={f} f0={hit - 10} f1={hit + 50} size={90} smoke={0.01} puffs={1} sag={0} power={1.2 + k * 1.4} seed={2} wind={[5, 2, 0]} smokeLit={[0.85, 0.72, 0.7]} smokeDark={[0.42, 0.4, 0.46]} />
-          <Glow at={B} size={220} power={flash * 1.6} />
+          <Glow at={B} size={110} power={Math.pow(flash, 2) * 1.4} />
         </PlateStage>
-        <PhotoTrail from={T0} to={T1} reveal={reveal} across={0.3 + 0.12 * interpolate(f, [hit, dur], [0, 1], clamp)} opacity={0.5 * (1 - 0.5 * flash)} filter="blur(1.3px) sepia(0.35) hue-rotate(-12deg) brightness(0.88)" />{/* round 10: softened and lit by the dawn, not a white cut-out */}
+        <AbsoluteFill style={{ mixBlendMode: 'screen' }}><PhotoTrail from={T0} to={T1} reveal={reveal} across={0.3 + 0.12 * interpolate(f, [hit, dur], [0, 1], clamp)} opacity={0.42 * (1 - 0.4 * flash)} filter="blur(3.2px) sepia(0.3) hue-rotate(-12deg) brightness(1.05)" />{/* the train high up catches the light before the ground does: it glows faintly over the sky (screen), soft-edged, never a grey strip laid on it */}</AbsoluteFill>
         <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
           {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y * (0.6 + s.y / 1100)} r={s.s} fill="#eef2ff" opacity={s.a * (0.75 + 0.25 * Math.sin(f * 0.2 + s.tw)) * (1 - flash)} />)}
         </svg>

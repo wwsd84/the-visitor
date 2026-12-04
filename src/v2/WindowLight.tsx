@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { vignette } from '../ui/DocOverlay';
-import { AB_BURST, lightAt } from './Airburst';
+import { AB_BURST, ShotAirburstP, lightAt } from './Airburst';
 
 /**
  * 29, rebuilt (round 10): the airburst seen only through its light, inside an empty room in the city.
@@ -164,3 +164,12 @@ const EXPO: number[] = (() => {
   return out;
 })();
 const expo = (f: number) => EXPO[Math.max(0, Math.min(EXPO.length - 1, Math.round(f)))];
+
+/**
+ * 29 as cut (round 11): inside, the light grows and swings across the room as the fireball comes down; on the flash, a hard
+ * cut outside to the burst itself over the city, the train behind it (the room never has to carry the white-out).
+ */
+export const ShotAirburstCut: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  return f < AB_BURST - 1 ? <ShotWindowFlash dur={dur} /> : <ShotAirburstP dur={dur} />;
+};

@@ -16,8 +16,8 @@ export const Tag: React.FC<{ kind: string; credit: string }> = ({ kind, credit }
   <>
     <div style={{ position: 'absolute', left: 0, bottom: 0, width: 1500, height: 260, background: 'radial-gradient(ellipse 100% 100% at 0% 100%, rgba(0,0,0,0.62), rgba(0,0,0,0.38) 45%, rgba(0,0,0,0) 100%)' }} />
     <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
-      <div style={{ fontSize: 23, color: 'rgba(255,214,150,0.95)' }}>● {kind}</div>
-      <div style={{ fontSize: 22, color: 'rgba(235,235,230,0.85)', marginTop: 4 }}>{credit}</div>
+      <div style={{ fontSize: 28, fontWeight: 600, color: 'rgba(255,214,150,0.97)' }}>● {kind}</div>
+      <div style={{ fontSize: 26, color: 'rgba(240,240,236,0.9)', marginTop: 4 }}>{credit}</div>
     </div>
   </>
 );

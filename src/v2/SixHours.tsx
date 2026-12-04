@@ -118,7 +118,7 @@ export const SixHours: React.FC = () => {
       ); })}
       {DRAMA_RUNS.map((r, i) => <Sequence key={`d${i}`} from={r.from} durationInFrames={r.to - r.from} name={`tag:${r.text}`}><DramaTag dur={r.to - r.from} text={r.text} solid={TL.SHOTS.some((s) => s.id === 'controlRoom2' && r.from < s.from + s.dur && r.to > s.from)} /></Sequence>)}
       <Transitions />
-      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} clockScrim={TL.SHOTS.filter((x) => ['observerWatch', 'controlRoom2'].includes(x.id)).map((x) => [x.from, x.from + x.dur] as [number, number])} />
+      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} clockScrim={TL.SHOTS.filter((x) => ['observerWatch', 'controlRoom2', 'airburst', 'shockwave', 'emptyRoom'].includes(x.id)).map((x) => [x.from, x.from + x.dur] as [number, number])} />
       {/* 32 fades to black before the last chapter: the clock and the tag go with the picture, not after it */}
       {TL.SHOTS.filter((x) => x.id === 'emptyRoom').map((x) => (
         <Sequence key="erFade" from={x.from + x.dur - 16} durationInFrames={16} name="fade:emptyRoom"><EndFade dur={16} /></Sequence>

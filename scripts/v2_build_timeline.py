@@ -43,8 +43,8 @@ SHOTS = [
   ('observerWatch',[B(14)],        1.0, 2.5, 0,   ('−0:10', 'UNTIL IMPACT', 'warn')),
   ('airburst',     [B(15)],        2.0, 2.0, 0,   ('0', 'IMPACT', 'warn')),
   ('tunguska',     [B(16)],        0.8, 1.2, 0,   ('', '', None)),  # real event: no countdown
-  ('shockwave',    [B(17)],        0.8, 0.6, 0,   ('0', 'IMPACT', 'warn')),
-  ('emptyRoom',    [B(18)],        0.4, 3.0, 0,   None),
+  ('shockwave',    [B(17)],        0.8, 0.6, 0,   ('+0:02', 'AFTER IMPACT', 'warn')),  # "a couple of minutes later"
+  ('emptyRoom',    [B(18)],        0.4, 3.0, 0,   ('+0:03', 'AFTER IMPACT', 'warn')),
   ('rubin',        [B(19), B(20)], 1.2, 1.2, 0,   ('', '', None)),
   ('atlas',        [B(21)],        0.6, 1.0, 0,   None),
   ('surveyor',     [B(22)],        0.6, 1.0, 0,   None),
