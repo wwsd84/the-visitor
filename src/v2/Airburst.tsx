@@ -12,8 +12,8 @@ import { RealTrain } from './RealTrain';
  *    every building it passes behind (a radial blur of the open sky out from the point, drawn each frame);
  *  - the camera's auto-exposure fights it: the city sinks to silhouette as the point brightens, clamps down hard after the
  *    burst, then recovers;
- *  - the burst is a white point that blooms and fades, not a disc; the train it leaves (the real Chelyabinsk train,
- *    photographed that morning) hangs white and sunlit.
+ *  - the burst is a white point that blooms and fades, not a disc; the train it leaves is real smoke (round 16: a launch's
+ *    exhaust column from NASA's 4K causeway footage, keyed and laid along the path by RealTrain), boiling as it spreads.
  * All 2D over the real plate (Poly Haven, CC0), so the buildings (the plate's own matte) stand in front of the sky effects.
  */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -117,13 +117,13 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   // the train: the real smoke, white and sunlit; it grows behind the head and spreads once the gas rises
   const reveal = interpolate(f, [F_IN + 4, AB_BURST], [0, 0.86], clamp);
   const T0 = A, T1 = { x: A.x + (B.x - A.x) / 0.86, y: A.y + (B.y - A.y) / 0.86 };
-  const thick = 190 + 330 * Math.pow(age, 0.7); // the train billows out as the hot gas rises and the wind takes it
+  const thick = 125 + 240 * Math.pow(age, 0.7); // the train billows out as the hot gas rises and the wind takes it
   const trainLit = Math.min(1.75, (1.35 + 0.15 * Math.min(3, Le)) * (0.72 + 0.28 * e)); // lit by the point and the low sun
   const push = 1 + 0.24 * ease(interpolate(f, [40, dur], [0, 1], clamp)); // a push in toward the burst, all through
   // lens: a horizontal streak and bloom that scale with what the sensor sees of the point
   const bloomR = 26 + 120 * Math.sqrt(Math.min(Le, 12));
   const haloR = 120 + 520 * Math.sqrt(Math.min(Le, 12));
-  const veil = Math.min(0.32, 0.035 * Le); // veiling glare over the whole frame
+  const veil = Math.min(f >= AB_BURST ? 0.32 : 0.1, 0.035 * Le); // veiling glare over the whole frame (the sky must stay a sky until the burst)
   const streakW = 260 + 1300 * Math.min(1, Le / 3);
   const coreA = post ? Math.min(1, Le * 1.4 + 0.15 * (1 - cool)) * interpolate(f, [AB_BURST + 80, AB_BURST + 140], [1, 0], clamp) : Math.min(1, 0.4 + Le);
   // the ionised wake right behind the head (before the burst)
@@ -133,7 +133,8 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const clip = interpolate(f, [AB_BURST - 2, AB_BURST, AB_BURST + 4, AB_BURST + 16], [0, 1, 1, 0], clamp);
   // a hand on the camera: a slow drift all through, a jolt of surprise at the flash
   const jolt = f > AB_BURST && f < AB_BURST + 24 ? Math.sin((f - AB_BURST) * 1.9) * 5 * Math.exp(-(f - AB_BURST) / 8) : 0;
-  const hx = 4 * Math.sin(f * 0.031) + 2 * Math.sin(f * 0.077 + 1) + jolt, hy = 3 * Math.sin(f * 0.026 + 2) + 1.5 * Math.sin(f * 0.09) + jolt * 0.6;
+  const pan = post ? 110 * ease(Math.min(1, (f - AB_BURST - 30) > 0 ? (f - AB_BURST - 30) / 170 : 0)) : 0; // then the camera pans back along the train toward where it came from
+  const hx = 4 * Math.sin(f * 0.031) + 2 * Math.sin(f * 0.077 + 1) + jolt + pan, hy = 3 * Math.sin(f * 0.026 + 2) + 1.5 * Math.sin(f * 0.09) + jolt * 0.6;
   // the wind takes the train once the rock is gone: it drifts and climbs a little
   const drift = post ? { x: 50 * ease(age), y: -16 * ease(age) } : { x: 0, y: 0 };
   const wake = post ? 0 : Math.min(1, 0.35 + 0.6 * Le);
@@ -149,7 +150,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {/* a graduated grade on the sky, so the sunlit train reads white against it */}
         <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(40,46,60,0.34) 0%, rgba(40,46,60,0.18) 30%, rgba(40,46,60,0) 55%)', mixBlendMode: 'multiply' }} />
         {/* the sky lights up round the point (behind the buildings) */}
-        <AbsoluteFill style={{ background: `radial-gradient(circle ${haloR}px at ${core.x}px ${core.y}px, rgba(${cc},${Math.min(1, 0.35 + 0.12 * Le)}) 0%, rgba(${cc},${Math.min(0.75, 0.2 + 0.07 * Le)}) 8%, rgba(${cc},${Math.min(0.4, 0.04 * Le)}) 32%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen' }} />
+        <AbsoluteFill style={{ background: `radial-gradient(circle ${haloR}px at ${core.x}px ${core.y}px, rgba(${cc},${Math.min(1, 0.35 + 0.12 * Le)}) 0%, rgba(${cc},${Math.min(0.75, 0.2 + 0.07 * Le)}) 8%, rgba(${cc},${Math.min(0.4, 0.04 * Le)}) 32%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen', opacity: post ? 1 : 0.4 }} />
         {/* shafts of light and shadow through the open sky, behind the buildings */}
         <Shafts x={core.x} y={core.y} power={Le} f={f} />
         {/* the train */}
@@ -164,6 +165,12 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {/* the ionised wake and the point itself */}
         {wake > 0 && <div style={{ position: 'absolute', left: h.x, top: h.y - 2, width: 760, height: 7, transformOrigin: '0 50%', transform: `rotate(${(dir * 180) / Math.PI + 180}deg)`, opacity: wake,
           background: 'linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(230,240,255,0.5) 25%, rgba(220,230,255,0) 100%)', filter: 'blur(1.5px)' }} />}
+        {/* the fireball itself before the burst: a teardrop of glowing gas streaming back from the head, white at the core,
+            a yellow-orange sheath (as the Chelyabinsk dashcams recorded it), not a bare dot */}
+        {!post && wake > 0 && (() => { const len = 150 + 170 * Math.min(1, Le / 3), wid = 40 + 26 * Math.min(1, Le / 3), fl = 1 + 0.12 * Math.sin(f * 1.7);
+          return <div style={{ position: 'absolute', left: h.x - len * 0.86, top: h.y - wid / 2, width: len, height: wid, transformOrigin: `${len * 0.86}px 50%`, transform: `rotate(${(dir * 180) / Math.PI}deg) scale(${fl})`,
+            borderRadius: '50%', background: 'radial-gradient(ellipse 60% 50% at 86% 50%, rgba(255,255,255,1) 0%, rgba(255,246,205,0.95) 22%, rgba(255,196,110,0.75) 48%, rgba(255,140,60,0.25) 75%, rgba(255,120,50,0) 100%)',
+            filter: 'blur(2px)', opacity: wake }} />; })()}
         <AbsoluteFill style={{ background: `radial-gradient(circle ${bloomR}px at ${core.x}px ${core.y}px, rgba(255,255,255,${coreA}) 0%, rgba(${cc},${0.55 * coreA}) 18%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen' }} />
         {post && (() => { const hot = Math.exp(-(f - AB_BURST) / 80); const R = 230 + 380 * Math.pow(age, 0.5);
           // five lobes of hot gas, each its own size and drift: the burst's light cloud swells and cools from white to orange

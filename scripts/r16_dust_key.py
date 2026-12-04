@@ -43,7 +43,7 @@ a = np.maximum(a, np.clip((cov - 0.45) / 0.3, 0, 1))
 a = ndi.gaussian_filter(a, 1.2)
 a *= np.clip((H - 1 - yy) / 120, 0, 1)
 if GRADE != 'dust':
-    a *= np.clip(yy / 90, 0, 1)
+    a *= np.clip(yy / 90, 0, 1) * np.clip(xx / 70, 0, 1) * np.clip((W - 1 - xx) / 70, 0, 1)
 L = (im[..., 0] * 0.35 + im[..., 1] * 0.45 + im[..., 2] * 0.2) / 255
 L = np.clip((L - 0.15) / 0.75, 0, 1) ** 0.9
 lo, mid, hi = (np.array([46, 34, 26]), np.array([128, 98, 72]), np.array([214, 184, 146])) if GRADE == 'dust' else (np.array([78, 84, 98]), np.array([172, 170, 170]), np.array([250, 245, 236]))

@@ -140,6 +140,8 @@ def sfx():
     # everything is heard at once when it reaches our roof: the boom, the debris and the glass round us
     sw = S['shockwave']; fpass = BW_OURS / FPS
     place(out, sw, clip('wind', 55.86 - fpass, fpass + 0.6, fin=0.5), -14, swell=(0.1, 1.0))
+    # round 16: the dust wall is on screen from the first frame: a deep roar grows as it comes (the boom still waits for the front)
+    place(out, sw, clip('rumble', 3.0, fpass + 0.1, fin=1.2, fout=0.1), -13, swell=(0.15, 1.0))
     place(out, sw + fpass - 0.03, clip('boom', 0.0, 2.5), -3); place(out, sw + fpass, clip('debris', 16.3, 3.0), -3)
     place(out, sw + fpass + 0.08, clip('glass_large'), -7)
     place(out, S['emptyRoom'] + 26 / FPS, clip('glass', 0.0, 4.5), -6)
