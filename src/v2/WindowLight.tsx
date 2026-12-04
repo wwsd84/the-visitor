@@ -117,7 +117,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
     const gD = dodge.current.getContext('2d')!, gB = beams.current.getContext('2d')!;
     const gG = glass.current.getContext('2d')!;
     const dI = gD.createImageData(MW, MH), bI = gB.createImageData(MW, MH), gI = gG.createImageData(MW, MH);
-    const bounce = 0.1 * L; // the lit patches fill the room
+    const bounce = 0.04 * L; // the lit patches fill the room
     const STEPS = 16;
     rays.current.forEach((r, idx) => {
       let g = bounce;
@@ -144,7 +144,8 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
 
   const push = 1 + 0.045 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   // the flash clips the sensor for a few frames, falling off from the window
-  const clip = interpolate(f, [ROOM_CUT - 7, ROOM_CUT - 1], [0, 0.8], clamp);
+  // (round 18: confined to the window and its halo; a full-frame white fade read as a global wash, not window light)
+  const clip = interpolate(f, [ROOM_CUT - 4, ROOM_CUT - 1], [0, 0.7], clamp);
   // the building shudders as the light peaks (the sound arrives later; this is a hand on the camera flinching)
   const flinch = f > ROOM_CUT - 9 ? (f - (ROOM_CUT - 9)) / 9 : 0;
   const fx = 9 * flinch * Math.sin(f * 2.7), fy = 6 * flinch * Math.sin(f * 3.3 + 1);
@@ -164,7 +165,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ ...full, mixBlendMode: 'screen', opacity: Math.min(1, 0.06 * L),
           background: `radial-gradient(ellipse 34% 52% at 58% 42%, rgba(${255 * tint[0]},${255 * tint[1]},${255 * tint[2]},0.9), rgba(255,255,255,0) 70%)` }} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: clip, background: 'radial-gradient(ellipse 80% 90% at 58% 45%, #fff 30%, rgba(255,250,240,0.6) 75%, rgba(255,250,240,0.35))' }} />
+      <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: clip, background: 'radial-gradient(ellipse 26% 44% at 58% 42%, #fff 25%, rgba(255,250,240,0.45) 60%, rgba(255,250,240,0) 100%)' }} />
       <AbsoluteFill style={{ background: vignette(0.45) }} />
     </AbsoluteFill>
   );
