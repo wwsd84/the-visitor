@@ -186,3 +186,50 @@ The cloud is keyed off its flat blue sky by `scripts/r16_dust_key.py`. The key f
   - The facade is about 1.3 stops darker, with falloff down the building.
   - The phone glows are bigger and light the curtains and frames, with two faint silhouettes.
   - Rooms light up across the whole shot.
+
+## Round 16 cold scores → Round 17 (builder notes)
+
+Round-16 cold scores: 16 6.0, 26 5.0, 29 5.0, 31 5.0 (up from 3.0: the real footage helped), 32 6.5.
+
+The reviewer's main points:
+- **31:**
+  - The dust is flat sepia and drifts sideways instead of advancing.
+  - Blue sky stays untouched on the left, and nothing in the city reacts.
+  - The engulf is a lighter "stock cloud" blob, and the buildings stay crisp through it.
+- **29:**
+  - The room flash is a hard white parallelogram, which reads as a geometry glitch.
+  - There is a cool-to-warm sepia jump after the flash.
+  - The train reads as a cumulus band.
+  - The HIROSHIMA label is illegible.
+- **Overlays:** the clock sub-labels and the DRAMATIZATION tag are too small at 540p.
+
+Round-17 changes:
+- **31:**
+  - The wall is five copies of the footage along the whole horizon. They rise from behind the skyline and grow toward the lens, with their cut-off base always below the frame.
+  - Each cloud carries its own shading, a darkened copy of itself under a gradient mask, so the base goes near black-brown under sunlit crowns. (A `url()` mask or a nested mask on a layer this size hangs Chrome, so each copy is a sibling image with one mask list.)
+  - The whole sky browns, and the Chelyabinsk train fades.
+  - The wall's shadow sweeps across the city from the right, ahead of the front.
+  - A low rolling base of dust runs along the streets.
+  - Up to 900 grit specks and tumbling paper scraps blow past, thickening and speeding up.
+  - The air turns brown and soft over the city in the last 40 frames, and the inside of the cloud is darker.
+- **29:**
+  - The room's light patch is lit by a ring of nine directions round the fireball (it is a glowing sheath, not a point). Every edge now has a soft penumbra, and the glass adds a faint mottle.
+  - After the flash, a cool cast holds the photo's golden plate to the colour it had before. The rake light loses its sepia.
+  - The train is thinner (110→190 px instead of 125→365) with a fainter envelope, so it stays a lit column continuous with the path.
+  - Before the burst, the rake light on the buildings is hard-light at 1.7× strength, so the faces swing with the point.
+- **16 (fork A):**
+  - Monitor B was re-measured and is face-on. It now falls off off-axis and has sub-pixel stripes.
+  - A dim desktop shows before the list opens as a window on it.
+  - No bloom outside the bezel, the monitor lights the desk and keyboard, and the tone curve is opened.
+- **26 (fork A):**
+  - Phone light is clipped to each window's glass, with no round sprites.
+  - Each room has its own colour temperature, source and curtain state, and there are three silhouettes in different poses.
+  - The sky is a dawn gradient, and a facade detail layer is pulled from the photo.
+- **32 (fork B):**
+  - The glass is clear with a 13–15 px refraction offset, a faint chromatic split, a directional specular rim and a sliding sheen.
+  - The dust motes are soft out-of-focus discs at three depths.
+  - The outside is split into far and near layers with parallax as the camera drifts.
+- **Overlays:**
+  - The clock sub-label is 32 px semibold with a shadow.
+  - The warning label is 38 px white on red.
+  - The DRAMATIZATION tag is 30 px semibold on a darker plate.
