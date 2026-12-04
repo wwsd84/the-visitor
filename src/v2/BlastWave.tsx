@@ -1,5 +1,5 @@
-import React, { useLayoutEffect, useMemo, useRef } from 'react';
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AbsoluteFill, Img, continueRender, delayRender, staticFile, useCurrentFrame } from 'remotion';
 import { vignette } from '../ui/DocOverlay';
 import { PhotoTrail } from './PhotoTrail';
 import MAP from './shock_windows.json';
@@ -18,34 +18,60 @@ const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const S = 0.6; // plate px (3200 wide) to composition px
 type Win = number[];
 const WINS = MAP.windows as Win[], ROOFS = MAP.roofs as number[][], ARR = MAP.arrival as number[][];
-export const BW_OURS = 122; // the frame the wave reaches our roof
+export const BW_OURS = 122;
+// the arrival map eroded (5x5 minimum) for the dust: where a near block meets a far one, the dust from behind reaches
+// right up to the near block's edge instead of leaving a clear halo round it
+const ARRD = ARR.map((row, j) => row.map((_, i) => { let m = Infinity; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const r = ARR[Math.min(44, Math.max(0, j + b))]; m = Math.min(m, r[Math.min(79, Math.max(0, i + a))]); } return m; })); // the frame the wave reaches our roof
 // grade: the dusk photograph pulled to a hazy late morning (neutral, a little brighter and crisper)
 const PLATE = 'saturate(0.68) brightness(1.1) contrast(1.08) sepia(0.06)';
 
+const useImg = (file: string) => {
+  const [img, setImg] = useState<HTMLImageElement | null>(null);
+  const [h] = useState(() => delayRender(file));
+  useEffect(() => { const im = new Image(); im.onload = () => { setImg(im); continueRender(h); }; im.onerror = () => continueRender(h); im.src = staticFile(file); }, [file, h]);
+  return img;
+};
+// smooth value noise on a 160x90 grid (fixed), used to break the dust front into billows
+const NOISE = (() => { const r = (() => { let sd = 99; return () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; })();
+  const W = 41, H = 24, g = Array.from({ length: W * H }, () => r());
+  const at = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = (t: number) => t * t * (3 - 2 * t);
+    const q = (a: number, b: number) => g[((b % H + H) % H) * W + ((a % W + W) % W)];
+    return (q(i, j) * (1 - s(u)) + q(i + 1, j) * s(u)) * (1 - s(v)) + (q(i, j + 1) * (1 - s(u)) + q(i + 1, j + 1) * s(u)) * s(v); };
+  return (x: number, y: number) => 0.6 * at(x / 9, y / 9) + 0.4 * at(x / 3.5 + 7, y / 3.5 + 3); })();
 const rng = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const glassRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null), veilRef = useRef<HTMLCanvasElement>(null);
+  const wall = useImg('assets/archive/use/haboob_tex.jpg');
+  const glassRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null);
+  const frontRef = useRef<HTMLCanvasElement>(null), maskRef = useRef<HTMLCanvasElement>(null);
   // glitter: a few pieces per window, falling and tumbling (catching the light as they turn)
-  const glitter = useMemo(() => { const r = rng(31); return WINS.flatMap((w) => Array.from({ length: 1 + Math.floor(r() * 2) }, () => ({ x: w[0] + r() * w[2], y: w[1] + r() * w[3], t: w[4] + r() * 2, vx: (r() - 0.3) * 120, vy: -30 - r() * 90, ph: r() * 6.28, sp: 0.4 + r() * 0.8, s: 2 + r() * 3 }))); }, []);
+  const glitter = useMemo(() => { const r = rng(31); return WINS.flatMap((w) => Array.from({ length: 2 + Math.floor(r() * 3) }, () => ({ x: w[0] + r() * w[2], y: w[1] + r() * w[3], t: w[4] + r() * 2, vx: (r() - 0.3) * 160, vy: -40 - r() * 120, ph: r() * 6.28, sp: 0.4 + r() * 0.8 }))); }, []);
   const puffs = useMemo(() => { const r = rng(7); return ROOFS.flatMap((q) => Array.from({ length: 26 }, () => { const u = r(); return { x: q[0] + (q[2] - q[0]) * u, y: q[1] + (q[3] - q[1]) * u, t: q[4] + (1 - u) * 6 + r() * 3, vx: -(160 + r() * 260), vy: -(40 + r() * 140), s: 40 + r() * 90, a: 0.25 + r() * 0.3, near: q[1] > 1500 }; })); }, []);
 
   useLayoutEffect(() => {
-    // glass: the flash as each pane goes, then a dark hole; glitter falling
+    // glass: each pane catches the sky as it swings out (a brief bright glint), then the frame is a dark hole; glitter falls
     const g = glassRef.current?.getContext('2d'); if (!g) return;
     g.clearRect(0, 0, 1920, 1080);
     for (const w of WINS) {
       const dt = f - w[4]; if (dt < 0) continue;
       const x = w[0] * S, y = w[1] * S, ww = w[2] * S, hh = w[3] * S;
-      g.fillStyle = `rgba(14,13,12,${0.38 * sstep(0, 5, dt)})`; g.fillRect(x + 1, y + 1, ww - 2, hh - 2);
+      const lit = sstep(60, 130, w[5] ?? 120); // panes that were already dark in the photograph barely change
+      g.fillStyle = `rgba(12,11,10,${0.6 * lit * sstep(1, 5, dt)})`; g.fillRect(x + 1, y + 1, ww - 2, hh - 2);
+      if (dt < 5) {
+        // the glint: the falling pane tilts and reflects the bright sky, sliding down the frame
+        const a = (0.35 + 0.55 * lit) * (1 - dt / 5); const off = hh * 0.25 * dt;
+        const gr = g.createLinearGradient(x, y + off, x + ww, y + off + hh);
+        gr.addColorStop(0, `rgba(236,242,250,${a * 0.4})`); gr.addColorStop(0.5, `rgba(250,252,255,${a})`); gr.addColorStop(1, `rgba(236,242,250,${a * 0.3})`);
+        g.fillStyle = gr; g.fillRect(x, y + off, ww, Math.max(2, hh * (1 - dt / 6)));
+      }
     }
     for (const q of glitter) {
       const t = (f - q.t) / 30; if (t < 0 || t > 2.2) continue;
       const x = (q.x + q.vx * t) * S, y = (q.y + q.vy * t + 0.5 * 360 * t * t) * S;
       const tw = Math.max(0, Math.sin(q.ph + f * q.sp)) ** 6;
-      const a = (0.15 + 0.6 * tw) * (1 - t / 2.2); const d = 0.8 + 0.9 * tw;
+      const a = (0.25 + 0.7 * tw) * (1 - t / 2.2); const d = 1 + 1.6 * tw;
       g.fillStyle = `rgba(245,248,255,${a})`; g.fillRect(x, y, d, d);
     }
   }, [f, glitter]);
@@ -56,7 +82,7 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
     g.clearRect(0, 0, 960, 540);
     for (const p of puffs) {
       const t = (f - p.t) / 30; if (t < 0) continue;
-      const k = 1 - Math.exp(-t * 1.6); // decelerating
+      const k = 1 - Math.exp(-t * 1.6);
       const x = (p.x + p.vx * k * 1.4) * S / 2, y = (p.y + p.vy * k * 1.2 + 30 * t * t) * S / 2;
       const r = (p.s * (0.4 + 2.2 * k)) * S / 2 * (p.near ? 2.4 : 1);
       const a = p.a * Math.min(1, t * 6) * Math.exp(-t / 3.5) * (p.near ? 1.4 : 1);
@@ -64,19 +90,35 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
       gr.addColorStop(0, `rgba(196,186,172,${a})`); gr.addColorStop(0.6, `rgba(186,176,162,${a * 0.5})`); gr.addColorStop(1, 'rgba(180,170,156,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
     }
-    // the haze the wave leaves behind it: it builds over each block after the wave passes, the farthest blocks most
-    const v = veilRef.current?.getContext('2d'); if (!v) return;
-    const img = v.createImageData(80, 45);
-    for (let j = 0; j < 45; j++) for (let i = 0; i < 80; i++) {
-      // dust rises from the streets behind the wave: its top climbs from street level to above the skyline
-      const arr = Math.max(ARR[j][i], j < 21 ? 40 : 0); const far = arr < 70 ? 0.95 : arr < 100 ? 0.7 : 0.38;
-      const top = 1800 - 1080 * sstep(arr + 4, arr + 80, f), y = j * 40 + 20;
-      const a = far * sstep(top - 160, top + 160, y) * sstep(arr, arr + 30, f) + 0.1 * sstep(BW_OURS, BW_OURS + 60, f);
-      const m = (j * 80 + i) * 4; img.data[m] = 176; img.data[m + 1] = 167; img.data[m + 2] = 154; img.data[m + 3] = 255 * Math.min(0.78, a);
-    }
-    v.putImageData(img, 0, 0);
   }, [f, puffs]);
 
+  useLayoutEffect(() => {
+    // the dust front over the city: block by block, far first, its edge broken into billows; it climbs from the
+    // streets to the roofs behind the front. Its texture is the photographed dust wall, drifting with the wind.
+    const m = maskRef.current?.getContext('2d'), o = frontRef.current?.getContext('2d'); if (!m || !o || !wall) return;
+    const img = m.createImageData(320, 180);
+    for (let j = 0; j < 180; j++) for (let i = 0; i < 320; i++) {
+      const fx = i / 4, fy = j / 4, i0 = Math.min(79, Math.floor(fx)), j0 = Math.min(44, Math.floor(fy)), i1 = Math.min(79, i0 + 1), j1 = Math.min(44, j0 + 1), u = fx - i0, v = fy - j0;
+      let arr = (ARRD[j0][i0] * (1 - u) + ARRD[j0][i1] * u) * (1 - v) + (ARRD[j1][i0] * (1 - u) + ARRD[j1][i1] * u) * v;
+      arr = Math.max(arr, j < 84 ? 38 : 0) + (1 - i / 320) * 10; // the sky fills behind the wall; inside a block the front still runs right to left
+      const n = NOISE(i / 2 + f * 0.35, j / 2 - f * 0.08);
+      const a0 = arr + (n - 0.5) * 18; // the billowed edge
+      const far = arr < 70 ? 0.92 : arr < 100 ? 0.8 : 0.66;
+      const top = 1080 - 1250 * sstep(a0, a0 + 60, f) + (n - 0.5) * 60, y = j * 6 + 3;
+      const a = far * sstep(a0 - 1, a0 + 9, f) * sstep(top - 150, top + 150, y) * (0.86 + 0.2 * n);
+      const k = (j * 320 + i) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = 255; img.data[k + 3] = 255 * Math.min(0.9, a);
+    }
+    m.putImageData(img, 0, 0);
+    o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, 960, 540);
+    // the texture: the body of the photographed wall, stretched over the frame and drifting left
+    o.drawImage(wall, 120 + f * 2.2, 0, 1300, 300, -40, -20, 1040, 580);
+    o.globalCompositeOperation = 'destination-in'; o.imageSmoothingEnabled = true; o.filter = 'blur(3px)'; o.drawImage(maskRef.current!, -10, -10, 980, 560); o.filter = 'none';
+    o.globalCompositeOperation = 'source-over';
+  }, [f, wall]);
+
+  // the wall seen coming, behind the skyline: it rolls in from the right, rising as it comes
+  const wk = sstep(0, 105, f);
+  const wallX = 2100 - 2500 * wk, wallH = 380 + 520 * sstep(10, 130, f);
 
   // the hit: a hard jolt when the wave reaches our roof, a ringing shudder after it; a small tremor as it comes
   const dt = f - BW_OURS;
@@ -95,15 +137,17 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
         {/* the asteroid's smoke train, still hanging over the city when the wave arrives (the real Chelyabinsk train) */}
         <PhotoTrail from={{ x: 2200 - f * 0.12, y: 40 }} to={{ x: -300 - f * 0.12, y: 300 }} reveal={1} across={0.4} day feather={0.01}
           filter="saturate(0.55) brightness(1.18) contrast(0.78) blur(0.9px)" opacity={0.86} />
-        {/* the air between: the train is kilometres away */}
         <div style={{ ...full, background: 'linear-gradient(180deg, rgba(170,188,206,0.18) 0%, rgba(190,202,214,0.3) 45%, rgba(210,216,222,0.4) 62%)' }} />
+        {/* the dust wall (a photographed haboob, Taji 2006) coming across the far city behind the skyline */}
+        <Img src={staticFile('assets/archive/use/haboob_wall.png')} style={{ position: 'absolute', left: wallX, top: 660 - wallH, width: 3200, height: wallH * 1.08,
+          filter: 'saturate(0.55) brightness(1.08) contrast(0.95) sepia(0.15)', opacity: 0.97 }} />
         <canvas ref={dustRef} width={960} height={540} style={{ ...full, filter: 'blur(4px)' }} />
-        {/* the buildings in front of the sky, the trail and the dust lofted off the far roofs */}
         <Img src={staticFile('assets/ph/plates/shock_fg.png')} style={{ ...full, filter: PLATE }} />
         <canvas ref={glassRef} width={1920} height={1080} style={full} />
-        <canvas ref={veilRef} width={80} height={45} style={{ ...full, filter: 'blur(40px)' }} />
+        <canvas ref={maskRef} width={320} height={180} style={{ display: 'none' }} />
+        <canvas ref={frontRef} width={960} height={540} style={{ ...full, filter: 'saturate(0.55) brightness(1.1) contrast(0.95) sepia(0.12) blur(1.5px)' }} />
       </AbsoluteFill>
-      {vignette(0.5)}
+      <AbsoluteFill style={{ background: vignette(0.5) }} />
     </AbsoluteFill>
   );
 };

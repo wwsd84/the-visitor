@@ -106,7 +106,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const ang = (Math.atan2(CENTRE.y - core.y, core.x - CENTRE.x) * 180) / Math.PI;
   const fan = FAN.map((a) => Math.max(0, 1 - Math.abs(ang - a) / 25));
   const fanSum = fan.reduce((s, v) => s + v, 0) || 1;
-  const rakeK = Math.min(1, 0.3 + 0.6 * Math.sqrt(Le));
+  const rakeK = Math.min(1, 0.3 + 0.6 * Math.sqrt(Le) + (post ? 0.35 * Math.exp(-(f - AB_BURST) / 90) : 0));
   // the camera: base dawn exposure scaled by the auto-exposure; the scene's light added on top
   const eS = 0.3 + 0.7 * e; // what the pump does to the plate: a dip, not a blackout
   const base = 0.93 * eS;
@@ -140,6 +140,10 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ transform: `translate(${hx}px, ${hy}px) scale(${push})`, transformOrigin: '58% 38%' }}>
         {/* the dawn plate */}
         <Img src={staticFile(`${PL}airburst.jpg`)} style={{ position: 'absolute', width: 1920, height: 1080, filter: plateFilter }} />
+        {/* the overcast in the photograph is replaced (its own sky matte) by the clear winter morning of 31: the same sky,
+            the same city, two minutes apart */}
+        <div style={{ position: 'absolute', width: 1920, height: 1080, filter: plateFilter, background: 'linear-gradient(180deg, #6f8fb4 0%, #8eaac8 30%, #b9c8d6 52%, #d3d9de 64%)',
+          WebkitMaskImage: `url(${staticFile(`${PL}airburst_sky.png`)})`, WebkitMaskSize: '100% 100%', maskImage: `url(${staticFile(`${PL}airburst_sky.png`)})`, maskSize: '100% 100%' }} />
         {/* a graduated grade on the sky, so the sunlit train reads white against it */}
         <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(40,46,60,0.34) 0%, rgba(40,46,60,0.18) 30%, rgba(40,46,60,0) 55%)', mixBlendMode: 'multiply' }} />
         {/* the sky lights up round the point (behind the buildings) */}
@@ -155,12 +159,14 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {wake > 0 && <div style={{ position: 'absolute', left: h.x, top: h.y - 2, width: 420, height: 4, transformOrigin: '0 50%', transform: `rotate(${(dir * 180) / Math.PI + 180}deg)`, opacity: wake,
           background: 'linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(230,240,255,0.5) 25%, rgba(220,230,255,0) 100%)', filter: 'blur(1.5px)' }} />}
         <AbsoluteFill style={{ background: `radial-gradient(circle ${bloomR}px at ${core.x}px ${core.y}px, rgba(255,255,255,${coreA}) 0%, rgba(${cc},${0.55 * coreA}) 18%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen' }} />
+        {post && (() => { const hot = Math.exp(-(f - AB_BURST) / 45); const R = 90 + 170 * Math.pow(age, 0.5);
+          return <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: Math.min(1, 0.25 + 0.9 * hot), background: `radial-gradient(ellipse ${R * 1.5}px ${R}px at ${core.x - 40}px ${core.y + 10}px, rgba(255,${Math.round(236 - 60 * cool)},${Math.round(200 - 110 * cool)},0.95) 0%, rgba(255,${Math.round(200 - 50 * cool)},${Math.round(150 - 80 * cool)},0.5) 30%, rgba(255,170,110,0.12) 65%, rgba(255,160,100,0) 100%)` }} />; })()}
         <div style={{ position: 'absolute', left: core.x - cs, top: core.y - cs, width: cs * 2, height: cs * 2, borderRadius: cs, background: '#fff', opacity: coreA, boxShadow: `0 0 18px 8px rgba(255,255,255,${0.8 * coreA})` }} />
         {/* the buildings stand in front of the sky effects (the plate's own matte), lit by the same camera */}
         <Img src={staticFile(`${PL}airburst_fg.png`)} style={{ position: 'absolute', width: 1920, height: 1080, filter: plateFilter }} />
         {/* the light swings across their relief with the point */}
         {FAN.map((a, i) => fan[i] <= 0 ? null : (
-          <Img key={a} src={staticFile(`${PL}airburst_rake${a}.png`)} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'overlay', opacity: rakeK * fan[i] / fanSum }} />
+          <Img key={a} src={staticFile(`${PL}airburst_rake${a}.png`)} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'overlay', opacity: rakeK * fan[i] / fanSum, filter: post ? `sepia(${0.7 * cool}) saturate(${1 + 1.5 * cool})` : undefined }} />
         ))}
         {/* window glass mirrors the point (its reflection runs the other way), and flares at the burst */}
         {GLASS.map(([x0, y0, x1, y1], i) => {

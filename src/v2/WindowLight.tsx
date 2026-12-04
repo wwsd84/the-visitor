@@ -35,7 +35,7 @@ const jit = Array.from({ length: 64 }, (_, i) => ((i * 0.6180339) % 1));
 /** Where the fireball is, as a direction from the room (azimuth from the window's normal toward the right, elevation). */
 const dirAt = (f: number) => {
   const k = ease(interpolate(f, [0, AB_BURST], [0, 1], clamp));
-  const az = (86 - 28 * k) * (Math.PI / 180), el = (6 + 17 * k) * (Math.PI / 180);
+  const az = (100 - 52 * k) * (Math.PI / 180), el = (4 + 22 * k) * (Math.PI / 180);
   return [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
 };
 /** The fireball cools as it fades: white, then warm. */
@@ -115,7 +115,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
     const STEPS = 16;
     rays.current.forEach((r, idx) => {
       let g = bounce;
-      if (r.kind === 2) { const gg = 0.7 + 0.55 * L; const m = idx * 4; for (let c = 0; c < 3; c++) gI.data[m + c] = 255 * ((gg * tint[c]) / (1 + gg * tint[c])); gI.data[m + 3] = 255; } // the sky through the glass, on its own softer layer
+      if (r.kind === 2) { const gg = 0.22 + 0.7 * L; const m = idx * 4; for (let c = 0; c < 3; c++) gI.data[m + c] = 255 * ((gg * tint[c]) / (1 + gg * tint[c])); gI.data[m + 3] = 255; } // the sky through the glass, on its own softer layer
       else if (r.kind === 1) { if (sees(r.p[0], r.p[1], r.p[2], s, false)) g += 0.45 * L * Math.max(0.2, s[0]); } // a curtain's folds catch it
       else { const lam = r.n[0] * s[0] + r.n[1] * s[1] + r.n[2] * s[2]; if (lam > 0 && sees(r.p[0], r.p[1], r.p[2], s, true)) g += 1.05 * L * lam; }
       // beams: march the camera ray through the air
@@ -136,7 +136,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
   const push = 1 + 0.045 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   // the flash clips the sensor for a few frames, falling off from the window
   const clip = interpolate(f, [AB_BURST - 1, AB_BURST + 1, AB_BURST + 8, AB_BURST + 15], [0, 0.9, 0.75, 0], clamp);
-  const base = 0.58 * (0.35 + 0.65 * e);
+  const base = 0.42 * (0.35 + 0.65 * e);
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
@@ -153,7 +153,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
           background: `radial-gradient(ellipse 34% 52% at 58% 42%, rgba(${255 * tint[0]},${255 * tint[1]},${255 * tint[2]},0.9), rgba(255,255,255,0) 70%)` }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: clip, background: 'radial-gradient(ellipse 80% 90% at 58% 45%, #fff 30%, rgba(255,250,240,0.6) 75%, rgba(255,250,240,0.35))' }} />
-      {vignette(0.45)}
+      <AbsoluteFill style={{ background: vignette(0.45) }} />
     </AbsoluteFill>
   );
 };

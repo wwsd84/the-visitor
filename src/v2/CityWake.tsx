@@ -29,12 +29,12 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
   const lit = staticFile(LIT);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `scale(${1.2 + 0.07 * t})`, transformOrigin: '76% 6%', filter: 'brightness(0.86) saturate(0.95)' }}>
-        <Img src={staticFile(DARK)} style={{ position: 'absolute', width: 1920, height: 1080, filter: 'brightness(0.3) saturate(0.7) contrast(1.1)' }} />{/* the facade sinks back: before dawn it is lit by its own windows, not the sky */}
+      <AbsoluteFill style={{ transform: `scale(${1.1 + 0.2 * t})`, transformOrigin: '68% 18%', filter: 'brightness(0.92) saturate(0.95)' }}>
+        <Img src={staticFile(DARK)} style={{ position: 'absolute', width: 1920, height: 1080, filter: 'brightness(0.56) saturate(0.72) contrast(1.18)' }} />{/* the facade sinks back: before dawn it is lit by its own windows, not the sky */}
         {/* the last of the sky catches the top floors and the roof edges, the street below is lost */}
         <div style={{ position: 'absolute', width: 1920, height: 1080, background: 'linear-gradient(180deg, rgba(120,140,190,0.16), rgba(0,0,0,0) 45%, rgba(0,0,0,0.35) 100%)', mixBlendMode: 'soft-light' }} />
         {/* before dawn the walls take the sky's colour: a cool blue cast over the dark plate (under the windows) */}
-        <div style={{ position: 'absolute', width: 1920, height: 1080, background: 'linear-gradient(180deg, rgba(70,90,150,0.55), rgba(40,50,90,0.6))', mixBlendMode: 'multiply' }} />
+        <div style={{ position: 'absolute', width: 1920, height: 1080, background: 'linear-gradient(180deg, rgba(96,116,170,0.62), rgba(60,72,118,0.68))', mixBlendMode: 'multiply' }} />
         {list.map((w, i) => {
           const p = interpolate(f, [w.phone, w.phone + 3], [0, 1], clamp);
           if (p <= 0) return null;
@@ -44,13 +44,13 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
           const W = w.x1 - w.x0, H = w.y1 - w.y0;
           const crop: React.CSSProperties = { position: 'absolute', left: w.x0, top: w.y0, width: W, height: H, backgroundImage: `url(${lit})`, backgroundSize: '1920px 1080px', backgroundPosition: `${-w.x0}px ${-w.y0}px` };
           const phone = p * (1 - 0.6 * a) * w.gain * (w.fl ? 0.7 + 0.3 * Math.sin(f * w.fl * 1.7 + w.ph) * Math.sin(f * 0.43 + w.ph * 2) : 0.85 + 0.15 * Math.sin(f * 0.8 + w.ph));
-          const col = w.tint < 0.45 ? '150,180,255' : w.tint < 0.85 ? '205,215,235' : '255,196,140';
                     return (
             <React.Fragment key={i}>
-              {/* the phone: a cold glow low in the dark room, lighting a little of the curtain round it */}
-              <div style={{ ...crop, backgroundImage: undefined, opacity: phone * 0.9,
-                // held low in a hand or lying on a bed: the screen lights the ceiling and the wall above it more than itself
-                background: `radial-gradient(ellipse ${W * 0.7 * w.glow}px ${H * 0.9 * w.glow}px at ${w.px * 100}% ${w.py * 100 - 20}%, rgba(${col},0.5) 0%, rgba(${col},0.16) 45%, rgba(0,0,0,0) 100%)`, mixBlendMode: 'screen', filter: 'blur(1.5px)' }} />
+              {/* the phone: the room's own window, lit cold from inside by a screen. The same curtain and frame the lamp will
+                  show, in blue-white and dimmer, with the screen's flicker (a video playing, a feed scrolling) */}
+              <div style={{ ...crop, opacity: Math.min(1, phone * 0.85), filter: `grayscale(1) brightness(${0.72 + 0.3 * w.tint}) sepia(1) hue-rotate(178deg) saturate(${w.tint < 0.85 ? 2 : 0.5})`,
+                // the screen is a point in the room: the glass is brightest round it and falls off to the frame
+                WebkitMaskImage: `radial-gradient(ellipse 110% 90% at ${w.px * 100}% ${w.py * 100}%, #000 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.25) 100%)`, maskImage: `radial-gradient(ellipse 110% 90% at ${w.px * 100}% ${w.py * 100}%, #000 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.25) 100%)` }} />
               {a > 0 && <>
                 <div style={{ ...crop, opacity: a * catchUp }} />
                 {/* the light spilling out over the sill and the wall round it */}
