@@ -109,7 +109,10 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
     const m = maskRef.current?.getContext('2d'), o = frontRef.current?.getContext('2d'); if (!m || !o || !wall || !bld) return;
     const img = m.createImageData(320, 180), cm = coreMaskRef.current!.getContext('2d')!, cI = cm.createImageData(320, 180);
     for (let j = 0; j < 180; j++) for (let i = 0; i < 320; i++) {
-      const fx = i / 4, fy = j / 4, i0 = Math.min(79, Math.floor(fx)), j0 = Math.min(44, Math.floor(fy)), i1 = Math.min(79, i0 + 1), j1 = Math.min(44, j0 + 1), u = fx - i0, v = fy - j0;
+      // the arrival map is looked up through a drifting noise warp, so the boundaries between blocks (its 24 px cells) billow
+      // instead of drawing straight edges across the frame
+      const wx = (NOISE(i / 7 + f * 0.04, j / 7) - 0.5) * 9, wy = (NOISE(i / 7 + 31, j / 7 - f * 0.05) - 0.5) * 7;
+      const fx = Math.min(79, Math.max(0, i / 4 + wx)), fy = Math.min(44, Math.max(0, j / 4 + wy)), i0 = Math.min(79, Math.floor(fx)), j0 = Math.min(44, Math.floor(fy)), i1 = Math.min(79, i0 + 1), j1 = Math.min(44, j0 + 1), u = fx - i0, v = fy - j0;
       let arr = (ARRD[j0][i0] * (1 - u) + ARRD[j0][i1] * u) * (1 - v) + (ARRD[j1][i0] * (1 - u) + ARRD[j1][i1] * u) * v;
       arr = arr + (1 - i / 320) * 10; // the sky fills behind the wall; inside a block the front still runs right to left
       const n = NOISE(i / 2 + f * 0.35, j / 2 - f * 0.08);
