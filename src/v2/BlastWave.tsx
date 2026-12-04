@@ -107,8 +107,9 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
     // the dust front over the city: block by block, far first, its edge broken into billows; it climbs from the
     // streets to the roofs behind the front. Its texture is the photographed dust wall, drifting with the wind.
     const m = maskRef.current?.getContext('2d'), o = frontRef.current?.getContext('2d'); if (!m || !o || !wall || !bld) return;
-    const img = m.createImageData(320, 180), cm = coreMaskRef.current!.getContext('2d')!, cI = cm.createImageData(320, 180);
-    for (let j = 0; j < 180; j++) for (let i = 0; i < 320; i++) {
+    const img = m.createImageData(480, 270), cm = coreMaskRef.current!.getContext('2d')!, cI = cm.createImageData(480, 270);
+    // a 480 x 270 mask (the edges stair-stepped at 320 x 180); i, j stay in the 320 x 180 units the maps use
+    for (let jj = 0; jj < 270; jj++) for (let ii = 0; ii < 480; ii++) { const i = ii / 1.5, j = jj / 1.5;
       // the arrival map is looked up through a drifting noise warp, so the boundaries between blocks (its 24 px cells) billow
       // instead of drawing straight edges across the frame
       const wx = (NOISE(i / 7 + f * 0.04, j / 7) - 0.5) * 9, wy = (NOISE(i / 7 + 31, j / 7 - f * 0.05) - 0.5) * 7;
@@ -116,27 +117,31 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
       let arr = (ARRD[j0][i0] * (1 - u) + ARRD[j0][i1] * u) * (1 - v) + (ARRD[j1][i0] * (1 - u) + ARRD[j1][i1] * u) * v;
       arr = arr + (1 - i / 320) * 10; // the sky fills behind the wall; inside a block the front still runs right to left
       const n = NOISE(i / 2 + f * 0.35, j / 2 - f * 0.08);
-      const a0 = arr + (n - 0.5) * 18; // the billowed edge
-      const far = arr < 70 ? 0.86 : arr < 100 ? 0.6 : 0.4; // near blocks stay legible through the dust
+      const nf = NOISE(i * 1.3 + f * 0.6, j * 1.3 - f * 0.2); // a fine octave: the billows at the very edge
+      const a0 = arr + (n - 0.5) * 26 + (nf - 0.5) * 10; // the billowed edge
+      const far = arr < 70 ? 0.97 : arr < 100 ? 0.9 : 0.78; // a solid wall: what it has swallowed is gone
       // no rising top edge (it drew a horizontal seam across the tower): the front sweeps across, billowed at its edge
-      const b = bld ? bld[j * 320 + i] : 1;
+      const b = bld ? bld[Math.floor(j) * 320 + Math.floor(i)] : 1;
       // the dust boils up from the street: a billowed crest that climbs each block (fast up a building's face, slower in the
       // open sky), so a tower is swallowed from its foot, never veiled all at once
       const n2 = NOISE(i / 5 - f * 0.12, j / 5 + 7);
       const top = 1180 - 1250 * sstep(a0 - 4, a0 + (b > 0.5 ? 40 : 70), wt) + (n2 - 0.5) * 300, y = j * 6 + 3;
-      const a = far * sstep(a0 - 2, a0 + 8, wt) * sstep(top - 45, top + 45, y) * (0.7 + 0.45 * n);
-      const k = (j * 320 + i) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = 255; img.data[k + 3] = 255 * Math.min(0.9, a);
+      const a = far * sstep(a0 - 1.5, a0 + 4, wt) * sstep(top - 30, top + 30, y) * (0.85 + 0.25 * n);
+      const k = (jj * 480 + ii) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = 255; img.data[k + 3] = 255 * Math.min(0.98, a);
       // behind the edge the cloud thickens and darkens: its core is the dirt it has picked up
-      cI.data[k] = cI.data[k + 1] = cI.data[k + 2] = 255; cI.data[k + 3] = 255 * Math.min(0.8, a * 0.85 * sstep(a0 + 8, a0 + 45, wt) * (0.6 + 0.6 * n2));
+      cI.data[k] = cI.data[k + 1] = cI.data[k + 2] = 255; cI.data[k + 3] = 255 * Math.min(0.55, a * 0.6 * sstep(a0 + 8, a0 + 45, wt) * (0.4 + 0.9 * n2));
     }
     m.putImageData(img, 0, 0); cm.putImageData(cI, 0, 0);
     const co = coreRef.current!.getContext('2d')!; co.globalCompositeOperation = 'source-over'; co.clearRect(0, 0, 960, 540);
     co.drawImage(wall, 400 + f * 3.1, 60, 1100, 260, -40, -20, 1040, 580); co.globalCompositeOperation = 'multiply'; co.fillStyle = 'rgb(120,98,78)'; co.fillRect(0, 0, 960, 540);
-    co.globalCompositeOperation = 'destination-in'; co.filter = 'blur(4px)'; co.drawImage(coreMaskRef.current!, -10, -10, 980, 560); co.filter = 'none'; co.globalCompositeOperation = 'source-over';
+    co.globalCompositeOperation = 'destination-in'; co.filter = 'blur(3px)'; co.drawImage(coreMaskRef.current!, -10, -10, 980, 560); co.filter = 'none'; co.globalCompositeOperation = 'source-over';
     o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, 960, 540);
     // the texture: the body of the photographed wall, stretched over the frame and drifting left
     o.drawImage(wall, 120 + f * 2.2, 0, 1300, 300, -40, -20, 1040, 580);
-    o.globalCompositeOperation = 'destination-in'; o.imageSmoothingEnabled = true; o.filter = 'blur(3px)'; o.drawImage(maskRef.current!, -10, -10, 980, 560); o.filter = 'none';
+    o.globalCompositeOperation = 'overlay'; o.drawImage(wall, 300 + f * 1.4, 40, 700, 200, -60, -40, 1080, 620); o.drawImage(wall, 900 + f * 2.6, 120, 420, 120, -60, -40, 1080, 620);
+    { const sg = o.createLinearGradient(0, 0, 0, 540); sg.addColorStop(0, 'rgba(255,236,205,0.55)'); sg.addColorStop(0.45, 'rgba(160,140,118,0.2)'); sg.addColorStop(1, 'rgba(40,32,26,0.5)');
+      o.globalCompositeOperation = 'soft-light'; o.fillStyle = sg; o.fillRect(0, 0, 960, 540); } // sunlit tops, shadowed bellies
+    o.globalCompositeOperation = 'destination-in'; o.imageSmoothingEnabled = true; o.filter = 'blur(2px)'; o.drawImage(maskRef.current!, -10, -10, 980, 560); o.filter = 'none';
     o.globalCompositeOperation = 'source-over';
   }, [f, wall, bld]);
 
@@ -145,18 +150,17 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
   useLayoutEffect(() => {
     const g = debrisRef.current?.getContext('2d'); if (!g) return; g.clearRect(0, 0, 1920, 1080);
     const r = rng(7); g.lineCap = 'round';
-    for (let q = 0; q < 420; q++) {
+    for (let q = 0; q < 180; q++) {
       const x0 = 200 + r() * 1700, y0 = 250 + r() * 650, born = 40 + r() * 140, sz = 1 + r() * r() * 7, sp = 0.6 + r() * 1.2, dark = r();
       const i = Math.min(79, Math.floor(x0 / 24)), j = Math.min(44, Math.floor(y0 / 24)), at = Math.max(born, ARRD[j][i]);
       const age = (wt - at) / 30; if (age < 0 || age > 3) continue;
       const k = Math.pow(age, 1.6) * sp, vx = (x0 - 1500) * 0.9 - 600, vy = (y0 - 420) * 1.1 - 200 + 260 * age; // out from the far right, falling
-      const x = x0 + vx * k * 0.5, y = y0 + vy * k * 0.5, s = Math.min(9, sz * 0.6 * (1 + 1.4 * k));
+      const x = x0 + vx * k * 0.5, y = y0 + vy * k * 0.5, s = Math.min(22, (2 + sz * 1.4) * (1 + 1.8 * k));
       if (x < -50 || x > 1970 || y > 1130) continue;
       const tx = vx * 0.045 * (1 + k), ty = vy * 0.045 * (1 + k); // motion blur along the path
       const rot = r() * 6.28 + f * (0.2 + r() * 0.5), w = s * (1 + r() * 1.5), h = s * (0.3 + r() * 0.5);
       const col = dark < 0.9 ? `${30 + dark * 40},${26 + dark * 32},${22 + dark * 24}` : '225,228,232';
       // a faint streak for the motion, and the tumbling fragment itself at its head
-      g.strokeStyle = `rgba(${col},${0.25})`; g.lineWidth = Math.max(1, h); g.beginPath(); g.moveTo(x - tx, y - ty); g.lineTo(x, y); g.stroke();
       g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = `rgba(${col},${Math.min(0.9, 0.55 + 0.25 * k)})`;
       g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(w / 2, -h * 0.2); g.lineTo(w * 0.3, h / 2); g.lineTo(-w * 0.4, h * 0.3); g.closePath(); g.fill(); g.restore();
     }
@@ -169,14 +173,14 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
   // the hit: a hard jolt when the wave reaches our roof, a ringing shudder after it; a small tremor as it comes
   const dt = f - BW_OURS;
   const jolt = dt < 0 ? 0 : Math.exp(-dt / 6) * 42 + Math.exp(-dt / 40) * 5;
-  const tremor = 1.5 * sstep(BW_OURS - 40, BW_OURS, f);
+  const tremor = 7 * sstep(BW_OURS - 40, BW_OURS, f);
   const ox = (jolt + tremor) * Math.sin(f * 2.3) + (dt >= 0 && dt < 3 ? -30 : 0), oy = (jolt + tremor) * 0.7 * Math.sin(f * 3.1 + 1);
   const rot = (jolt * 0.035) * Math.sin(f * 1.7);
   const smear = dt >= 0 && dt < 10 ? 4 * Math.exp(-dt / 3) : 0;
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `translate(${ox}px, ${oy}px) rotate(${rot}deg) scale(1.08)`, filter: smear > 0.2 ? `blur(${smear}px)` : undefined }}>
+      <AbsoluteFill style={{ transform: `translate(${ox}px, ${oy}px) rotate(${rot}deg) scale(${1.08 + 0.14 * sstep(BW_OURS - 15, BW_OURS + 12, f)})`, filter: smear > 0.2 ? `blur(${smear}px)` : undefined }}>
         <Img src={staticFile('assets/ph/plates/shock.jpg')} style={{ ...full, filter: PLATE }} />
         {/* the photograph was taken at dusk: its sky is replaced by a clear winter morning, as on 15 February 2013 */}
         <div style={{ ...full, background: 'linear-gradient(180deg, #6f8fb4 0%, #8eaac8 30%, #b9c8d6 52%, #d3d9de 64%)' }} />
@@ -190,11 +194,11 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
         <canvas ref={dustRef} width={960} height={540} style={{ ...full, filter: 'blur(4px)' }} />
         <Img src={staticFile('assets/ph/plates/shock_fg.png')} style={{ ...full, filter: PLATE }} />
         <canvas ref={glassRef} width={1920} height={1080} style={full} />
-        <canvas ref={maskRef} width={320} height={180} style={{ display: 'none' }} />
-        <canvas ref={frontRef} width={960} height={540} style={{ ...full, filter: 'saturate(0.65) brightness(0.94) contrast(1.35) sepia(0.22) blur(1.5px)' }} />
-        <canvas ref={coreMaskRef} width={320} height={180} style={{ display: 'none' }} />
+        <canvas ref={maskRef} width={480} height={270} style={{ display: 'none' }} />
+        <canvas ref={frontRef} width={960} height={540} style={{ ...full, filter: 'saturate(0.65) brightness(0.92) contrast(1.75) sepia(0.22) blur(1.2px)' }} />
+        <canvas ref={coreMaskRef} width={480} height={270} style={{ display: 'none' }} />
         <canvas ref={coreRef} width={960} height={540} style={{ ...full, filter: 'blur(2px) contrast(1.2)' }} />
-        <canvas ref={debrisRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.6px)' }} />
+        <canvas ref={debrisRef} width={1920} height={1080} style={{ ...full, filter: 'blur(1.3px)' }} />
         {/* the hit: the front reaches our roof and the air in front of the lens fills with dust, rolling in from the right */}
         {dt >= 0 && [0, 1].map((k) => <div key={k} style={{ ...full, left: -120, width: 2160, transform: `translateX(${(1 - sstep(0, 6 + 4 * k, dt)) * 1500}px)`,
           opacity: (k ? 0.3 : 0.38) * sstep(0, 6 + 4 * k, dt) * (1 - 0.5 * sstep(8, 24, dt)),

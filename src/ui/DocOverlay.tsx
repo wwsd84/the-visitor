@@ -1,5 +1,5 @@
 import React from 'react';
-import { Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { Img, interpolate, interpolateColors, staticFile, useCurrentFrame } from 'remotion';
 
 /**
  * Documentary overlay in the LEMMiNO / Storified idiom: quiet countdown top-left, location labels
@@ -263,7 +263,8 @@ const Slam: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const fly = ease(interpolate(t, [17, SLAM - 2], [0, 1], clamp));
   const scale = (1 - fly) * 1 + fly * 0.16; const x = -fly * 784; const y = -fly * 436;
   const o = interpolate(t, [0, 2, SLAM - 4, SLAM], [0, 1, 1, 0], clamp) * (g > 0 && t % 2 === 1 ? 0.7 : 1);
-  const col = c.tone === 'warn' ? '#ff5a3c' : AMBER;
+  // a red slam that cools to the corner clock's amber as it flies there, so it lands as the same clock
+  const col = c.tone === 'warn' ? interpolateColors(fly, [0, 1], ['#ff5a3c', AMBER]) : AMBER;
   const big: React.CSSProperties = { position: 'absolute', fontFamily: OSW, fontWeight: 600, fontSize: 280, letterSpacing: 18, lineHeight: 1, whiteSpace: 'nowrap' };
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
@@ -272,7 +273,7 @@ const Slam: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
         <div style={{ position: 'relative' }}>
           {g > 0 && <div style={{ ...big, left: j(1), top: j(2), color: 'rgba(255,0,60,0.7)', mixBlendMode: 'screen' }}>{c.value}</div>}
           {g > 0 && <div style={{ ...big, left: -j(3), top: -j(4), color: 'rgba(0,220,255,0.6)', mixBlendMode: 'screen' }}>{c.value}</div>}
-          <div style={{ ...big, position: 'relative', color: col, textShadow: `0 0 60px ${col}55, 0 6px 30px rgba(0,0,0,0.9)` }}>{c.value}</div>
+          <div style={{ ...big, position: 'relative', color: col, textShadow: `0 0 60px ${c.tone === 'warn' ? 'rgba(255,90,60,0.33)' : `${AMBER}55`}, 0 6px 30px rgba(0,0,0,0.9)` }}>{c.value}</div>
         </div>
         {c.sub && <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 52, letterSpacing: 12, color: '#fbf8f2', marginTop: 14, textShadow: '0 2px 14px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,0.9)', opacity: 1 - fly }}>{c.sub}</div>}
       </div>
