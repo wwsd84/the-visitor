@@ -106,7 +106,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const ang = (Math.atan2(CENTRE.y - core.y, core.x - CENTRE.x) * 180) / Math.PI;
   const fan = FAN.map((a) => Math.max(0, 1 - Math.abs(ang - a) / 25));
   const fanSum = fan.reduce((s, v) => s + v, 0) || 1;
-  const rakeK = Math.min(1, 0.3 + 0.6 * Math.sqrt(Le) + (post ? 0.35 * Math.exp(-(f - AB_BURST) / 90) : 0));
+  const rakeK = Math.min(1, 0.3 + 0.6 * Math.sqrt(Le) + (post ? 0.7 * Math.exp(-(f - AB_BURST) / 110) : 0));
   // the camera: base dawn exposure scaled by the auto-exposure; the scene's light added on top
   const eS = 0.3 + 0.7 * e; // what the pump does to the plate: a dip, not a blackout
   const base = 0.93 * eS;
@@ -151,22 +151,36 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {/* shafts of light and shadow through the open sky, behind the buildings */}
         <Shafts x={core.x} y={core.y} power={Le} f={f} />
         {/* the train */}
+        {/* a train has depth: a diffuse envelope of thinner smoke round it, a sunlit top and a grey, shadowed underside */}
+        {post && <PhotoTrail from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 - 6 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y - 6 }} reveal={reveal} across={across * 1.9} day flip file="chelyabinsk_trail_white_flip.png" feather={0.2}
+          filter={`brightness(${trainLit * 0.95}) blur(16px)`} opacity={0.5 * ease(Math.min(1, age * 3))} />}
+        <PhotoTrail from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 + 12 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y + 12 }} reveal={reveal} across={across * 1.08} day flip file="chelyabinsk_trail_white_flip.png" feather={post ? 0.14 : 0.03}
+          filter={`brightness(0.62) sepia(0.15) hue-rotate(185deg) saturate(0.6) blur(3px)`} opacity={0.85} />
         <PhotoTrail from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y }} reveal={reveal} across={across} day flip file="chelyabinsk_trail_white_flip.png" feather={post ? 0.14 : 0.03}
-          filter={`brightness(${trainLit}) blur(0.6px)`} opacity={0.97} />
+          filter={`brightness(${trainLit}) contrast(0.88) blur(${post ? 1.8 : 0.8}px)`} opacity={0.94} />
         {/* the lit flank of the train: the burst lights it from the head end */}
         {post && <AbsoluteFill style={{ background: `radial-gradient(ellipse 900px 260px at ${B.x - 260}px ${B.y - 20}px, rgba(255,250,240,${Math.min(0.5, 0.08 * Le)}) 0%, rgba(255,250,240,0) 100%)`, mixBlendMode: 'screen' }} />}
         {/* the ionised wake and the point itself */}
         {wake > 0 && <div style={{ position: 'absolute', left: h.x, top: h.y - 2, width: 420, height: 4, transformOrigin: '0 50%', transform: `rotate(${(dir * 180) / Math.PI + 180}deg)`, opacity: wake,
           background: 'linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(230,240,255,0.5) 25%, rgba(220,230,255,0) 100%)', filter: 'blur(1.5px)' }} />}
         <AbsoluteFill style={{ background: `radial-gradient(circle ${bloomR}px at ${core.x}px ${core.y}px, rgba(255,255,255,${coreA}) 0%, rgba(${cc},${0.55 * coreA}) 18%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen' }} />
-        {post && (() => { const hot = Math.exp(-(f - AB_BURST) / 45); const R = 90 + 170 * Math.pow(age, 0.5);
-          return <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: Math.min(1, 0.25 + 0.9 * hot), background: `radial-gradient(ellipse ${R * 1.5}px ${R}px at ${core.x - 40}px ${core.y + 10}px, rgba(255,${Math.round(236 - 60 * cool)},${Math.round(200 - 110 * cool)},0.95) 0%, rgba(255,${Math.round(200 - 50 * cool)},${Math.round(150 - 80 * cool)},0.5) 30%, rgba(255,170,110,0.12) 65%, rgba(255,160,100,0) 100%)` }} />; })()}
+        {post && (() => { const hot = Math.exp(-(f - AB_BURST) / 60); const R = 150 + 300 * Math.pow(age, 0.5);
+          // five lobes of hot gas, each its own size and drift: the burst's light cloud swells and cools from white to orange
+          const lobes = [[0, 0, 1], [-70, 18, 0.75], [60, -26, 0.7], [-140, 34, 0.55], [110, 12, 0.5]];
+          return <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: Math.min(1, 0.3 + 0.95 * hot), filter: 'blur(6px)' }}>
+            {lobes.map(([dx, dy, k], i) => { const r = R * k * (1 + 0.12 * Math.sin(f * 0.07 + i * 1.9)); const x = core.x - 40 + dx * (0.5 + age), y = core.y + 10 + dy * (0.5 + age) - 30 * age * k;
+              return <AbsoluteFill key={i} style={{ background: `radial-gradient(ellipse ${r * 1.35}px ${r}px at ${x}px ${y}px, rgba(255,${Math.round(244 - 70 * cool)},${Math.round(215 - 130 * cool)},${0.95 * k}) 0%, rgba(255,${Math.round(205 - 55 * cool)},${Math.round(150 - 85 * cool)},${0.5 * k}) 28%, rgba(255,165,100,${0.12 * k}) 62%, rgba(255,160,100,0) 100%)` }} />; })}
+          </AbsoluteFill>; })()}
         <div style={{ position: 'absolute', left: core.x - cs, top: core.y - cs, width: cs * 2, height: cs * 2, borderRadius: cs, background: '#fff', opacity: coreA, boxShadow: `0 0 18px 8px rgba(255,255,255,${0.8 * coreA})` }} />
         {/* the buildings stand in front of the sky effects (the plate's own matte), lit by the same camera */}
         <Img src={staticFile(`${PL}airburst_fg.png`)} style={{ position: 'absolute', width: 1920, height: 1080, filter: plateFilter }} />
+        {/* the flash lights the city from the burst: a warm wash on the faces turned toward it, fading over about three seconds */}
+        {post && <div style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'screen', opacity: Math.min(0.85, 1.1 * Math.exp(-(f - AB_BURST) / 75)),
+          background: `radial-gradient(ellipse 1500px 900px at ${core.x}px ${core.y - 120}px, rgba(255,214,160,0.9) 0%, rgba(255,190,130,0.45) 45%, rgba(255,170,110,0.08) 100%)`,
+          WebkitMaskImage: `url(${staticFile(`${PL}airburst_fg.png`)})`, WebkitMaskSize: '100% 100%', maskImage: `url(${staticFile(`${PL}airburst_fg.png`)})`, maskSize: '100% 100%' }} />}
         {/* the light swings across their relief with the point */}
         {FAN.map((a, i) => fan[i] <= 0 ? null : (
-          <Img key={a} src={staticFile(`${PL}airburst_rake${a}.png`)} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'overlay', opacity: rakeK * fan[i] / fanSum, filter: post ? `sepia(${0.7 * cool}) saturate(${1 + 1.5 * cool})` : undefined }} />
+          <Img key={a} src={staticFile(`${PL}airburst_rake${a}.png`)} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'overlay', opacity: Math.min(1, rakeK * fan[i] / fanSum * (post ? 1.4 : 1)), filter: post ? `sepia(${0.7 * cool}) saturate(${1 + 1.5 * cool})` : undefined }} />
         ))}
         {/* window glass mirrors the point (its reflection runs the other way), and flares at the burst */}
         {GLASS.map(([x0, y0, x1, y1], i) => {

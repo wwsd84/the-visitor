@@ -125,8 +125,8 @@ const Pop: React.FC<{ c: Extract<Card, { type: 'pop' }>; f: number }> = ({ c, f 
   const shown = c.count !== undefined ? c.value.replace(/[\d,]+/, Math.round(c.count * ease(interpolate(t, [0, 26], [0, 1], clamp))).toLocaleString('en-US')) : c.value;
   const pos: React.CSSProperties = c.side === 'left' ? { left: 70, alignItems: 'flex-start' } : c.side === 'center' ? { left: 0, right: 0, alignItems: 'center' } : { right: 70, alignItems: 'flex-end' };
   return (
-    <div style={{ position: 'absolute', top: '50%', display: 'flex', flexDirection: 'column', transform: 'translateY(-50%)', opacity: inn * out, padding: '40px 50px', background: c.tone === 'warn' ? 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.66) 0%, rgba(0,0,0,0.4) 48%, rgba(0,0,0,0) 74%)' : 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 72%)', ...pos }}>
-      <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 168, letterSpacing: 6, lineHeight: 1, color: '#f6f5f1', transform: `scale(${sc})`, transformOrigin: c.side === 'left' ? 'left center' : c.side === 'center' ? 'center' : 'right center', textShadow: `0 0 50px ${col}44, 0 8px 40px rgba(0,0,0,0.9)` }}>{shown}</div>
+    <div style={{ position: 'absolute', top: '50%', display: 'flex', flexDirection: 'column', transform: 'translateY(-50%)', opacity: inn * out, padding: '40px 50px', background: c.tone === 'warn' ? 'none' : 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 72%)', ...pos }}>
+      <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 168, letterSpacing: 6, lineHeight: 1, color: '#f6f5f1', transform: `scale(${sc})`, transformOrigin: c.side === 'left' ? 'left center' : c.side === 'center' ? 'center' : 'right center', textShadow: c.tone === 'warn' ? '0 0 3px rgba(0,0,0,0.95), 0 3px 10px rgba(0,0,0,0.85), 0 6px 24px rgba(0,0,0,0.6)' : `0 0 50px ${col}44, 0 8px 40px rgba(0,0,0,0.9)` }}>{shown}</div>
       <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 30, letterSpacing: 8, color: col, marginTop: 10, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)',
         // the warning pop lands on a bright, smoke-filled sky (the airburst): red on pale grey needs a solid backing
         // (and so does any pop flagged `back`: small text on a busy photograph)
@@ -274,7 +274,7 @@ const Slam: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
           {g > 0 && <div style={{ ...big, left: -j(3), top: -j(4), color: 'rgba(0,220,255,0.6)', mixBlendMode: 'screen' }}>{c.value}</div>}
           <div style={{ ...big, position: 'relative', color: col, textShadow: `0 0 60px ${col}55, 0 6px 30px rgba(0,0,0,0.9)` }}>{c.value}</div>
         </div>
-        {c.sub && <div style={{ fontFamily: MONO, fontSize: 34, letterSpacing: 16, color: '#e9e6df', marginTop: 10, opacity: 1 - fly }}>{c.sub}</div>}
+        {c.sub && <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 52, letterSpacing: 12, color: '#fbf8f2', marginTop: 14, textShadow: '0 2px 14px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,0.9)', opacity: 1 - fly }}>{c.sub}</div>}
       </div>
       {g > 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: 300 + j(5) * 10, height: 6 + j(6), background: 'rgba(255,255,255,0.12)' }} />}
     </div>

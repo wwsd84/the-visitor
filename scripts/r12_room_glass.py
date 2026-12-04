@@ -24,7 +24,13 @@ panes = [i for i in range(1, n) if st[i][4] > 3000 and st[i][1] < 880]       # t
 print('panes', [list(st[i][:4]) for i in panes])
 
 pane_all = np.zeros((H, W), np.float32)
-rem = np.zeros((H, W, 4), np.float32)
+remg = [np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)]
+spec = np.zeros((H, W), np.float32)
+shade_all = np.ones((H, W), np.float32)
+SUN = np.array([0.35, -0.94])                          # the light comes in from high outside: up-facing edges catch it
+# the rim is never continuous: it catches the light in short runs
+breaks = (cv2.GaussianBlur(rng.random((H, W)).astype(np.float32), (0, 0), 7) > 0.5).astype(np.float32)
+breaks = cv2.GaussianBlur(breaks, (0, 0), 1.2)
 glints = []
 for k, i in enumerate(panes):
     pm = (lab == i).astype(np.uint8)
@@ -35,63 +41,58 @@ for k, i in enumerate(panes):
     yy, xx = np.mgrid[0:H, 0:W]
     # the hole: a polygon round the pane centre with straight sides (glass breaks in lines). Most vertices sit close to
     # the frame; a few are the tips of teeth still held by the putty. Each pane breaks differently: one keeps a lot
-    keep = [0.5, 0.25, 0.65, 0.35][k % 4]
+    keep = [0.4, 0.22, 0.5, 0.3][k % 4]
     nv = int(14 + rng.integers(0, 8)); ang = np.sort(rng.random(nv) * 2 * np.pi)
     poly = []
     for t in ang:
         dx, dy = np.cos(t), np.sin(t)
         # the ray's distance to the pane's box edge (box shrunk a little: the putty line)
         rx = (w / 2 - 3) / max(1e-6, abs(dx)); ry = (h / 2 - 3) / max(1e-6, abs(dy)); R = min(rx, ry)
-        f = 1.08 if rng.random() > keep else 0.45 + 0.45 * rng.random()         # past the frame = broken clean out
+        f = 1.08 if rng.random() > keep else 0.55 + 0.38 * rng.random()         # past the frame = broken clean out
         poly.append((cx + dx * R * f, cy + dy * R * f))
     hm = np.zeros((H, W), np.uint8); cv2.fillPoly(hm, [np.array(poly, np.int32)], 1, cv2.LINE_8)
     r_mask0 = ((pm > 0) & (hm == 0)).astype(np.uint8)
     r_mask = r_mask0
     r_mask = cv2.morphologyEx(r_mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     rm = r_mask.astype(np.float32) * pm
-    # backlit glass: a little darker than the open hole, a green-grey cast, a faint reflection of the room
-    g = plate * np.array([0.90, 0.93, 0.91], np.float32) + np.array([0.01, 0.015, 0.01], np.float32)
-    refl = (0.06 * (1 + np.sin((xx + yy * 0.6) / 37.0 + k))).astype(np.float32)[..., None]
-    g = g - refl * 0.25
-    # each piece hangs at its own tilt: it reflects the room (the plate mirrored: the dark curtain, the wall) a little
-    # more or less, and passes a little more or less light
-    mir = cv2.GaussianBlur(plate[:, ::-1], (0, 0), 2.5)
+    # (round 13) no drawn edges, no crack lines. The pieces are written as masks only, in two groups that the shot
+    # renders as the scene behind them seen through glass, each group refracted by its own offset (src/v2/EmptyRoom.tsx).
+    # What is drawn here is the light: a thin specular rim, broken, only on the break edges that face the sun.
     nc, cl = cv2.connectedComponents(r_mask0, 8)
-    ra = np.zeros((H, W), np.float32); rb = np.ones((H, W), np.float32)
+    # how each piece passes the light: darker where the putty holds it (the frame's shadow and the thickness of the
+    # glass seen at a slant), clearer toward the broken tip, with a broad reflection across it at the piece's own angle
+    hole0 = ((pm > 0) & (r_mask0 == 0)).astype(np.uint8)
+    d_hole = cv2.distanceTransform(1 - hole0, cv2.DIST_L2, 5)
+    d_frame = cv2.distanceTransform(pm, cv2.DIST_L2, 5)
+    t = d_frame / (d_frame + d_hole + 1e-3)
     for q in range(1, nc):
-        ra[cl == q] = 0.06 + 0.16 * rng.random(); rb[cl == q] = 0.95 + 0.07 * rng.random()
-    g = (g * rb[..., None]) * (1 - ra[..., None]) + mir * ra[..., None]
-    # the break: a dark refracting edge two pixels wide on the remnant side of the hole, a thin bright rim beside it
-    hole = (pm > 0) & (r_mask == 0)
-    hole_d = cv2.dilate(hole.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
-    edge = (r_mask > 0) & hole_d
-    edge2 = (r_mask > 0) & (cv2.dilate(hole.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~edge
-    for c in range(3):
-        g[..., c] = np.where(edge, g[..., c] * [0.66, 0.72, 0.69][c], g[..., c])
-        g[..., c] = np.where(edge2, np.minimum(1, g[..., c] * 1.06 + 0.04), g[..., c])
-    a = rm.copy()
-    # cracks: from the tip of a tooth to the frame, hair-thin
-    cr = np.zeros((H, W), np.uint8)
-    pts = np.argwhere(edge)
-    for _ in range(4):
-        if not len(pts): break
-        py, px = pts[rng.integers(0, len(pts))]
-        ang = np.arctan2(py - cy, px - cx) + (rng.random() - 0.5) * 0.9
-        L = 30 + rng.random() * 120
-        cv2.line(cr, (int(px), int(py)), (int(px + np.cos(ang) * L), int(py + np.sin(ang) * L)), 1, 1, cv2.LINE_AA)
-    cr = (cr > 0) & (r_mask > 0)
-    for c in range(3): g[..., c] = np.where(cr, g[..., c] * 0.85, g[..., c])
-    rem[..., :3] = np.where(rm[..., None] > 0, g, rem[..., :3])
-    rem[..., 3] = np.maximum(rem[..., 3], a)
-    # glints on the break edges, where light catches the cut glass
-    ep = np.argwhere(edge)
-    for j in rng.choice(len(ep), size=min(len(ep), 7), replace=False):
+        grp = (q + k) % 2
+        mq = (cl == q)
+        remg[grp] = np.maximum(remg[grp], mq.astype(np.float32) * pm)
+        a0 = rng.random() * np.pi; fq = 1 / (60 + rng.random() * 120)
+        streak = 0.07 * np.cos(((xx * np.cos(a0) + yy * np.sin(a0)) * fq + rng.random() * 6) * 2 * np.pi)
+        shade = 0.8 + 0.16 * t + streak - 0.05 * rng.random()
+        shade_all[mq] = shade[mq]
+    sm = cv2.GaussianBlur(r_mask0.astype(np.float32), (0, 0), 1.5)
+    gy, gx = np.gradient(sm)
+    nx, ny = -gx, -gy                                   # out of the glass, into the hole
+    nn = np.hypot(nx, ny) + 1e-6
+    face = (nx * SUN[0] + ny * SUN[1]) / nn
+    near_hole = cv2.dilate(hole0, np.ones((7, 7), np.uint8)) > 0      # a break edge, not the putty line
+    rim = (nn > 0.04) * np.clip((face - 0.35) / 0.4, 0, 1) * (r_mask0 > 0) * near_hole
+    spec = np.maximum(spec, rim * breaks)
+    ep = np.argwhere(spec > 0.6)
+    for j in rng.choice(len(ep), size=min(len(ep), 6), replace=False):
         glints.append([int(ep[j][1]), int(ep[j][0]), round(float(rng.random()), 3), 0])
 
-# soften the remnant's outline by half a pixel so it sits in the photograph
-rem[..., 3] = cv2.GaussianBlur(rem[..., 3], (0, 0), 0.6)
-out = np.dstack([np.clip(rem[..., :3] * 255, 0, 255).astype(np.uint8), (rem[..., 3] * 255).astype(np.uint8)])
-cv2.imwrite(P + 'room_remnants.png', out)
+# soften the pieces' outlines to the plate's own softness
+for gi, m_ in enumerate(remg):
+    m_ = cv2.GaussianBlur(m_, (0, 0), 0.9)
+    cv2.imwrite(P + f'room_rem{"AB"[gi]}.png', np.dstack([np.full((H, W, 3), 255, np.uint8), (m_ * 255).astype(np.uint8)]))
+sh = cv2.GaussianBlur(np.clip(shade_all, 0, 1), (0, 0), 1.0)
+cv2.imwrite(P + 'room_shade.png', (np.dstack([sh] * 3) * 255).astype(np.uint8))
+sp = cv2.GaussianBlur(spec, (0, 0), 0.7)
+cv2.imwrite(P + 'room_spec.png', np.dstack([np.full((H, W), 236, np.uint8), np.full((H, W), 246, np.uint8), np.full((H, W), 255, np.uint8), (np.clip(sp * 1.3, 0, 1) * 255).astype(np.uint8)]))
 pa = cv2.GaussianBlur(pane_all, (0, 0), 1.2)
 cv2.imwrite(P + 'room_panes.png', np.dstack([np.full((H, W, 3), 255, np.uint8), (pa * 255).astype(np.uint8)]))
 

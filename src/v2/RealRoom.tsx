@@ -49,35 +49,56 @@ export const ShotControlExterior: React.FC<{ dur: number }> = () => (
 );
 
 // ------------------------------------------------------------------ 16: the console at night
-/** The candidate list as this monitor shows it (round 12): drawn at twice the monitor's plate size so it stays sharp
- * when the camera closes in; a lit LCD (bright type on a dark-blue field, the selected row in amber), faint scanlines,
- * a blinking cursor under the list. */
-const LW = 860, LH = 712;
+/** Monitor B's lit screen, inside its bezel (round 13: measured from the plate's own white screen; CONSOLE.B, from the
+ * corner detector, took in the bezel and the label strip above the panel, so the list ran over the frame). */
+const B_SCREEN: Q = [[1272, 1061], [1771, 1059], [1769, 1453], [1272, 1464]]; // (a few px past the white, so none of it rims the list)
+/** The candidate list as this monitor shows it (round 13): an LCD seen across a dark room, not a UI card. Raised blacks,
+ * soft desaturated colour, the panel's falloff toward its edges, a fine pixel/scanline texture and sensor noise. */
+const LW = 860, LH = 688;
+let NOISE: HTMLCanvasElement | null = null;
+const noiseTile = () => {
+  if (NOISE) return NOISE;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); if (!g) return c;
+  const im = g.createImageData(256, 256); let sd = 9;
+  for (let i = 0; i < im.data.length; i += 4) { sd = (sd * 1664525 + 1013904223) >>> 0; const v = sd >>> 24; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); NOISE = c; return c;
+};
 const drawListBig = (g: CanvasRenderingContext2D, w: number, h: number, f: number, rowsOn: number) => {
-  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#0e1a2c'); bg.addColorStop(1, '#0a1322');
+  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#1d2837'); bg.addColorStop(1, '#18212e');
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#1c3150'; g.fillRect(0, 0, w, 92);
-  g.font = '600 50px "IBM Plex Mono"'; g.fillStyle = '#d6e4f5'; g.fillText('CANDIDATES', 34, 64);
-  g.font = '500 38px "IBM Plex Mono"'; g.fillStyle = '#8fb0d4'; g.fillText('04:52', w - 150, 62);
+  g.fillStyle = '#2b3c54'; g.fillRect(0, 0, w, 84);
+  g.font = '600 48px "IBM Plex Mono"'; g.fillStyle = '#cfd9e4'; g.fillText('CANDIDATES', 32, 58);
+  g.font = '500 36px "IBM Plex Mono"'; g.fillStyle = '#93a7bd'; g.fillText('04:52', w - 146, 56);
   const rows: [string, string][] = [['P21kQ9c', 'main belt'], ['P21kR02', 'main belt'], ['P21kR1x', 'NEO?'], ['P21kR3b', 'known']];
   rows.forEach(([id, kind], i) => {
     const on = Math.min(1, Math.max(0, rowsOn * 4 - i)); if (on <= 0) return;
-    const hot = i === 2; const y = 192 + i * 112;
+    const hot = i === 2; const y = 178 + i * 104;
     g.globalAlpha = on;
-    if (hot) { g.fillStyle = `rgba(255,172,58,${0.88 + 0.12 * Math.sin(f * 0.35)})`; g.fillRect(16, y - 70, w - 32, 96); }
-    g.font = '600 60px "IBM Plex Mono"'; g.fillStyle = hot ? '#1a0f02' : '#c3d3e6'; g.fillText(id, 40, y);
-    g.font = hot ? '700 60px "IBM Plex Mono"' : '500 56px "IBM Plex Mono"'; g.fillStyle = hot ? '#1a0f02' : '#7f97b3'; g.fillText(kind, 420, y);
+    if (hot) { g.fillStyle = `rgba(226,160,78,${0.86 + 0.1 * Math.sin(f * 0.35)})`; g.fillRect(14, y - 66, w - 28, 90); }
+    g.font = '600 58px "IBM Plex Mono"'; g.fillStyle = hot ? '#2a1a08' : '#bfcbd8'; g.fillText(id, 38, y);
+    g.font = hot ? '700 58px "IBM Plex Mono"' : '500 54px "IBM Plex Mono"'; g.fillStyle = hot ? '#2a1a08' : '#8496aa'; g.fillText(kind, 410, y);
     g.globalAlpha = 1;
   });
   // the prompt under the list, its cursor blinking
-  if (rowsOn >= 1) { g.font = '500 52px "IBM Plex Mono"'; g.fillStyle = '#9fc2e8'; g.fillText('>', 40, 650); if (Math.floor(f / 12) % 2 === 0) { g.fillStyle = '#cfe2f7'; g.fillRect(84, 610, 30, 52); } }
-  g.fillStyle = 'rgba(0,0,0,0.22)'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 2);
+  if (rowsOn >= 1) { g.font = '500 50px "IBM Plex Mono"'; g.fillStyle = '#9fb4cc'; g.fillText('>', 38, 622); if (Math.floor(f / 12) % 2 === 0) { g.fillStyle = '#c4d3e2'; g.fillRect(80, 584, 28, 50); } }
+  // the panel: a fine line structure, brighter in the middle than at the edges (viewing angle), and sensor noise
+  g.fillStyle = 'rgba(0,0,0,0.13)'; for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1);
+  g.fillStyle = 'rgba(0,0,0,0.06)'; for (let x = 0; x < w; x += 3) g.fillRect(x, 0, 1, h);
+  const v = g.createRadialGradient(w * 0.46, h * 0.42, h * 0.2, w * 0.5, h * 0.5, w * 0.78); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.38)');
+  g.fillStyle = v; g.fillRect(0, 0, w, h);
+  const n = noiseTile(); g.globalAlpha = 0.09; g.globalCompositeOperation = 'overlay';
+  const ox = (f * 97) % 256, oy = (f * 61) % 256;
+  for (let y = -oy; y < h; y += 256) for (let x = -ox; x < w; x += 256) g.drawImage(n, x, y);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 };
 const CR2 = TL.SHOTS.find((s) => s.id === 'controlRoom2');
 const CH3 = TL.CARDS.find((c) => c.type === 'chapter' && CR2 && c.from >= CR2.from && c.from < CR2.from + CR2.dur);
-// the camera closes in on monitor B: scaling about this plate point lands B's centre in the middle of the frame at s = 3
-const CR2_S = 3.0, CR2_BC = [(CONSOLE.B[0][0] + CONSOLE.B[2][0]) / 2, (CONSOLE.B[0][1] + CONSOLE.B[2][1]) / 2];
+// the camera closes in on monitor B, 2x at most (the photograph is soft beyond that): scaling about this plate point
+// lands the screen's centre in the middle of the frame at s = 2
+const CR2_S = 2.0, CR2_BC = [B_SCREEN.reduce((a, p) => a + p[0], 0) / 4, B_SCREEN.reduce((a, p) => a + p[1], 0) / 4];
 const CR2_O = [(CR2_S * CR2_BC[0] - 1920) / (CR2_S - 1), (CR2_S * CR2_BC[1] - 1080) / (CR2_S - 1)];
+/** The desk and keyboards in front of the monitors, cut from the same plate with a feathered top edge. */
+const FG_TOP = 1630;
 export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   // the chapter title sits over the middle of the frame: the list comes up on its monitor once the title has gone
@@ -85,29 +106,39 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const listOn = interpolate(f, [chEnd - 8, chEnd + 4], [0, 1], clamp);
   const rowsOn = interpolate(f, [chEnd, chEnd + 18], [0, 1], clamp);
   // a slow drift under the title, then the push in to the one screen that matters
-  const s = f < chEnd - 10 ? 1 + 0.5 * ease(interpolate(f, [0, chEnd - 10], [0, 1], clamp)) : 1.5 + (CR2_S - 1.5) * (1 - Math.pow(1 - interpolate(f, [chEnd - 10, dur - 4], [0, 1], clamp), 2.2));
-  const flick = 1 + 0.025 * Math.sin(f * 1.3) * Math.sin(f * 0.37);
-  const q = CONSOLE.B; const cx = (q[2][0] + q[3][0]) / 2, cy = (q[2][1] + q[3][1]) / 2, wq = Math.abs(q[2][0] - q[3][0]);
+  const s = f < chEnd - 10 ? 1 + 0.25 * ease(interpolate(f, [0, chEnd - 10], [0, 1], clamp)) : 1.25 + (CR2_S - 1.25) * (1 - Math.pow(1 - interpolate(f, [chEnd - 10, dur - 4], [0, 1], clamp), 2.2));
+  // parallax: the desk is nearer the camera than the screens, so it grows a little faster as the camera moves in
+  const sFg = s * (1 + 0.1 * (s - 1));
+  const flick = 1 + 0.02 * Math.sin(f * 1.3) * Math.sin(f * 0.37);
+  const q = B_SCREEN; const cx = (q[2][0] + q[3][0]) / 2, cy = (q[2][1] + q[3][1]) / 2, wq = Math.abs(q[2][0] - q[3][0]);
+  // the screen sits in the photograph: about the plate's own softness at this zoom, its contrast and saturation
+  const screenLook = `blur(${(1.4 + 0.5 * (s - 1)).toFixed(2)}px) contrast(0.9) saturate(0.78) brightness(${(1.0 * flick).toFixed(3)})`;
+  const plateGrade = `brightness(${0.8 - 0.18 * listOn}) contrast(1.05) saturate(0.9)`;
+  const fgMask = `linear-gradient(180deg, rgba(0,0,0,0) ${FG_TOP - 60}px, #000 ${FG_TOP + 40}px)`;
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <Plate s={s} ox={CR2_O[0]} oy={CR2_O[1]}>
         {/* the room stays dark: the photograph's other screens pulled down, the one that matters lifted on top */}
-        <Img src={staticFile('assets/archive/use/cr_console_night.jpg')} style={{ position: 'absolute', width: 3840, height: 2160, filter: `brightness(${0.8 - 0.18 * listOn}) contrast(1.05) saturate(0.9)` }} />
+        <Img src={staticFile('assets/archive/use/cr_console_night.jpg')} style={{ position: 'absolute', width: 3840, height: 2160, filter: plateGrade }} />
         <div style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160,
           background: `radial-gradient(ellipse 900px 760px at ${CR2_BC[0]}px ${CR2_BC[1] + 120}px, rgba(0,0,0,0) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,${0.35 + 0.25 * listOn}) 100%)` }} />
-        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => { drawListBig(g, w, h, f, rowsOn); if (listOn < 1) { g.fillStyle = `rgba(4,6,10,${1 - listOn})`; g.fillRect(0, 0, w, h); } }}
-          style={{ filter: `brightness(${1.05 * flick}) blur(0.6px)` }} />
-        {/* bloom: the lit panel bleeds a little light past its own edges */}
-        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => { drawListBig(g, w, h, f, rowsOn); }}
-          style={{ filter: 'blur(16px) brightness(1.3)', mixBlendMode: 'screen', opacity: 0.55 * listOn }} />
+        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => { drawListBig(g, w, h, f, rowsOn); if (listOn < 1) { g.fillStyle = `rgba(6,8,12,${1 - listOn})`; g.fillRect(0, 0, w, h); } }}
+          style={{ filter: screenLook }} />
         {/* the glass: a faint reflection across the panel, as on the real ones */}
         <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, q),
-          background: 'linear-gradient(115deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.03) 70%, rgba(255,255,255,0) 100%)' }} />
-        {/* its light falls on the desk, the keyboard and the monitor stand in front of it */}
-        <div style={{ position: 'absolute', left: cx - wq * 1.4, top: cy - wq * 0.1, width: wq * 2.8, height: wq * 1.3, mixBlendMode: 'screen', opacity: 0.6 * listOn * flick,
-          background: 'radial-gradient(ellipse 50% 45% at 50% 18%, rgba(140,165,205,0.6), rgba(110,135,175,0.18) 55%, rgba(0,0,0,0) 100%)' }} />
-        <div style={{ position: 'absolute', left: q[0][0] - 260, top: q[0][1] - 220, width: wq + 520, height: Math.abs(q[3][1] - q[0][1]) + 440, mixBlendMode: 'screen', opacity: 0.35 * listOn,
-          background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(120,150,200,0.35), rgba(0,0,0,0) 70%)' }} />
+          background: 'linear-gradient(115deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.025) 70%, rgba(255,255,255,0) 100%)' }} />
+        {/* the neighbouring screen, white in the photograph, turned down so only one screen in the room is lit */}
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.A), background: '#05070a', opacity: 0.12 + 0.4 * listOn }} />
+        {/* a little of its light on the desk in front of it */}
+        <div style={{ position: 'absolute', left: cx - wq * 1.1, top: cy, width: wq * 2.2, height: wq * 0.9, mixBlendMode: 'screen', opacity: 0.18 * listOn * flick,
+          background: 'radial-gradient(ellipse 50% 45% at 50% 12%, rgba(140,160,190,0.5), rgba(0,0,0,0) 100%)' }} />
+      </Plate>
+      {/* the desk and keyboards, nearer the camera: the same photograph, moving slightly faster */}
+      <Plate s={sFg} ox={CR2_O[0]} oy={CR2_O[1]}>
+        <Img src={staticFile('assets/archive/use/cr_console_night.jpg')} style={{ position: 'absolute', width: 3840, height: 2160,
+          filter: `${plateGrade} blur(${(0.6 + 1.2 * (s - 1)).toFixed(2)}px)`, WebkitMaskImage: fgMask, maskImage: fgMask }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160, WebkitMaskImage: fgMask, maskImage: fgMask,
+          background: `radial-gradient(ellipse 900px 760px at ${CR2_BC[0]}px ${CR2_BC[1] + 120}px, rgba(0,0,0,0) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,${0.35 + 0.25 * listOn}) 100%)` }} />
       </Plate>
       <Finish />
     </AbsoluteFill>

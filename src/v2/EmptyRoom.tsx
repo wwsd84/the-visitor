@@ -40,6 +40,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const cur = useImg(P + 'room_curtains.png');
   const curRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null), airRef = useRef<HTMLCanvasElement>(null), glintRef = useRef<HTMLCanvasElement>(null);
+  const airA = useRef<HTMLCanvasElement>(null), airB = useRef<HTMLCanvasElement>(null);
   // the draft: one hard gust as the wave's wind arrives (the shot opens on it), then the air keeps coming in
   const whip = sstep(0, 5, f) * Math.exp(-Math.max(0, f - 5) / 13);
   const gust = (t: number) => 0.6 + 0.4 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1) + 0.25 * Math.sin(t * 0.11);
@@ -52,10 +53,20 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
     for (let y = 60; y < 1080; y++) {
       const k = Math.pow(y / 1080, 1.4);
       const rip = 0.55 * Math.sin(f * 0.16 - y * 0.012) + 0.45 * Math.sin(f * 0.09 - y * 0.005 + 1.3);
-      const throw_ = 0.1 * gust(f - y * 0.04) + 0.035 * (1 + rip) + 0.42 * whip * (0.9 + 0.1 * Math.sin(y * 0.004 - f * 0.3));
-      const lift = k * (8 * gust(f) + 46 * whip);
+      // the wind keeps coming through the open frame: the cloth stays blown out into the room and keeps working
+      const throw_ = 0.2 + 0.17 * gust(f - y * 0.04) + 0.06 * (1 + rip) + 0.42 * whip * (0.9 + 0.1 * Math.sin(y * 0.004 - f * 0.3));
+      const lift = k * (24 + 18 * gust(f - y * 0.02) + 46 * whip);
       g.drawImage(cur, 560, y, 380, 1, 560, y - lift, 380 * (1 + k * throw_), 2);
     }
+    // the cloth turning in the wind: bands of light and shade run down it with the billow
+    g.globalCompositeOperation = 'source-atop';
+    for (let y = 0; y < 1080; y += 4) {
+      const k = Math.pow(y / 1080, 1.2);
+      const w = Math.sin(f * 0.19 - y * 0.011) * 0.6 + Math.sin(f * 0.11 - y * 0.006 + 2) * 0.4;
+      g.fillStyle = w > 0 ? `rgba(225,228,236,${0.13 * k * w * w})` : `rgba(0,0,0,${0.22 * k * w * w})`;
+      g.fillRect(540, y, 700, 4);
+    }
+    g.globalCompositeOperation = 'source-over';
   }, [f, cur, whip]);
 
   // dust in the room: fine specks drifting in on the draft, bright where they cross the light, a few soft ones near the lens
@@ -84,9 +95,10 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const u = i / W, v = j / H;
       const n = 0.5 + 0.25 * Math.sin(u * 9 - f * 0.05 + Math.sin(v * 5 + f * 0.02)) + 0.25 * Math.sin(v * 7 + u * 3 + f * 0.035) * Math.sin(u * 13 - f * 0.07);
-      const m = (j * W + i) * 4; img.data[m] = 214; img.data[m + 1] = 200; img.data[m + 2] = 176; img.data[m + 3] = 255 * (0.18 + 0.34 * n);
+      const m = (j * W + i) * 4; img.data[m] = 214; img.data[m + 1] = 200; img.data[m + 2] = 176; img.data[m + 3] = 255 * (0.08 + 0.26 * n);
     }
     g.putImageData(img, 0, 0);
+    for (const r of [airA, airB]) r.current?.getContext('2d')?.putImageData(img, 0, 0);
   }, [f]);
 
   useLayoutEffect(() => {
@@ -118,7 +130,31 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ ...full, WebkitMaskImage: panes, maskImage: panes, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}>
           <canvas ref={airRef} width={96} height={54} style={{ ...full, filter: 'blur(18px)' }} />
         </div>
-        <Img src={staticFile(P + 'room_remnants.png')} style={full} />
+        {/* what is left of the glass: no outline, no drawn crack. Each piece shows the scene behind it shifted by its
+            own refraction (two groups of pieces at two tilts, loose in the frame, trembling in the draft), a shade
+            darker and greener, as soft as the photograph; only the break edges facing the light catch it */}
+        {([['A', 6, -3, 0.93, airA], ['B', -4, 5, 0.9, airB]] as const).map(([id, dx, dy, b, ref]) => {
+          const m = `url(${staticFile(P + `room_rem${id}.png`)})`;
+          const jx = dx + 0.8 * Math.sin(f * 0.37 + dy), jy = dy + 0.6 * Math.sin(f * 0.29 + dx);
+          return (
+            <div key={id} style={{ ...full, WebkitMaskImage: m, maskImage: m, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}>
+              <div style={{ ...full, transform: `translate(${jx}px, ${jy}px)`, filter: `brightness(${b}) blur(0.8px)` }}>
+                <Img src={staticFile(P + 'room_clean.jpg')} style={full} />
+                <div style={{ ...full, WebkitMaskImage: panes, maskImage: panes, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}>
+                  <canvas ref={ref} width={96} height={54} style={{ ...full, filter: 'blur(18px)' }} />
+                </div>
+              </div>
+              {/* the room reflected in the piece: the dark curtain and the wall, faint and soft, different in each tilt */}
+              <Img src={staticFile(P + 'room.jpg')} style={{ ...full, transform: `scaleX(-1) translate(${dx * 14}px, ${dy * 10}px)`, filter: 'blur(2.5px) brightness(0.85)', opacity: 0.3 }} />
+              <div style={{ ...full, background: 'rgb(220,236,228)', mixBlendMode: 'multiply', opacity: 0.3 }} />
+            </div>
+          );
+        })}
+        {/* the glass's own shading, multiplied over the pieces (white everywhere else) */}
+        <Img src={staticFile(P + 'room_shade.png')} style={{ ...full, mixBlendMode: 'multiply' }} />
+        {/* the dust outside takes the glare off the day: the opening is bright but no longer blank */}
+        <div style={{ ...full, WebkitMaskImage: panes, maskImage: panes, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', background: 'rgb(214,204,188)', mixBlendMode: 'multiply' }} />
+        <Img src={staticFile(P + 'room_spec.png')} style={{ ...full, mixBlendMode: 'screen', opacity: 0.8 + 0.2 * Math.sin(f * 0.21) }} />
         <Img src={staticFile(P + 'room_floor.png')} style={full} />
         {/* the light coming through the opening: a wedge of dusty air down to the floor */}
         <div style={{ ...full, mixBlendMode: 'screen', clipPath: `polygon(${SHAFT.map(([x, y]) => `${x}px ${y}px`).join(',')})`, filter: 'blur(26px)',
