@@ -361,7 +361,7 @@ export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       {/* over a bright plate (a sunlit window behind the corner) the clock gets a soft dark pool under it */}
-      {!clockOff && clockScrim.some(([a, b]) => f >= a && f < b) && <div style={{ position: 'absolute', left: 0, top: 0, width: 640, height: 260, background: 'radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,0,0,0.62), rgba(0,0,0,0.32) 50%, rgba(0,0,0,0) 100%)' }} />}
+      {!clockOff && clockScrim.some(([a, b]) => f >= a && f < b) && <div style={{ position: 'absolute', left: 0, top: 0, width: 640, height: 260, background: 'radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,0,0,0.75), rgba(0,0,0,0.42) 50%, rgba(0,0,0,0) 100%)' }} />}
       {!clockOff && <Countdown f={f} CLOCK={CLOCK} />}
       {!clockOff && <Slam f={f} CLOCK={CLOCK} />}
       {cards.map((c, i) => {

@@ -116,7 +116,7 @@ export const SixHours: React.FC = () => {
       ); })}
       {DRAMA_RUNS.map((r, i) => <Sequence key={`d${i}`} from={r.from} durationInFrames={r.to - r.from} name={`tag:${r.text}`}><DramaTag dur={r.to - r.from} text={r.text} solid={TL.SHOTS.some((s) => s.id === 'controlRoom2' && r.from < s.from + s.dur && r.to > s.from)} /></Sequence>)}
       <Transitions />
-      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} clockScrim={TL.SHOTS.filter((x) => x.id === 'observerWatch').map((x) => [x.from, x.from + x.dur] as [number, number])} />
+      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} clockScrim={TL.SHOTS.filter((x) => ['observerWatch', 'controlRoom2'].includes(x.id)).map((x) => [x.from, x.from + x.dur] as [number, number])} />
       {has('six_hours_mix.m4a') && <Audio src={staticFile('six_hours_mix.m4a')} />}
     </AbsoluteFill>
   );

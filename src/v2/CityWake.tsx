@@ -20,7 +20,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
     return WINDOWS.map(([x0, y0, x1, y1]) => {
       // the alert lands everywhere within a couple of seconds; people wake at their own pace after it
       const phone = 12 + r() * 70, room = r() < 0.78 ? phone + 10 + r() * 45 : 1e9;
-      return { x0, y0, x1, y1, phone, room, ph: r() * 6, px: 0.25 + r() * 0.5, py: 0.45 + r() * 0.35 };
+      return { x0, y0, x1, y1, phone, room, ph: r() * 6, px: 0.15 + r() * 0.7, py: 0.6 + r() * 0.3, ps: 0.6 + r() * 0.7, rot: (r() - 0.5) * 50, tint: r() };
     });
   }, []);
   const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
@@ -45,8 +45,9 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
             <React.Fragment key={i}>
               {/* the phone: a cold glow low in the dark room, lighting a little of the curtain round it */}
               <div style={{ ...crop, backgroundImage: undefined, opacity: phone * 0.9,
-                background: `radial-gradient(circle ${W * 0.55}px at ${w.px * 100}% ${w.py * 100}%, rgba(170,200,255,0.8) 0%, rgba(120,150,230,0.3) 45%, rgba(0,0,0,0) 100%)`, mixBlendMode: 'screen' }} />
-              <div style={{ position: 'absolute', left: w.x0 + W * w.px - s / 2, top: w.y0 + H * w.py - s * 0.8, width: s, height: s * 1.6, borderRadius: s * 0.3, background: '#eef4ff', opacity: phone, boxShadow: `0 0 ${s * 1.6}px ${s * 0.4}px rgba(170,200,255,0.6)` }} />
+                // held low in a hand or lying on a bed: the screen lights the ceiling and the wall above it more than itself
+                background: `radial-gradient(ellipse ${W * 0.5 * w.ps}px ${H * 0.75}px at ${w.px * 100}% ${w.py * 100 - 25}%, rgba(${w.tint > 0.5 ? '160,190,255' : '190,205,240'},0.55) 0%, rgba(110,140,220,0.22) 50%, rgba(0,0,0,0) 100%)`, mixBlendMode: 'screen' }} />
+              <div style={{ position: 'absolute', left: w.x0 + W * w.px - s / 2, top: w.y0 + H * w.py - s * 0.8, width: s * w.ps, height: s * 1.7 * w.ps, borderRadius: s * 0.2, background: '#eef4ff', opacity: phone * 0.9, transform: `rotate(${w.rot}deg)`, boxShadow: `0 0 ${s}px ${s * 0.25}px rgba(170,200,255,0.5)` }} />
               {a > 0 && <>
                 <div style={{ ...crop, opacity: a * catchUp }} />
                 {/* the light spilling out over the sill and the wall round it */}
