@@ -138,7 +138,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         sg.globalCompositeOperation = 'multiply'; sg.fillStyle = 'rgb(120,165,255)'; sg.fillRect(0, 0, sw, sh);
         sg.globalCompositeOperation = 'destination-in';
         const lx = (hx - gx) * K, ly = (hy - gy) * K;
-        const m = sg.createRadialGradient(lx, ly, 0, lx, ly, R * 1.6 * K);
+        const m = sg.createRadialGradient(lx, ly, 0, lx, ly, R * 2.0 * K);
         m.addColorStop(0, 'rgba(0,0,0,0.85)'); m.addColorStop(0.4, 'rgba(0,0,0,0.35)'); m.addColorStop(1, 'rgba(0,0,0,0)');
         sg.fillStyle = m; sg.fillRect(0, 0, sw, sh);
         g.globalCompositeOperation = 'lighter';
