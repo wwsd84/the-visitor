@@ -271,7 +271,7 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
         <AbsoluteFill style={{ opacity: Math.min(1, flash) * 0.85, mixBlendMode: 'screen', background: 'linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(255,232,200,0.55) 58%, rgba(255,226,190,0.42) 75%, rgba(255,220,180,0.25) 100%)',
           WebkitMaskImage: `radial-gradient(ellipse 70% 90% at ${(PB.x / 19.2).toFixed(1)}% 62%, #000, rgba(0,0,0,0.25) 70%, rgba(0,0,0,0.1) 100%)` }} />
       </AbsoluteFill>
-      {vignette(0.4)}
+      <AbsoluteFill style={{ background: vignette(0.4) }} />
     </AbsoluteFill>
   );
 };

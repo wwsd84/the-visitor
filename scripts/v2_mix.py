@@ -128,6 +128,9 @@ def sfx():
         if cd['type'] == 'pop': place(out, cd['from'] / FPS, clip('glitch_thud'), -16)
     # ---- Act I/II: Chelyabinsk's explosion, then the window
     place(out, cue('It exploded'), clip('boom', 0.0, 4.0), -9)
+    # 2008 TC3 over the desert (06): a distant, muffled boom on the flash (TC3_FB = 580 in PlateShots.tsx)
+    tb = clip('boom', 0.0, 3.5, fin=0.03, fout=1.4); tb = np.stack([lpf(tb[:, 0], 320), lpf(tb[:, 1], 320)], 1)
+    place(out, S['tc3'] + 580 / FPS, tb / max(1e-6, np.abs(tb).max()), -19)
     place(out, cue('Around fifteen') - 18 / FPS, clip('glass_large'), -5)
     # ---- the fiction's airburst: a felt rumble under the white-out; the front's wind building; the hit as it reaches us
     place(out, S['airburst'] + (AB_BURST - 2) / FPS, clip('rumble', 3.0, 6.0, fin=0.2, fout=1.5), -6)  # on the burst (frame AB_BURST of the shot)
