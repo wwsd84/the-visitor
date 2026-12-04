@@ -265,15 +265,15 @@ const Slam: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const o = interpolate(t, [0, 2, SLAM - 4, SLAM], [0, 1, 1, 0], clamp) * (g > 0 && t % 2 === 1 ? 0.7 : 1);
   // a red slam that cools to the corner clock's amber as it flies there, so it lands as the same clock
   const col = c.tone === 'warn' ? interpolateColors(fly, [0, 1], ['#ff5a3c', AMBER]) : AMBER;
-  const big: React.CSSProperties = { position: 'absolute', fontFamily: OSW, fontWeight: 600, fontSize: 280, letterSpacing: 18, lineHeight: 1, whiteSpace: 'nowrap' };
+  const big: React.CSSProperties = { position: 'absolute', fontFamily: OSW, fontWeight: 600, fontSize: 250, letterSpacing: 14, lineHeight: 1, whiteSpace: 'nowrap' };
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)', opacity: 1 - fly }} />
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: o }}>
         <div style={{ position: 'relative' }}>
-          {g > 0 && <div style={{ ...big, left: j(1), top: j(2), color: 'rgba(255,0,60,0.7)', mixBlendMode: 'screen' }}>{c.value}</div>}
-          {g > 0 && <div style={{ ...big, left: -j(3), top: -j(4), color: 'rgba(0,220,255,0.6)', mixBlendMode: 'screen' }}>{c.value}</div>}
-          <div style={{ ...big, position: 'relative', color: col, textShadow: `0 0 60px ${c.tone === 'warn' ? 'rgba(255,90,60,0.33)' : `${AMBER}55`}, 0 6px 30px rgba(0,0,0,0.9)` }}>{c.value}</div>
+          {g > 0 && <div style={{ ...big, left: j(1), top: j(2), color: 'rgba(255,0,60,0.7)', mixBlendMode: 'screen' }}><HM v={c.value} u={100} /></div>}
+          {g > 0 && <div style={{ ...big, left: -j(3), top: -j(4), color: 'rgba(0,220,255,0.6)', mixBlendMode: 'screen' }}><HM v={c.value} u={100} /></div>}
+          <div style={{ ...big, position: 'relative', color: col, textShadow: `0 0 60px ${c.tone === 'warn' ? 'rgba(255,90,60,0.33)' : `${AMBER}55`}, 0 6px 30px rgba(0,0,0,0.9)` }}><HM v={c.value} u={100} /></div>
         </div>
         {c.sub && <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 52, letterSpacing: 12, color: '#fbf8f2', marginTop: 14, textShadow: '0 2px 14px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,0.9)', opacity: 1 - fly }}>{c.sub}</div>}
       </div>
@@ -282,6 +282,13 @@ const Slam: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   );
 };
 
+/** "−2:31" drawn with its units: −2 H 31 MIN (a reviewer read the bare H:MM as minutes:seconds next to "+2 MIN"). */
+const HM: React.FC<{ v: string; u: number }> = ({ v, u }) => {
+  const m = /^([−-])(\d+):(\d\d)$/.exec(v);
+  if (!m) return <>{v}</>;
+  const unit: React.CSSProperties = { fontSize: u, letterSpacing: u * 0.08, marginLeft: u * 0.18 };
+  return <>{m[1]}{m[2]}<span style={{ ...unit, marginRight: u * 0.55 }}>H</span>{m[3]}<span style={unit}>MIN</span></>;
+};
 /** "−5:40" → minutes before impact (0 for "0"), or null for anything else. */
 const mins = (v: string | undefined) => { if (v === '0') return 0; const m = v ? /^[−-](\d+):(\d\d)$/.exec(v) : null; return m ? +m[1] * 60 + +m[2] : null; };
 const fmt = (m: number) => `−${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -322,12 +329,12 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const prNow = pr === undefined ? undefined : (prPrev ?? pr) + (pr - (prPrev ?? pr)) * ease(s);
   return (
     <div style={{ position: 'absolute', top: 74, left: 110 }}>
-      <div style={{ position: 'relative', height: 52, overflow: 'hidden', minWidth: 420 }}>
-        {c.slam && prev && prev.value && gone > 0 && <div style={{ position: 'absolute', top: 0, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, opacity: gone }}>{prev.value}</div>}
-        {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, opacity: 1 - roll }}>{prev.value}</div>}
-        <div style={{ position: 'absolute', top: (1 - roll) * 52, fontFamily: OSW, fontWeight: 500, fontSize: 40, letterSpacing: 10, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value && !c.slam ? roll : s }}>{c.value}</div>
+      <div style={{ position: 'relative', height: 62, overflow: 'hidden', minWidth: 520 }}>
+        {c.slam && prev && prev.value && gone > 0 && <div style={{ position: 'absolute', top: 0, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: gone }}><HM v={prev.value} u={30} /></div>}
+        {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 62, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: 1 - roll }}><HM v={prev.value} u={30} /></div>}
+        <div style={{ position: 'absolute', top: (1 - roll) * 62, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value && !c.slam ? roll : s }}><HM v={c.value} u={30} /></div>
       </div>
-      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 32, letterSpacing: 4, color: '#d4d9de', marginTop: 4, textShadow: '0 0 4px rgba(0,0,0,0.95), 0 2px 12px rgba(0,0,0,0.9)', opacity: prev?.sub === c.sub ? (c.slam ? Math.max(gone, s) : 1) : s }}>{c.sub}</div>}
+      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 36, letterSpacing: 4, color: '#f4f6f8', marginTop: 4, textShadow: '0 0 4px rgba(0,0,0,0.95), 0 2px 12px rgba(0,0,0,0.9)', opacity: prev?.sub === c.sub ? (c.slam ? Math.max(gone, s) : 1) : s }}>{c.sub}</div>}
       {prNow !== undefined && (
         <div style={{ position: 'relative', width: 300, height: 14, marginTop: 12, opacity: 0.9 }}>
           <div style={{ position: 'absolute', top: 6, left: 0, right: 0, height: 2, background: 'rgba(236,235,230,0.35)' }} />

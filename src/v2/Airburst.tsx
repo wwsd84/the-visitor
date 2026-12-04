@@ -114,11 +114,11 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   // the train: the real smoke, white and sunlit; it grows behind the head and spreads once the gas rises
   const reveal = interpolate(f, [F_IN + 4, AB_BURST], [0, 0.86], clamp);
   const T0 = A, T1 = { x: A.x + (B.x - A.x) / 0.86, y: A.y + (B.y - A.y) / 0.86 };
-  const thick = 150 + 90 * Math.pow(age, 0.7); // the train billows out as the hot gas rises and the wind takes it
+  const thick = 150 + 40 * Math.pow(age, 0.7); // it spreads, but keeps its rope-like shape (it went to a soft bank at +90) // the train billows out as the hot gas rises and the wind takes it
   const trainLit = Math.min(1.75, (1.35 + 0.15 * Math.min(3, Le)) * (0.72 + 0.28 * e)); // lit by the point and the low sun
   const push = 1 + 0.24 * ease(interpolate(f, [40, dur], [0, 1], clamp)); // a push in toward the burst, all through
   // lens: a horizontal streak and bloom that scale with what the sensor sees of the point
-  const bloomR = 26 + 120 * Math.sqrt(Math.min(Le, 12));
+  const bloomR = 44 + 170 * Math.sqrt(Math.min(Le, 12));
   const haloR = 120 + 520 * Math.sqrt(Math.min(Le, 12));
   const veil = Math.min(f >= AB_BURST ? 0.32 : 0.1, 0.035 * Le); // veiling glare over the whole frame (the sky must stay a sky until the burst)
   const streakW = 260 + 1300 * Math.min(1, Le / 3);
@@ -126,7 +126,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const coreA = post ? Math.min(1, Le * 1.4) * gone : Math.min(1, 0.4 + Le);
   // the ionised wake right behind the head (before the burst)
   const dir = Math.atan2(B.y - A.y, B.x - A.x);
-  const cs = 11 + 12 * Math.min(1, Le / 5);
+  const cs = 18 + 22 * Math.min(1, Le / 4);
   // the burst clips the sensor: near-white for about eight frames, falling off from the burst point
   const clip = interpolate(f, [AB_BURST - 2, AB_BURST, AB_BURST + 4, AB_BURST + 16], [0, 1, 1, 0], clamp);
   // a hand on the camera: a slow drift all through, a jolt of surprise at the flash
@@ -148,16 +148,16 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {/* a graduated grade on the sky, so the sunlit train reads white against it */}
         <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(40,46,60,0.34) 0%, rgba(40,46,60,0.18) 30%, rgba(40,46,60,0) 55%)', mixBlendMode: 'multiply' }} />
         {/* the sky lights up round the point (behind the buildings) */}
-        <AbsoluteFill style={{ background: `radial-gradient(circle ${haloR}px at ${core.x}px ${core.y}px, rgba(${cc},${Math.min(1, 0.35 + 0.12 * Le) * (post ? 0.3 + 0.7 * gone : 1)}) 0%, rgba(${cc},${Math.min(0.75, 0.2 + 0.07 * Le)}) 8%, rgba(${cc},${Math.min(0.4, 0.04 * Le)}) 32%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen', opacity: post ? 1 : 0.6 }} />
+        <AbsoluteFill style={{ background: `radial-gradient(circle ${haloR}px at ${core.x}px ${core.y}px, rgba(${cc},${Math.min(1, 0.35 + 0.12 * Le) * (post ? gone : 1)}) 0%, rgba(${cc},${Math.min(0.75, 0.2 + 0.07 * Le)}) 8%, rgba(${cc},${Math.min(0.4, 0.04 * Le)}) 32%, rgba(${cc},0) 100%)`, mixBlendMode: 'screen', opacity: post ? 1 : 0.6 }} />
         {/* shafts of light and shadow through the open sky, behind the buildings */}
         <Shafts x={core.x} y={core.y} power={Le} f={f} />
         {/* the train */}
         {/* a train has depth: a diffuse envelope of thinner smoke round it, a sunlit top and a grey, shadowed underside */}
         {/* real smoke (a launch's exhaust column, NASA): a soft envelope of thinner smoke round it, then the train itself */}
         {post && <RealTrain from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y }} reveal={reveal} thick={thick * 1.35} frame={f - 40 + 12}
-          filter={`brightness(${trainLit * 0.9}) blur(12px)`} opacity={0.28 * ease(Math.min(1, age * 3))} />}
+          filter={`brightness(${trainLit * 0.9}) blur(12px)`} opacity={0.18 * ease(Math.min(1, age * 3))} />}
         <RealTrain from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y }} reveal={reveal} thick={thick} frame={f - 40}
-          feather={post ? 0.1 : 0.02} filter={`brightness(${trainLit * 0.85}) contrast(1.2) blur(${post ? 0.6 + 1.2 * age : 0.8}px)`} opacity={0.96} />
+          feather={post ? 0.1 : 0.02} filter={`brightness(${trainLit * 0.85}) contrast(1.2) blur(${post ? 0.6 + 0.5 * age : 0.8}px)`} opacity={0.96} />
         {/* the lit flank of the train: the burst lights it from the head end */}
         {post && <AbsoluteFill style={{ background: `radial-gradient(ellipse 900px 260px at ${B.x - 260}px ${B.y - 20}px, rgba(255,250,240,${Math.min(0.5, 0.08 * Le)}) 0%, rgba(255,250,240,0) 100%)`, mixBlendMode: 'screen' }} />}
         {/* the ionised wake and the point itself */}
@@ -165,7 +165,7 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
           background: 'linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(230,240,255,0.5) 25%, rgba(220,230,255,0) 100%)', filter: 'blur(1.5px)' }} />}
         {/* the fireball itself before the burst: a teardrop of glowing gas streaming back from the head, white at the core,
             a yellow-orange sheath (as the Chelyabinsk dashcams recorded it), not a bare dot */}
-        {!post && wake > 0 && (() => { const len = 150 + 170 * Math.min(1, Le / 3), wid = 40 + 26 * Math.min(1, Le / 3), fl = 1 + 0.12 * Math.sin(f * 1.7);
+        {!post && wake > 0 && (() => { const len = 240 + 280 * Math.min(1, Le / 3), wid = 64 + 44 * Math.min(1, Le / 3), fl = 1 + 0.12 * Math.sin(f * 1.7);
           return <div style={{ position: 'absolute', left: h.x - len * 0.86, top: h.y - wid / 2, width: len, height: wid, transformOrigin: `${len * 0.86}px 50%`, transform: `rotate(${(dir * 180) / Math.PI}deg) scale(${fl})`,
             borderRadius: '50%', background: 'radial-gradient(ellipse 60% 50% at 86% 50%, rgba(255,255,255,1) 0%, rgba(255,246,205,0.95) 22%, rgba(255,196,110,0.75) 48%, rgba(255,140,60,0.25) 75%, rgba(255,120,50,0) 100%)',
             filter: 'blur(2px)', opacity: wake }} />; })()}

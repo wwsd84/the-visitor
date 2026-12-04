@@ -79,11 +79,11 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `translate(${ox}px, ${oy}px) rotate(${rot}deg) scale(${1.06 + 0.1 * sstep(BW_OURS - 15, BW_OURS + 12, f)})`, filter: smear > 0.2 ? `blur(${smear}px)` : undefined }}>
-        {/* the photograph was taken at dusk: its sky is replaced by a clear winter morning, as on 15 February 2013 */}
-        <div style={{ ...full, background: 'linear-gradient(180deg, #6f8fb4 0%, #8eaac8 30%, #b9c8d6 52%, #d3d9de 64%)' }} />
+        {/* the photograph was taken at dusk: its sky is replaced by the same hazy, cold morning as 29, two minutes on */}
+        <div style={{ ...full, background: 'linear-gradient(180deg, #6d7888 0%, #87929f 30%, #a7aeb6 52%, #bcc0c4 64%)' }} />
         {/* the asteroid's smoke train, still hanging over the city (the real Chelyabinsk train) */}
         <PhotoTrail from={{ x: 2200 - f * 0.12, y: 40 }} to={{ x: -300 - f * 0.12, y: 300 }} reveal={1} across={0.4} day feather={0.01}
-          filter="saturate(0.55) brightness(1.18) contrast(0.78) blur(0.9px)" opacity={0.86 * (1 - 0.9 * dim)} />
+          filter="saturate(0.35) brightness(1.06) contrast(0.85) blur(1.4px)" opacity={0.8 * (1 - 0.9 * dim)} />
         {/* the whole sky goes brown and dark as the wall takes the sun, from the right first */}
         <div style={{ ...full, background: 'linear-gradient(250deg, rgba(70,52,38,1) 0%, rgba(104,82,62,0.96) 50%, rgba(128,104,80,0.9) 100%)', opacity: 0.75 * sstep(40, 170, f) }} />
         {/* the city and the dust front, composited offline against a depth estimate of the plate (scripts/r18_shock_depth.py):
@@ -96,7 +96,7 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
         {f >= 150 && cloud(100 + (f - B0), rB - wB, 560 - 0.4 * hB, wB, hB, `brightness(${lerp(1.0, 0.86, dim)}) contrast(1.22) blur(${1.2 + 1.8 * sstep(150, BW_OURS, f)}px)`, sstep(150, 172, f), true, true, 0.95)}
         <canvas ref={gritRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.6px)' }} />
         {/* inside it: the cloud's own interior filling the lens, streaming past, the light going */}
-        {dt >= -2 && (() => { const sc = 2.6 + 3.6 * sstep(-2, 30, dt), w = DW * sc, h = DH * sc; return cloud(200 + (f - BW_OURS) * 1.5, 960 - 0.66 * w - dt * 14, 520 - 0.37 * h, w, h, `brightness(${lerp(0.78, 0.48, sstep(2, 29, dt))}) contrast(1.35) blur(${2 + 3 * (1 - inside)}px)`, inside, true, false, 1); })()}
+        {dt >= -2 && (() => { const sc = 2.6 + 3.6 * sstep(-2, 30, dt), w = DW * sc, h = DH * sc; return cloud(200 + (f - BW_OURS) * 1.5, 960 - 0.66 * w - dt * 14, 520 - 0.37 * h, w, h, `brightness(${lerp(0.5, 0.3, sstep(2, 29, dt))}) contrast(1.15) blur(${4 + 4 * (1 - inside)}px)`, inside, true, false, 1); })()}
       </AbsoluteFill>
       <AbsoluteFill style={{ background: vignette(0.5 + 0.2 * dim) }} />
     </AbsoluteFill>

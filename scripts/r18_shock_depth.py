@@ -97,6 +97,7 @@ for f in frames:
         cx = lead * W + cw * (0.38 + off)
         lay = place(t * 0.9 + k0, cx, bottom + i * 30 * SC, tall * sc, True)
         wall = over(wall, lay)  # nearest first is the leading one: draw the trailing ones behind
+    wall = cv2.GaussianBlur(wall, (0, 0), 1.6 * SC)  # the keyed edge is too crisp for a cloud kilometres away
     # below and behind the cloud frames' faded bases the wall continues to the ground: solid dust, to the right of the flank
     flank = sstep(lead - 0.02, lead + 0.10, xs)
     base_y = sstep(HOR - 0.12 * (1 + 2 * p), HOR + 0.1, ys)
@@ -116,12 +117,14 @@ for f in frames:
     # the dense interior of the footage is soft: lift its local contrast so the billows inside the wall read
     lo = cv2.GaussianBlur(dust_rgb, (0, 0), 18 * SC)
     dust_rgb = np.clip(lo + (dust_rgb - lo) * 2.2, 0, 1)
+    hz = 0.4 * (1 - sstep(0, 120, t))
+    dust_rgb = dust_rgb * (1 - hz) + np.array([0.6, 0.62, 0.64], np.float32) * hz
     # the wall is lit from above: its lower half, under its own mass, goes dark
     dust_rgb *= (1 - 0.4 * sstep(HOR - 0.25, HOR + 0.4, ys))[..., None]
     dust_rgb *= lerp(1.0, 0.72, sstep(60, 190, t))
     # billows: the cloud's own luminance pushes the front's depth in and out, so its edge through the city is lumpy
     n = cv2.GaussianBlur(wrgb.mean(axis=2), (0, 0), 3 * SC)
-    Feff = Fd + 0.06 * (xs - 0.5) + 0.07 * (n - 0.45)
+    Feff = Fd + 0.06 * (xs - 0.5) + 0.07 * (n - 0.45) + 0.16 * sstep(HOR - 0.08, 1.0, ys) * sstep(10, 60, t)
     # inside: everything farther than the front (and covered by the wall's footprint)
     # exponential fog behind the front: buildings just inside it ghost through before they go
     behind = np.clip(Feff - disp, 0, None)
