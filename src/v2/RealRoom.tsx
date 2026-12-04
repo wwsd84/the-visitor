@@ -150,9 +150,9 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
       <svg width={0} height={0} style={{ position: 'absolute' }}>
         <filter id="cr2-levels" colorInterpolationFilters="sRGB">
           <feComponentTransfer>
-            <feFuncR type="gamma" amplitude={1.22} exponent={1.75} offset={-0.045} />
-            <feFuncG type="gamma" amplitude={1.22} exponent={1.75} offset={-0.045} />
-            <feFuncB type="gamma" amplitude={1.24} exponent={1.65} offset={-0.04} />
+            <feFuncR type="gamma" amplitude={1.2} exponent={1.55} offset={-0.035} />
+            <feFuncG type="gamma" amplitude={1.2} exponent={1.55} offset={-0.035} />
+            <feFuncB type="gamma" amplitude={1.22} exponent={1.48} offset={-0.03} />
           </feComponentTransfer>
         </filter>
       </svg>
