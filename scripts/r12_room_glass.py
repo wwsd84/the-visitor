@@ -38,6 +38,7 @@ edge_all = np.zeros((H, W), np.float32); crack_all = np.zeros((H, W), np.float32
 # (round 16) the glass has thickness: along every break a thin bright line where the cut face catches the day, and
 # inside it a band of dark green (the light running through the glass's edge); the cracks the same, finer
 hi_all = np.zeros((H, W), np.float32); band_all = np.zeros((H, W), np.float32)
+fr_r = np.zeros((H, W), np.float32); fr_b = np.zeros((H, W), np.float32)
 rng2 = np.random.default_rng(161)                     # (its own stream, so the round-15 break shapes stay as they are)
 _v = cv2.GaussianBlur(rng2.standard_normal((H, W)).astype(np.float32), (0, 0), 5); _v /= _v.std()
 hi_var = np.clip(0.72 + 0.3 * _v, 0.3, 1.0)            # the bright line comes and goes along the edge
@@ -120,12 +121,12 @@ for k, i in enumerate(panes):
         remg[grp] = np.maximum(remg[grp], mq.astype(np.float32) * pm)
         a0 = rng.random() * np.pi; fq = 1 / (60 + rng.random() * 120)
         streak = 0.07 * np.cos(((xx * np.cos(a0) + yy * np.sin(a0)) * fq + rng.random() * 6) * 2 * np.pi)
-        shade = 0.86 + 0.09 * t + 0.6 * streak - 0.06 * rng.random()
+        shade = 0.93 + 0.05 * t + 0.35 * streak - 0.03 * rng.random()      # (r17) clear glass: barely darker
         shade_all[mq] = shade[mq]
     # (pixels on the crack lines themselves: glass too, in group A)
     cd_ = (cv2.dilate(crk, np.ones((2, 2), np.uint8)) & r_mask0) > 0
     remg[0] = np.maximum(remg[0], cd_.astype(np.float32))
-    shade_all[cd_] = 0.9
+    shade_all[cd_] = 0.82
     # the break edge seen through the glass's thickness: dark, in short irregular runs. Only a few points face the sun
     # and flash
     edge = (cv2.dilate(hole0, np.ones((5, 5), np.uint8)) > 0) & (r_mask0 > 0)
@@ -139,10 +140,17 @@ for k, i in enumerate(panes):
     for j in rng.choice(len(ep), size=min(len(ep), 8), replace=False):
         glints.append([int(ep[j][1]), int(ep[j][0]), round(float(rng.random()), 3), 0])
     gl_ = r_mask0 > 0
-    hi = gl_ & (d_hole <= 1.3)
-    band = gl_ & (d_hole > 1.3) & (d_hole <= 6.5)
-    hi_all[hi] = np.maximum(hi_all[hi], hi_var[hi])
-    band_all[band] = np.maximum(band_all[band], (1 - (d_hole[band] - 1.3) / 5.2) ** 0.7)
+    d_glass = cv2.distanceTransform(1 - r_mask0, cv2.DIST_L2, 5)
+    # (r17) the rim is specular: bright only where the cut face turns to the light, nearly gone elsewhere; inside it
+    # one thin dark line. Out in the air beside it, the chromatic split of the light bent through the edge
+    hi = gl_ & (d_hole <= 1.4)
+    band = gl_ & (d_hole > 1.4) & (d_hole <= 3.2)
+    lit_ = np.clip((face - 0.05) / 0.6, 0, 1) ** 1.6
+    hi_all[hi] = np.maximum(hi_all[hi], (0.06 + 0.94 * lit_[hi]) * hi_var[hi])
+    band_all[band] = np.maximum(band_all[band], 1.0)
+    out1 = (hole0 > 0) & (d_glass <= 2.2)
+    fr_r[out1] = np.maximum(fr_r[out1], (np.roll(r_mask0, 3, 1) > 0)[out1] * 1.0)
+    fr_b[out1] = np.maximum(fr_b[out1], (np.roll(r_mask0, -3, 1) > 0)[out1] * 1.0)
     # loose shards still hanging, cracked off but held at one corner: pivots on the frame's top edge or on a break edge
     # with glass above and open air below, deep enough for the shard to hang in
     def depth(xc, y0):
@@ -171,14 +179,21 @@ for gi, m_ in enumerate(remg):
     cv2.imwrite(P + f'room_rem{"AB"[gi]}.png', np.dstack([np.full((H, W, 3), 255, np.uint8), (m_ * 255).astype(np.uint8)]))
 sh = cv2.GaussianBlur(np.clip(shade_all, 0, 1), (0, 0), 1.0)
 cv2.imwrite(P + 'room_shade.png', (np.dstack([sh] * 3) * 255).astype(np.uint8))
-band = np.clip(cv2.GaussianBlur(band_all, (0, 0), 0.7) * 0.75 * (0.75 + 0.25 * breaks), 0, 1)
-crk_d = cv2.GaussianBlur(crack_all, (0, 0), 0.6) * 0.6
-crk_h = np.clip(np.roll(crack_all, (-1, 1), (0, 1)) - crack_all, 0, 1) * 0.45 * hi_var    # the crack's lit face
-hi = np.clip(cv2.GaussianBlur(hi_all, (0, 0), 0.5) * 0.95 + crk_h, 0, 1)
+band = np.clip(cv2.GaussianBlur(band_all, (0, 0), 0.6) * 0.42 * (0.6 + 0.4 * breaks), 0, 1)
+crk_d = cv2.GaussianBlur(crack_all, (0, 0), 0.6) * 0.45
+crk_h = np.clip(np.roll(crack_all, (-1, 1), (0, 1)) - crack_all, 0, 1) * 0.3 * hi_var    # the crack's lit face
+hi = np.clip(cv2.GaussianBlur(hi_all, (0, 0), 0.5) * 1.0 + crk_h, 0, 1)
 dk = np.clip(band + crk_d, 0, 1)
 a_ = np.clip(hi + dk * (1 - hi), 0, 1)
 wt = hi / (a_ + 1e-6)
-rgb = np.stack([38 + (238 - 38) * wt, 60 + (246 - 60) * wt, 50 + (242 - 50) * wt], -1)      # dark green / glass white (RGB)
+rgb = np.stack([30 + (250 - 30) * wt, 44 + (252 - 44) * wt, 38 + (246 - 38) * wt], -1)      # dark line / specular white (RGB)
+# the chromatic fringes, in the open air just beside the break: warm on one side, cool on the other
+fr = cv2.GaussianBlur(fr_r, (0, 0), 0.7) * 0.3; fb = cv2.GaussianBlur(fr_b, (0, 0), 0.7) * 0.3
+free = 1 - a_
+for fx, col in ((fr, (255, 120, 70)), (fb, (80, 150, 255))):
+    add = fx * free
+    rgb = (rgb * a_[..., None] + np.array(col, np.float32) * add[..., None]) / (a_ + add + 1e-6)[..., None]
+    a_ = a_ + add; free = 1 - a_
 cv2.imwrite(P + 'room_edge.png', np.dstack([rgb[..., ::-1], a_ * 255]).clip(0, 255).astype(np.uint8))
 shards = sorted(shards, key=lambda q: q[5])[:5]                         # 3 to 5 of them is plenty
 for q in shards: q[3] = min(q[3], 38.0)

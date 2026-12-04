@@ -113,11 +113,13 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
   const lift = Math.min(0.5, 0.06 * Le); // the city catches some of the point's light
   // once the flash has gone the city sits in the cold, hazy morning again: the photo's own golden light is graded out
   const cold = post ? interpolate(f, [AB_BURST + 20, AB_BURST + 60], [0, 1], clamp) : 0;
-  const plateFilter = `brightness(${(base + lift) * (1 - 0.1 * cold)}) contrast(${1.04 + 0.12 * (1 - e)}) saturate(${(0.85 - 0.25 * Math.min(1, Le / 4)) * (1 - 0.4 * cold)}) hue-rotate(${-6 * cold}deg)`;
+  const plateFilter = `brightness(${(base + lift) * (1 - 0.1 * cold)}) contrast(${1.04 + 0.12 * (1 - e)}) saturate(${(0.85 - 0.25 * Math.min(1, Le / 4)) * (1 - 0.45 * cold)}) hue-rotate(${-6 * cold}deg)`;
+  // (the photo itself is golden: after the flash a cool cast holds it to the colour of the minutes before)
+  const coolCast = cold;
   // the train: the real smoke, white and sunlit; it grows behind the head and spreads once the gas rises
   const reveal = interpolate(f, [F_IN + 4, AB_BURST], [0, 0.86], clamp);
   const T0 = A, T1 = { x: A.x + (B.x - A.x) / 0.86, y: A.y + (B.y - A.y) / 0.86 };
-  const thick = 125 + 240 * Math.pow(age, 0.7); // the train billows out as the hot gas rises and the wind takes it
+  const thick = 110 + 80 * Math.pow(age, 0.7); // the train billows out as the hot gas rises and the wind takes it
   const trainLit = Math.min(1.75, (1.35 + 0.15 * Math.min(3, Le)) * (0.72 + 0.28 * e)); // lit by the point and the low sun
   const push = 1 + 0.24 * ease(interpolate(f, [40, dur], [0, 1], clamp)); // a push in toward the burst, all through
   // lens: a horizontal streak and bloom that scale with what the sensor sees of the point
@@ -156,8 +158,8 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {/* the train */}
         {/* a train has depth: a diffuse envelope of thinner smoke round it, a sunlit top and a grey, shadowed underside */}
         {/* real smoke (a launch's exhaust column, NASA): a soft envelope of thinner smoke round it, then the train itself */}
-        {post && <RealTrain from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y }} reveal={reveal} thick={thick * 1.7} frame={f - 40 + 12}
-          filter={`brightness(${trainLit * 0.9}) blur(16px)`} opacity={0.5 * ease(Math.min(1, age * 3))} />}
+        {post && <RealTrain from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y }} reveal={reveal} thick={thick * 1.35} frame={f - 40 + 12}
+          filter={`brightness(${trainLit * 0.9}) blur(12px)`} opacity={0.28 * ease(Math.min(1, age * 3))} />}
         <RealTrain from={{ x: T0.x + drift.x * 0.5, y: T0.y + drift.y * 0.5 }} to={{ x: T1.x + drift.x, y: T1.y + drift.y }} reveal={reveal} thick={thick} frame={f - 40}
           feather={post ? 0.1 : 0.02} filter={`brightness(${trainLit * 0.85}) contrast(1.2) blur(${post ? 0.6 + 1.2 * age : 0.8}px)`} opacity={0.96} />
         {/* the lit flank of the train: the burst lights it from the head end */}
@@ -188,10 +190,11 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
           WebkitMaskImage: `url(${staticFile(`${PL}airburst_fg.png`)})`, WebkitMaskSize: '100% 100%', maskImage: `url(${staticFile(`${PL}airburst_fg.png`)})`, maskSize: '100% 100%' }} />}
         {/* the rim: the faces turned toward the burst flare with its light, then cool */}
         {post && <Img src={staticFile(`${PL}airburst_rake35.png`)} style={{ position: 'absolute', width: 1920, height: 1080,
-          opacity: Math.min(0.55, 0.7 * Math.exp(-(f - AB_BURST) / 28)), filter: `blur(5px) sepia(1) saturate(${1.6 - 0.6 * cool}) hue-rotate(-8deg) contrast(1.15) brightness(0.85)`, mixBlendMode: 'soft-light' }} />}
+          opacity: Math.min(0.55, 0.7 * Math.exp(-(f - AB_BURST) / 28)), filter: `blur(5px) sepia(${1 - 0.8 * cool}) saturate(${1.4 - 0.8 * cool}) hue-rotate(-8deg) contrast(1.15) brightness(0.85)`, mixBlendMode: 'soft-light' }} />}
+        {coolCast > 0 && <AbsoluteFill style={{ background: 'rgb(170,186,206)', mixBlendMode: 'multiply', opacity: 0.32 * coolCast }} />}
         {/* the light swings across their relief with the point */}
         {FAN.map((a, i) => fan[i] <= 0 ? null : (
-          <Img key={a} src={staticFile(`${PL}airburst_rake${a}.png`)} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'overlay', opacity: Math.min(1, rakeK * fan[i] / fanSum * (post ? 1.4 : 1)), filter: post ? `sepia(${0.7 * cool}) saturate(${1 + 1.5 * cool})` : undefined }} />
+          <Img key={a} src={staticFile(`${PL}airburst_rake${a}.png`)} style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: post ? 'overlay' : 'hard-light', opacity: Math.min(1, rakeK * fan[i] / fanSum * (post ? 1.2 * (1 - 0.6 * cool) : 1.7)) }} />
         ))}
         {/* window glass mirrors the point (its reflection runs the other way), and flares at the burst */}
         {GLASS.map(([x0, y0, x1, y1], i) => {

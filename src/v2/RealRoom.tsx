@@ -100,10 +100,36 @@ const buf = (i: number, w: number, h: number) => {
   if (BUF[i].width !== w || BUF[i].height !== h) { BUF[i].width = w; BUF[i].height = h; }
   return BUF[i];
 };
-const drawScreen = (g: CanvasRenderingContext2D, w: number, h: number, f: number, rowsOn: number, on: number) => {
-  const a = buf(0, w, h), b = buf(1, w, h); const ga = a.getContext('2d'), gb = b.getContext('2d'); if (!ga || !gb) return;
-  ga.clearRect(0, 0, w, h); drawListBig(ga, w, h, f, rowsOn);
-  if (on < 1) { ga.fillStyle = `rgba(6,8,12,${1 - on})`; ga.fillRect(0, 0, w, h); }
+const drawScreen = (g: CanvasRenderingContext2D, w: number, h: number, f: number, rowsOn: number, on: number, desk: HTMLImageElement | null) => {
+  const a = buf(0, w, h), b = buf(1, w, h), c = buf(2, w, h); const ga = a.getContext('2d'), gb = b.getContext('2d'), gc = c.getContext('2d'); if (!ga || !gb || !gc) return;
+  // round 17: the monitor's own desktop, from the photograph (the real software that was on it), turned right down as
+  // a screen in a dark room: under the title the screen is this, not a blank slab
+  const wp = ga.createLinearGradient(0, 0, w, h); wp.addColorStop(0, '#0f1a2c'); wp.addColorStop(1, '#070b14');
+  ga.fillStyle = wp; ga.fillRect(0, 0, w, h);
+  if (desk) {
+    // the acquisition software that was on this monitor in the photograph, as a window on a dark desktop
+    const [x0, y0] = B_SCREEN[0], x1 = B_SCREEN[1][0], y1 = B_SCREEN[3][1];
+    ga.fillStyle = 'rgba(0,0,0,0.6)'; ga.fillRect(w * 0.1, h * 0.12, w * 0.56, h * 0.52);
+    ga.filter = 'brightness(0.42) saturate(0.6) contrast(1.15)'; ga.drawImage(desk, x0, y0, x1 - x0, y1 - y0, w * 0.08, h * 0.09, w * 0.56, h * 0.52); ga.filter = 'none';
+    ga.fillStyle = 'rgba(60,80,120,0.9)'; ga.fillRect(w * 0.08, h * 0.09, w * 0.56, h * 0.035);
+  }
+  // the taskbar and a few desktop icons
+  ga.fillStyle = '#141c2a'; ga.fillRect(0, h * 0.94, w, h * 0.06);
+  for (let i = 0; i < 6; i++) { ga.fillStyle = i === 2 ? '#3c4f70' : '#26324a'; ga.fillRect(w * 0.02 + i * w * 0.055, h * 0.952, w * 0.04, h * 0.036); }
+  ga.font = '500 22px "IBM Plex Mono"'; ga.fillStyle = '#6b7c96'; ga.fillText('04:52', w * 0.9, h * 0.982);
+  for (let i = 0; i < 4; i++) { ga.fillStyle = '#22304a'; ga.fillRect(w * 0.88, h * (0.08 + i * 0.15), w * 0.07, h * 0.09); }
+  // the list opens as a window on that desktop (the desktop's edge and its taskbar still round it)
+  if (on > 0) {
+    gc.clearRect(0, 0, w, h); drawListBig(gc, w, h, f, rowsOn);
+    const sc = 0.95 + 0.05 * on, ww = w * 0.92 * sc, wh = h * 0.84 * sc, wx = (w - ww) / 2, wy = h * 0.06 + (h * 0.84 - wh) / 2;
+    ga.globalAlpha = 0.6 * on; ga.fillStyle = '#000'; ga.filter = 'blur(10px)'; ga.fillRect(wx + 6, wy + 10, ww, wh); ga.filter = 'none';
+    ga.globalAlpha = on; ga.drawImage(c, wx, wy, ww, wh); ga.globalAlpha = 1;
+  }
+  // the panel seen from off-axis and from below: a little dimmer toward its far edge and its top
+  const va = ga.createLinearGradient(0, 0, w, 0); va.addColorStop(0, 'rgba(0,0,0,0)'); va.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ga.fillStyle = va; ga.fillRect(0, 0, w, h);
+  const vb = ga.createLinearGradient(0, 0, 0, h); vb.addColorStop(0, 'rgba(0,0,0,0.14)'); vb.addColorStop(0.4, 'rgba(0,0,0,0)');
+  ga.fillStyle = vb; ga.fillRect(0, 0, w, h);
   const K = 0.045;
   gb.fillStyle = '#05070a'; gb.fillRect(0, 0, w, h);
   for (let y = 0; y < h; y++) { const v = (2 * y) / h - 1, sx = 1 - K * v * v; gb.drawImage(a, 0, y, w, 1, (w * (1 - sx)) / 2, y, w * sx, 1); }
@@ -112,7 +138,9 @@ const drawScreen = (g: CanvasRenderingContext2D, w: number, h: number, f: number
   // round 16: the panel's line structure on the warped image (it bows with it), modulating the bright type and the bar
   // hardest, and the bezel's shadow on the panel's edge, so the image sits inside the glass, not on it
   g.save(); g.globalCompositeOperation = 'multiply';
-  for (let y = 0; y < h; y += 4) { const v = (2 * y) / h - 1; g.fillStyle = `rgba(150,150,160,${0.9 - 0.15 * v * v})`; g.fillRect(0, y, w, 1.6); }
+  for (let y = 0; y < h; y += 4) { const v = (2 * y) / h - 1; g.fillStyle = `rgba(188,188,198,${0.75 - 0.12 * v * v})`; g.fillRect(0, y, w, 1.5); }
+  // the panel's sub-pixel stripes, faint
+  for (let x = 0; x < w; x += 3) { g.fillStyle = 'rgba(255,215,215,1)'; g.fillRect(x, 0, 1, h); g.fillStyle = 'rgba(215,255,215,1)'; g.fillRect(x + 1, 0, 1, h); g.fillStyle = 'rgba(215,220,255,1)'; g.fillRect(x + 2, 0, 1, h); }
   g.globalCompositeOperation = 'source-over';
   for (const [x0, y0, x1, y1, ww, hh] of [[0, 0, 0, 22, w, 22], [0, h, 0, h - 22, w, -22], [0, 0, 22, 0, 22, h], [w, 0, w - 22, 0, -22, h]] as const) {
     const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(2,3,5,0.85)'); gr.addColorStop(1, 'rgba(2,3,5,0)');
@@ -140,6 +168,12 @@ const CR2_O = [(CR2_S * CR2_BC[0] - 1920) / (CR2_S - 1), (CR2_S * CR2_BC[1] - 10
 const FG_TOP = 1630;
 /** Where the screens' spill falls in the dark middle of the room (round 16): the desk's front edge and what is on it,
  * the shelf and papers between the two monitor banks. */
+const useImgEl = (src: string) => {
+  const [img, setImg] = useState<HTMLImageElement | null>(null);
+  const [h] = useState(() => delayRender('img ' + src));
+  useEffect(() => { const im = new Image(); im.onload = () => { setImg(im); continueRender(h); }; im.onerror = () => continueRender(h); im.src = src; }, [src, h]);
+  return img;
+};
 /** The practicals' bloom (round 16), from a quarter-size copy of the plate with monitor B's own white screen blacked
  * out: B's light now comes only from what our list puts on it, so there is no even halo round its frame. */
 const BloomPlate: React.FC<{ src: string }> = ({ src }) => {
@@ -155,6 +189,10 @@ const BloomPlate: React.FC<{ src: string }> = ({ src }) => {
   }, [img]);
   return <canvas ref={ref} width={960} height={540} style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160, filter: 'brightness(0.55) contrast(4) saturate(0.8) blur(26px)', mixBlendMode: 'screen', opacity: 0.55 }} />;
 };
+/** Where monitor B's light falls in front of it (round 17): its stand and the desk top under it; then (on the nearer
+ * desk layer) the keyboard and the desk's front edge. */
+const DESK_MASK_BG = 'radial-gradient(ellipse 520px 200px at 1520px 1540px, #000 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0) 100%)';
+const DESK_MASK_FG = 'radial-gradient(ellipse 720px 260px at 1420px 1720px, #000 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0) 100%)';
 const MID_MASK = 'radial-gradient(ellipse 1000px 520px at 2050px 1620px, #000 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0) 100%), radial-gradient(ellipse 520px 520px at 2100px 1100px, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%)';
 export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -171,11 +209,12 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const sFg = s * (1 + 0.1 * (s - 1));
   const flick = 1 + 0.02 * Math.sin(f * 1.3) * Math.sin(f * 0.37);
   const q = B_SCREEN; const cx = (q[2][0] + q[3][0]) / 2, cy = (q[2][1] + q[3][1]) / 2, wq = Math.abs(q[2][0] - q[3][0]);
-  const screenLook = `blur(0.6px) contrast(0.96) saturate(0.85) brightness(${(1.1 * flick).toFixed(3)})`;
+  const screenLook = `blur(0.6px) contrast(1.02) saturate(0.9) brightness(${(1.3 * flick).toFixed(3)})`;
   // the grade: true blacks (the photograph's lifted, noisy darks pulled down to black), the screens left hot
   const plateGrade = 'url(#cr2-levels) saturate(0.9)';
   const fgMask = `linear-gradient(180deg, rgba(0,0,0,0) ${FG_TOP - 60}px, #000 ${FG_TOP + 40}px)`;
   const plate = staticFile('assets/archive/use/cr_console_night.jpg');
+  const deskImg = useImgEl(plate);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <svg width={0} height={0} style={{ position: 'absolute' }}>
@@ -185,9 +224,9 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
           <feGaussianBlur in="SourceGraphic" stdDeviation={2.6} result="bl" />
           <feComposite in="SourceGraphic" in2="bl" operator="arithmetic" k1={0} k2={2.5} k3={-1.5} k4={0} result="sh" />
           <feComponentTransfer in="sh">
-            <feFuncR type="gamma" amplitude={1.15} exponent={1.32} offset={-0.03} />
-            <feFuncG type="gamma" amplitude={1.15} exponent={1.32} offset={-0.03} />
-            <feFuncB type="gamma" amplitude={1.18} exponent={1.25} offset={-0.022} />
+            <feFuncR type="gamma" amplitude={1.12} exponent={0.92} offset={-0.045} />
+            <feFuncG type="gamma" amplitude={1.12} exponent={0.92} offset={-0.045} />
+            <feFuncB type="gamma" amplitude={1.15} exponent={0.88} offset={-0.04} />
           </feComponentTransfer>
         </filter>
       </svg>
@@ -199,15 +238,13 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
             rim along the desk's edge and the monitor stands (so the room reads as lit by its screens, not underexposed) */}
         <div style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160, mixBlendMode: 'screen', opacity: 0.55,
           background: 'radial-gradient(ellipse 1500px 520px at 1700px 1560px, rgba(96,128,180,0.42), rgba(60,84,130,0.12) 60%, rgba(0,0,0,0) 100%), radial-gradient(ellipse 1300px 700px at 2400px 420px, rgba(80,110,165,0.3), rgba(0,0,0,0) 80%)' }} />
-        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => drawScreen(g, w, h, f, rowsOn, listOn)} style={{ filter: screenLook }} />
-        {/* round 16: the panel's bloom comes only from what is bright on it (the amber bar, the type), so it falls off
-            unevenly into the bezel and the dark, as the real screens' do; no even halo round the frame */}
-        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => drawScreen(g, w, h, f, rowsOn, listOn)} style={{ filter: 'brightness(0.55) contrast(3.2) blur(16px)', mixBlendMode: 'screen', opacity: 0.55 * listOn }} />
+        {/* round 17: no bloom outside the bezel; the screen's glow stays inside its glass */}
+        <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => drawScreen(g, w, h, f, rowsOn, listOn, deskImg)} style={{ filter: screenLook }} />
         {/* the neighbouring screen is turned down a little as the list comes up: it stays lit, but B is the brightest */}
-        <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.A), background: '#05070a', opacity: 0.32 * listOn }} />
-        {/* its light on the desk and the monitor stand in front of it, and a faint halo off the panel into the dark */}
-        <div style={{ position: 'absolute', left: cx - wq * 1.1, top: cy, width: wq * 2.2, height: wq * 0.9, mixBlendMode: 'screen', opacity: 0.22 * listOn * flick,
-          background: 'radial-gradient(ellipse 50% 45% at 50% 12%, rgba(140,160,190,0.5), rgba(0,0,0,0) 100%)' }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.A), background: '#05070a', opacity: 0.5 * listOn }} />
+        {/* its light on the monitor's stand and the desk under it: the photograph's own surfaces, lifted, cool */}
+        <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: 'brightness(3.2) contrast(1.1) saturate(0.4)', mixBlendMode: 'screen', opacity: 0.4 * listOn * flick,
+          WebkitMaskImage: DESK_MASK_BG, maskImage: DESK_MASK_BG }} />
         {/* round 16: the middle of the room given shape. The photograph's own shadows lifted where the screens' light
             falls (the desk's front edge, the phone, the papers, the shelf between the monitor banks), cool, as spill */}
         <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: 'brightness(2.6) contrast(1.15) saturate(0.45) blur(1px)', mixBlendMode: 'screen', opacity: 0.3,
@@ -217,12 +254,14 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
           background: `radial-gradient(ellipse 1100px 520px at ${1600 + 60 * Math.sin(f * 0.02)}px 1500px, rgba(110,135,175,0.16), rgba(0,0,0,0) 100%), radial-gradient(ellipse 900px 420px at ${2650 - 50 * Math.sin(f * 0.017)}px 1450px, rgba(120,130,160,0.12), rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(70,88,120,0.08) 75%, rgba(0,0,0,0) 100%)` }} />
         {/* subject separation: the room falls away from the one screen as the camera closes in */}
         <div style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160,
-          background: `radial-gradient(ellipse 900px 640px at ${CR2_BC[0]}px ${CR2_BC[1]}px, rgba(0,0,0,0) 40%, rgba(0,0,0,${(0.5 * ease(pu)).toFixed(3)}) 100%)` }} />
+          background: `radial-gradient(ellipse 900px 640px at ${CR2_BC[0]}px ${CR2_BC[1]}px, rgba(0,0,0,0) 40%, rgba(0,0,0,${(0.38 * ease(pu)).toFixed(3)}) 100%)` }} />
       </Plate>
       {/* the desk and keyboards, nearer the camera: the same photograph, moving slightly faster */}
       <Plate s={sFg} ox={CR2_O[0]} oy={CR2_O[1]}>
         <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160,
           filter: `${plateGrade} blur(${(0.3 + 0.5 * (s - 1)).toFixed(2)}px)`, WebkitMaskImage: fgMask, maskImage: fgMask }} />
+        <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: `brightness(3.2) contrast(1.1) saturate(0.4) blur(${(0.3 + 0.5 * (s - 1)).toFixed(2)}px)`, mixBlendMode: 'screen', opacity: 0.45 * listOn * flick,
+          WebkitMaskImage: DESK_MASK_FG, maskImage: DESK_MASK_FG }} />
       </Plate>
       {/* round 16: the room's own shadow over the top-left corner (the shelf and the old monitor up there drop away), so
           the corner countdown reads over dark, not over a lit screen: about -1.5 stops at its centre, feathered wide */}

@@ -37,9 +37,9 @@ const jit = Array.from({ length: 64 }, (_, i) => ((i * 0.6180339) % 1));
  * grows from a glow to a window blown fully white, its shadows sweeping hard across the wall, flickering as the rock breaks up. */
 export const ROOM_CUT = 40;
 const roomLight = (f: number) => { const k = Math.min(1, Math.max(0, f) / ROOM_CUT); return 0.12 + 7.5 * Math.pow(k, 2.3) + (f > 22 && f < 28 ? 0.9 * Math.sin(((f - 22) / 6) * Math.PI) : 0) + (f > 31 && f < 36 ? 1.4 * Math.sin(((f - 31) / 5) * Math.PI) : 0); };
-const dirAt = (f: number) => {
+const dirAt = (f: number, daz = 0, del = 0) => {
   const k = ease(interpolate(f, [0, ROOM_CUT], [0, 1], clamp));
-  const az = (100 - 52 * k) * (Math.PI / 180), el = (4 + 22 * k) * (Math.PI / 180);
+  const az = (100 - 52 * k + daz) * (Math.PI / 180), el = (4 + 22 * k + del) * (Math.PI / 180);
   return [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
 };
 /** The fireball cools as it fades: white, then warm. */
@@ -104,6 +104,8 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
   const rays = useRef<Px[] | null>(null);
   const dodge = useRef<HTMLCanvasElement>(null), glass = useRef<HTMLCanvasElement>(null), beams = useRef<HTMLCanvasElement>(null);
   const L = roomLight(f), s = dirAt(Math.min(f, ROOM_CUT)), tint = tintAt(f);
+  // the source is not a point (a glowing sheath, a halo, the trail): a ring of directions round it gives every shadow a soft penumbra
+  const ring = [[0, 0], [3.2, 0], [-3.2, 0], [0, 3.2], [0, -3.2], [2.3, 2.3], [-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3]].map(([a, b]) => dirAt(Math.min(f, ROOM_CUT), a, b));
   // the camera's exposure chases the light with a lag: the burst clips before it clamps, then the room drops for a beat
   const e = expo(f);
   useLayoutEffect(() => {
@@ -121,7 +123,10 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
       let g = bounce;
       if (r.kind === 2) { const gg = 0.22 + 0.7 * L; const m = idx * 4; for (let c = 0; c < 3; c++) gI.data[m + c] = 255 * ((gg * tint[c]) / (1 + gg * tint[c])); gI.data[m + 3] = 255; } // the sky through the glass, on its own softer layer
       else if (r.kind === 1) { if (sees(r.p[0], r.p[1], r.p[2], s, false)) g += 0.45 * L * Math.max(0.2, s[0]); } // a curtain's folds catch it
-      else { const lam = r.n[0] * s[0] + r.n[1] * s[1] + r.n[2] * s[2]; if (lam > 0 && sees(r.p[0], r.p[1], r.p[2], s, true)) g += 1.05 * L * lam; }
+      else { const lam = r.n[0] * s[0] + r.n[1] * s[1] + r.n[2] * s[2]; if (lam > 0) { let v = 0; for (const q of ring) if (sees(r.p[0], r.p[1], r.p[2], q, true)) v++; v /= ring.length;
+        // the glass is not clean: the patch carries a faint mottle (dust and streaks on the panes), brightest at its centre
+        const mot = 0.86 + 0.14 * Math.sin(r.p[1] * 23 + r.p[2] * 17) * Math.sin(r.p[1] * 7.3 - r.p[2] * 31 + 1.3);
+        g += 0.72 * L * lam * v * v * (3 - 2 * v) * mot; } }
       // beams: march the camera ray through the air
       let acc = 0; const tMax = Math.min(r.tS, 4.2), dt = tMax / STEPS;
       for (let k = 0; k < STEPS; k++) {
@@ -135,7 +140,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
       bI.data[m] = 255 * b * tint[0]; bI.data[m + 1] = 255 * b * tint[1]; bI.data[m + 2] = 255 * b * tint[2]; bI.data[m + 3] = 255;
     });
     gD.putImageData(dI, 0, 0); gB.putImageData(bI, 0, 0); gG.putImageData(gI, 0, 0);
-  }, [f, matteImg, L, s, tint]);
+  }, [f, matteImg, L, s, tint, ring]);
 
   const push = 1 + 0.045 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   // the flash clips the sensor for a few frames, falling off from the window
