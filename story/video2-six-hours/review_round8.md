@@ -49,5 +49,5 @@ Not changed, and why:
 - **28, empty chair:** the film shows no people except as statues or silhouettes, and the empty chair is the observer's point of view.
 - **38, still panorama:** its length is set by the narration.
 - **06, "19 hours":** the figure used by NASA and in the coverage of the event; discovery at 06:39 UTC to impact at 02:46 UTC is 20.1 h, so "about 19 hours" understates slightly. Kept as sourced.
-- **"13 asteroids":** taken from the ESA NEOCC list the film cites [2] when the script was written. The reviewer counts 11 by the end of 2024; the figure needs checking against the live NEOCC list before upload.
+- **"13 asteroids":** checked and correct. The reviewer counted 11 by the end of 2024; ESA's NEO Coordination Centre newsletter of October 2026 names 2026 RW1 (6 September 2026, Indian Ocean) as the 13th asteroid detected before impact, with 2026 JN4 (May 2026, Australia) before it.
 - **29, rebuild:** the reviewer wants it rebuilt around a moving point source with sweeping shadows. That would be a new shot, not a fix, and it is the first item for the next round.
