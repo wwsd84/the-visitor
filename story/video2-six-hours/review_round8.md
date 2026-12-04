@@ -67,3 +67,23 @@ The reviewer's brief: a small overexposed point crossing the sky in 2–3 s, lig
 | Train | The real Chelyabinsk train, regraded white (`chelyabinsk_trail_white_flip.png`: the blue sky showing through its thin parts removed, soft sunlit shading kept). A graduated grade darkens the sky so it reads. |
 | Sound | The music drains away while the point crosses (the real one was silent), holds low through the burst, and returns over 2.5 s. The rumble lands on the burst. |
 
+
+## Round-9 cold review (1440p renders; the reviewer pulled its own frames)
+
+Scores: 29 5 (was 3.5) · 06 6.5 · 16 6.5 · 26 5.5 · 28 7 · 31 6 · 32 6 · 40 7.
+
+29 complaints, and the changes made:
+
+| Complaint | Change |
+|---|---|
+| From f60 to f100 the tower turns into a smooth grey cylinder (the haze and the glass highlight washed out the photo) | The light shafts now run at full strength only in the open sky, behind the buildings. In front of them they are a thin haze at 40%. The tower's highlight is a third as strong. |
+| The flash is weak, then the city dips darker than before the blast ("an eclipse") | The burst clips the sensor for about 8 frames, falling off from the burst point (not a flat white). The exposure dip is kept (the round-8 reviewer asked for it) but its depth is halved. |
+| The back half is a static plate; the pre-flares read as flicker | A slow handheld drift throughout, a jolt at the flash, and the train drifting and climbing on the wind. The flares now rise over 4 frames and decay over 7. |
+| The foreground windows glow flat white | The glints are half as strong at the flash. |
+
+Other fixes: 26's phone light now falls on the ceiling and wall above a small phone of varied size and angle, instead of a centred blue dot. 16 and 28 get a stronger dark pool under the clock.
+
+Not changed, and why:
+- **06, scrub on the horizon; the reused Chelyabinsk trail:** the plate is the barest desert pan Poly Haven has. There is no photograph of TC3's own trail, and the shot is tagged RECONSTRUCTION. Its dead holds sit under narration.
+- **31, the overlay fades in at its first frame:** correct. The real Tunguska map (30) comes between 29 and 31 and carries no clock.
+- **32, its first frame is a flat brown:** the dust of the front, carried over the cut from 31; it clears in under a second.
