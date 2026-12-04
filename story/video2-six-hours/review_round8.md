@@ -132,3 +132,12 @@ A fresh reviewer scored the round-11 renders: 31 3 · 29 4 · 06 5 · 16 5 · 32
 | 06 TC3 (5) | The meteor on screen in one frame of eight; contrail-like trail; card over an empty plate | Pre-dawn sky with stars. During "we knew exactly where" a dashed track draws to a PREDICTED ENTRY reticle (02:46 UTC, N. Sudan); the green-white fireball comes in along it, bursts on "exploded" with a flash that lights the desert, and its train twists slowly. The TC3 card follows the burst, in larger type; the "19 HOURS" pop has a backing. A distant, muffled boom on the flash. |
 | 16 console (5) | The list floated beside the monitor; global exposure lift | The list is corner-pinned onto the real monitor's face as a lit LCD (scanlines, bloom, a blinking cursor), the room dims while only that screen glows onto the desk, and the camera pushes in until the monitor fills most of the frame and NEO? is the hero. |
 | 06, 29, 31 | — | Found while building: the vignette helper returns a CSS string, and three shots rendered it as a text node instead of a layer. Fixed. |
+
+## Round 13 (builder notes, before cold review)
+
+Round-12 cold scores: 06 7.0, 16 6.0, 26 6.5, 29 5.5, 31 5.0, 32 6.0. Changes:
+
+- **31 shockwave:** retimed so the front crosses the whole shot (the wave reaches our roof at local 196; the mix follows). The rising top edge is gone (it drew a seam across the tower). Over open sky the dust rises as a billowed crest; over buildings it follows the front. Near blocks keep about 40% dust, so they stay readable. The shot ends on the hit: a partial, textured burst of dust across the lens, with the jolt.
+- **29 rooftop:** the train has depth: a diffuse envelope, a grey shaded underside, and a softer core. The fireball is five lobes of hot gas that swell and cool from white to orange. The flash lights the buildings' burst-facing sides with a warm wash that fades over about three seconds, and the rake relief is stronger after the burst. The ×1,000 card has a tight drop shadow instead of the dark radial blob.
+- **16 control room:** the list is pinned inside monitor B's lit panel with full perspective; it is matched to the photo's softness and black level. The glow spill is cut, the push is capped at 2×, and the desk is on its own parallax layer. The "UNTIL IMPACT" sub-label under the slam clocks is now 52 px semibold with a shadow.
+- **26 / 32:** see fork notes (city phone pools, room glass).
