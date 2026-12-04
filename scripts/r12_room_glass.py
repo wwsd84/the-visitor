@@ -37,7 +37,7 @@ shade_all = np.ones((H, W), np.float32)
 edge_all = np.zeros((H, W), np.float32); crack_all = np.zeros((H, W), np.float32)
 # (round 16) the glass has thickness: along every break a thin bright line where the cut face catches the day, and
 # inside it a band of dark green (the light running through the glass's edge); the cracks the same, finer
-hi_all = np.zeros((H, W), np.float32); band_all = np.zeros((H, W), np.float32)
+hi_all = np.zeros((H, W), np.float32); band_all = np.zeros((H, W), np.float32); thick_all = np.zeros((H, W), np.float32)
 fr_r = np.zeros((H, W), np.float32); fr_b = np.zeros((H, W), np.float32)
 rng2 = np.random.default_rng(161)                     # (its own stream, so the round-15 break shapes stay as they are)
 _v = cv2.GaussianBlur(rng2.standard_normal((H, W)).astype(np.float32), (0, 0), 5); _v /= _v.std()
@@ -144,7 +144,9 @@ for k, i in enumerate(panes):
     # (r17) the rim is specular: bright only where the cut face turns to the light, nearly gone elsewhere; inside it
     # one thin dark line. Out in the air beside it, the chromatic split of the light bent through the edge
     hi = gl_ & (d_hole <= 1.4)
-    band = gl_ & (d_hole > 1.4) & (d_hole <= 3.2)
+    band = gl_ & (d_hole > 6.0) & (d_hole <= 7.4)                # (r18) the thin dark line, at the inner side of the thickness
+    thick = gl_ & (d_hole > 1.4) & (d_hole <= 6.0)               # (r18) the edge's thickness, seen at an angle: green
+    thick_all[thick] = np.maximum(thick_all[thick], 1 - (d_hole[thick] - 1.4) / 4.6 * 0.7)
     lit_ = np.clip((face - 0.05) / 0.6, 0, 1) ** 1.6
     hi_all[hi] = np.maximum(hi_all[hi], (0.06 + 0.94 * lit_[hi]) * hi_var[hi])
     band_all[band] = np.maximum(band_all[band], 1.0)
@@ -184,9 +186,12 @@ crk_d = cv2.GaussianBlur(crack_all, (0, 0), 0.6) * 0.45
 crk_h = np.clip(np.roll(crack_all, (-1, 1), (0, 1)) - crack_all, 0, 1) * 0.3 * hi_var    # the crack's lit face
 hi = np.clip(cv2.GaussianBlur(hi_all, (0, 0), 0.5) * 1.0 + crk_h, 0, 1)
 dk = np.clip(band + crk_d, 0, 1)
-a_ = np.clip(hi + dk * (1 - hi), 0, 1)
-wt = hi / (a_ + 1e-6)
-rgb = np.stack([30 + (250 - 30) * wt, 44 + (252 - 44) * wt, 38 + (246 - 38) * wt], -1)      # dark line / specular white (RGB)
+th = np.clip(cv2.GaussianBlur(thick_all, (0, 0), 0.6) * 0.62 * (0.7 + 0.3 * breaks), 0, 1)
+# layers, bottom to top: green thickness, dark line, specular rim (RGB)
+rgb = np.zeros((H, W, 3), np.float32); a_ = np.zeros((H, W), np.float32)
+for al, col in ((th, (74, 118, 100)), (dk, (28, 40, 36)), (hi, (250, 252, 246))):
+    rgb = (rgb * (a_ * (1 - al))[..., None] + np.array(col, np.float32) * al[..., None]) / (a_ * (1 - al) + al + 1e-6)[..., None]   # 'over'
+    a_ = a_ * (1 - al) + al
 # the chromatic fringes, in the open air just beside the break: warm on one side, cool on the other
 fr = cv2.GaussianBlur(fr_r, (0, 0), 0.7) * 0.3; fb = cv2.GaussianBlur(fr_b, (0, 0), 0.7) * 0.3
 free = 1 - a_
