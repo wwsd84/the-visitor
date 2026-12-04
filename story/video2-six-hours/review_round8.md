@@ -24,6 +24,30 @@ Round 7 fixed concrete defects and left the lowest-scoring set pieces for a rebu
 - 29: the post-flash frames are still mostly white for about half a second (by design: the flash), and the raking light carries the build-up.
 - 38: a real photograph with a slow pan. The REAL PHOTO tag is small on the light floor but legible.
 
-## Round-8 cold review
+## Round-8 cold review (1440p renders, contact sheets plus frames the reviewer pulled itself)
 
-(Below: the independent reviewer's scores on the 1440p renders.)
+Scores: 02 6 · 04 6 · 06 6 · 16 5 · 26 5 · 28 5.5 · 29 3.5 · 38 6 · 40 6. The round-6 scores for the same shots were 02 4 · 04 5 · 06 5 · 16 6 · 26 4 · 28 4 · 29 3 · 38 5. The real material raised the floor; nothing reached 7.
+
+The reviewer's verdict: the real archive material is where the film looks most professional. Composites still give themselves away through lighting (an evenly lit facade under a pre-dawn sky, exposure washes instead of point-source flashes). Graphics are too dense for their timing. 29 is the weakest image in the film, and it now follows real footage of the real event.
+
+Fixed straight after the review:
+
+| Shot | Complaint | Change |
+|---|---|---|
+| 06 | The drawn desert and fireball carried no tag between two REAL PHOTO cutaways (a labelling error) | RECONSTRUCTION tag. Dramatization tags now step aside wherever a real photo is cut into a dramatized shot. |
+| 06 | "19 hours" said twice (card and pop); the card covered the real meteorite photo | The card drops its WARNING row and leaves before the fragment photo. |
+| 28 | The chair's sign reads "3P6 TELESCOPE OPERATOR" (ESO captions the photo as Paranal, but the sign names another telescope, not our survey) | The lettering is painted out (`scripts/r8_desk.py`); the blank sheet and its ESO logo stay. |
+| 28 | "UNTIL IMPACT" illegible over the bright blinds at 540p | A soft dark pool under the clock in this shot (`clockScrim`). |
+| 04 | The caption was readable for about 1 s before the cut; a flat grey slab behind it | The flash moves to frame 52, so the caption holds the last 1.5 s. A soft dark pool replaces the box. The push keeps the camera's date stamp in frame. |
+| 26 | Day-lit facade under a twilight sky; phone glows read as specks | Facade down about 1 stop under a cool blue cast. The phone screens are twice the size, with a brighter glow. |
+| 16 | The chapter title sat on the candidates list; the insert was too crisp | The list comes up after the title has gone. The insert is softened to the photo's sharpness. |
+| 29 | The remnant was a soft orange disc; the flash a flat global white; the trail flat beige | A small hot core that cools and fades by about 4 s. The global white is halved and the light falls off from the burst point. The exposure clamps down after the flash and recovers. The trail is whiter and sunlit. |
+| 29, 31, 32 | The clock dropped from −H:MM to a bare "0" | It reads 0:00. |
+| 40 | A 10 s wall of small grey text; "made by hand" nearly invisible | Two pages, 27 px type in a brighter grey. The made-by-hand line is warm and legible. REAL/FICTION is lower in frame. |
+
+Not changed, and why:
+- **28, empty chair:** the film shows no people except as statues or silhouettes, and the empty chair is the observer's point of view.
+- **38, still panorama:** its length is set by the narration.
+- **06, "19 hours":** the figure used by NASA and in the coverage of the event; discovery at 06:39 UTC to impact at 02:46 UTC is 20.1 h, so "about 19 hours" understates slightly. Kept as sourced.
+- **"13 asteroids":** taken from the ESA NEOCC list the film cites [2] when the script was written. The reviewer counts 11 by the end of 2024; the figure needs checking against the live NEOCC list before upload.
+- **29, rebuild:** the reviewer wants it rebuilt around a moving point source with sweeping shadows. That would be a new shot, not a fix, and it is the first item for the next round.
