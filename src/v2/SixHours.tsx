@@ -91,6 +91,10 @@ const has = (n: string) => getStaticFiles().some((x) => x.name === n);
 
 const EndFade: React.FC<{ dur: number }> = ({ dur }) => { const f = useCurrentFrame(); return <AbsoluteFill style={{ background: '#000', opacity: interpolate(f, [0, dur - 1], [0, 1]) }} />; };
 
+/** The corner clock steps aside while a chapter card is up in 16 (the slam has just put −6:00 on screen; the card and
+ *  the clock together were redundant and crowded). */
+const HIDE_CLOCK: [number, number][] = TL.CARDS.filter((c) => c.type === 'chapter' && TL.SHOTS.some((s) => s.id === 'controlRoom2' && c.from >= s.from && c.from < s.from + s.dur)).map((c) => [c.from - 4, c.to + 2] as [number, number]);
+
 export const SixHours: React.FC = () => {
   const ready = useAssetsReady();
   if (!ready) return null;
@@ -118,7 +122,7 @@ export const SixHours: React.FC = () => {
       ); })}
       {DRAMA_RUNS.map((r, i) => <Sequence key={`d${i}`} from={r.from} durationInFrames={r.to - r.from} name={`tag:${r.text}`}><DramaTag dur={r.to - r.from} text={r.text} solid={TL.SHOTS.some((s) => s.id === 'controlRoom2' && r.from < s.from + s.dur && r.to > s.from)} /></Sequence>)}
       <Transitions />
-      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} clockScrim={TL.SHOTS.filter((x) => ['observerWatch', 'controlRoom2', 'airburst', 'shockwave', 'emptyRoom'].includes(x.id)).map((x) => [x.from, x.from + x.dur] as [number, number])} />
+      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} hideClock={HIDE_CLOCK} clockScrim={TL.SHOTS.filter((x) => ['observerWatch', 'controlRoom2', 'airburst', 'shockwave', 'emptyRoom'].includes(x.id)).map((x) => [x.from, x.from + x.dur] as [number, number])} />
       {/* 32 fades to black before the last chapter: the clock and the tag go with the picture, not after it */}
       {TL.SHOTS.filter((x) => x.id === 'emptyRoom').map((x) => (
         <Sequence key="erFade" from={x.from + x.dur - 16} durationInFrames={16} name="fade:emptyRoom"><EndFade dur={16} /></Sequence>

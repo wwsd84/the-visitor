@@ -22,7 +22,7 @@ import WINDOWS from './city_windows';
  */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const ease = (x: number) => x * x * (3 - 2 * x);
-const DARK = 'assets/ph/plates/city2_dark.jpg', LIT = 'assets/ph/plates/city2_lit.jpg', BLDG = 'assets/ph/plates/city2_bldg.png';
+const DARK = 'assets/ph/plates/city2_dark.jpg', LIT = 'assets/ph/plates/city2_lit.jpg', BLDG = 'assets/ph/plates/city2_bldg2.png';
 
 const useImg = (file: string) => {
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -40,12 +40,53 @@ type Src = 'top' | 'low' | 'side';
 type Curtain = { kind: 'none' } | { kind: 'side'; side: -1 | 1; cov: number } | { kind: 'both'; cov: number } | { kind: 'sheer'; cov: number };
 type Prop = 'none' | 'shade' | 'shelf' | 'fitting';
 /** The three people: on the phone by the window, sitting up in bed, standing at the edge of the curtain looking out. */
-type Who = 'call' | 'sit' | 'edge';
+type Who = 'call' | 'sit' | 'edge' | 'lift';
 
 let SCR: HTMLCanvasElement | null = null;
-const scratch = () => { if (!SCR) { SCR = document.createElement('canvas'); SCR.width = 256; SCR.height = 256; } return SCR; };
+const scratch = () => { if (!SCR) { SCR = document.createElement('canvas'); SCR.width = 320; SCR.height = 320; } return SCR; };
+/** The canvas: the region the push shows (composition px) and its resolution. */
+const CX = 560, CY = 190, CW = 1060, CH = 620, CK = 4;
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const rgba = (c: number[], a: number) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
+
+/** The one we follow (round 18): asleep in a dark room; the phone on the bedside table lights up; they sit up, reach for
+ * it and lift it to their face. Its cold light falls on the wall behind them and rims the side of their head; later the
+ * ceiling light comes on and they are a dark shape against the warm room. Silhouette only. */
+const drawLift = (g: CanvasRenderingContext2D, w: { T: { c: number[] } }, f: number, gx: number, gy: number, gw: number, gh: number, room: number, lit: HTMLImageElement, PK: number) => {
+  const up = ease(interpolate(f, [12, 36], [0, 1], clamp));
+  const lift = ease(interpolate(f, [34, 58], [0, 1], clamp));
+  const hx0 = gx + gw * 0.42 + gw * 0.04 * Math.sin(f * 0.04), hy0 = gy + gh * (0.4 + 0.5 * (1 - up)); // head
+  const px = interpolate(lift, [0, 1], [gx + gw * 0.82, hx0 + gw * 0.17]) + gw * 0.008 * Math.sin(f * 0.9);
+  const py = interpolate(lift, [0, 1], [gy + gh * 0.9, hy0 + gh * 0.06]) + gh * 0.006 * Math.sin(f * 0.7);
+  const step = Math.floor(f / 4); const flick = 0.78 + 0.22 * hash(step * 7.1) ;
+  const on = interpolate(f, [4, 7], [0, 1], clamp) * flick;
+  // its light on the room behind them (cold, falling off from the phone), before and after the room light
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = Math.min(1, on * (0.9 - 0.5 * room));
+  g.filter = 'saturate(0) brightness(1.1)'; g.drawImage(lit, gx * PK, gy * PK, gw * PK, gh * PK, gx, gy, gw, gh); g.filter = 'none'; g.globalAlpha = 1;
+  g.globalCompositeOperation = 'multiply';
+  const m = g.createRadialGradient(px, py, 0, px, py, gh * 0.9); m.addColorStop(0, 'rgb(150,190,255)'); m.addColorStop(0.5, 'rgb(60,85,150)'); m.addColorStop(1, `rgb(${Math.round(255 * room)},${Math.round(255 * room)},${Math.round(255 * room)})`);
+  if (room < 0.99) { g.fillStyle = m; g.fillRect(gx, gy, gw, gh); }
+  g.globalCompositeOperation = 'source-over';
+  // them: head, neck, shoulders, the arm reaching to the phone
+  g.filter = 'blur(0.5px)'; g.fillStyle = 'rgba(6,6,10,0.94)';
+  const s = gh;
+  g.beginPath(); g.ellipse(hx0, hy0, s * 0.1, s * 0.125, -0.12 * lift, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(hx0 - s * 0.05, hy0 + s * 0.1); g.lineTo(hx0 + s * 0.05, hy0 + s * 0.1); g.lineTo(hx0 + s * 0.06, hy0 + s * 0.18); g.lineTo(hx0 - s * 0.06, hy0 + s * 0.18); g.fill();
+  g.beginPath(); g.moveTo(hx0 - s * 0.3, gy + gh * 1.2); g.quadraticCurveTo(hx0 - s * 0.3, hy0 + s * 0.2, hx0, hy0 + s * 0.17); g.quadraticCurveTo(hx0 + s * 0.3, hy0 + s * 0.2, hx0 + s * 0.3, gy + gh * 1.2); g.fill();
+  // the arm: shoulder to hand
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(6,6,10,0.94)'; g.lineWidth = s * 0.075;
+  const sx = hx0 + s * 0.2, sy = hy0 + s * 0.3, ex = (sx + px) / 2 + s * 0.08 * (1 - lift), ey = Math.max(sy, py) + s * 0.08;
+  g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(ex, ey, px - s * 0.01, py + s * 0.02); g.stroke();
+  g.filter = 'none';
+  // the phone: its screen faces them; we see its glow on their face and hand, and the edge of the screen
+  g.globalCompositeOperation = 'lighter';
+  const gl = g.createRadialGradient(px, py, 0, px, py, s * 0.32);
+  gl.addColorStop(0, `rgba(190,215,255,${0.7 * on})`); gl.addColorStop(0.25, `rgba(130,170,250,${0.32 * on})`); gl.addColorStop(1, 'rgba(90,120,220,0)');
+  g.fillStyle = gl; g.fillRect(gx, gy, gw, gh);
+  g.fillStyle = `rgba(225,238,255,${0.85 * on})`; g.fillRect(px - s * 0.018, py - s * 0.035, s * 0.036, s * 0.07);
+  g.globalCompositeOperation = 'source-over';
+};
 
 export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -65,9 +106,9 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
       const far = (x0 + x1) / 2 > 1490;
       const cl = 0.5 + 0.5 * Math.sin(x0 * 0.013 + 1.1) * Math.sin(y0 * 0.021 + 2.3) + 0.25 * Math.sin(y0 * 0.05 + x0 * 0.004);
       const pPhone = far ? 0.22 : 0.42, pRoom = far ? 0.24 + 0.3 * Math.min(1, Math.max(0, cl)) : 0.16 + 0.58 * Math.min(1, Math.max(0, cl));
-      const phone = r() < pPhone ? 8 + r() * 85 + (r() < 0.25 ? r() * 40 : 0) : 1e9;
+      const phone = r() < pPhone ? 2 + r() * 70 + (r() < 0.25 ? r() * 40 : 0) : 1e9;
       // rooms wake across the whole shot: a phone's room a little after its phone, the others spread from first to last
-      const room = r() < pRoom ? (phone < 1e9 ? phone + 10 + r() * 55 : 6 + r() * 136) : 1e9;
+      const room = r() < pRoom ? (phone < 1e9 ? phone + 10 + r() * 55 : 4 + r() * 136) : 1e9;
       let u = r(), ti = 0; while (ti < TEMPS.length - 1 && u > TEMPS[ti].w) { u -= TEMPS[ti].w; ti++; }
       const T = TEMPS[ti];
       const src: Src = T.tv ? 'low' : r() < 0.5 ? 'top' : r() < 0.6 ? 'low' : 'side';
@@ -81,19 +122,26 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         px: 0.25 + r() * 0.5, py: 0.6 + r() * 0.25, pm: 0.6 + r() * 0.8, gain: 0.55 + r() * 0.45,
         dim: far ? 0.45 + r() * 0.4 : 0.8 + r() * 0.2, who: null as Who | null };
     });
-    // three people, each in a different kind of room, on the near tower, in windows big enough to read them
-    const cands = out.filter((w) => !w.far && w.room < 110 && !w.T.tv && w.x1 - w.x0 > 34 && w.curtain.kind !== 'both');
-    const whos: Who[] = ['call', 'sit', 'edge'];
-    [3, 9, 15].forEach((k, i) => { const w = cands[k % Math.max(1, cands.length)]; if (w && !w.who) { w.who = whos[i]; w.bright = Math.max(w.bright, 0.85); if (whos[i] === 'edge' && w.curtain.kind === 'none') w.curtain = { kind: 'side', side: 1, cov: 0.4 }; } });
+    // round 18: three people, placed where the camera goes. The one it pushes in on wakes in the dark, sits up and lifts
+    // the phone that woke them; two neighbours already up (one on a call, one at the curtain's edge)
+    const at = (x: number, y: number) => out.find((w) => Math.abs(w.x0 - x) < 6 && Math.abs(w.y0 - y) < 6);
+    const hero = at(1203, 426), call = at(1028, 556), edge = at(814, 434);
+    if (hero) Object.assign(hero, { who: 'lift', phone: 4, room: 96, bloom: 10, T: TEMPS[1], src: 'top', curtain: { kind: 'side', side: -1, cov: 0.22 }, prop: 'none', bright: 0.95, dim: 1, gain: 1 });
+    if (call) Object.assign(call, { who: 'call', room: 12, phone: 1e9, T: TEMPS[2], src: 'side', curtain: { kind: 'none' }, prop: 'none', bright: 0.9, dim: 1 });
+    if (edge) Object.assign(edge, { who: 'edge', room: 30, phone: 1e9, T: TEMPS[0], src: 'low', curtain: { kind: 'side', side: 1, cov: 0.42 }, prop: 'none', bright: 0.85, dim: 1 });
+    // and something happening from the first frames: a few phones near the hero light at once
+    out.filter((w) => !w.far && w !== hero && Math.abs(w.x0 - 1100) < 420 && Math.abs(w.y0 - 480) < 260 && w.phone < 1e9).slice(0, 4).forEach((w, i) => { w.phone = 1 + i * 3; });
     return out;
   }, []);
 
   useLayoutEffect(() => {
     const g = ref.current?.getContext('2d'); if (!g || !lit) return;
-    const K = 2; // the canvas is 3840 x 2160, the plates' own resolution
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 3840, 2160); g.setTransform(K, 0, 0, K, 0, 0);
+    // round 18: the canvas covers only what the push shows, at four pixels per composition pixel (the camera ends at 2.6x)
+    const K = CK, PK = 2; // PK: plate pixels per composition pixel
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW * K, CH * K); g.setTransform(K, 0, 0, K, -CX * K, -CY * K);
     for (const w of list) {
       if (f < w.phone && f < w.room) continue;
+      if (w.x1 < CX || w.x0 > CX + CW || w.y1 < CY || w.y0 > CY + CH) continue;
       const W = w.x1 - w.x0, H = w.y1 - w.y0, ix = W * 0.1, iy = H * 0.08;
       const gx = w.x0 + ix, gy = w.y0 + iy, gw = W - 2 * ix, gh = H - 2 * iy;
       const C = w.T.c;
@@ -125,7 +173,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         const L = room * w.bright;
         // the room: the real interior from the lit plate, under this room's light
         g.globalAlpha = Math.min(1, L * 0.95);
-        g.drawImage(lit, gx * K, gy * K, gw * K, gh * K, gx, gy, gw, gh);
+        g.drawImage(lit, gx * PK, gy * PK, gw * PK, gh * PK, gx, gy, gw, gh);
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-atop';
         g.fillStyle = rgba(C, w.T.cool || w.T.tv ? 0.55 : 0.4); g.fillRect(gx, gy, gw, gh);
         // where the light comes from: the brightest part of the room, falling off away from it
@@ -142,6 +190,13 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         hot.addColorStop(0, rgba([Math.min(255, C[0] + 20), Math.min(255, C[1] + 30), Math.min(255, C[2] + 30)], 0.38 * L)); hot.addColorStop(1, rgba(C, 0));
         g.fillStyle = hot; g.fillRect(gx, gy, gw, gh);
         g.globalCompositeOperation = 'source-atop';
+        // depth (round 18): the opening's own thickness, a shadowed head and one lit jamb; the ceiling line of the room
+        // behind; the back wall's corner
+        g.globalCompositeOperation = 'source-atop';
+        { const rv = g.createLinearGradient(0, gy, 0, gy + gh * 0.16); rv.addColorStop(0, 'rgba(0,0,0,0.55)'); rv.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rv; g.fillRect(gx, gy, gw, gh * 0.16); }
+        { const js = w.side < 0.5 ? 1 : 0, jx = gx + gw * js; const jr = g.createLinearGradient(jx, 0, jx + (js ? -1 : 1) * gw * 0.14, 0); jr.addColorStop(0, 'rgba(0,0,0,0.45)'); jr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = jr; g.fillRect(js ? gx + gw * 0.86 : gx, gy, gw * 0.14, gh); }
+        g.fillStyle = w.src === 'top' ? rgba(C, 0.1 * L) : 'rgba(0,0,0,0.22)'; g.fillRect(gx, gy, gw, gh * (0.2 + 0.08 * hash(w.y0)));
+        g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(gx + gw * (0.3 + 0.4 * hash(w.x0 + 3)), gy + gh * 0.2, gw, gh);
         // what is in the room, where we can see it
         const dk = rgba([C[0] * 0.12, C[1] * 0.09, C[2] * 0.08], 0.85);
         if (w.prop === 'shade') {
@@ -166,7 +221,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
           g.globalCompositeOperation = 'source-atop';
         }
         // the people: three, each doing something different, each a soft dark shape and nothing more
-        if (w.who && L > 0.35) {
+        if (w.who && w.who !== 'lift' && L > 0.35) {
           g.filter = 'blur(1.4px)'; g.fillStyle = 'rgba(14,9,6,0.8)';
           const s = gh;
           if (w.who === 'call') {
@@ -192,13 +247,14 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         const cu = w.curtain;
         const fab = [C[0] * 0.55, C[1] * 0.38, C[2] * 0.26];
         const folds = (x0: number, cw: number, a: number) => { const n = Math.max(3, Math.round(cw / 4)); for (let i = 0; i < n; i++) { g.fillStyle = rgba(fab, a * (0.75 + 0.25 * Math.sin(i * 2.1 + w.ph))); g.fillRect(x0 + (cw / n) * i, gy, cw / n + 0.4, gh); } };
-        if (cu.kind === 'side') { const cw = gw * cu.cov; folds(cu.side < 0 ? gx : gx + gw - cw, cw, 0.72); }
-        else if (cu.kind === 'both') { const cw = gw * cu.cov; folds(gx, cw, 0.7); folds(gx + gw - cw, cw, 0.7); }
+        const edgeLit = (x: number) => { g.fillStyle = rgba([Math.min(255, C[0] + 30), Math.min(255, C[1] + 20), C[2]], 0.35 * L); g.fillRect(x - 0.4, gy, 0.8, gh); };
+        if (cu.kind === 'side') { const cw = gw * cu.cov; folds(cu.side < 0 ? gx : gx + gw - cw, cw, 0.72); edgeLit(cu.side < 0 ? gx + cw : gx + gw - cw); }
+        else if (cu.kind === 'both') { const cw = gw * cu.cov; folds(gx, cw, 0.7); folds(gx + gw - cw, cw, 0.7); edgeLit(gx + cw); edgeLit(gx + gw - cw); }
         else if (cu.kind === 'sheer') { g.fillStyle = rgba([C[0] * 0.8, C[1] * 0.68, C[2] * 0.55], 0.32 * cu.cov); g.fillRect(gx, gy, gw, gh); folds(gx, gw, 0.12 * cu.cov); }
         g.globalCompositeOperation = 'source-over';
       }
       // the phone: cold light inside the room, on the curtain and the glass, bounded by the opening. No point, no disc
-      if (ph > 0.01) {
+      if (ph > 0.01 && w.who !== 'lift') {
         const step = Math.floor((f + w.ph * 10) / 5);
         const flick = (0.7 + 0.3 * hash(step + w.x0)) * (0.93 + 0.07 * Math.sin(f * 1.7 + w.ph));
         const hx = gx + gw * (w.px + 0.05 * Math.sin(f * 0.05 * w.pm + w.ph)), hy = gy + gh * (w.py + 0.03 * Math.sin(f * 0.037 * w.pm + w.ph * 2));
@@ -206,7 +262,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         const sc = scratch(); const sg = sc.getContext('2d')!;
         const sw = Math.ceil(gw * K), sh = Math.ceil(gh * K);
         sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, sc.width, sc.height);
-        sg.filter = 'saturate(0) brightness(1.2)'; sg.drawImage(lit, gx * K, gy * K, gw * K, gh * K, 0, 0, sw, sh); sg.filter = 'none';
+        sg.filter = 'saturate(0) brightness(1.2)'; sg.drawImage(lit, gx * PK, gy * PK, gw * PK, gh * PK, 0, 0, sw, sh); sg.filter = 'none';
         sg.globalCompositeOperation = 'multiply'; sg.fillStyle = 'rgb(120,165,255)'; sg.fillRect(0, 0, sw, sh);
         sg.globalCompositeOperation = 'destination-in';
         const lx = (hx - gx) * K, ly = (hy - gy) * K, R = Math.max(gw, gh) * 0.75 * K;
@@ -223,6 +279,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         g.strokeStyle = `rgba(150,185,255,${0.22 * a})`; g.lineWidth = Math.max(1, gw * 0.05); g.strokeRect(gx, gy, gw, gh);
         g.globalCompositeOperation = 'source-over';
       }
+      if (w.who === 'lift') drawLift(g, w, f, gx, gy, gw, gh, room, lit, PK);
       g.restore();
     }
   }, [f, lit, list]);
@@ -256,7 +313,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         </defs>
       </svg>
       {/* framed on the towers: the near tower's lit face fills the left edge, the block behind it the right */}
-      <AbsoluteFill style={{ transform: `scale(${1.47 + 0.11 * t})`, transformOrigin: '100% 16%' }}>
+      <AbsoluteFill style={{ transform: `scale(${2.0 + 0.6 * t})`, transformOrigin: `${(1225 / 1920) * 100}% ${(452 / 1080) * 100}%` }}>
         {/* the dawn sky: deep blue overhead, paling, then warm along the horizon behind the far block */}
         <div style={{ position: 'absolute', width: 1920, height: 1080,
           background: 'linear-gradient(180deg, #0e1530 0%, #1c2748 11%, #33406a 20%, #5d5f86 26%, #a77e84 30.5%, #dc9c78 34%, #eab07c 37%, #a87a68 46%, #3a2e34 62%)' }} />
@@ -266,7 +323,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ width: '100%', height: '100%', background: 'linear-gradient(180deg, rgba(120,120,170,1), rgba(250,175,150,1) 75%, rgba(255,196,150,1))' }} />
         </div>
         {/* the towers at blue hour: lit by the sky, cool and dim */}
-        <Img src={staticFile(DARK)} style={{ ...onB, filter: 'url(#cw-tex) brightness(0.46) saturate(0.42) contrast(1.12)' }} />
+        <Img src={staticFile(DARK)} style={{ ...onB, filter: 'url(#cw-tex) brightness(0.6) saturate(0.45) contrast(1.14)' }} />
         <div style={{ ...onB, background: 'linear-gradient(180deg, rgba(158,176,222,1) 0%, rgba(136,154,204,1) 55%, rgba(104,118,168,1) 100%)', mixBlendMode: 'multiply' }} />
         {/* relief */}
         <Img src={staticFile(DARK)} style={{ ...onB, filter: 'url(#cw-relief)', mixBlendMode: 'overlay', opacity: 0.75 }} />
@@ -275,9 +332,9 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ ...onB, background: 'linear-gradient(90deg, rgba(120,90,110,0.14) 30%, rgba(0,0,0,0) 54%)', mixBlendMode: 'screen' }} />
         {/* falloff: the light dies toward the street; the balcony face a stop under the face that looks at the dawn; the
             far block deeper still */}
-        <div style={{ ...onB, background: 'linear-gradient(180deg, rgba(2,3,8,0) 30%, rgba(2,3,8,0.3) 68%, rgba(2,3,8,0.66) 100%)' }} />
+        <div style={{ ...onB, background: 'linear-gradient(180deg, rgba(2,3,8,0) 40%, rgba(2,3,8,0.22) 70%, rgba(2,3,8,0.5) 100%)' }} />
         <div style={{ ...onB, background: 'linear-gradient(90deg, rgba(4,6,14,0) 0%, rgba(4,6,14,0) 54.6%, rgba(4,6,14,0.42) 55.4%, rgba(4,6,14,0.5) 76.5%, rgba(4,6,14,0.3) 77.5%, rgba(4,6,14,0.45) 100%)' }} />
-        <canvas ref={ref} width={3840} height={2160} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} />
+        <canvas ref={ref} width={CW * CK} height={CH * CK} style={{ position: 'absolute', left: CX, top: CY, width: CW, height: CH }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: vignette(0.4) }} />
     </AbsoluteFill>
