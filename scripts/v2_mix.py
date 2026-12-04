@@ -175,6 +175,15 @@ m = subprocess.run(['ffmpeg', '-hide_banner', '-y', *RAW, '-af', 'loudnorm=I=-14
 M = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
 # one fixed gain to −14 LUFS (never dynamic, so quiet moments stay quiet), then a limiter so the booms can't clip
 gain = -14.0 - float(M['input_i']) + 2.5  # what the limiter takes off the peaks
-af = f"volume={gain:.2f}dB,alimiter=limit=0.6:attack=5:release=120:level=false"
-subprocess.run(['ffmpeg', '-v', 'error', '-y', *RAW, '-af', af, '-ar', str(SR), '-c:a', 'aac', '-aac_coder', 'twoloop', '-b:a', '256k', 'public/six_hours_mix.m4a'], check=True)  # twoloop: the default coder threw a one-sample spike to +0.2 dBFS at 4:55
+def encode(g):
+    af = f"volume={g:.3f}dB,alimiter=limit=0.6:attack=5:release=120:level=false"
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *RAW, '-af', af, '-ar', str(SR), '-c:a', 'aac', '-b:a', '256k', 'public/six_hours_mix.m4a'], check=True)
+    dec = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'public/six_hours_mix.m4a', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    return float(np.abs(np.frombuffer(dec, np.float32)).max())
+# the AAC encoder now and then throws a one-sample spike (seen: +0.2 dBFS out of a -12 dBFS passage), and whether it
+# does depends on the exact input; the limiter caps at -4.4 dBFS, so check the decoded file and nudge the gain if needed
+for dg in (0.0, -0.013, 0.011, -0.027, 0.023):
+    pk = encode(gain + dg)
+    if pk < 0.89: break
+print('decoded peak', round(20 * np.log10(pk), 2), 'dBFS')
 print('wrote public/six_hours_mix.m4a', round(DUR, 2), 's')
