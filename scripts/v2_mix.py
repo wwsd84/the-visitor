@@ -12,6 +12,7 @@ SHOTS = json.loads(re.search(r'SHOTS = (\[.*?\]);', t).group(1))
 S = {s['id']: s['from'] / FPS for s in SHOTS}
 DURS = {s['id']: s['dur'] / FPS for s in SHOTS}
 AB_BURST = int(re.search(r'export const AB_BURST = (\d+);', open('src/v2/Airburst.tsx').read()).group(1))  # the burst frame in shot 29
+BW_OURS = int(re.search(r'export const BW_OURS = (\d+);', open('src/v2/BlastWave.tsx').read()).group(1))  # shot 31: the wave reaches our roof
 LINES = json.loads(re.search(r'LINES: .*?= (\[.*?\]);', t).group(1))
 cue = lambda text: next(l['from'] for l in LINES if text in l['text']) / FPS
 # Epidemic Sound: 'Question Mark' (Dream Cave), 'Mystical Tension' (Dream Cave), 'Never the End' (Stefan Ekström); kept out of git (licensed)
@@ -132,10 +133,14 @@ def sfx():
     place(out, S['airburst'] + (AB_BURST - 2) / FPS, clip('rumble', 3.0, 6.0, fin=0.2, fout=1.5), -6)  # on the burst (frame AB_BURST of the shot)
     # Tunguska's map: a distant, quieter rumble as the drawn blast front runs out from the epicentre (frames 16-96 of TunguskaMap)
     place(out, S['tunguska'] + 16 / FPS, clip('rumble', 3.0, 3.4, fin=0.25, fout=1.4), -15, swell=(1.0, 0.5))
-    sw = S['shockwave']; fpass = round(DURS['shockwave'] * FPS * 0.74) / FPS  # matches fPass in ShotShockwaveP (src/v2/PlateShots.tsx)
-    place(out, sw, clip('wind', 55.86 - fpass, fpass + 0.6, fin=0.5), -6, swell=(0.2, 1.0))
-    place(out, sw + fpass - 0.05, clip('debris', 16.3, 3.0), -2); place(out, sw + fpass - 0.05, clip('boom', 0.0, 2.5), -4)
-    place(out, S['emptyRoom'] + 26 / FPS, clip('glass', 0.0, 4.5), -4)
+    # round 10 (src/v2/BlastWave.tsx): the wave moves at about the speed of sound, so the far windows go in silence and
+    # everything is heard at once when it reaches our roof: the boom, the debris and the glass round us
+    sw = S['shockwave']; fpass = BW_OURS / FPS
+    place(out, sw, clip('wind', 55.86 - fpass, fpass + 0.6, fin=0.5), -14, swell=(0.1, 1.0))
+    place(out, sw + fpass - 0.03, clip('boom', 0.0, 2.5), -3); place(out, sw + fpass, clip('debris', 16.3, 3.0), -3)
+    place(out, sw + fpass + 0.08, clip('glass_large'), -7)
+    place(out, S['emptyRoom'] + 26 / FPS, clip('glass', 0.0, 4.5), -6)
+    place(out, S['emptyRoom'], clip('wind', 10.0, DURS['emptyRoom'], fin=0.6, fout=0.5), -20)  # the draft through the empty frame
     # ---- the −2:00 bedroom: the alert buzzes three times (frames match the alert variant)
     place(out, S['phoneAlert'] - 0.36, clip('buzz', 0.0, 2.6), -30)
     return out

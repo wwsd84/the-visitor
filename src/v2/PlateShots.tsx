@@ -157,20 +157,24 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
   if (!plate || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '60% 45%', filter: `brightness(${0.82 + flash * 0.15 + k * 0.06})` }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '60% 45%', filter: `brightness(${0.82 + flash * 0.05 + k * 0.04})` }}>
         <PlateStage name={P} plate={plate} k={0.9} bloom={1.4} bloomThreshold={0.86}>
           <Env tex={env} k={0.5} />
           <Meteor from={A} to={B} f={f} f0={hit - 10} f1={hit + 50} size={90} smoke={0.01} puffs={1} sag={0} power={1.2 + k * 1.4} seed={2} wind={[5, 2, 0]} smokeLit={[0.85, 0.72, 0.7]} smokeDark={[0.42, 0.4, 0.46]} />
           <Glow at={B} size={220} power={flash * 1.6} />
         </PlateStage>
-        <PhotoTrail from={T0} to={T1} reveal={reveal} across={0.3 + 0.12 * interpolate(f, [hit, dur], [0, 1], clamp)} opacity={0.55 * (1 - 0.5 * flash)} />
+        <PhotoTrail from={T0} to={T1} reveal={reveal} across={0.3 + 0.12 * interpolate(f, [hit, dur], [0, 1], clamp)} opacity={0.5 * (1 - 0.5 * flash)} filter="blur(1.3px) sepia(0.35) hue-rotate(-12deg) brightness(0.88)" />{/* round 10: softened and lit by the dawn, not a white cut-out */}
         <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
           {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y * (0.6 + s.y / 1100)} r={s.s} fill="#eef2ff" opacity={s.a * (0.75 + 0.25 * Math.sin(f * 0.2 + s.tw)) * (1 - flash)} />)}
         </svg>
         <Spill x={head.x} y={head.y} r={1300} a={k > 0 && k < 1 ? 0.08 + k * 0.1 : 0} />
         <Spill x={toPx(P, B).x} y={toPx(P, B).y} r={1800} a={flash * 0.6} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: '#fff6ea', opacity: flash * 0.55, mixBlendMode: 'screen' }} />
+      {/* round 10: the flash is a local light, from the burst: the sky round it and the ground under it catch it, the rest
+          of the frame barely moves (it was a flat lift of the whole frame) */}
+      <AbsoluteFill style={{ opacity: flash * 0.75, mixBlendMode: 'screen', background: `radial-gradient(ellipse 45% 70% at ${(toPx(P, B).x / 19.2).toFixed(1)}% ${(toPx(P, B).y / 10.8).toFixed(1)}%, rgba(255,246,232,0.85), rgba(255,236,210,0.25) 40%, rgba(0,0,0,0) 75%)` }} />
+      <AbsoluteFill style={{ opacity: flash * 0.4, mixBlendMode: 'screen', background: `linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(255,226,190,0.5) 70%, rgba(255,226,190,0.15) 100%)`,
+        WebkitMaskImage: `radial-gradient(ellipse 60% 80% at ${(toPx(P, B).x / 19.2).toFixed(1)}% 70%, #000, rgba(0,0,0,0) 80%)` }} />
     </AbsoluteFill>
   );
 };
@@ -184,7 +188,7 @@ const PANES: [number, number][][] = [
   [[1226, 712], [1412, 702], [1390, 924], [1216, 919]],
 ];
 /** Glass blown out of the panes by the shock wave: jagged pieces left in each frame, cracks, bright broken edges. No filters (dropped over WebGL). */
-const BrokenPanes: React.FC<{ f: number; seed?: number; blown?: boolean }> = ({ f, seed = 3, blown = false }) => {
+export const BrokenPanes: React.FC<{ f: number; seed?: number; blown?: boolean }> = ({ f, seed = 3, blown = false }) => {
   const geo = useMemo(() => {
     const r = mulberry32(seed);
     return PANES.map((q, pi) => {
@@ -245,7 +249,7 @@ const BrokenPanes: React.FC<{ f: number; seed?: number; blown?: boolean }> = ({ 
       {geo.map(({ q, hole, cracks }, i) => (
         <g key={i} clipPath={`url(#bpClip${i})`}>
           {/* what is left of the glass: a thin, slightly darker sheet you still see the outside through */}
-          <path d={pd(q) + pd([...hole].reverse())} fill="url(#bpRefl)" fillRule="evenodd" opacity={blown ? 0.7 : 1} style={blown ? { filter: 'blur(0.6px)' } : undefined} />
+          <path d={pd(q) + pd([...hole].reverse())} fill="url(#bpRefl)" fillRule="evenodd" opacity={blown ? 0.42 : 1} style={blown ? { filter: 'blur(0.6px)' } : undefined} />
           {/* the hole: open air, a touch brighter than the glass around it */}
           <path d={pd(hole)} fill="#ffffff" fillOpacity={0.07} />
           {/* the broken edge: the glass's thickness shows dark green, with a bright line where it catches the light */}

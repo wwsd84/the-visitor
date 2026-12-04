@@ -2,6 +2,9 @@ import React from 'react';
 import { ShotBlink, ShotHeadOn, ShotStaticStrip } from './Survey';
 import * as RR from './RealRoom';
 import { ShotCityWake } from './CityWake';
+import { ShotWindowFlash } from './WindowLight';
+import { ShotBlastWave } from './BlastWave';
+import { ShotEmptyRoom } from './EmptyRoom';
 import { DashcamReal } from './Archive';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
@@ -52,9 +55,9 @@ export const SCENES: Record<string, SceneFC> = {
   tc3: ({ dur }) => <PS.ShotDesertTrailP dur={dur} />,
   chelyabinsk: ({ dur }) => <PS.ShotChelyabinskP dur={dur} />,
   window: ({ dur }) => <PS.ShotWindowP dur={dur} />,
-  emptyRoom: ({ dur }) => <PS.ShotWindowP dur={dur} empty />,
-  airburst: ({ dur }) => <PS.ShotAirburstP dur={dur} />,
-  shockwave: ({ dur }) => <PS.ShotShockwaveP dur={dur} />,
+  emptyRoom: ({ dur }) => <ShotEmptyRoom dur={dur} />,
+  airburst: ({ dur }) => <ShotWindowFlash dur={dur} />,
+  shockwave: ({ dur }) => <ShotBlastWave dur={dur} />,
   tunguska: ({ dur }) => <ShotTunguskaMap dur={dur} />,
   nightEarth: ({ dur }) => <ShotRelayGlobe dur={dur} />,
   surveyor: ({ dur }) => <ShotSurveyor3D dur={dur} />,

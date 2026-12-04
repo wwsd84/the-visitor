@@ -129,9 +129,9 @@ def pop(i, word, nth=1, dur=72, **kw):
     a = W(i, word, nth); return {'type': 'pop', 'from': a, 'to': a + dur, **kw}
 if WORDS:
     for c in cards:  # (see the 2008 TC3 card above)
-        if c.get('title') == '2008 TC3': c['to'] = W(5, 'students') - 2
+        if c.get('title') == '2008 TC3': c['to'] = W(5, 'nineteen') - 4  # round 10: the card is gone before the fireball crosses
     cards += [
-      pop(5, 'nineteen', value='19 HOURS', label='OF WARNING', sub='2008 TC3', side='right'),
+      pop(5, 'nineteen', value='19 HOURS', label='OF WARNING', sub='2008 TC3', side='left'),  # left: the fireball crosses on the right
       pop(10, 'nineteen', value='19 KM/S', label='≈ 68,000 KM/H', side='right'),
       pop(11, 'hiroshima', value='×30', label='HIROSHIMA BOMBS', icons=30, side='right'),
       pop(13, 'fifteen', value='1,500', count=1500, label='PEOPLE HURT', sub='MOSTLY BY FLYING GLASS', side='left'),

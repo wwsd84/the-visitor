@@ -49,6 +49,20 @@ export const ShotControlExterior: React.FC<{ dur: number }> = () => (
 );
 
 // ------------------------------------------------------------------ 16: the console at night
+/** The candidate list as this monitor shows it (round 10): four rows, type large enough to read on a phone, the panel's
+ * black lifted to the grey of the real screens round it, and the faint line structure of an LCD up close. */
+const drawListBig = (g: CanvasRenderingContext2D, w: number, h: number, f: number) => {
+  g.fillStyle = '#141b24'; g.fillRect(0, 0, w, h);
+  g.font = '500 26px "IBM Plex Mono"'; g.fillStyle = '#8aa0ba'; g.fillText('CANDIDATES', 22, 46);
+  const rows = ['P21kQ9c  main belt', 'P21kR02  main belt', 'P21kR1x  NEO?', 'P21kR3b  known'];
+  g.font = '600 34px "IBM Plex Mono"';
+  rows.forEach((r, i) => {
+    const hot = i === 2; const y = 112 + i * 64;
+    if (hot) { g.fillStyle = `rgba(255,170,60,${0.3 + 0.15 * Math.sin(f * 0.3)})`; g.fillRect(10, y - 40, w - 20, 54); }
+    g.fillStyle = hot ? '#ffd79a' : '#7d90a6'; g.fillText(r, 22, y);
+  });
+  g.fillStyle = 'rgba(0,0,0,0.16)'; for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1);
+};
 const CR2 = TL.SHOTS.find((s) => s.id === 'controlRoom2');
 const CH3 = TL.CARDS.find((c) => c.type === 'chapter' && CR2 && c.from >= CR2.from && c.from < CR2.from + CR2.dur);
 export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
@@ -61,11 +75,15 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <Plate s={1 + 0.11 * t} ox={1520} oy={1200}>
         <Img src={staticFile('assets/archive/use/cr_console_night.jpg')} style={{ position: 'absolute', width: 3840, height: 2160 }} />
-        <Monitor p={CONSOLE.B} w={430} h={356} f={f} draw={(g, w, h) => { drawList(g, w, h, f, true); if (listOn < 1) { g.fillStyle = `rgba(5,8,13,${0.92 * (1 - listOn)})`; g.fillRect(0, 0, w, h); } }}
-          style={{ filter: `brightness(${1.25 * flick}) contrast(1.05) blur(0.8px)`, boxShadow: '0 0 60px 10px rgba(90,120,170,0.18)' }} />
+        <Monitor p={CONSOLE.B} w={430} h={356} f={f} draw={(g, w, h) => { drawListBig(g, w, h, f); if (listOn < 1) { g.fillStyle = `rgba(5,8,13,${0.92 * (1 - listOn)})`; g.fillRect(0, 0, w, h); } }}
+          style={{ filter: `brightness(${1.15 * flick}) contrast(0.95) blur(1.1px)`, boxShadow: '0 0 60px 10px rgba(90,120,170,0.18)' }} />
         {/* the glass: a faint reflection across the panel, as on the real ones */}
         <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.B),
           background: 'linear-gradient(115deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.03) 70%, rgba(255,255,255,0) 100%)' }} />
+        {/* its light falls on the desk and the keyboard in front of it */}
+        {(() => { const q = CONSOLE.B; const cx = (q[2][0] + q[3][0]) / 2, cy = (q[2][1] + q[3][1]) / 2, wq = Math.abs(q[2][0] - q[3][0]);
+          return <div style={{ position: 'absolute', left: cx - wq * 1.3, top: cy - wq * 0.15, width: wq * 2.6, height: wq * 1.1, mixBlendMode: 'screen', opacity: 0.55 * listOn * flick,
+            background: 'radial-gradient(ellipse 50% 45% at 50% 20%, rgba(150,170,200,0.55), rgba(120,140,170,0.15) 55%, rgba(0,0,0,0) 100%)' }} />; })()}
       </Plate>
       <Finish />
     </AbsoluteFill>
