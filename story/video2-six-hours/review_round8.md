@@ -241,3 +241,32 @@ Cold reviewer (fresh agent, contact sheets only): 16 controlRoom2 6.0, 26 cityPh
 - 31 (5.0, so a new technique, per the rule for shots under 6): "soft stock smoke behind the buildings, coming from both sides; the sky and buildings stay sunlit; a uniform darkening, not occlusion". Rebuilt as a depth composite. A monocular depth estimate of the city plate (Depth Anything V2 Small, Apache-2.0; scripts/depth.py) drives an offline compositor (scripts/r18_shock_depth.py). One front comes in from the right and from the horizon, and every pixel farther away than the front is inside the dust, with an exponential falloff, so buildings ghost before they go. The far blocks go first, then the tower, then the roofs beside us. The wall's shadow and the dust thrown ahead of it take the sun ahead of the front. The billows are real NASA cloud footage with lifted local contrast. The composition keeps the sky, the train, the near front over our roof at the end, grit, the hit and the inside.
 - 29 (5.5): "no moving light or shadows on the buildings; a global white fade in the room; the glow stays after the flash; the grade jumps". The city is relit every frame from the depth estimate (scripts/r18_airburst_relight.py): normals against the direction to the point, plus a sky-glow fill on upward faces and shadows marched through the depth buffer. This replaces the six fixed rake maps. The fireball's core, lobes and streak are gone within a second of the burst. There is one cold grade throughout. The sky glows more around the point before the burst, and the train is thicker. The room's white fade is confined to the window, and the bounce is cut so the hard patch dominates. The ×1,000 callout moved to the open left sky.
 - 16, 26, 32: sent back to their builders with the reviewer's notes. For 16: hide the corner clock while the chapter card is up, make the screen emissive, and enlarge the list text. For 26: light within the first frames, a push in on a silhouette lifting a phone, lights locked to real windows, and the roofline seam fixed. For 32: real glass and debris on the floor and sill, refracting shards, light shafts with dust, and content through the last frame.
+
+## Round 18 cold scores → Round 19 (builder notes)
+
+Cold reviewer: 16 controlRoom2 6.0, 26 cityPhones 6.5, 29 airburst 5.5, 31 shockwave 6.0 (up from 5.0), 32 emptyRoom 6.0.
+
+- Overlays, all shots:
+  - The countdown read as minutes:seconds next to "+2 MIN", so it is now drawn with units: −2 H 31 MIN, the units smaller, in the slam and the corner.
+  - The corner value is 50 px semibold and its label 36 px bold white.
+  - The DRAMATIZATION tag is 32 px bold white on a near-solid chip.
+- 31:
+  - The front takes the bases of the blocks first (ground-hugging), and the far wall is hazed toward the sky and softened at its keyed edge.
+  - The sky is the same cold overcast as 29, not a sunny blue.
+  - The inside is darker and blurrier, without the bright blob.
+- 29:
+  - A larger, brighter fireball, whose glow goes with the core.
+  - The train keeps a rope-like shape (less spread and blur).
+  - The ×1,000 callout is held for 102 frames.
+- 16 (fork):
+  - One constant-speed push with no cut; the room's light no longer jumps at the hand-over.
+  - The UI is softened into the screen, the glare streak removed, the glow kept inside the bezel.
+  - The NEO? row holds about 38 frames.
+- 26 (fork):
+  - Light spill round every lit window.
+  - Varied, moving silhouettes: a lamp with nobody in the room, someone walking past, a curtain pulled, the hero sitting up.
+  - The balcony glows across the railings removed.
+- 32 (fork):
+  - The green edge strokes replaced by a real CC0 shattered-glass photo.
+  - The view outside is a thick brown dust-out (continuity with 31), with dust-coloured shafts.
+  - The push goes lower so the debris stays in frame; dust settles in the curtain folds.
