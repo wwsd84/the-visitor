@@ -237,15 +237,15 @@ const Quote: React.FC<{ c: Extract<Card, { type: 'quote' }>; f: number }> = ({ c
 };
 
 const Chapter: React.FC<{ c: Extract<Card, { type: 'chapter' }>; f: number }> = ({ c, f }) => {
-  const o = inOut(f, c.from, c.to, 10, 14);
+  const o = inOut(f, c.from, c.to, 10, 8);
   const bar = interpolate(f, [c.from + 4, c.from + 22], [0, 1], clamp);
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: o,
       // a dark band behind the title: over a pale sky (the desert at dusk, the control room's window) light grey text vanished
       background: `linear-gradient(0deg, rgba(0,0,0,${0.3 * o}) 0%, rgba(0,0,0,${0.66 * o}) 40%, rgba(0,0,0,${0.66 * o}) 60%, rgba(0,0,0,${0.3 * o}) 100%)` }}>
-      <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 34, letterSpacing: 10, color: AMBER }}>{c.num}</div>
+      <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 40, letterSpacing: 10, color: AMBER }}>{c.num}</div>
       <div style={{ width: 160 * bar, height: 2, background: '#ecebe6', margin: '18px 0 20px' }} />
-      <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 60, letterSpacing: 16, color: '#f6f5f1', textShadow: '0 2px 20px rgba(0,0,0,0.9)' }}>{c.title}</div>
+      <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 76, letterSpacing: 14, color: '#f8f7f3', textShadow: '0 2px 20px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.8)' }}>{c.title}</div>
     </div>
   );
 };
