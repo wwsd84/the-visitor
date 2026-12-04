@@ -2,6 +2,7 @@ import React from 'react';
 import { ShotBlink, ShotHeadOn, ShotStaticStrip } from './Survey';
 import * as RR from './RealRoom';
 import { ShotCityWake } from './CityWake';
+import { DashcamReal } from './Archive';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
 import * as I from './Impact';
@@ -18,7 +19,7 @@ import * as DS from './DataShots';
 export type SceneFC = React.FC<{ dur: number }>;
 export const SCENES: Record<string, SceneFC> = {
   coldOpen: ({ dur }) => <ShotColdOpenP dur={dur} />,
-  dashcam: ({ dur }) => <PS.ShotDashcamP dur={dur} />,
+  dashcam: ({ dur }) => <DashcamReal dur={dur} />,
   blink: ({ dur }) => <ShotBlink dur={dur} />,
   trajectory: ({ dur }) => <ShotTrajectory3D dur={dur} />,
   headOn: ({ dur }) => <ShotHeadOn3D dur={dur} />,

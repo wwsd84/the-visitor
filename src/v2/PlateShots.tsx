@@ -142,7 +142,7 @@ export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
 export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const P: PlateName = 'tc3';
-  const plate = usePlate(P), env = usePHHdri('qwantani_dawn');
+  const plate = usePlate(P), env = usePHHdri('aarfontein_pan');
   const hit = cueIn('tc3', 'Nineteen hours later', Math.round(dur * 0.4));
   const A = useMemo(() => onPlate(P, -1.35, 1.0, 4600), []), B = useMemo(() => onPlate(P, 0.3, 0.12, 3600), []);
   const k = interpolate(f, [hit - 10, hit + 50], [0, 1], clamp);

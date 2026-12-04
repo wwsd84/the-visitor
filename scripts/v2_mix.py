@@ -111,10 +111,9 @@ def sfx():
     out[i1:int(S['blink'] * SR)] = 0
     place(out, c + 184 * F, clip('glitch_thud'), -12); place(out, c + 228 * F, clip('glitch_thud'), -12)
     place(out, c + 266 * F - 0.15, clip('rewind', 0.0, 1.2), -9)
-    # ---- Chelyabinsk camera: someone walking the ski track in the snow, filming; the flash is silent. Then the title hit,
-    # peaking as the meteor passes the words.
-    place(out, S['dashcam'], clip('snow_steps', 0.5, S['title'] - S['dashcam'], fin=0.15, fout=0.25), -15)
-    place(out, S['dashcam'], clip('wind', 2.0, S['title'] - S['dashcam'], fin=0.3, fout=0.25), -24)
+    # ---- the real Chelyabinsk dashcam (Magnitogorsk): the car's road noise under it; the flash is silent (the sound took
+    # minutes to arrive). Then the title hit, peaking as the meteor passes the words.
+    place(out, S['dashcam'], clip('road', 10.0, S['title'] - S['dashcam'], fin=0.15, fout=0.25), -16)
     place(out, S['title'] + 1.0 - 0.93, clip('impact15'), -3)
     # ---- countdown slams: a glitch and a trailer hit on each jump
     for ck in json.loads(re.search(r'CLOCK: Clock\[\] = (\[.*?\]);', t).group(1)):

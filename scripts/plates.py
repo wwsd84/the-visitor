@@ -24,7 +24,7 @@ W, H = 3200, 1800
 PLATES = {
     'dashcam':   ('stierberg_sunrise', 134, -6, 84, -1.0, 'cold'),
     'chel':      ('passendorf_snow', 96, 7, 74, -0.6, 'cold'),
-    'tc3':       ('qwantani_dawn', -165, 8, 72, -2.0, 'predawn'),
+    'tc3':       ('aarfontein_pan', 185, 7, 72, -3.1, 'predawn'),  # a bare pan, like the flat sand of the Nubian strewn field
     'room':      ('small_empty_room_1', 112, -10, 100, -1.0, 'none'),
     'airburst':  ('sunset_jhbcentral', 100, 13, 72, -0.9, 'none'),
     'shock':     ('sunset_jhbcentral', 38, 3, 70, -0.4, 'none'),
