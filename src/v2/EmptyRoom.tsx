@@ -348,6 +348,11 @@ const WreckedRoom: React.FC<{ f: number }> = ({ f }) => {
     <div style={{ ...full, opacity: op, backgroundImage: `url(${staticFile('assets/archive/use/haboob_tex.jpg')})`, backgroundRepeat: 'repeat', backgroundSize: `${1400 * sc}px ${900 * sc}px`,
       backgroundPosition: `${-f * v + i * 600}px ${f * v * 0.12 + i * 200}px`, filter: `blur(${blur}px) ${flt}` }} />
   );
+  const up = 15 + (f / (CUT32 - 1)) * 31, u0 = Math.min(46, Math.floor(up)), u1 = Math.min(46, u0 + 1), ufr = up - u0;
+  const billow = (i: number, op: number) => (
+    <Img src={staticFile(`assets/ph/haboob2/u_${String(i).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: 560 + 3.2 * f, top: -120, width: 1700, height: 956, opacity: op * 0.8,
+      filter: `sepia(1) saturate(1.35) hue-rotate(-6deg) brightness(${0.78 * pulse}) contrast(1.7)`, transform: 'rotate(-14deg)' }} />
+  );
   const trickle = useMemo(() => { const r = rng(53); return Array.from({ length: 80 }, (_, i) => ({ sx: [1010, 1240, 1450][i % 3], off: r(), per: 40 + r() * 20, jx: (r() - 0.5) * 12, s: 0.8 + r() * 1.2, a: 0.2 + r() * 0.25 })); }, []);
   useLayoutEffect(() => {
     const g = trickRef.current?.getContext('2d'); if (!g) return;
@@ -395,6 +400,9 @@ const WreckedRoom: React.FC<{ f: number }> = ({ f }) => {
           <div style={{ ...full, background: 'rgb(118,96,72)' }} />
           {storm(i0, 1)}
           {storm(i1, fr)}
+          {/* nearer, the body of the cloud boiling past (the same footage's wall, its darkest billows), carried across by the wind */}
+          {billow(u0, 1)}
+          {billow(u1, ufr)}
           {/* the dust streaming past the window in sheets, fast near, slower far */}
           <div style={{ ...full, mixBlendMode: 'screen' }}>{roll(4.5, 1.3, 0.5, 2, 0, 'sepia(0.8) brightness(0.8) contrast(2.2)')}</div>
           <div style={{ ...full, mixBlendMode: 'multiply' }}>{roll(8, 0.75, 0.45, 1, 1, 'sepia(0.6) brightness(1.1) contrast(1.8)')}</div>

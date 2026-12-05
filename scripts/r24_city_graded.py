@@ -1,4 +1,4 @@
-"""Shot 26, round 24, first part: the city wakes, the real time-lapse as filmed.
+"""Shot 26, round 24: the city wakes, the real time-lapse as filmed (the whole shot: 150 frames, no cut).
 
 Round 23 (motion review 5/10): the lit windows read as composited (wavy masks, blobs, smeared interiors). Round 24 drops
 per-window work entirely. The source is a locked-off time-lapse of the backs of terraced houses in Brussels ("Sunset on
@@ -17,7 +17,7 @@ import os, sys, numpy as np, cv2
 
 src, out = sys.argv[1], sys.argv[2]
 W, H = 2560, 1440
-NOUT, S0, S1 = 70, 62, 120   # the section where the sky has settled to night and rooms keep lighting
+NOUT, S0, S1 = 150, 58, 120   # the section where the sky has settled to night and rooms keep lighting, played ~2.4x slower
 frames = list(range(NOUT))
 if len(sys.argv) > 3:
     a = sys.argv[3]
@@ -50,8 +50,8 @@ def graded(k):
     _c[k] = o.astype(np.float32)
     return _c[k]
 
-A0 = dict(cx=0.5, cy=0.46, w=0.86)
-A1 = dict(cx=0.52, cy=0.5, w=0.7)   # (clear of a plane's trail at the top right)
+A0 = dict(cx=0.5, cy=0.46, w=0.88)
+A1 = dict(cx=0.57, cy=0.52, w=0.62)  # ending tighter on the tower and the block to its right, where most rooms light (clear of a plane's trail at the top right)
 for f in frames:
     t = f / (NOUT - 1)
     sk = lerp(S0, S1, t); k0 = int(np.floor(sk)); k1 = min(S1, k0 + 1); a = sk - k0
