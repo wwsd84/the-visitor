@@ -331,3 +331,20 @@ From this round the working rules require a fundamentally different approach for
 16: 6 · 26: 6 · 29: 5 · 31: 5 · 32: 6. None passes, though every concept was replaced.
 
 The reviewer's top fix for 31 was "replace the matte with real haboob footage", and for 26 "real lit windows from a real timelapse". Both shots already are real footage of exactly that. Either the grading and compositing make the real footage read as synthetic, or contact sheets at this size can't separate the two.
+
+## Round 23 (first motion review: 16-frame strips + 3 full-res frames from the 1440p video, fresh cold reviewer)
+
+| Shot | Score | Main complaint |
+|---|---|---|
+| 16 controlRoom2 | 5 | two title beats over a static room; the four blink exposures are not registered (whole field flickers); dot not visible in its box |
+| 26 cityPhones | 5 | lit windows read as composited (wavy masks, blobs); inpainting smear by the bed; phone unreadable; no hand; "NOT A REAL ALERT" tiny |
+| 29 airburst | 6 | archive opening excellent; after the white-out 10 of 16 samples are a static room, the stat lands on dead air |
+| 31 shockwave | 4 | a haboob is the wrong physics (a shock wave is near-instant and invisible); no city, no window breaking |
+| 32 emptyRoom | 5 | push never lands on the phone (tiny, unreadable, wrong time); shards like pins, dust like snow, static view outside |
+
+Round-24 changes (drastic, per CLAUDE.md):
+- 16: no room. One registered real star field for the whole shot (positive, so the clock slam and chapter card read on black sky); only the dot moves; box snaps on; pull back to the full plate.
+- 26: untouched real footage only for the city; the bedroom becomes one locked macro (phone face down buzzing, lights the ceiling, silhouette hand); phone times consistent.
+- 29: stay on the real archive through the flash and the swinging shadows after it; the room only for the stat, alive (trail and smoke in the window sky, light still settling).
+- 31: concept replaced (see below).
+- 32: locked on 29's exact framing, wrecked, real storm moving outside; then a macro insert of the phone among the glass, alert readable, 07:55.
