@@ -9,3 +9,24 @@ Every shot below has missed 7 at least twice with its current concept, so if rou
 | 29 airburst | Fireball over a static skyline plate, flash, smoke | Low angle from the street looking straight up: a real dusk sky time-lapse, the fireball crossing overhead, and the flash throwing hard moving shadows of real street furniture across the frame. A new composition and a different light story. |
 | 31 shockwave | (Round 21: a new concept, real dust-storm footage) | If it misses: cut the city view; real dust-storm footage at street level hitting the lens, intercut with 32. |
 | 32 emptyRoom | Room plate with layered dust and curtains | Real photos of the 2013 Chelyabinsk blown-in windows (Commons, CC BY), animated as slow parallax pushes over broken frames and glass on the floor, so the aftermath is real, not built. |
+
+## Sources found (licences checked on each page; nothing downloaded into the repo)
+
+- 16:
+  - ESO VLT control room, 9 s, 4K: https://www.eso.org/public/videos/vltctrlroom4mw/ (CC BY 4.0, credit ESO).
+  - Also https://www.eso.org/public/videos/vltctrlroom1mw/ (21 s) and https://www.eso.org/public/videos/alma12observations1/ (parts 1–17).
+- 26:
+  - A locked-off time-lapse from golden hour to night, 6063×4039: https://commons.wikimedia.org/wiki/File:Sunset_on_Avenue_Marie-José,_Woluwe-Saint-Lambert_(DSC_1895_-_DSC_1926).webm (CC BY 4.0).
+  - Moskovsky housing estate at night: https://commons.wikimedia.org/wiki/File:Moskovsky,_housing_estate_no.4_at_night.jpg (CC BY-SA 3.0).
+- 29:
+  - Real Chelyabinsk fireball, 49 s, by Aleksandr Ivanov: https://commons.wikimedia.org/wiki/File:Взрыв_метеорита_над_Челябинском_15_02_2013_avi-iCawTYPtehk.ogv (CC BY 3.0).
+  - 2024 Vermont bolide, 1080p: https://commons.wikimedia.org/wiki/File:Bolide_9-22-24.webm (CC BY 4.0).
+- 32:
+  - Real 2013 Chelyabinsk damage photos (all CC BY-SA 3.0):
+    - https://commons.wikimedia.org/wiki/File:Consequences_of_the_explosion_of_a_meteorite.JPG
+    - https://commons.wikimedia.org/wiki/File:Chelyabinsk_meteor_event_consequences_in_Drama_Theatre.jpg
+    - https://commons.wikimedia.org/wiki/File:Broken_window_(разбитое_окно).JPG
+  - Share-alike applies to adapted frames: credit and licence in the description.
+- 31:
+  - At street level, Tyumen windstorm, 1080p: https://commons.wikimedia.org/wiki/File:Ventego_en_Tjumeno.webm (CC BY-SA 4.0).
+  - Maricopa storm: https://commons.wikimedia.org/wiki/File:Phoenix_Dust_Storm_-_June_26,_2012.webm (CC BY 3.0).
