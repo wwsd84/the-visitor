@@ -243,7 +243,7 @@ const Chapter: React.FC<{ c: Extract<Card, { type: 'chapter' }>; f: number }> = 
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: o,
       // a dark band behind the title: over a pale sky (the desert at dusk, the control room's window) light grey text vanished
       background: `linear-gradient(0deg, rgba(0,0,0,${0.3 * o}) 0%, rgba(0,0,0,${0.66 * o}) 40%, rgba(0,0,0,${0.66 * o}) 60%, rgba(0,0,0,${0.3 * o}) 100%)` }}>
-      <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 40, letterSpacing: 10, color: AMBER }}>{c.num}</div>
+      <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 900, fontSize: 58, letterSpacing: 12, color: AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.8)' }}>{c.num}</div>
       <div style={{ width: 160 * bar, height: 2, background: '#ecebe6', margin: '18px 0 20px' }} />
       <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 76, letterSpacing: 14, color: '#f8f7f3', textShadow: '0 2px 20px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.8)' }}>{c.title}</div>
     </div>
