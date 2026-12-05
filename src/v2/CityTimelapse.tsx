@@ -43,8 +43,8 @@ const LockScreen: React.FC<{ k: number; f: number }> = ({ k, f }) => {
             <div style={{ position: 'absolute', left: 34, right: 34, top: 430, borderRadius: 34, overflow: 'hidden', background: 'rgba(242,243,247,0.98)', boxShadow: '0 10px 40px rgba(0,0,0,0.45)' }}>
               <div style={{ background: '#c62218', color: '#fff', fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 1, padding: '26px 30px', whiteSpace: 'nowrap' }}>⚠ EMERGENCY ALERT</div>
               <div style={{ padding: '26px 34px 34px', fontFamily: "'Inter', sans-serif", color: '#111' }}>
-                <div style={{ fontWeight: 700, fontSize: 54, lineHeight: 1.12 }}>Asteroid impact warning</div>
-                <div style={{ fontWeight: 400, fontSize: 44, lineHeight: 1.2, marginTop: 14, color: '#222' }}>Seek shelter away from windows.</div>
+                <div style={{ fontWeight: 700, fontSize: 54, lineHeight: 1.12 }}>Extreme threat. Stay indoors.</div>
+                <div style={{ fontWeight: 400, fontSize: 44, lineHeight: 1.2, marginTop: 14, color: '#222' }}>Move to an inner room, away from windows.</div>
               </div>
             </div>
           </div>

@@ -83,7 +83,7 @@ const inBeam = (r: () => number): [number, number] => {   // a random point insi
 // lit with the alert from 26. Plates: scripts/r22_room_after_plate.py, scripts/r23_room_after_plate.py.
 const MOTES32 = (() => { const r = rng(321); return Array.from({ length: 560 }, () => [-0.9 + 2.6 * r(), 0.1 + 2.4 * r(), 0.45 + 1.5 * r(), r(), r()]); })();
 const C32 = { PW: 3200, PH: 1800, FOC: 1600 / Math.tan((50 * Math.PI) / 180), PITCH: (-10 * Math.PI) / 180, CAMH: 1.5 };
-const PHONE: [number, number] = [1085, 1046];   // where the phone lies (plate px)
+const PHONE: [number, number] = [1080, 998];   // where the phone lies (plate px)
 export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const dustRef = useRef<HTMLCanvasElement>(null), trickRef = useRef<HTMLCanvasElement>(null), flrRef = useRef<HTMLCanvasElement>(null);
@@ -93,8 +93,8 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const pulse = 0.8 + 0.22 * (0.6 * Math.sin(f * 0.05) + 0.4 * Math.sin(f * 0.13 + 1.3));
   // the camera: 29's framing (scale 1.1 about (1344, 0)), easing down and in toward the phone on the floor
   const u = ease(Math.min(1, f / (dur - 1)));
-  const S = 1.1 + 0.2 * u, tx = -134.4 + (-404 + 134.4) * u, ty = -465 * u;
-  // the outside: the real dust wall (31's haboob footage), its body only, slowed to a crawl and run back and forth
+  const S = 1.1 + 0.24 * u, tx = -134.4 + (-447 + 134.4) * u, ty = -367 * u;   // ty >= -1080(S-1): the plate always covers the frame
+  // the outside: the real dust wall (31's haboob footage), its billowing crest against the last light, slowed to a crawl and run back and forth
   const hk = 200 + Math.round(14.5 - 14.5 * Math.cos((f / dur) * Math.PI * 2.2));
   useLayoutEffect(() => {
     const g = dustRef.current?.getContext('2d'); if (!g) return;
@@ -174,7 +174,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         {/* the holes in the bent frame: the dust storm itself, churning */}
         <div style={{ ...full, ...mask }}>
           <div style={{ ...full, background: 'rgb(120,92,64)' }} />
-          <Img src={staticFile(`assets/ph/haboob/h_${String(hk).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: 785, top: -503, width: 3840, height: 2160, filter: `sepia(0.65) saturate(1.25) brightness(${0.78 * pulse}) contrast(1.25) blur(1.5px)` }} />
+          <Img src={staticFile(`assets/ph/haboob/h_${String(hk).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: 298, top: -159, width: 2600, height: 1462, filter: `sepia(0.65) saturate(1.25) brightness(${0.85 * pulse}) contrast(1.35) blur(0.8px)` }} />
           {roll(1.0, 1.2, 0.25, 4, 0, 'sepia(0.7) brightness(0.8) contrast(1.3)')}
           <div style={{ ...full, background: `radial-gradient(ellipse 420px 300px at 1330px 230px, rgba(255,210,150,${0.22 * pulse}) 0%, rgba(255,210,150,0) 100%)`, mixBlendMode: 'screen' }} />
         </div>
@@ -189,8 +189,8 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         <Img src={staticFile(P + 'room_floor.png')} style={{ ...full, filter: 'brightness(0.8) sepia(0.4)', opacity: 0.95 }} />
         <canvas ref={flrRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.5px)' }} />
         {/* the dropped phone, face up among the glass, still showing the alert: its cold light on the boards around it */}
-        <div style={{ ...full, background: `radial-gradient(ellipse 150px 46px at ${PHONE[0]}px ${PHONE[1] + 4}px, rgba(120,160,255,${0.55 * glowPh}) 0%, rgba(90,130,240,${0.18 * glowPh}) 50%, rgba(90,130,240,0) 100%)`, mixBlendMode: 'screen' }} />
-        <div style={{ position: 'absolute', left: PHONE[0] - 60, top: PHONE[1] - 60, width: 120, height: 120, perspective: 380 }}>
+        <div style={{ ...full, background: `radial-gradient(ellipse 210px 64px at ${PHONE[0]}px ${PHONE[1] + 4}px, rgba(120,160,255,${0.55 * glowPh}) 0%, rgba(90,130,240,${0.18 * glowPh}) 50%, rgba(90,130,240,0) 100%)`, mixBlendMode: 'screen' }} />
+        <div style={{ position: 'absolute', left: PHONE[0] - 60, top: PHONE[1] - 60, width: 120, height: 120, perspective: 380, transform: 'scale(1.5)' }}>
           <div style={{ position: 'absolute', left: 38, top: 10, width: 44, height: 92, borderRadius: 7, background: '#0b0c0f', boxShadow: '0 0 0 1.2px #34363b', transform: 'rotateX(66deg) rotateZ(-24deg)', transformOrigin: '50% 50%' }}>
             <div style={{ position: 'absolute', inset: 2.5, borderRadius: 5, overflow: 'hidden', background: 'linear-gradient(180deg, #24345a 0%, #101a30 70%, #0a0e18 100%)', opacity: glowPh }}>
               <div style={{ position: 'absolute', top: 7, width: '100%', textAlign: 'center', fontSize: 9, color: '#e8edf6', fontWeight: 300 }}>4:12</div>
