@@ -34,7 +34,7 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ transform: `translate(${ox}px, ${oy}px)`, filter: smear > 0.2 ? `blur(${smear}px)` : undefined }}>
         {f < CUT_A && <Img src={real('a', rt(f), 64)} style={{ ...full, filter: grade(0.25, 0.95, 1.1), transform: `scale(${1.04 + 0.05 * f / CUT_A})` }} />}
         {f >= CUT_A && f < CUT1 && <Img src={real('b', 8 + (f - CUT_A) * 50 / (CUT1 - CUT_A), 64)} style={{ ...full, filter: grade(0.35, lerp(0.92, 0.82, (f - CUT_A) / (CUT1 - CUT_A))), transform: `scale(${1.04 + 0.04 * (f - CUT_A) / (CUT1 - CUT_A)})` }} />}
-        {f >= CUT1 && f < BW_OURS && <Img src={real('u', f - CUT1, 46)} style={{ ...full, filter: grade(0.5, 0.84, 1.12), transform: `scale(${1.06 + 0.12 * sstep(CUT1, BW_OURS, f)})` }} />}
+        {f >= CUT1 && f < BW_OURS && <Img src={real('u', 6 + (f - CUT1) * 40 / (BW_OURS - CUT1), 46)} style={{ ...full, filter: grade(0.5, 0.84, 1.12), transform: `scale(${1.06 + 0.12 * sstep(CUT1, BW_OURS, f)})` }} />}
         {f >= BW_OURS && f < CUT3 && <Img src={real('k', f - BW_OURS, 18)} style={{ ...full, filter: grade(0.5, 0.8, 1.15), transform: 'scale(1.1)' }} />}
         {f >= CUT3 && <Img src={real('m', f - CUT3, 19)} style={{ ...full, filter: grade(0.55, lerp(0.78, 0.6, sstep(CUT3, dur, f)), 1.1), transform: `scale(${1.08 + 0.03 * sstep(CUT3, dur, f)})` }} />}
       </AbsoluteFill>
