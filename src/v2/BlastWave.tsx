@@ -95,7 +95,7 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
         {/* the air thickens in the last moments */}
         <div style={{ ...full, background: 'rgb(98,76,56)', opacity: 0.45 * sstep(BW_OURS - 25, BW_OURS - 2, f) }} />
         {/* the near front, rolling over the rooftops from the right */}
-        {f >= 150 && cloud(100 + (f - B0), rB - wB, 560 - 0.4 * hB, wB, hB, `brightness(${lerp(1.0, 0.86, dim)}) contrast(1.22) blur(${1.2 + 1.8 * sstep(150, BW_OURS, f)}px)`, sstep(150, 172, f), true, true, 0.95)}
+        {f >= 150 && cloud(100 + (f - B0), rB - wB, 560 - 0.4 * hB, wB, hB, `brightness(${lerp(0.7, 0.58, dim)}) sepia(0.35) contrast(1.05) blur(${2 + 2.5 * sstep(150, BW_OURS, f)}px)`, sstep(150, 172, f), true, true, 0.95)}
         <canvas ref={gritRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.6px)' }} />
         {/* inside it: the cloud's own interior filling the lens, streaming past, the light going */}
         {dt >= -2 && (() => { const sc = 2.6 + 3.6 * sstep(-2, 30, dt), w = DW * sc, h = DH * sc; return <>{cloud(200 + (f - BW_OURS) * 2.2, 960 - 0.66 * w - dt * 34, 520 - 0.37 * h - dt * 6, w, h, `brightness(${lerp(0.66, 0.5, sstep(2, 29, dt))}) contrast(1.1) sepia(0.25) blur(${4 + 4 * (1 - inside)}px)`, inside, true, false, 0.3)}
