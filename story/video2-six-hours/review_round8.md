@@ -270,3 +270,33 @@ Cold reviewer: 16 controlRoom2 6.0, 26 cityPhones 6.5, 29 airburst 5.5, 31 shock
   - The green edge strokes replaced by a real CC0 shattered-glass photo.
   - The view outside is a thick brown dust-out (continuity with 31), with dust-coloured shafts.
   - The push goes lower so the debris stays in frame; dust settles in the curtain folds.
+
+## Round 19 cold scores → Round 20 (drastic changes)
+
+Cold reviewer: 16 controlRoom2 6.0, 26 cityPhones 5.0, 29 airburst 5.0, 31 shockwave 6.0, 32 emptyRoom 6.5.
+
+- Overlays, all shots:
+  - The DRAMATIZATION tag is 40 px, and it is on from the second frame of a shot (it used to pop on after the cut).
+  - The corner clock's H and MIN units are larger (38 px).
+- 29:
+  - The windowless block read as an untextured placeholder. A local-contrast pass on the plate brings up its real stains and joints.
+  - The dark wedges in the sky are removed.
+  - The relight casts hard shadows with little fill, and the light sits lower so it swings across the faces.
+  - The auto-exposure dips deeper, so the city drops toward silhouette as the point blazes.
+  - The fireball and bloom are bigger. The burst holds a full white clip for about nine frames.
+  - After the flash, smoke from fires climbs from behind the rooftops (real smoke footage), so the city has changed.
+  - The glow no longer leaves a dark ring. The room's wall light has crisp pane shapes instead of a doubled, ghosted patch.
+  - The ×1,000 callout holds to the end of the shot.
+- 31:
+  - The wall is graded brown and dull with soft edges, so it reads as dust, not a sunlit cumulus.
+  - Dust haze thickens over the city ahead of the wall, so the tower does not stand crisp in front of it.
+  - The sky browns earlier. The camera buffets harder as the wall comes on, and keeps going inside it.
+  - The debris is motion-blurred streaks, not confetti.
+  - Inside, two layers of dust stream across each other; the shot no longer fades to near black.
+- 16 and 26 (fork):
+  - 16: the CANDIDATES screen is corner-pinned into the room with real spill and no halo, and its text is larger. The left monitors show search imagery, not solar disks. The chapter card gets a dip behind it.
+  - 26: insets masked through the real panes, so the frames and curtains stay; many more windows at several depths; the dawn sky changes; the phone glow is a pool of light, not a blue pane.
+- 32 (fork):
+  - 31's city shows through the broken window as dust-veiled silhouettes, with haze drifting at three depths.
+  - The curtains are opaque. The regrade gives deep shadow, with the door as the key light.
+  - Falling glass and plaster settles on the sill and floor. The haze thins, then a darker roll comes in.
