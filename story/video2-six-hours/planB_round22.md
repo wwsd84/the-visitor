@@ -30,3 +30,7 @@ Every shot below has missed 7 at least twice with its current concept, so if rou
 - 31:
   - At street level, Tyumen windstorm, 1080p: https://commons.wikimedia.org/wiki/File:Ventego_en_Tjumeno.webm (CC BY-SA 4.0).
   - Maricopa storm: https://commons.wikimedia.org/wiki/File:Phoenix_Dust_Storm_-_June_26,_2012.webm (CC BY 3.0).
+
+## Checked
+
+- The ESO VLT control-room clips (vltctrlroom4mw, vltctrlroom1mw) show identifiable people: a face and an over-the-shoulder view. That breaks the silhouettes-only rule, so they are rejected for 16. The fallback for 16 is an ESO clip with an empty room or only screens (the ALMA OSF parts still need checking), or the current plate with the screen as the only light.
