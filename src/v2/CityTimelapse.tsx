@@ -11,11 +11,12 @@ import { vignette } from '../ui/DocOverlay';
  *     camera's exposure ramp, grades the houses down to the blue before dawn, keeps each room's own light (its interior,
  *     curtains and colour), leads every room with a cold phone flicker in that same window, replaces the sky with a dawn,
  *     and pushes in slowly. No people are drawn: the rooms say it.
- *  2. One bedroom: the ceiling seen from the bed (the hotel room of the cold open and the alert shot, a real Poly Haven
- *     panorama, CC0), relit in scripts/r22_ceiling_alert.py. A phone below the frame wakes with a stutter and keeps
- *     pulsing, cold light falling off across the ceiling; a second later a warm bedside lamp. Cut to the phone (27).
+ *  2. One dark bedroom (the hotel room of the cold open and the alert shot, a real Poly Haven panorama, CC0), seen from
+ *     the pillow toward the bedside niche, relit in scripts/r22_bedside_alert.py: a phone face-up on the sheet at the end
+ *     of its charging cable wakes with an alert banner; each alert flash throws a hard cold pool over the sheet, pillow and
+ *     wall, the room dropping back toward black between; then the warm reading lamp comes on. Cut to the phone (27).
  */
-const CITY_N = 106, CEIL_N = 44;
+const CITY_N = 106, BED_N = 44;
 const pad = (n: number) => String(n).padStart(3, '0');
 const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -32,14 +33,14 @@ export const ShotCityTimelapse: React.FC<{ dur: number }> = ({ dur }) => {
     );
   }
   const k = f - cut;
-  // lying in bed, looking up: a slow settle, and the slightest breath of a handheld frame
-  const s = 1.06 - 0.04 * sstep(0, CEIL_N, k);
+  // from the pillow: a slow settle toward the phone, and the slightest breath of a handheld frame
+  const s = 1.03 + 0.04 * sstep(0, BED_N, k);
   const dx = 4 * Math.sin(k * 0.09), dy = 3 * Math.sin(k * 0.071 + 1.3);
   return (
     <AbsoluteFill style={{ background: '#030406', overflow: 'hidden' }}>
-      <Img src={staticFile(`assets/ph/ceil_alert/a_${pad(Math.min(CEIL_N - 1, k))}.webp`)}
-        style={{ ...full, transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${s.toFixed(4)})` }} />
-      <AbsoluteFill style={{ background: vignette(0.32) }} />
+      <Img src={staticFile(`assets/ph/bed_alert/b_${pad(Math.min(BED_N - 1, k))}.webp`)}
+        style={{ ...full, transformOrigin: '52% 80%', transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${s.toFixed(4)})` }} />
+      <AbsoluteFill style={{ background: vignette(0.3) }} />
     </AbsoluteFill>
   );
 };
