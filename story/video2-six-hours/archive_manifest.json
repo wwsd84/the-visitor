@@ -461,6 +461,15 @@
    "license": "CC BY 4.0",
    "credit": "“Sunset on Avenue Marie-José, Woluwe-Saint-Lambert”, Trougnouf / Wikimedia Commons (CC BY 4.0)",
    "use": "the city waking (26): source frames 44–121 retimed over 90 frames; exposure ramp removed, houses graded to pre-dawn, each lit room shown as filmed (one global gain), sky replaced with a dawn, slow push (scripts/r23_city_timelapse.py)"
+  },
+  {
+   "file": "public/assets/ph/chel/c_000.jpg … c_100.jpg (from the source video, frames 660–760)",
+   "source": "https://commons.wikimedia.org/wiki/File:Взрыв_метеорита_над_Челябинском_15_02_2013_avi-iCawTYPtehk.ogv",
+   "title": "Взрыв метеорита над Челябинском 15.02.2013 (Chelyabinsk meteor explosion, 15 Feb 2013)",
+   "author": "Aleksandr Ivanov (Wikimedia Commons)",
+   "license": "CC BY 3.0",
+   "credit": "Chelyabinsk fireball dashcam, 15 Feb 2013: Aleksandr Ivanov / Wikimedia Commons (CC BY 3.0, text removed)",
+   "use": "opening of the airburst (29), labelled ARCHIVE on screen: source frames 670–747 as shown, flash peak on local frame 67; dashcam date/time text inpainted (scripts/r23_chel_frames.py)"
   }
  ]
 }
