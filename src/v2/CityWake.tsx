@@ -74,7 +74,7 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const panes = useImg(PANE_IMG);
   const ref = useRef<HTMLCanvasElement>(null);
-  const bloomRef = useRef<HTMLCanvasElement>(null), bloom2Ref = useRef<HTMLCanvasElement>(null);
+  const bloomRef = useRef<HTMLCanvasElement>(null), bloom2Ref = useRef<HTMLCanvasElement>(null), spillRef = useRef<HTMLCanvasElement>(null);
 
   const wins = useMemo(() => {
     const r = mulberry32(2020);
@@ -103,15 +103,24 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
     rest.slice(0, N).filter((w) => w.room > 40 && r() < 0.25).forEach((w) => { w.phone = Math.max(1, w.room - 18 - Math.round(r() * 20)); w.px = 0.3 + r() * 0.4; });
     // a few were already up when the alert came (a night shift, an insomniac, a baby): on from the first frame
     rest.slice(N + 8, N + 12).forEach((w) => { style(w); w.room = -30; w.I *= 0.85; });
+    // round 21: nothing lights up under the corner timer (x < 780, y < 250 of the frame) at any point it is lit
+    const scr = (w: Win, fr: number) => { const k = ease(Math.min(1, Math.max(0, fr / dur))), vs = V0.s + (V1.s - V0.s) * k;
+      return [960 + vs * (w.cx - (V0.x + (V1.x - V0.x) * k)), 540 + vs * (w.cy - (V0.y + (V1.y - V0.y) * k))]; };
+    const inZone = (w: Win, fr: number) => { const [x, y] = scr(w, fr); return x < 780 && y < 250; };
+    for (const w of all) {
+      const t0 = Math.max(0, Math.min(w.room, w.phone));
+      if (t0 < 1e8 && (inZone(w, t0) || inZone(w, dur))) { w.room = 1e9; w.phone = 1e9; }
+    }
     if (hero) Object.assign(hero, { who: 'hero', phone: 4, room: 98, T: TEMPS[1], src: 'ceil', I: 1, px: 0.6 });
     if (walk) Object.assign(walk, { who: 'walk', room: 9, T: TEMPS[2], src: 'ceil', I: 0.95 });
     if (stand) Object.assign(stand, { who: 'stand', room: 22, T: TEMPS[0], src: 'lamp', side: 0.25, I: 0.9 });
     return all;
-  }, []);
+  }, [dur]);
 
   useLayoutEffect(() => {
     const g = ref.current?.getContext('2d'); if (!g || !panes) return;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW * K, CH * K); g.setTransform(1, 0, 0, 1, -CX * K, -CY * K);
+    const sp = spillRef.current?.getContext('2d') ?? null; if (sp) sp.clearRect(0, 0, CW, CH);
     const sc = scratch(); const sg = sc.getContext('2d')!;
     for (const w of wins) {
       if (f < w.room && f < w.phone) continue;
@@ -133,30 +142,63 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         sg.globalCompositeOperation = 'lighter';
         const [hx, hy, hr] = w.src === 'ceil' ? [sw * 0.5, -sh * 0.12, sh * 0.85] : w.src === 'lamp' ? [sw * w.side, sh * 0.82, sh * 0.6] : [sw * (w.side < 0.5 ? -0.1 : 1.1), sh * 0.55, sw * 1.1];
         const hot = sg.createRadialGradient(hx, hy, 0, hx, hy, hr);
-        hot.addColorStop(0, rgba([Math.min(255, C[0] + 10), Math.min(255, C[1] + 40), Math.min(255, C[2] + 60)], 0.55)); hot.addColorStop(1, rgba(C, 0));
+        hot.addColorStop(0, rgba([Math.min(255, C[0] + 10), Math.min(255, C[1] + 40), Math.min(255, C[2] + 60)], 0.72)); hot.addColorStop(1, rgba(C, 0));
         sg.fillStyle = hot; sg.fillRect(0, 0, sw, sh);
         keepGlass(sg, panes, w, sw, sh);
         sg.globalCompositeOperation = 'source-atop';
         const fall = sg.createRadialGradient(hx, hy, hr * 0.25, hx, hy, Math.max(sw, sh) * 1.25);
-        fall.addColorStop(0, 'rgba(0,0,0,0)'); fall.addColorStop(1, `rgba(0,0,0,${w.src === 'hall' ? 0.6 : 0.5})`);
+        fall.addColorStop(0, 'rgba(0,0,0,0)'); fall.addColorStop(0.55, 'rgba(0,0,0,0.3)'); fall.addColorStop(1, `rgba(0,0,0,${w.src === 'hall' ? 0.8 : 0.74})`);
         sg.fillStyle = fall; sg.fillRect(0, 0, sw, sh);
-        // the people: cut out of the light, soft-edged
-        sg.globalCompositeOperation = 'destination-out'; sg.fillStyle = 'rgba(0,0,0,0.9)';
-        if (w.who === 'walk') {
-          const pass = (a: number, b: number, dir: number) => { const k = interpolate(f, [a, b], [0, 1], clamp); return k > 0 && k < 1 ? (dir > 0 ? -0.3 + 1.6 * k : 1.3 - 1.6 * k) : null; };
-          const xk = pass(30, 74, 1) ?? pass(110, 150, -1);
-          if (xk !== null) { sg.filter = 'blur(2px)'; person(sg, sw * xk, sh * (0.3 + 0.012 * Math.abs(Math.sin(f * 0.5))), s, sh * 1.1); }
-        } else if (w.who === 'stand' && f > 34) {
-          // they come to the glass and stand looking out, shifting a little
-          const k = ease(interpolate(f, [34, 62], [0, 1], clamp));
-          sg.filter = `blur(${(2.6 - 1.2 * k).toFixed(2)}px)`; sg.fillStyle = `rgba(0,0,0,${(0.55 + 0.35 * k).toFixed(3)})`;
-          person(sg, sw * (0.62 + 0.05 * Math.sin(f * 0.03)), sh * (0.24 + 0.05 * (1 - k)), s * (0.9 + 0.12 * k), sh * 1.1);
-        } else if (w.who === 'hero') {
-          heroShape(sg, f, sw, sh);
-        }
+        // the people (round 21: drawn as dark shapes on the glass, not cut out of the light: behind light nets a cut-out
+        // showed the pale curtain, not a person)
+        const drawWho = () => {
+          if (w.who === 'walk') {
+            // round 21: someone pacing the room, tall in the window: across, turn, back, the head bobbing with the steps
+            const ph = (f - 12) * 0.045, xk = 0.5 + 0.44 * Math.sin(ph), dir = Math.cos(ph);
+            sg.filter = 'blur(1.6px)';
+            person(sg, sw * xk, sh * (0.2 + 0.014 * Math.abs(Math.sin(f * 0.42))), s * 1.45, sh * 1.2, 0.08 * dir);
+            // the swinging arm
+            sg.lineCap = 'round'; sg.strokeStyle = 'rgba(10,8,9,0.9)'; sg.lineWidth = s * 0.07;
+            const sx = sw * xk + s * 0.2 * Math.sign(dir || 1), sy = sh * 0.45;
+            sg.beginPath(); sg.moveTo(sx, sy); sg.lineTo(sx + s * 0.12 * Math.sin(f * 0.42), sy + s * 0.32); sg.stroke();
+          } else if (w.who === 'stand' && f > 30) {
+            // round 21: a shadow on the curtain. Someone between the lamp and the curtain, on the phone, swaying: big,
+            // soft and grey, not a figure at the glass
+            const k = ease(interpolate(f, [30, 54], [0, 1], clamp)), x = sw * (0.5 + 0.08 * Math.sin(f * 0.035)), hy = sh * 0.16;
+            sg.filter = `blur(${(4.5 - 1.5 * k).toFixed(2)}px)`; sg.fillStyle = `rgba(30,18,12,${(0.6 + 0.3 * k).toFixed(3)})`;
+            person(sg, x, hy, s * 1.9, sh * 1.3, 0.1 * Math.sin(f * 0.035));
+            sg.lineCap = 'round'; sg.strokeStyle = `rgba(30,18,12,${(0.6 + 0.3 * k).toFixed(3)})`; sg.lineWidth = s * 0.12;
+            sg.beginPath(); sg.moveTo(x + s * 0.32, hy + s * 0.5); sg.quadraticCurveTo(x + s * 0.42, hy + s * 0.2, x + s * 0.13, hy + s * 0.04); sg.stroke();
+          } else if (w.who === 'hero') {
+            heroShape(sg, f, sw, sh);
+          }
+        };
         sg.filter = 'none';
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, lv);
         g.drawImage(sc, 0, 0, sw, sh, w.x0 * K, w.y0 * K, sw, sh); g.globalAlpha = 1;
+        // round 21: the room's light on the outside of the building: the glass glow spread onto the frame and the
+        // reveals, a bright sill, and a warm falloff down the wall below, all scaled by how bright the room is
+        if (sp) {
+          const W = w.x1 - w.x0, H = w.y1 - w.y0, L = Math.min(1, lv);
+          sp.globalCompositeOperation = 'lighter';
+          sp.filter = 'blur(3px)'; sp.globalAlpha = 0.75 * L; sp.drawImage(sc, 0, 0, sw, sh, w.x0 - CX, w.y0 - CY, W, H);
+          sp.filter = 'blur(9px)'; sp.globalAlpha = 0.5 * L; sp.drawImage(sc, 0, 0, sw, sh, w.x0 - CX - W * 0.1, w.y0 - CY, W * 1.2, H * 1.15);
+          sp.filter = 'none'; sp.globalAlpha = 1;
+          sp.save(); sp.beginPath(); sp.rect(w.x0 - CX - W, w.y1 - CY - 1, W * 3, H * 2); sp.clip();
+          sp.translate(w.cx - CX, w.y1 - CY); sp.scale(1, 0.75);
+          const wl = sp.createRadialGradient(0, 0, 0, 0, 0, W * 0.95);
+          wl.addColorStop(0, rgba(C, 0.42 * L)); wl.addColorStop(0.4, rgba(C, 0.16 * L)); wl.addColorStop(1, rgba(C, 0));
+          sp.fillStyle = wl; sp.fillRect(-W, 0, W * 2, W * 1.4); sp.restore();
+          sp.fillStyle = rgba([Math.min(255, C[0] + 10), Math.min(255, C[1] + 25), Math.min(255, C[2] + 40)], 0.7 * L);
+          sp.fillRect(w.x0 - CX - W * 0.04, w.y1 - CY - 0.6, W * 1.08, 1.4);
+          sp.globalCompositeOperation = 'source-over';
+        }
+        if (w.who) {
+          sg.globalCompositeOperation = 'source-over'; sg.globalAlpha = 1; sg.filter = 'none'; sg.clearRect(0, 0, sw + 2, sh + 2);
+          sg.fillStyle = 'rgba(10,8,9,0.92)'; drawWho(); sg.filter = 'none';
+          keepGlass(sg, panes, w, sw, sh);
+          g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, lv * 1.15); g.drawImage(sc, 0, 0, sw, sh, w.x0 * K, w.y0 * K, sw, sh); g.globalAlpha = 1;
+        }
       }
       // --- a phone in a dark room: a small cold pool low down, a faint bounce on the ceiling, flickering
       const pOn = f >= w.phone ? Math.min(1, (f - w.phone) / 3) * (1 - Math.min(1, lv * 1.6)) : 0;
@@ -168,13 +210,19 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         glassLit(sg, panes, w, sw, sh, [150, 180, 245]);
         keepGlass(sg, panes, w, sw, sh);
         sg.globalCompositeOperation = 'destination-in';
-        const pr = (hero ? 0.62 : 0.3) * sh;
+        const pr = (hero ? 1.0 : 0.3) * sh;
         const m = sg.createRadialGradient(px, py, 0, px, py, pr);
         m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(0.35, 'rgba(0,0,0,0.45)'); m.addColorStop(1, 'rgba(0,0,0,0)');
         sg.fillStyle = m; sg.fillRect(0, 0, sw, sh);
-        if (hero) { sg.globalCompositeOperation = 'destination-out'; sg.fillStyle = 'rgba(0,0,0,0.92)'; heroShape(sg, f, sw, sh); sg.filter = 'none'; }
         g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, pOn * flick * (hero ? 1 : 0.7));
         g.drawImage(sc, 0, 0, sw, sh, w.x0 * K, w.y0 * K, sw, sh);
+        if (hero) {
+          // them, dark against the phone's light on the wall behind
+          sg.globalCompositeOperation = 'source-over'; sg.globalAlpha = 1; sg.clearRect(0, 0, sw + 2, sh + 2);
+          sg.fillStyle = 'rgba(6,7,10,0.94)'; heroShape(sg, f, sw, sh); sg.filter = 'none'; keepGlass(sg, panes, w, sw, sh);
+          g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, pOn * 1.2); g.drawImage(sc, 0, 0, sw, sh, w.x0 * K, w.y0 * K, sw, sh);
+          g.globalCompositeOperation = 'lighter';
+        }
         // the ceiling's faint bounce
         g.globalAlpha = 1;
         const cb = g.createLinearGradient(0, w.y0 * K, 0, w.y0 * K + sh * 0.3);
@@ -235,18 +283,28 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'screen', opacity: 0.8 * day,
           background: `radial-gradient(ellipse 900px ${(260 + 140 * day).toFixed(0)}px at 1750px 420px, rgba(255,150,110,0.55), rgba(220,120,120,0.22) 55%, rgba(0,0,0,0) 100%)` }} />
         {/* the towers at blue hour, lit by the sky, lifting a little with it */}
-        <Img src={staticFile(DARK)} style={{ ...onB, filter: `url(#cw-tex) brightness(${(0.6 + 0.12 * day).toFixed(3)}) saturate(0.45) contrast(1.14)` }} />
+        <Img src={staticFile(DARK)} style={{ ...onB, filter: `url(#cw-tex) brightness(${(0.56 + 0.2 * day).toFixed(3)}) saturate(${(0.42 + 0.12 * day).toFixed(3)}) contrast(1.14)` }} />
         <div style={{ ...onB, background: 'linear-gradient(180deg, rgba(158,176,222,1) 0%, rgba(136,154,204,1) 55%, rgba(104,118,168,1) 100%)', mixBlendMode: 'multiply' }} />
         <Img src={staticFile(DARK)} style={{ ...onB, filter: 'url(#cw-relief)', mixBlendMode: 'overlay', opacity: 0.75 }} />
         <div style={{ ...onB, background: 'linear-gradient(180deg, rgba(60,80,128,0.26) 0%, rgba(30,40,66,0.06) 45%, rgba(0,0,0,0) 70%)', mixBlendMode: 'screen' }} />
-        <div style={{ ...onB, background: `linear-gradient(90deg, rgba(0,0,0,0) 60%, rgba(150,100,110,${(0.16 * day).toFixed(3)}) 100%)`, mixBlendMode: 'screen' }} />
+        {/* round 21: the towers take the dawn. Cool skylight on every face, strongest high up and growing with the sky;
+            the near tower's right face (turned to the brightening east) a little more and a little warmer */}
+        <div style={{ ...onB, mixBlendMode: 'screen', background: `linear-gradient(180deg, rgba(96,118,170,${(0.34 * day).toFixed(3)}) 0%, rgba(80,98,146,${(0.22 * day).toFixed(3)}) 50%, rgba(60,72,110,${(0.1 * day).toFixed(3)}) 100%)` }} />
+        <div style={{ ...onB, mixBlendMode: 'screen', background: `linear-gradient(90deg, rgba(0,0,0,0) 55.5%, rgba(150,120,140,${(0.2 * day).toFixed(3)}) 62%, rgba(120,100,125,${(0.14 * day).toFixed(3)}) 77%, rgba(0,0,0,0) 77.6%)` }} />
+        {/* the far block: its top catching the first warm light, falling off down its face */}
+        <div style={{ ...onB, mixBlendMode: 'screen', background: `linear-gradient(180deg, rgba(0,0,0,0) 29%, rgba(190,130,120,${(0.26 * day).toFixed(3)}) 32%, rgba(120,100,130,${(0.12 * day).toFixed(3)}) 50%, rgba(0,0,0,0) 85%)`,
+          WebkitMaskImage: 'linear-gradient(90deg, rgba(0,0,0,0) 77%, #000 78%)', maskImage: 'linear-gradient(90deg, rgba(0,0,0,0) 77%, #000 78%)' }} />
         <div style={{ ...onB, background: 'linear-gradient(180deg, rgba(2,3,8,0) 40%, rgba(2,3,8,0.22) 70%, rgba(2,3,8,0.5) 100%)' }} />
-        <div style={{ ...onB, background: 'linear-gradient(90deg, rgba(4,6,14,0) 0%, rgba(4,6,14,0) 54.6%, rgba(4,6,14,0.42) 55.4%, rgba(4,6,14,0.5) 76.5%, rgba(4,6,14,0.3) 77.5%, rgba(4,6,14,0.45) 100%)' }} />
+        <div style={{ ...onB, opacity: 1 - 0.4 * day, background: 'linear-gradient(90deg, rgba(4,6,14,0) 0%, rgba(4,6,14,0) 54.6%, rgba(4,6,14,0.42) 55.4%, rgba(4,6,14,0.5) 76.5%, rgba(4,6,14,0.3) 77.5%, rgba(4,6,14,0.45) 100%)' }} />
+        {/* the rooms' light on the facade (round 21) */}
+        <canvas ref={spillRef} width={CW} height={CH} style={{ position: 'absolute', left: CX, top: CY, width: CW, height: CH, mixBlendMode: 'screen' }} />
         {/* the rooms */}
         <canvas ref={ref} width={CW * K} height={CH * K} style={{ position: 'absolute', left: CX, top: CY, width: CW, height: CH }} />
         <canvas ref={bloomRef} width={CW} height={CH} style={{ position: 'absolute', left: CX, top: CY, width: CW, height: CH, filter: 'blur(5px) brightness(1.4)', mixBlendMode: 'screen', opacity: 0.55 }} />
         <canvas ref={bloom2Ref} width={CW / 2} height={CH / 2} style={{ position: 'absolute', left: CX, top: CY, width: CW, height: CH, filter: 'blur(16px) brightness(1.6)', mixBlendMode: 'screen', opacity: 0.4 }} />
       </AbsoluteFill>
+      {/* round 21: the corner timer's ground kept quiet (no window lights up under it), and a touch darker */}
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 760px 260px at 300px 90px, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.16) 55%, rgba(0,0,0,0) 100%)' }} />
       <AbsoluteFill style={{ background: vignette(0.42) }} />
     </AbsoluteFill>
   );
@@ -255,16 +313,16 @@ export const ShotCityWake: React.FC<{ dur: number }> = ({ dur }) => {
 /** The one we follow: asleep, the phone on the bedside table lights; they sit up, reach for it, lift it to their face. */
 const heroPhone = (f: number, sw: number, sh: number): [number, number] => {
   const up = ease(interpolate(f, [12, 36], [0, 1], clamp)), lift = ease(interpolate(f, [34, 58], [0, 1], clamp));
-  const hx = sw * 0.42 + sw * 0.04 * Math.sin(f * 0.04), hy = sh * (0.4 + 0.42 * (1 - up));
+  const hx = sw * 0.42 + sw * 0.04 * Math.sin(f * 0.04), hy = sh * (0.33 + 0.45 * (1 - up));
   return [interpolate(lift, [0, 1], [sw * 0.8, hx + sw * 0.17]) + sw * 0.008 * Math.sin(f * 0.9), interpolate(lift, [0, 1], [sh * 0.88, hy + sh * 0.06]) + sh * 0.006 * Math.sin(f * 0.7)];
 };
 const heroShape = (sg: CanvasRenderingContext2D, f: number, sw: number, sh: number) => {
   const up = ease(interpolate(f, [12, 36], [0, 1], clamp)), lift = ease(interpolate(f, [34, 58], [0, 1], clamp));
-  const hx = sw * 0.42 + sw * 0.04 * Math.sin(f * 0.04), hy = sh * (0.4 + 0.42 * (1 - up));
+  const hx = sw * 0.42 + sw * 0.04 * Math.sin(f * 0.04), hy = sh * (0.33 + 0.45 * (1 - up));
   const [px, py] = heroPhone(f, sw, sh), s = sh;
   sg.filter = 'blur(1.4px)';
-  person(sg, hx, hy, s * 1.05, sh * 1.2, -0.12 * lift);
-  sg.lineCap = 'round'; sg.strokeStyle = 'rgba(0,0,0,0.92)'; sg.lineWidth = s * 0.075;
-  const sx = hx + s * 0.18, sy = hy + s * 0.28, ex = (sx + px) / 2 + s * 0.08 * (1 - lift), ey = Math.max(sy, py) + s * 0.08;
+  person(sg, hx, hy, s * 1.7, sh * 1.2, -0.12 * lift);
+  sg.lineCap = 'round'; sg.strokeStyle = 'rgba(0,0,0,0.92)'; sg.lineWidth = s * 0.11;
+  const sx = hx + s * 0.3, sy = hy + s * 0.4, ex = (sx + px) / 2 + s * 0.08 * (1 - lift), ey = Math.max(sy, py) + s * 0.08;
   sg.beginPath(); sg.moveTo(sx, sy); sg.quadraticCurveTo(ex, ey, px - s * 0.01, py + s * 0.02); sg.stroke();
 };
