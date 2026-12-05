@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { vignette } from '../ui/DocOverlay';
-import { AB_BURST, ShotAirburstP, lightAt } from './Airburst';
+import { AB_BURST } from './Airburst';
 
 /**
  * 29, rebuilt (round 10): the airburst seen only through its light, inside an empty room in the city.
@@ -30,18 +30,34 @@ const MW = 960, MH = 540;
 const PANE_PX = [[[972, 122], [1202, 100], [1179, 668], [970, 655]], [[1266, 114], [1494, 97], [1418, 692], [1234, 684]],
   [[971, 682], [1178, 698], [1166, 910], [970, 896]], [[1226, 712], [1412, 702], [1390, 924], [1216, 919]]].map((q) => q.map(([x, y]) => [x / 0.6, y / 0.6]));
 const inPoly = (x: number, y: number, q: number[][]) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+const MOTES: number[][] = (() => { let q = 12345; const r = () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; };
+  return Array.from({ length: 420 }, () => [-0.9 + 2.5 * r(), 0.15 + 2.3 * r(), 0.5 + 1.45 * r(), r(), r()]); })();
 const jit = Array.from({ length: 64 }, (_, i) => ((i * 0.6180339) % 1));
 
-/** Where the fireball is, as a direction from the room (azimuth from the window's normal toward the right, elevation). */
-/** The room runs to ROOM_CUT, then 29 cuts outside to see the bolide cross and burst. The room carries the approach: the light
- * grows from a glow to a window blown fully white, its shadows sweeping hard across the wall, flickering as the rock breaks up. */
-export const ROOM_CUT = 40;
-const roomLight = (f: number) => { const k = Math.min(1, Math.max(0, f) / ROOM_CUT); return 0.12 + 7.5 * Math.pow(k, 2.3) + (f > 22 && f < 28 ? 0.9 * Math.sin(((f - 22) / 6) * Math.PI) : 0) + (f > 31 && f < 36 ? 1.4 * Math.sin(((f - 31) / 5) * Math.PI) : 0); };
+/** Round 22: the whole of 29 stays in this room (the cold reviewer's one praise was the light sweeping the wall; the exterior
+ * is gone). The approach runs to AB_BURST: the light grows from a glow and swings ever faster across the wall and floor,
+ * its shadows sharpening as it nears, flickering as the rock breaks up. On the burst the room whites out, the window's
+ * shadows hard across it; then a long, dim decay while the burst cloud glows and cools, and dust hangs in what light is left. */
+export const ROOM_CUT = AB_BURST;
+const DEG = Math.PI / 180;
+const kApp = (f: number) => Math.pow(Math.min(1, Math.max(0, f) / AB_BURST), 1.7);
+const bumpF = (f: number, c: number, a: number, w: number) => (Math.abs(f - c) < w ? a * Math.cos(((f - c) / w) * (Math.PI / 2)) ** 2 : 0);
+const PEAK = 46;
+const preL = (f: number) => 0.12 + 9 * Math.pow(kApp(f), 1.8);
+const roomLight = (f: number) => {
+  if (f < AB_BURST - 3) return preL(f) + bumpF(f, 46, 1.1, 3) + bumpF(f, 55, 1.8, 3) + bumpF(f, 61, 2.6, 2);
+  if (f <= AB_BURST) return interpolate(f, [AB_BURST - 3, AB_BURST], [preL(AB_BURST - 3), PEAK]);
+  const t = f - AB_BURST;
+  const hold = t < 9 ? PEAK - 1.6 * t : (PEAK - 14.4) * Math.exp(-(t - 9) / 6);
+  return hold + 1.4 * Math.exp(-t / 70) + 0.5 + bumpF(f, AB_BURST + 13, 5, 3) + bumpF(f, AB_BURST + 24, 2.5, 4);
+};
 const dirAt = (f: number, daz = 0, del = 0) => {
-  const k = ease(interpolate(f, [0, ROOM_CUT], [0, 1], clamp));
-  const az = (100 - 52 * k + daz) * (Math.PI / 180), el = (4 + 22 * k + del) * (Math.PI / 180);
+  const k = kApp(Math.min(f, AB_BURST)), age = Math.max(0, f - AB_BURST);
+  const az = (112 - 44 * k + daz) * DEG, el = (3 + 13 * k + 3 * ease(Math.min(1, age / 150)) + del) * DEG;   // the patch crosses the left wall and ends on the socket
   return [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
 };
+/** The source's apparent size (the penumbra): broad and far at first, a hard point at the burst, then the cloud spreads. */
+const softAt = (f: number) => (f < AB_BURST ? 2.6 - 2.15 * kApp(f) : 0.45 + 2.6 * ease(Math.min(1, Math.max(0, f - AB_BURST - 6) / 80)));
 /** The fireball cools as it fades: white, then warm. */
 const tintAt = (f: number) => {
   const w = interpolate(f, [AB_BURST, AB_BURST + 30, AB_BURST + 140], [0, 0.45, 1], clamp);
@@ -102,10 +118,10 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const matteImg = useLoaded('assets/ph/plates/room_mattes.png');
   const rays = useRef<Px[] | null>(null);
-  const dodge = useRef<HTMLCanvasElement>(null), glass = useRef<HTMLCanvasElement>(null), beams = useRef<HTMLCanvasElement>(null);
-  const L = roomLight(f), s = dirAt(Math.min(f, ROOM_CUT)), tint = tintAt(f);
+  const motes = useRef<HTMLCanvasElement>(null), dodge = useRef<HTMLCanvasElement>(null), glass = useRef<HTMLCanvasElement>(null), beams = useRef<HTMLCanvasElement>(null);
+  const L = roomLight(f), s = dirAt(f), tint = tintAt(f), sw = softAt(f);
   // the source is not a point (a glowing sheath, a halo, the trail): a ring of directions round it gives every shadow a soft penumbra
-  const ring = [[0, 0], [0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9], [0.65, 0.65], [-0.65, -0.65], [0.65, -0.65], [-0.65, 0.65]].map(([a, b]) => dirAt(Math.min(f, ROOM_CUT), a, b));
+  const ring = [[0, 0], [0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9], [0.65, 0.65], [-0.65, -0.65], [0.65, -0.65], [-0.65, 0.65]].map(([a, b]) => dirAt(f, a * sw, b * sw));
   // the camera's exposure chases the light with a lag: the burst clips before it clamps, then the room drops for a beat
   const e = expo(f);
   useLayoutEffect(() => {
@@ -117,7 +133,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
     const gD = dodge.current.getContext('2d')!, gB = beams.current.getContext('2d')!;
     const gG = glass.current.getContext('2d')!;
     const dI = gD.createImageData(MW, MH), bI = gB.createImageData(MW, MH), gI = gG.createImageData(MW, MH);
-    const bounce = 0.04 * L; // the lit patches fill the room
+    const bounce = 0.04 * Math.min(L, 10); // the lit patches fill the room (capped: in the white-out the shadows stay hard)
     const STEPS = 16;
     rays.current.forEach((r, idx) => {
       let g = bounce;
@@ -136,24 +152,46 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
       const m = idx * 4;
       for (let c = 0; c < 3; c++) { const gc = g * tint[c]; dI.data[m + c] = 255 * (gc / (1 + gc)); }
       dI.data[m + 3] = 255;
-      const b = Math.min(1, 0.05 * L * acc);
+      const b = Math.min(0.55, 0.05 * L * acc);   // round 22: the beams never swamp the room, so the white-out keeps its shadows
       bI.data[m] = 255 * b * tint[0]; bI.data[m + 1] = 255 * b * tint[1]; bI.data[m + 2] = 255 * b * tint[2]; bI.data[m + 3] = 255;
     });
     gD.putImageData(dI, 0, 0); gB.putImageData(bI, 0, 0); gG.putImageData(gI, 0, 0);
   }, [f, matteImg, L, s, tint, ring]);
+  // dust in the room's air, seen only where the light through the glass crosses it (3D points, projected with the plate's camera)
+  useLayoutEffect(() => {
+    const g = motes.current?.getContext('2d'); if (!g) return;
+    g.clearRect(0, 0, 1920, 1080);
+    const cp = Math.cos(-PITCH), sp = Math.sin(-PITCH), sc = 1920 / PW;
+    const ex = expo(f);
+    for (const m of MOTES) {
+      const x = m[0] + 0.05 * Math.sin(f * 0.011 + m[4] * 9), z = m[2] + 0.04 * Math.sin(f * 0.009 + m[4] * 5);
+      const y = 0.15 + ((((m[1] - 0.15 - f * 0.0009 * (0.5 + m[3])) % 2.3) + 2.3) % 2.3);
+      const Y = y - CAMH, yc = Y * cp + z * sp, zc = -Y * sp + z * cp; if (zc < 0.3) continue;
+      const sx = (PW / 2 + (FOC * x) / zc) * sc, sy = (PH / 2 - (FOC * yc) / zc) * sc;
+      if (sx < -10 || sx > 1930 || sy < -10 || sy > 1090) continue;
+      const lit = sees(x, y, z, s, true) ? 1 : 0.04;
+      const a = Math.min(0.9, 0.11 * L * lit * (0.4 + 0.6 * ex) * (0.5 + m[3]));
+      if (a < 0.01) continue;
+      const r = (1.1 + 1.6 * m[3]) * (1.6 / zc) * 1.4;
+      const gr = g.createRadialGradient(sx, sy, 0, sx, sy, r * 2);
+      gr.addColorStop(0, `rgba(${255 * tint[0]},${255 * tint[1]},${235 * tint[2]},${a})`); gr.addColorStop(1, 'rgba(255,240,220,0)');
+      g.fillStyle = gr; g.fillRect(sx - r * 2, sy - r * 2, r * 4, r * 4);
+    }
+  }, [f, L, s, tint]);
 
-  const push = 1 + 0.045 * ease(interpolate(f, [0, dur], [0, 1], clamp));
-  // the flash clips the sensor for a few frames, falling off from the window
-  // (round 18: confined to the window and its halo; a full-frame white fade read as a global wash, not window light)
-  const clip = interpolate(f, [ROOM_CUT - 4, ROOM_CUT - 1], [0, 0.7], clamp);
-  // the building shudders as the light peaks (the sound arrives later; this is a hand on the camera flinching)
-  const flinch = f > ROOM_CUT - 9 ? (f - (ROOM_CUT - 9)) / 9 : 0;
-  const fx = 9 * flinch * Math.sin(f * 2.7), fy = 6 * flinch * Math.sin(f * 3.3 + 1);
+  // round 22: locked off (shot 32 is the same frame, after), a flinch on the burst only
+  const flinch = f > AB_BURST - 2 ? Math.exp(-(f - AB_BURST + 2) / 7) : 0;
+  const fx = 8 * flinch * Math.sin(f * 2.7), fy = 6 * flinch * Math.sin(f * 3.3 + 1);
+  // the burst clips the sensor: the room overexposes (the dodge does the lit surfaces), and a white veil from the window holds it
+  const clip = interpolate(f, [AB_BURST - 1, AB_BURST, AB_BURST + 8, AB_BURST + 24], [0, 0.42, 0.34, 0], clamp);
+  const bl = Math.min(1, L / 40);
+  // when the stat lands (the pop card on the left), the left of the frame falls darker
+  const statDim = interpolate(f, [AB_BURST + 75, AB_BURST + 95], [0, 1], clamp);
   const base = 0.42 * (0.35 + 0.65 * e);
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `translate(${fx}px, ${fy}px) scale(${push})`, transformOrigin: '42% 55%' }}>
+      <AbsoluteFill style={{ transform: `translate(${fx}px, ${fy}px) scale(${1 + 0.01 * flinch})` }}>
         <div style={{ ...full, isolation: 'isolate' }}>
           <Img src={staticFile('assets/ph/plates/room.jpg')} style={{ ...full, filter: `brightness(${base}) saturate(0.85) contrast(1.04)` }} />
           <canvas ref={dodge} width={MW} height={MH} style={{ ...full, mixBlendMode: 'color-dodge', filter: 'blur(1.1px)' }} />
@@ -163,9 +201,11 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
         <canvas ref={beams} width={MW} height={MH} style={{ ...full, mixBlendMode: 'screen', filter: 'blur(9px)', opacity: 0.9 }} />
         {/* bloom off the blown-out glass */}
         <div style={{ ...full, mixBlendMode: 'screen', opacity: Math.min(1, 0.06 * L),
-          background: `radial-gradient(ellipse 34% 52% at 58% 42%, rgba(${255 * tint[0]},${255 * tint[1]},${255 * tint[2]},0.9), rgba(255,255,255,0) 70%)` }} />
+          background: `radial-gradient(ellipse ${34 + 40 * bl}% ${52 + 45 * bl}% at 58% 42%, rgba(${255 * tint[0]},${255 * tint[1]},${255 * tint[2]},0.9), rgba(255,255,255,0) 70%)` }} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: clip, background: 'radial-gradient(ellipse 26% 44% at 58% 42%, #fff 25%, rgba(255,250,240,0.45) 60%, rgba(255,250,240,0) 100%)' }} />
+      <canvas ref={motes} width={1920} height={1080} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, mixBlendMode: 'screen' }} />
+      <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: clip, background: 'radial-gradient(ellipse 75% 95% at 60% 42%, #fff 0%, rgba(255,248,236,0.75) 40%, rgba(255,244,228,0.2) 100%)' }} />
+      <AbsoluteFill style={{ opacity: statDim, background: 'linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.35) 30%, rgba(0,0,0,0) 48%)' }} />
       <AbsoluteFill style={{ background: vignette(0.45) }} />
     </AbsoluteFill>
   );
@@ -184,5 +224,5 @@ const expo = (f: number) => EXPO[Math.max(0, Math.min(EXPO.length - 1, Math.roun
  */
 export const ShotAirburstCut: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  return f < ROOM_CUT ? <ShotWindowFlash dur={dur} /> : <ShotAirburstP dur={dur} />;
+  return <ShotWindowFlash dur={dur} />;
 };

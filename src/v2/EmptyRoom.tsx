@@ -76,7 +76,101 @@ const inBeam = (r: () => number): [number, number] => {   // a random point insi
   return [x + u * w + t * BD[0] * BL, y + t * (h + BD[1] * BL) * (0.4 + 0.6 * r())];
 };
 
+// round 22: rebuilt as the same locked frame as 29's room (room.jpg framing), minutes later: a hard before/after cut.
+// The old 32 (whipping curtains, sunbeams, a city through the window) is retired below as ShotEmptyRoomR21.
+// Dim, diffuse light; the window holes show only the brown glow of the dust outside (31 ends inside it); glass and
+// plaster on the floor and sill; the curtains hang still; dust hangs in the air at depth, thickest by the window.
+const MOTES32 = (() => { const r = rng(321); return Array.from({ length: 520 }, () => [-0.9 + 2.6 * r(), 0.1 + 2.4 * r(), 0.45 + 1.5 * r(), r(), r()]); })();
+const C32 = { PW: 3200, PH: 1800, FOC: 1600 / Math.tan((50 * Math.PI) / 180), PITCH: (-10 * Math.PI) / 180, CAMH: 1.5 };
 export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const dustRef = useRef<HTMLCanvasElement>(null), trickRef = useRef<HTMLCanvasElement>(null);
+  const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
+  const panes = `url(${staticFile(P + 'room_panes.png')})`;
+  const mask: React.CSSProperties = { WebkitMaskImage: panes, maskImage: panes, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' };
+  const tex = staticFile('assets/archive/use/haboob_tex.jpg');
+  // the dust outside brightens and darkens as thicker and thinner dust rolls past the sun behind it
+  const pulse = 0.8 + 0.22 * (0.6 * Math.sin(f * 0.05) + 0.4 * Math.sin(f * 0.13 + 1.3));
+  // motes: points in the room's volume, projected with the plate's camera; lit by their nearness to the window's glow
+  useLayoutEffect(() => {
+    const g = dustRef.current?.getContext('2d'); if (!g) return;
+    g.clearRect(0, 0, 1920, 1080);
+    const { PW, PH, FOC, PITCH, CAMH } = C32; const cp = Math.cos(-PITCH), sp = Math.sin(-PITCH), sc = 1920 / PW;
+    for (const m of MOTES32) {
+      const x = m[0] - 0.0016 * f * (0.4 + m[4]) + 0.04 * Math.sin(f * 0.013 + m[4] * 9);   // a faint draft from the window, inward
+      const z = m[2] - 0.0012 * f * (0.3 + m[3]) + 0.03 * Math.sin(f * 0.01 + m[3] * 7);
+      const y = 0.1 + ((((m[1] - 0.1 - f * 0.0011 * (0.4 + m[3])) % 2.4) + 2.4) % 2.4);       // settling
+      const Y = y - CAMH, yc = Y * cp + z * sp, zc = -Y * sp + z * cp; if (zc < 0.35) continue;
+      const sx = (PW / 2 + (FOC * x) / zc) * sc, sy = (PH / 2 - (FOC * yc) / zc) * sc;
+      if (sx < -20 || sx > 1940 || sy < -20 || sy > 1100) continue;
+      // light: the window (x 0..1.2 m, on the wall at z 2.0) glows; a mote is lit by its nearness to it
+      const dx = Math.max(0, Math.abs(x - 0.6) - 0.6), dz = 2.0 - z, dy = Math.max(0, Math.abs(y - 1.2) - 1.0);
+      const lit = 1 / (1 + 3.2 * (dx * dx + dy * dy + dz * dz * 0.8));
+      const a = 1.1 * lit * (0.35 + 0.65 * m[3]) * pulse;
+      if (a < 0.015) continue;
+      const r = (1.0 + 1.8 * m[3]) * (1.6 / zc);
+      const blur = zc < 0.9 ? 2.2 : 1;   // the nearest are soft
+      const gr = g.createRadialGradient(sx, sy, 0, sx, sy, r * 2 * blur);
+      gr.addColorStop(0, `rgba(222,192,150,${a / blur})`); gr.addColorStop(1, 'rgba(210,178,136,0)');
+      g.fillStyle = gr; g.fillRect(sx - r * 2 * blur, sy - r * 2 * blur, r * 4 * blur, r * 4 * blur);
+    }
+  }, [f]);
+  // plaster still sifting from the cracked head of the window frame, dying away
+  const trickle = useMemo(() => { const r = rng(53); return Array.from({ length: 110 }, (_, i) => ({ sx: [1010, 1240, 1450][i % 3], off: r(), per: 40 + r() * 20, jx: (r() - 0.5) * 12, s: 1 + r() * 1.8, a: 0.25 + r() * 0.3 })); }, []);
+  useLayoutEffect(() => {
+    const g = trickRef.current?.getContext('2d'); if (!g) return;
+    g.clearRect(0, 0, 1920, 1080);
+    const amp = 1 - 0.7 * sstep(40, dur, f);
+    for (const q of trickle) {
+      const t = (f / q.per + q.off) % 1, y = 70 + 0.5 * 0.5 * Math.pow(t * q.per * 1.5, 2);
+      if (y > 930) continue;
+      const x = q.sx + q.jx * (0.3 + t) + 2 * Math.sin(f * 0.2 + q.off * 9);
+      g.fillStyle = `rgba(200,182,156,${q.a * amp})`; g.beginPath(); g.ellipse(x, y, q.s, q.s * 1.8, 0, 0, Math.PI * 2); g.fill();
+    }
+  }, [f, trickle, dur]);
+  const roll = (v: number, sc: number, op: number, blur: number, i: number, flt: string) => (
+    <div style={{ ...full, opacity: op, backgroundImage: `url(${tex})`, backgroundRepeat: 'repeat', backgroundSize: `${1400 * sc}px ${900 * sc}px`,
+      backgroundPosition: `${-f * v + i * 600}px ${f * v * 0.15 + i * 200}px`, filter: `blur(${blur}px) ${flt}` }} />
+  );
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      {/* the room, framed exactly as 29: the curtains hanging still, the floor strewn with glass (scripts/r22_room_after_plate.py) */}
+      <Img src={staticFile(P + 'room_after2.jpg')} style={{ ...full, filter: 'brightness(0.34) saturate(0.55) contrast(1.08)' }} />
+      {/* the holes: no glass, only the dust outside, glowing brown with the sun somewhere behind it, rolling slowly */}
+      <div style={{ ...full, ...mask }}>
+        <div style={{ ...full, background: `linear-gradient(180deg, rgb(${Math.round(176 * pulse)},${Math.round(136 * pulse)},${Math.round(94 * pulse)}) 0%, rgb(150,112,76) 55%, rgb(112,82,56) 100%)` }} />
+        {roll(1.4, 1.1, 0.55, 6, 0, 'sepia(0.6) brightness(0.9) contrast(1.2)')}
+        {roll(2.6, 0.7, 0.45, 3, 1, 'sepia(0.7) brightness(0.8) contrast(1.4)')}
+        {/* darker gusts of dust stream past the holes */}
+        <div style={{ ...full, opacity: 0.55, backgroundImage: `url(${staticFile(P + 'dust_sheet_d.png')})`, backgroundRepeat: 'repeat-x', backgroundSize: '1800px 900px', backgroundPosition: `${-f * 5}px 80px`, filter: 'blur(3px)' }} />
+        <div style={{ ...full, background: `radial-gradient(ellipse 420px 300px at 1330px 230px, rgba(255,214,160,${0.35 * pulse}) 0%, rgba(255,214,160,0) 100%)`, mixBlendMode: 'screen' }} />
+      </div>
+      {/* what is left of the glass in the frame: a dusty film over the same glow, darker; its break edges and cracks */}
+      {(['A', 'B'] as const).map((id) => { const m = `url(${staticFile(P + `room_rem${id}.png`)})`; return (
+        <div key={id} style={{ ...full, WebkitMaskImage: m, maskImage: m, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', background: 'rgb(118,98,78)', opacity: 0.85 }} />); })}
+      <Img src={staticFile(P + 'room_shade.png')} style={{ ...full, mixBlendMode: 'multiply' }} />
+      <Img src={staticFile(P + 'room_edge.png')} style={{ ...full, opacity: 0.55 }} />
+      <Img src={staticFile(P + 'room_cracks.png')} style={{ ...full, opacity: 0.4 }} />
+      {/* the glow spills onto the frame, the reveals, the sill and the floor in front of it: diffuse, no beams */}
+      <div style={{ ...full, filter: 'blur(40px)', opacity: 0.5 * pulse, mixBlendMode: 'screen' }}><div style={{ ...full, ...mask, background: 'rgb(190,148,104)' }} /></div>
+      <div style={{ ...full, background: `radial-gradient(ellipse 560px 160px at 1180px 990px, rgba(196,156,112,${0.6 * pulse}) 0%, rgba(190,150,108,0) 100%)`, mixBlendMode: 'screen' }} />
+      {/* glass on the floor, catching the window's glow dully */}
+      <Img src={staticFile(P + 'room_floor.png')} style={{ ...full, filter: 'brightness(0.8) sepia(0.4)', opacity: 0.95 }} />
+      {/* the air: dust thickest by the window, thinning into the room, at two depths, drifting */}
+      <div style={{ ...full, background: 'radial-gradient(ellipse 900px 760px at 1200px 520px, rgba(170,132,94,0.55) 0%, rgba(150,116,82,0.22) 50%, rgba(120,92,66,0.06) 100%)', mixBlendMode: 'screen' }} />
+      <div style={{ ...full, mixBlendMode: 'screen', WebkitMaskImage: 'radial-gradient(ellipse 1000px 800px at 1200px 520px, #000 0%, rgba(0,0,0,0.35) 60%, transparent 100%)', maskImage: 'radial-gradient(ellipse 1000px 800px at 1200px 520px, #000 0%, rgba(0,0,0,0.35) 60%, transparent 100%)' }}>
+        {roll(-0.9, 1.6, 0.3, 22, 2, 'sepia(0.8) brightness(0.75) contrast(1.4)')}
+        {roll(-1.8, 1.0, 0.24, 10, 3, 'sepia(0.8) brightness(0.85) contrast(1.4)')}
+      </div>
+      <canvas ref={trickRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.6px)' }} />
+      <canvas ref={dustRef} width={1920} height={1080} style={{ ...full, mixBlendMode: 'screen' }} />
+      <AbsoluteFill style={{ background: vignette(0.5) }} />
+    </AbsoluteFill>
+  );
+};
+
+export const ShotEmptyRoomR21: React.FC<{ dur: number }> = ({ dur }) => {
+
   const f = useCurrentFrame();
   const cur = useImg(P + 'room_curtains_f.png'), curR = useImg(P + 'room_curtainR_f.png');   // (r21) feathered mattes (scripts/r21_curtain_feather.py)   // curR: the right one, its hem line cleaned
   const beamRef = useRef<HTMLCanvasElement>(null), beamTex = useImg('assets/archive/use/haboob_tex.jpg');
