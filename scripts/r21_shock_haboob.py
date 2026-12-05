@@ -137,10 +137,10 @@ for f in frames:
     # plane: two scales of drifting noise push it in and out, so a building goes in lobe by lobe, and once inside it is gone
     # (a short fog distance), not ghosted
     ox_ = int(t * 2.2 * SC) % NZ.shape[1]
-    nz = np.roll(NZ, -ox_, axis=1)[:H, :W] + 0.5 * np.roll(NZ2, -int(t * 4.5 * SC) % NZ2.shape[1], axis=1)[:H, :W]
+    nz = np.roll(NZ, -ox_, axis=1)[:H, :W] + 0.15 * np.roll(NZ2, -int(t * 4.5 * SC) % NZ2.shape[1], axis=1)[:H, :W]
     Feff = Fd + 0.05 * (n - 0.4) + 0.09 * nz + 0.14 * sstep(HOR - 0.08, 1.0, ys) * sstep(10, 60, t)
     behind = np.clip(Feff - disp, 0, None)
-    inside = ((1 - np.exp(-behind / 0.018)) * sstep(-0.005, 0.005, Feff - disp))[..., None] * cov
+    inside = ((1 - np.exp(-behind / 0.03)) * sstep(-0.012, 0.012, Feff - disp))[..., None] * cov
     ahead = np.clip(disp - Feff, 0, 1)[..., None]
     shadow = sstep(0.45, 0.0, ahead) * sstep(10, 70, t) * cov
     city = plate * (1 - 0.55 * shadow)
