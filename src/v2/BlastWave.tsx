@@ -1,7 +1,6 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 import { vignette } from '../ui/DocOverlay';
-import { PhotoTrail } from './PhotoTrail';
 
 /**
  * 31, rebuilt (round 18): one dust front advancing through the city in depth.
@@ -81,26 +80,19 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `translate(${ox}px, ${oy}px) rotate(${rot}deg) scale(${1.06 + 0.1 * sstep(BW_OURS - 15, BW_OURS + 12, f)})`, filter: smear > 0.2 ? `blur(${smear}px)` : undefined }}>
-        {/* the photograph was taken at dusk: its sky is replaced by the same hazy, cold morning as 29, two minutes on */}
-        <div style={{ ...full, background: 'linear-gradient(180deg, #6d7888 0%, #87929f 30%, #a7aeb6 52%, #bcc0c4 64%)' }} />
-        {/* the asteroid's smoke train, still hanging over the city (the real Chelyabinsk train) */}
-        <PhotoTrail from={{ x: 2200 - f * 0.12, y: 40 }} to={{ x: -300 - f * 0.12, y: 300 }} reveal={1} across={0.4} day feather={0.01}
-          filter="saturate(0.35) brightness(1.06) contrast(0.85) blur(1.4px)" opacity={0.8 * (1 - 0.9 * dim)} />
-        {/* the whole sky goes brown and dark as the wall takes the sun, from the right first */}
-        <div style={{ ...full, background: 'linear-gradient(250deg, rgba(70,52,38,1) 0%, rgba(104,82,62,0.96) 50%, rgba(128,104,80,0.9) 100%)', opacity: 0.85 * sstep(15, 120, f) }} />
-        {/* the city and the dust front, composited offline against a depth estimate of the plate (scripts/r18_shock_depth.py):
-            one front comes in from the right and from the horizon, and everything farther away than it is inside the dust;
-            the far blocks go first, then the tower, then the roofs beside us. The open sky is left transparent */}
+        {/* round 21: the city in front of a real dust wall (the Phoenix haboob of 5 July 2011), composited offline
+            (scripts/r21_shock_haboob.py): the footage is the sky, and the wall continues into the city by a depth estimate
+            of the plate, the far blocks first, then the tower, then the roofs beside us. Opaque */}
         <Img src={staticFile(`assets/ph/shock_seq/s_${String(Math.max(0, Math.min(SEQ_N - 1, f))).padStart(3, '0')}.webp`)} style={full} />
         {/* the air thickens in the last moments */}
-        <div style={{ ...full, background: 'rgb(98,76,56)', opacity: 0.45 * sstep(BW_OURS - 25, BW_OURS - 2, f) }} />
+        <div style={{ ...full, background: 'rgb(90,84,76)', opacity: 0.45 * sstep(BW_OURS - 25, BW_OURS - 2, f) }} />
         {/* the near front, rolling over the rooftops from the right */}
-        {f >= 150 && cloud(100 + (f - B0), rB - wB, 560 - 0.4 * hB, wB, hB, `brightness(${lerp(0.7, 0.58, dim)}) sepia(0.35) contrast(1.05) blur(${2 + 2.5 * sstep(150, BW_OURS, f)}px)`, sstep(150, 172, f), true, true, 0.95)}
+        {f >= 150 && cloud(100 + (f - B0), rB - wB, 560 - 0.4 * hB, wB, hB, `brightness(${lerp(0.7, 0.58, dim)}) sepia(0.12) saturate(0.7) contrast(1.05) blur(${3 + 3 * sstep(150, BW_OURS, f)}px)`, sstep(150, 172, f), true, true, 0.95)}
         <canvas ref={gritRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.6px)' }} />
         {/* inside it: the cloud's own interior filling the lens, streaming past, the light going */}
-        {dt >= -2 && (() => { const sc = 2.6 + 3.6 * sstep(-2, 30, dt), w = DW * sc, h = DH * sc; return <>{cloud(200 + (f - BW_OURS) * 2.2, 960 - 0.66 * w - dt * 34, 520 - 0.37 * h - dt * 6, w, h, `brightness(${lerp(0.66, 0.5, sstep(2, 29, dt))}) contrast(1.1) sepia(0.25) blur(${4 + 4 * (1 - inside)}px)`, inside, true, false, 0.3)}
+        {dt >= -2 && (() => { const sc = 2.6 + 3.6 * sstep(-2, 30, dt), w = DW * sc, h = DH * sc; return <>{cloud(200 + (f - BW_OURS) * 2.2, 960 - 0.66 * w - dt * 34, 520 - 0.37 * h - dt * 6, w, h, `brightness(${lerp(0.66, 0.5, sstep(2, 29, dt))}) contrast(1.1) sepia(0.1) saturate(0.7) blur(${4 + 4 * (1 - inside)}px)`, inside, true, false, 0.3)}
           {/* round 20: a second layer of the interior streaming the other way across it: the dust churns, it does not sit */}
-          {cloud(90 + (f - BW_OURS) * 2.6, 960 - 0.3 * w + dt * 26, 560 - 0.42 * h + dt * 4, w, h, `brightness(${lerp(0.6, 0.46, sstep(2, 29, dt))}) contrast(1.1) sepia(0.25) blur(6px)`, 0.55 * inside, false, false, 0)}</>; })()}
+          {cloud(90 + (f - BW_OURS) * 2.6, 960 - 0.3 * w + dt * 26, 560 - 0.42 * h + dt * 4, w, h, `brightness(${lerp(0.6, 0.46, sstep(2, 29, dt))}) contrast(1.1) sepia(0.1) saturate(0.7) blur(6px)`, 0.55 * inside, false, false, 0)}</>; })()}
       </AbsoluteFill>
       <AbsoluteFill style={{ background: vignette(0.45 + 0.1 * dim) }} />
     </AbsoluteFill>

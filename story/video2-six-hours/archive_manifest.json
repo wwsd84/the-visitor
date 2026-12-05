@@ -443,6 +443,15 @@
    "license": "Public domain (NASA)",
    "credit": "NASA",
    "use": "shock-wave dust cloud (31): 250–306 s, every 6th frame, keyed off the sky and recoloured by scripts/r16_dust_key.py; no launch shown"
+  },
+  {
+   "file": "public/assets/ph/haboob/h_001.jpg … h_229.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Dust_Storm_on_7-5-2011.webm",
+   "title": "Dust Storm on 7-5-2011",
+   "author": "TheOkjoe (via YouTube, Wikimedia Commons)",
+   "license": "CC BY 3.0",
+   "credit": "“Dust Storm on 7-5-2011”, TheOkjoe / Wikimedia Commons, CC BY 3.0",
+   "use": "shock-wave dust wall (31): 287.7–295.3 s at 30 fps, mirrored, a desert tree painted out, graded, and composited as the sky behind the city and through it by scripts/r21_shock_haboob.py"
   }
  ]
 }

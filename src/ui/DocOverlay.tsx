@@ -329,12 +329,12 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   const prNow = pr === undefined ? undefined : (prPrev ?? pr) + (pr - (prPrev ?? pr)) * ease(s);
   return (
     <div style={{ position: 'absolute', top: 74, left: 110 }}>
-      <div style={{ position: 'relative', height: 62, overflow: 'hidden', minWidth: 520 }}>
-        {c.slam && prev && prev.value && gone > 0 && <div style={{ position: 'absolute', top: 0, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: gone }}><HM v={prev.value} u={38} /></div>}
-        {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 62, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: 1 - roll }}><HM v={prev.value} u={38} /></div>}
-        <div style={{ position: 'absolute', top: (1 - roll) * 62, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value && !c.slam ? roll : s }}><HM v={c.value} u={38} /></div>
+      <div style={{ position: 'relative', height: 74, overflow: 'hidden', minWidth: 520 }}>
+        {c.slam && prev && prev.value && gone > 0 && <div style={{ position: 'absolute', top: 0, fontFamily: OSW, fontWeight: 600, fontSize: 60, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: gone }}><HM v={prev.value} u={46} /></div>}
+        {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 74, fontFamily: OSW, fontWeight: 600, fontSize: 60, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: 1 - roll }}><HM v={prev.value} u={46} /></div>}
+        <div style={{ position: 'absolute', top: (1 - roll) * 74, fontFamily: OSW, fontWeight: 600, fontSize: 60, letterSpacing: 8, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value && !c.slam ? roll : s }}><HM v={c.value} u={46} /></div>
       </div>
-      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 36, letterSpacing: 4, color: '#f4f6f8', marginTop: 4, textShadow: '0 0 4px rgba(0,0,0,0.95), 0 2px 12px rgba(0,0,0,0.9)', opacity: prev?.sub === c.sub ? (c.slam ? Math.max(gone, s) : 1) : s }}>{c.sub}</div>}
+      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, letterSpacing: 4, color: '#f4f6f8', marginTop: 4, textShadow: '0 0 4px rgba(0,0,0,0.95), 0 2px 12px rgba(0,0,0,0.9)', opacity: prev?.sub === c.sub ? (c.slam ? Math.max(gone, s) : 1) : s }}>{c.sub}</div>}
       {prNow !== undefined && (
         <div style={{ position: 'relative', width: 300, height: 14, marginTop: 12, opacity: 0.9 }}>
           <div style={{ position: 'absolute', top: 6, left: 0, right: 0, height: 2, background: 'rgba(236,235,230,0.35)' }} />
@@ -370,7 +370,7 @@ export const DocOverlay: React.FC<{ CLOCK: Clock[]; CARDS: Card[]; hideClock?: [
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 34, background: '#000' }} />
       {/* over a bright plate (a sunlit window behind the corner) the clock gets a soft dark pool under it */}
-      {!clockOff && clockScrim.some(([a, b]) => f >= a && f < b) && <div style={{ position: 'absolute', left: 0, top: 0, width: 640, height: 260, background: 'radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,0,0,0.75), rgba(0,0,0,0.42) 50%, rgba(0,0,0,0) 100%)' }} />}
+      {!clockOff && clockScrim.some(([a, b]) => f >= a && f < b) && <div style={{ position: 'absolute', left: 0, top: 0, width: 640, height: 260, background: 'radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,0,0,0.5), rgba(0,0,0,0.25) 45%, rgba(0,0,0,0) 100%)' }} />}
       {!clockOff && <Countdown f={f} CLOCK={CLOCK} />}
       {!clockOff && <Slam f={f} CLOCK={CLOCK} />}
       {cards.map((c, i) => {

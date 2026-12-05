@@ -74,11 +74,11 @@ const Plumes: React.FC<{ f: number }> = ({ f }) => (
       const t = f - AB_BURST - st; if (t <= 0) return null;
       const g = Math.min(1, t / 90); const h = w * (0.4 + 2.2 * Math.pow(g, 0.8)), W = w * (1 + 0.8 * g);
       // the wind leans them over (the same wind that takes the train), and they spread as they climb
-      return <div key={i} style={{ position: 'absolute', left: x - W / 2, top: by - h, width: W, height: h, overflow: 'hidden', opacity: Math.min(1, t / 14) * 0.8,
+      return <div key={i} style={{ position: 'absolute', left: x - W / 2, top: by - h, width: W, height: h, overflow: 'hidden', opacity: Math.min(1, t / 14) * 0.95,
         transform: `skewX(${-14 * g}deg)`, transformOrigin: '50% 100%', WebkitMaskImage: PMASK, maskImage: PMASK }}>
         <Img src={staticFile(`assets/ph/train/t_${String(Math.min(299, Math.round(k0 + t * 0.8))).padStart(3, '0')}.webp`)}
           style={{ position: 'absolute', left: '-15%', bottom: -W * 0.25, width: '130%', height: W * 2.6, transform: 'scaleY(-1)',
-            filter: `brightness(${0.5 + 0.06 * (i % 2)}) sepia(0.3) contrast(1.05) blur(${1 + 1.4 * g}px)` }} />
+            filter: `brightness(${0.4 + 0.06 * (i % 2)}) sepia(0.3) contrast(1.05) blur(${1 + 1.4 * g}px)` }} />
       </div>;
     })}
   </>
@@ -173,6 +173,8 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
         {/* smoke from fires the flash started, behind the rooftops */}
         {post && <Plumes f={f} />}
         {/* the buildings stand in front of the sky effects (the plate's own matte), lit by the same camera */}
+        {/* round 21: the flash blows the sky out first, behind the buildings */}
+        {clip > 0.01 && <AbsoluteFill style={{ background: '#fff4e2', opacity: clip }} />}
         <Img src={staticFile(`${PL}airburst_fg_lc.png`)} style={{ position: 'absolute', width: 1920, height: 1080, filter: plateFilter }} />
         {/* the flash lights the city from the burst: a warm wash on the faces turned toward it, fading over about three seconds */}
         {post && <div style={{ position: 'absolute', width: 1920, height: 1080, mixBlendMode: 'screen', opacity: Math.min(0.4, 0.6 * Math.exp(-(f - AB_BURST) / 20)),
@@ -197,12 +199,17 @@ export const ShotAirburstP: React.FC<{ dur: number }> = ({ dur }) => {
           return <div style={{ position: 'absolute', left: 918, top: 412, width: 198, height: 430, clipPath: 'polygon(0% 8%, 100% 8%, 100% 100%, 0% 100%)', mixBlendMode: 'screen', opacity: Math.min(0.35, 0.08 + 0.12 * Math.sqrt(Le)),
             background: `radial-gradient(ellipse 46px 420px at ${bx - 918}px 40%, rgba(255,246,232,0.9) 0%, rgba(255,236,210,0.3) 50%, rgba(255,230,200,0) 100%)` }} />;
         })()}
+        {/* round 21: a warm cast builds on everything as the fireball brightens, peaking into the flash */}
+        <AbsoluteFill style={{ background: 'rgb(255,168,92)', mixBlendMode: 'soft-light', opacity: Math.min(0.55, 0.1 * Le) * (post ? gone : 1) }} />
+        {/* at the flash the city goes to silhouette against the blown-out sky */}
+        {clip > 0.01 && <Img src={staticFile(`${PL}airburst_fg_lc.png`)} style={{ position: 'absolute', width: 1920, height: 1080, filter: 'brightness(0.1) contrast(1.3)', opacity: 0.92 * clip }} />}
         {/* lens: veiling glare and the streak */}
         <AbsoluteFill style={{ background: `radial-gradient(ellipse 140% 110% at ${core.x}px ${core.y}px, rgba(255,250,242,1) 0%, rgba(255,246,236,0.5) 35%, rgba(255,240,228,0.15) 100%)`, opacity: veil, mixBlendMode: 'screen' }} />
         <div style={{ position: 'absolute', left: core.x - streakW / 2, top: core.y - 2.5, width: streakW, height: 5, opacity: Math.min(0.85, 0.2 + 0.25 * Le) * (post ? gone : 1), mixBlendMode: 'screen',
           background: 'linear-gradient(90deg, rgba(160,190,255,0) 0%, rgba(190,210,255,0.6) 40%, rgba(255,255,255,1) 50%, rgba(190,210,255,0.6) 60%, rgba(160,190,255,0) 100%)', filter: 'blur(1.2px)' }} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: `radial-gradient(ellipse 90% 120% at ${B.x}px ${B.y}px, rgb(255,255,255) 0%, rgb(255,255,254) 45%, rgb(255,254,250) 100%)`, opacity: clip }} />
+      {/* the full white is only the first instant; then the sky stays blown out behind the silhouettes, with bloom over them */}
+      <AbsoluteFill style={{ background: `radial-gradient(ellipse 90% 120% at ${B.x}px ${B.y}px, rgb(255,252,244) 0%, rgb(255,240,214) 45%, rgb(250,222,186) 100%)`, opacity: Math.max(interpolate(f, [AB_BURST - 1, AB_BURST, AB_BURST + 2, AB_BURST + 5], [0, 1, 1, 0], clamp), 0.22 * clip) }} />
       <AbsoluteFill style={{ background: vignette(0.5) }} />
     </AbsoluteFill>
   );

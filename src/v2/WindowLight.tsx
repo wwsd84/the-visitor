@@ -121,7 +121,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
     const STEPS = 16;
     rays.current.forEach((r, idx) => {
       let g = bounce;
-      if (r.kind === 2) { const gg = 0.22 + 0.7 * L; const m = idx * 4; for (let c = 0; c < 3; c++) gI.data[m + c] = 255 * ((gg * tint[c]) / (1 + gg * tint[c])); gI.data[m + 3] = 255; } // the sky through the glass, on its own softer layer
+      if (r.kind === 2) { /* round 21: dim at first, so the glow has somewhere to build */ const gg = 0.05 + 0.75 * L; const m = idx * 4; for (let c = 0; c < 3; c++) gI.data[m + c] = 255 * ((gg * tint[c]) / (1 + gg * tint[c])); gI.data[m + 3] = 255; } // the sky through the glass, on its own softer layer
       else if (r.kind === 1) { if (sees(r.p[0], r.p[1], r.p[2], s, false)) g += 0.45 * L * Math.max(0.2, s[0]); } // a curtain's folds catch it
       else { const lam = r.n[0] * s[0] + r.n[1] * s[1] + r.n[2] * s[2]; if (lam > 0) { let v = 0; for (const q of ring) if (sees(r.p[0], r.p[1], r.p[2], q, true)) v++; v /= ring.length;
         // the glass is not clean: the patch carries a faint mottle (dust and streaks on the panes), brightest at its centre

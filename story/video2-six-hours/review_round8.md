@@ -300,3 +300,14 @@ Cold reviewer: 16 controlRoom2 6.0, 26 cityPhones 5.0, 29 airburst 5.0, 31 shock
   - 31's city shows through the broken window as dust-veiled silhouettes, with haze drifting at three depths.
   - The curtains are opaque. The regrade gives deep shadow, with the door as the key light.
   - Falling glass and plaster settles on the sill and floor. The haze thins, then a darker roll comes in.
+
+## Round 20 cold scores
+
+16: 6 · 26: 6 · 29: 5.5 · 31: 5 · 32: 6. None passes. Notes: 31's wall still read as a cloud pasted behind a city that stays crisp, with the train hanging over it. In 29 the burst read as a grey wash with no colour, and the smoke as hard pillars. 16 and 26 still felt like insets. 32's shafts and debris were too faint to register.
+
+## Round 21 changes (drastic)
+
+- 31: rebuilt on real footage. A dust storm filmed from the ground ("Dust Storm on 7-5-2011", TheOkjoe, CC BY 3.0) is the whole sky. It is mirrored, graded and pushed in. The city is swallowed by depth as the front moves from the far blocks to our roof. The NASA cloud wall, the sky gradient, the smoke train and the brown overlay are all removed.
+- 29: the flash is warm. At the burst the city goes to a hard black silhouette against a blown-out sky, then recovers. A warm cast follows the point, and the smoke columns after it are denser and feathered.
+- Overlays: the corner clock is 60 px with 46 px units and a 44 px subtitle. The DRAMATIZATION tag is 46 px. The scrim behind the clock is softer, so it no longer smudges white frames.
+- 16 and 26 (fork A) and 32 (fork B), rebuilt to the round-20 notes. 32 has rayed dust shafts, a swaying curtain, dust sheets outside and readable floor debris.
