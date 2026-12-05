@@ -311,3 +311,17 @@ Cold reviewer: 16 controlRoom2 6.0, 26 cityPhones 5.0, 29 airburst 5.0, 31 shock
 - 29: the flash is warm. At the burst the city goes to a hard black silhouette against a blown-out sky, then recovers. A warm cast follows the point, and the smoke columns after it are denser and feathered.
 - Overlays: the corner clock is 60 px with 46 px units and a 44 px subtitle. The DRAMATIZATION tag is 46 px. The scrim behind the clock is softer, so it no longer smudges white frames.
 - 16 and 26 (fork A) and 32 (fork B), rebuilt to the round-20 notes. 32 has rayed dust shafts, a swaying curtain, dust sheets outside and readable floor debris.
+
+## Round 21 cold scores
+
+16: 5 · 26: 6 · 29: 5 · 31: 6 · 32: 5. None passes.
+
+From this round the working rules require a fundamentally different approach for every shot below 7 (CLAUDE.md, "When a shot fails review").
+
+## Round 22 changes (concepts replaced)
+
+- 16: keep about 2 s of the control room with the chapter card, then a hard cut to a full-frame macro of one monitor. Real survey exposures blink, one dot steps across the fixed stars, and a tracking box snaps on with NEO?. The discovery happens on screen.
+- 26: real footage. A 6K time-lapse of a residential block, with windows coming on one by one in the footage itself (Woluwe-Saint-Lambert, CC BY 4.0) and a dawn sky. It intercuts with a dark bedroom ceiling as a phone lights it with an alert. The silhouettes are removed.
+- 29 and 32: one room, one locked framing, before and after. In 29 the window-frame shadows swing across the wall as the bolide crosses, then the flash blooms into the room, followed by silence and the stat. The exterior skyline and the smoke pillars are gone. 32 is the same framing after the blast, dim and dust-choked, with no city through the window (shot 31 ends in a brown-out).
+- 31: three cuts, all from one real storm. On the rooftop, the front is billowing and opaque: buildings go in lobe by lobe instead of ghosting, and the mirrored dust base is gone. Then real footage looking straight up as the wall's edge rolls over the sky. Then the hit, with brush thrashing and the camera knocked about. Then the murk, where only the street lights show.
+- Text: the pop labels are bigger (the warning label 38→54 px, the others 30→40, subtitles 24→32). The chapter numeral is 84 px with a 5 px rule.

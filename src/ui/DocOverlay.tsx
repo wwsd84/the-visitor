@@ -127,11 +127,11 @@ const Pop: React.FC<{ c: Extract<Card, { type: 'pop' }>; f: number }> = ({ c, f 
   return (
     <div style={{ position: 'absolute', top: '50%', display: 'flex', flexDirection: 'column', transform: 'translateY(-50%)', opacity: inn * out, padding: '40px 50px', background: c.tone === 'warn' ? 'none' : 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0) 72%)', ...pos }}>
       <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 168, letterSpacing: 6, lineHeight: 1, color: '#f6f5f1', transform: `scale(${sc})`, transformOrigin: c.side === 'left' ? 'left center' : c.side === 'center' ? 'center' : 'right center', textShadow: c.tone === 'warn' ? '0 0 3px rgba(0,0,0,0.95), 0 3px 10px rgba(0,0,0,0.85), 0 6px 24px rgba(0,0,0,0.6)' : `0 0 50px ${col}44, 0 8px 40px rgba(0,0,0,0.9)` }}>{shown}</div>
-      <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: c.tone === 'warn' ? 38 : 30, letterSpacing: c.tone === 'warn' ? 6 : 8, color: c.tone === 'warn' ? '#fffaf6' : col, marginTop: 10, textShadow: c.tone === 'warn' ? 'none' : '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)',
+      <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: c.tone === 'warn' ? 54 : 40, letterSpacing: c.tone === 'warn' ? 6 : 7, /* round 22: legible at 540p */ color: c.tone === 'warn' ? '#fffaf6' : col, marginTop: 10, textShadow: c.tone === 'warn' ? 'none' : '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)',
         // the warning pop lands on a bright, smoke-filled sky (the airburst): red on pale grey needs a solid backing
         // (and so does any pop flagged `back`: small text on a busy photograph)
         ...(c.tone === 'warn' ? { background: 'rgba(196,38,22,0.94)', padding: '6px 14px 8px 20px', marginTop: 14 } : c.back ? { background: 'rgba(10,6,6,0.78)', padding: '6px 10px 8px 18px', marginTop: 14 } : {}) }}>{c.label}</div>
-      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 24, letterSpacing: 4, color: '#e3e6ea', marginTop: c.back ? 0 : 8, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)', ...(c.back ? { background: 'rgba(10,6,6,0.78)', padding: '2px 10px 8px 18px' } : {}) }}>{c.sub}</div>}
+      {c.sub && <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 32, letterSpacing: 4, color: '#e3e6ea', marginTop: c.back ? 0 : 8, textShadow: '0 0 6px rgba(0,0,0,1), 0 2px 16px rgba(0,0,0,0.95)', ...(c.back ? { background: 'rgba(10,6,6,0.78)', padding: '2px 10px 8px 18px' } : {}) }}>{c.sub}</div>}
       {c.icons && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, 22px)', gap: 8, marginTop: 18 }}>
           {Array.from({ length: c.icons }, (_, i) => { const a = interpolate(t, [6 + i * 1.2, 9 + i * 1.2], [0, 1], clamp); return (
@@ -243,8 +243,8 @@ const Chapter: React.FC<{ c: Extract<Card, { type: 'chapter' }>; f: number }> = 
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: o,
       // a dark band behind the title: over a pale sky (the desert at dusk, the control room's window) light grey text vanished
       background: `linear-gradient(0deg, rgba(0,0,0,${0.3 * o}) 0%, rgba(0,0,0,${0.66 * o}) 40%, rgba(0,0,0,${0.66 * o}) 60%, rgba(0,0,0,${0.3 * o}) 100%)` }}>
-      <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 900, fontSize: 58, letterSpacing: 12, color: AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.8)' }}>{c.num}</div>
-      <div style={{ width: 160 * bar, height: 2, background: '#ecebe6', margin: '18px 0 20px' }} />
+      <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 900, fontSize: 84, letterSpacing: 16, color: AMBER, /* round 22: thick enough to survive compression */ textShadow: '0 2px 14px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.8)' }}>{c.num}</div>
+      <div style={{ width: 240 * bar, height: 5, background: '#ecebe6', margin: '16px 0 20px', boxShadow: '0 1px 6px rgba(0,0,0,0.7)' }} />
       <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 76, letterSpacing: 14, color: '#f8f7f3', textShadow: '0 2px 20px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.8)' }}>{c.title}</div>
     </div>
   );

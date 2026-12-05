@@ -3,16 +3,17 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 import { vignette } from '../ui/DocOverlay';
 
 /**
- * 31, rebuilt (round 18): one dust front advancing through the city in depth.
+ * 31, round 22: three cuts, all real footage of one haboob (Phoenix, 5 July 2011, TheOkjoe, CC BY 3.0).
  *
- * A monocular depth estimate of the real city plate (scripts/depth.py) drives an offline compositor
- * (scripts/r18_shock_depth.py): a single front comes in from the right and from the horizon, and everything farther away
- * than it goes inside the dust, the far blocks first, then the tower, then the roofs beside us. The wall's shadow and the
- * dust thrown ahead of it take the sun as it comes. Its texture and its billowing top are real cloud footage (NASA's 4K
- * launch ground cloud, public domain, keyed and graded to dust; frames gitignored). Here: the sky and the smoke train
- * behind it, the near front rolling over our roof at the end, grit driven ahead of it, the hit, and the inside.
+ *  - 0-150: the rooftop. The storm is the sky and swallows the city by a depth estimate of the plate, lobe by lobe, far
+ *    blocks first, then the tower, then the roofs beside us (scripts/r21_shock_haboob.py).
+ *  - 150-196: looking straight up as the wall's edge rolls over the last of the sky (the same storm, from under it).
+ *  - 196-212: the hit: brush thrashing in the gust front, the camera knocked about, grit streaming.
+ *  - 212-end: inside it, the murk, where only the lights of the street still show.
  */
 export const BW_OURS = 196;
+const CUT1 = 150, CUT3 = BW_OURS + 16;
+const real = (p: string, k: number, n: number) => staticFile(`assets/ph/haboob2/${p}_${String(Math.max(0, Math.min(n, Math.round(k)))).padStart(3, '0')}.jpg`);
 const NF = 280, DW = 1725, DH = 1425, SEQ_N = 226; // the keyed sequence: frames, size
 const FLANK = 0.86; // where the cloud's billowing flank sits across the (mirrored) frame, from its right edge
 const dust = (k: number) => staticFile(`assets/ph/dust/d_${String(Math.max(0, Math.min(NF - 1, Math.round(k)))).padStart(3, '0')}.webp`);
@@ -32,7 +33,8 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
     // grit, leaves and paper driven ahead of the front, thickening and speeding up as it comes; nearer specks bigger, faster, blurrier
     const g = gritRef.current?.getContext('2d'); if (!g) return;
     g.clearRect(0, 0, 1920, 1080);
-    const den = sstep(70, BW_OURS - 5, f) * (1 - sstep(BW_OURS + 4, BW_OURS + 20, f));
+    // round 22: only on the rooftop and at the hit (over the look-up and the murk the streaks read as scratches)
+    const den = f < CUT1 ? sstep(70, CUT1 - 5, f) : f >= BW_OURS && f < CUT3 ? 0.6 : 0;
     const n = Math.floor(grit.length * den);
     for (let i = 0; i < n; i++) {
       const q = grit[i]; const sp = (14 + 70 * q.z * q.z) * (0.5 + 0.8 * sstep(90, BW_OURS, f));
@@ -83,16 +85,16 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
         {/* round 21: the city in front of a real dust wall (the Phoenix haboob of 5 July 2011), composited offline
             (scripts/r21_shock_haboob.py): the footage is the sky, and the wall continues into the city by a depth estimate
             of the plate, the far blocks first, then the tower, then the roofs beside us. Opaque */}
-        <Img src={staticFile(`assets/ph/shock_seq/s_${String(Math.max(0, Math.min(SEQ_N - 1, f))).padStart(3, '0')}.webp`)} style={full} />
+        {f < CUT1 && <Img src={staticFile(`assets/ph/shock_seq/s_${String(Math.max(0, Math.min(SEQ_N - 1, f))).padStart(3, '0')}.webp`)} style={full} />}
+        {/* round 22: under it, looking up: the wall's edge rolls over the last of the sky, pushing in */}
+        {f >= CUT1 && f < BW_OURS && <Img src={real('u', f - CUT1, 46)} style={{ ...full, filter: 'sepia(0.6) saturate(0.75) brightness(0.84) contrast(1.12)', transform: `scale(${1.06 + 0.12 * sstep(CUT1, BW_OURS, f)})` }} />}
+        {/* the hit: the gust front, brush thrashing */}
+        {f >= BW_OURS && f < CUT3 && <Img src={real('k', f - BW_OURS, 18)} style={{ ...full, filter: 'sepia(0.5) saturate(0.85) brightness(0.8) contrast(1.15)', transform: 'scale(1.1)' }} />}
+        {/* inside: the murk, only the street's lights */}
+        {f >= CUT3 && <Img src={real('m', f - CUT3, 19)} style={{ ...full, filter: `sepia(0.55) saturate(0.9) brightness(${lerp(0.78, 0.6, sstep(CUT3, dur, f))}) contrast(1.1)`, transform: `scale(${1.08 + 0.03 * sstep(CUT3, dur, f)})` }} />}
         {/* the air thickens in the last moments */}
-        <div style={{ ...full, background: 'rgb(90,84,76)', opacity: 0.45 * sstep(BW_OURS - 25, BW_OURS - 2, f) }} />
-        {/* the near front, rolling over the rooftops from the right */}
-        {f >= 150 && cloud(100 + (f - B0), rB - wB, 560 - 0.4 * hB, wB, hB, `brightness(${lerp(0.7, 0.58, dim)}) sepia(0.12) saturate(0.7) contrast(1.05) blur(${3 + 3 * sstep(150, BW_OURS, f)}px)`, sstep(150, 172, f), true, true, 0.95)}
+        <div style={{ ...full, background: 'rgb(90,84,76)', opacity: f < CUT1 ? 0.3 * sstep(CUT1 - 20, CUT1, f) : 0.5 * sstep(BW_OURS - 20, BW_OURS - 1, f) * (f < BW_OURS ? 1 : 0) }} />
         <canvas ref={gritRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.6px)' }} />
-        {/* inside it: the cloud's own interior filling the lens, streaming past, the light going */}
-        {dt >= -2 && (() => { const sc = 2.6 + 3.6 * sstep(-2, 30, dt), w = DW * sc, h = DH * sc; return <>{cloud(200 + (f - BW_OURS) * 2.2, 960 - 0.66 * w - dt * 34, 520 - 0.37 * h - dt * 6, w, h, `brightness(${lerp(0.66, 0.5, sstep(2, 29, dt))}) contrast(1.1) sepia(0.1) saturate(0.7) blur(${4 + 4 * (1 - inside)}px)`, inside, true, false, 0.3)}
-          {/* round 20: a second layer of the interior streaming the other way across it: the dust churns, it does not sit */}
-          {cloud(90 + (f - BW_OURS) * 2.6, 960 - 0.3 * w + dt * 26, 560 - 0.42 * h + dt * 4, w, h, `brightness(${lerp(0.6, 0.46, sstep(2, 29, dt))}) contrast(1.1) sepia(0.1) saturate(0.7) blur(6px)`, 0.55 * inside, false, false, 0)}</>; })()}
       </AbsoluteFill>
       <AbsoluteFill style={{ background: vignette(0.45 + 0.1 * dim) }} />
     </AbsoluteFill>
