@@ -41,7 +41,8 @@ const jit = Array.from({ length: 64 }, (_, i) => ((i * 0.6180339) % 1));
  * cuts hard into the room, still inside the flash: the whole frame clipped white, then the window's bars throw hard
  * shadows that race across the wall and floor as the light fades and swings (the fragments flare twice), then nothing:
  * no patch is left on the wall, only the room in its daylight, the clear sky and the city through the window. */
-export const ARCH = 144;   // round 24: the archive runs on past the flash (the fragments burning out, the trail), the room only carries the stat
+export const ARCH = 144;   // the room's own timing (ShotWindowFlash, kept)
+export const ARCH29 = 114; // round 26: the archive runs to the fragments, then the scale grid   // round 24: the archive runs on past the flash (the fragments burning out, the trail), the room only carries the stat
 /** the room's framing: pushed in a little from the plate, so the power strip sits low, clear of the ×1,000 card (32 opens on the same frame) */
 export const RF = 1.1, RF_O = '70% 0%';
 export const ROOM_CUT = ARCH;
@@ -255,7 +256,7 @@ const ShotChelArchive: React.FC = () => {
   const lab = interpolate(f, [4, 12], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <Img src={staticFile(`assets/ph/chel/c_${String(k).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: -38, top: -22, width: 1996, height: 1123 }} />
+      <Img src={staticFile(`assets/ph/chel/c_${String(k).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: -38, top: -22, width: 1996, height: 1123, filter: `brightness(${1 + 0.9 * interpolate(f, [86, 104], [0, 1], clamp)}) contrast(${1 + 0.1 * interpolate(f, [86, 104], [0, 1], clamp)})` }} />
       <AbsoluteFill style={{ background: vignette(0.35) }} />
       <div style={{ position: 'absolute', right: 56, bottom: 52, opacity: lab, background: 'rgba(8,8,10,0.82)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
@@ -267,7 +268,47 @@ const ShotChelArchive: React.FC = () => {
 
 export const ShotAirburstCut: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  return f < ARCH ? <ShotChelArchive /> : <ShotStreetLight dur={dur} />;   // round 25: the street, not the room (ShotWindowFlash kept)
+  return f < ARCH29 ? <ShotChelArchive /> : <ShotThirtyTimes f={f - ARCH29} n={dur - ARCH29} />;   // round 26: the street is gone
+};
+
+/**
+ * Round 26: the scale, made of the real footage. The flash replays full frame and shrinks into one tile; 29 more cascade in
+ * beside it: 30 x Chelyabinsk (0.5 Mt each) = 15 Mt, the rock's energy, the ×1,000 Hiroshima of the stat (which takes the
+ * left; the grid sits right). Each tile plays the fireball (t_050..t_100, 320 px) back and forth from its own offset.
+ */
+const GC = 6, GR = 5, CW = 172, CH = 97, GAP = 8, GX = 800, GY = 330;
+const cell = (i: number) => [GX + (i % GC) * (CW + GAP), GY + Math.floor(i / GC) * (CH + GAP)];
+const pingK = (t: number, off: number) => { const p = (t + off) % 100; return 50 + Math.round(p < 50 ? p : 100 - p); };
+const ShotThirtyTimes: React.FC<{ f: number; n: number }> = ({ f, n }) => {
+  // shrink: full frame -> cell 0, over 10..38
+  const sh = ease(interpolate(f, [10, 38], [0, 1], clamp));
+  const [c0x, c0y] = cell(0);
+  const w = 1920 + (CW - 1920) * sh, h = 1080 + (CH - 1080) * sh, x = c0x * sh, y = c0y * sh;
+  const k0 = Math.max(55, Math.min(100, 62 + f));
+  const order = Array.from({ length: GC * GR }, (_, i) => i);
+  // the cascade: accelerating, cells 1..29 from f 40 to ~92
+  const appear = (i: number) => (i === 0 ? 0 : 40 + 52 * Math.sqrt((i - 1) / 28));
+  const nOn = order.filter((i) => f >= appear(i)).length;
+  const lab = interpolate(f, [44, 54], [0, 1], clamp);
+  const fade = interpolate(f, [n - 8, n], [1, 0.85], clamp);
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      {order.slice(1).map((i) => {
+        const a = interpolate(f, [appear(i), appear(i) + 5], [0, 1], clamp);
+        if (a <= 0) return null;
+        const [cx, cy] = cell(i);
+        const k = pingK(f, i * 13);
+        return <Img key={i} src={staticFile(`assets/ph/chel/t_${String(k).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: cx, top: cy, width: CW, height: CH, opacity: a * fade, transform: `scale(${0.8 + 0.2 * a})`, filter: 'brightness(1.3) contrast(1.05)', outline: '1px solid rgba(255,255,255,0.18)' }} />;
+      })}
+      <Img src={staticFile(sh < 0.6 ? `assets/ph/chel/c_${String(k0).padStart(3, '0')}.jpg` : `assets/ph/chel/t_${String(pingK(f, 0)).padStart(3, '0')}.jpg`)}
+        style={{ position: 'absolute', left: x, top: y, width: w, height: h, opacity: fade, outline: sh > 0.95 ? '2px solid #e8b04a' : 'none' }} />
+      <div style={{ position: 'absolute', left: GX, top: GY - 112, opacity: lab }}>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 54, letterSpacing: 3, color: '#f4f2ec' }}>{nOn} × CHELYABINSK</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 2, color: '#ffd77a', marginTop: 4 }}>EACH TILE: THE REAL 2013 FIREBALL</div>
+      </div>
+      <AbsoluteFill style={{ background: vignette(0.3) }} />
+    </AbsoluteFill>
+  );
 };
 
 /**

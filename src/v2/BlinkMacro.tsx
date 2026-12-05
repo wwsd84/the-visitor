@@ -23,7 +23,6 @@ const LAST = BLINK_START + 3 * EXPF;              // EXP 4/4 starts
 const TRACK0 = LAST + 2, TRACK1 = LAST + 5;       // the track draws through the four positions
 const SNAP = LAST + 4;                            // box snaps onto the last position
 const LABEL = SNAP + 2, FLAG = LABEL + 5;         // label fully typed by LABEL+4
-const PULL0 = FLAG, PULL1 = DUR - 5;              // one short pull back, then a hold
 
 /** the plate: 4096 x 2512 source px; at full view it is 1920 wide */
 const PW = 4096, PH = 2512, S0 = 1920 / PW;
@@ -36,62 +35,69 @@ const STAMP = ['04:41:12', '04:44:12', '04:47:12', '04:50:12'];
 const AMBER = '#ffb21e';
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const ease = (x: number) => x * x * (3 - 2 * x);
-const Z_TIGHT = 3.75, Z_END = 2.4;
+const Z_TIGHT = 3.75;
 
+/** Round 26: the loupe. The colour field holds (no pull back); the moment the card clears, a magnified survey view (the
+ * same plate as a monochrome negative, 3x the field's zoom, its real pixels shown square) slides in at the right, and the
+ * point steps across it in jumps of ~170 px, impossible to miss; a box on the colour field marks where the loupe looks. */
+const LZ = 2.4, LS = 560, LX = 1250, LY = 230;
 export const ShotConsoleBlink: React.FC<{ dur: number }> = () => {
   const f = useCurrentFrame();
   const blinking = f >= BLINK_START;
   const k = blinking ? Math.min(3, Math.floor((f - BLINK_START) / EXPF)) : 0;
-  // camera: a slow eased push under the card, frozen through the blink, then one eased log-zoom pull back
   const push = ease(interpolate(f, [0, BLINK_START], [0, 1], clamp));
-  const zT = 3.55 + (Z_TIGHT - 3.55) * push;
-  const pull = ease(interpolate(f, [PULL0, PULL1], [0, 1], clamp));
-  const z = Math.exp(Math.log(zT) + (Math.log(Z_END) - Math.log(zT)) * pull);
-  const s = S0 * z;   // comp px per source px
-  // tight: the lane's middle at frame centre; end: the flagged point just left of centre (label to its right)
-  const ax = MID[0] + (DOT[3][0] - MID[0]) * pull, ay = MID[1] + (DOT[3][1] - MID[1]) * pull;
-  const sx = 960 + (880 - 960) * pull, sy = 540 + (530 - 540) * pull;
-  const tx = Math.min(0, Math.max(1920 - PW * s, sx - ax * s));
-  const ty = Math.min(0, Math.max(1080 - PH * s, sy - ay * s));
+  const z = 3.55 + (Z_TIGHT - 3.55) * push;
+  const s = S0 * z;
+  // the lane sits left of centre so the loupe has the right
+  const tx = Math.min(0, Math.max(1920 - PW * s, 640 - MID[0] * s));
+  const ty = Math.min(0, Math.max(1080 - PH * s, 560 - MID[1] * s));
   const scr = (p: [number, number]) => [tx + p[0] * s, ty + p[1] * s];
   const open = interpolate(f, [0, 22], [0, 1], clamp);
-  const [dx, dy] = scr(DOT[k]);
-  const box = interpolate(f, [SNAP, SNAP + 3], [190, 96], clamp);
   const hud: React.CSSProperties = { position: 'absolute', fontFamily: MONO, fontWeight: 600, letterSpacing: 2, color: '#f2f3f5' };
-  // the point: a small soft disc about as bright as a mid-faint field star, no halo; it reads because it moves
-  const r = 2.2 + 0.6 * (s / (S0 * Z_TIGHT));
+  // the loupe
+  const lin = ease(interpolate(f, [BLINK_START - 8, BLINK_START], [0, 1], clamp));
+  const zi = s * LZ;
+  const lpos = (p: [number, number]) => [LS / 2 + (p[0] - MID[0]) * zi, LS / 2 + (p[1] - MID[1]) * zi];
+  const [ldx, ldy] = lpos(DOT[k]);
   const tr = interpolate(f, [TRACK0, TRACK1], [0, 1], clamp);
-  const pts = DOT.map((p) => scr(p));
-  // the track line grows from the first position to the last
+  const lp = DOT.map(lpos);
   const seg = tr * 3, si = Math.min(2, Math.floor(seg)), sf = seg - si;
-  const tip = [pts[si][0] + (pts[si + 1][0] - pts[si][0]) * sf, pts[si][1] + (pts[si + 1][1] - pts[si][1]) * sf];
-  const line = [...pts.slice(0, si + 1), tip].map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+  const tip = [lp[si][0] + (lp[si + 1][0] - lp[si][0]) * sf, lp[si][1] + (lp[si + 1][1] - lp[si][1]) * sf];
+  const line = [...lp.slice(0, si + 1), tip].map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' ');
+  // the region the loupe shows, on the colour field
+  const [mx, my] = scr(MID);
+  const rw = LS / LZ;
+  const snap = interpolate(f, [SNAP, SNAP + 3], [1.25, 1], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <Img src={staticFile('assets/ph/blink_plates/sky.webp')} style={{ position: 'absolute', left: tx, top: ty, width: PW * s, height: PH * s, maxWidth: 'none', opacity: open }} />
-      {blinking && (
-        <div style={{ position: 'absolute', left: dx - r * 1.6, top: dy - r * 1.6, width: r * 3.2, height: r * 3.2, borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(232,236,245,0.95) 0%, rgba(232,236,245,0.85) 38%, rgba(220,228,245,0) 62%)' }} />
-      )}
-      {f >= TRACK0 && (
-        <svg style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} viewBox="0 0 1920 1080">
-          <polyline points={line} fill="none" stroke={AMBER} strokeWidth={4} strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.9))' }} />
-          {pts.slice(0, 3).map(([x, y], i) => (tr * 3 >= i ? <circle key={i} cx={x} cy={y} r={12} fill="none" stroke={AMBER} strokeWidth={3.5} style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.9))' }} /> : null))}
+      <Img src={staticFile('assets/ph/blink_plates/sky.webp')} style={{ position: 'absolute', left: tx, top: ty, width: PW * s, height: PH * s, maxWidth: 'none', opacity: open, filter: `brightness(${1 - 0.25 * lin})` }} />
+      {lin > 0 && (
+        <svg style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, opacity: lin }} viewBox="0 0 1920 1080">
+          <rect x={mx - rw / 2} y={my - rw / 2} width={rw} height={rw} fill="none" stroke={AMBER} strokeWidth={3} />
+          <line x1={mx + rw / 2} y1={my - rw / 2} x2={LX} y2={LY} stroke={AMBER} strokeWidth={2} strokeOpacity={0.7} />
+          <line x1={mx + rw / 2} y1={my + rw / 2} x2={LX} y2={LY + LS} stroke={AMBER} strokeWidth={2} strokeOpacity={0.7} />
         </svg>
       )}
-      {f >= SNAP && <div style={{ position: 'absolute', left: dx - box / 2, top: dy - box / 2, width: box, height: box, border: `4px solid ${AMBER}`, boxShadow: '0 0 6px rgba(0,0,0,0.7), inset 0 0 6px rgba(0,0,0,0.5)' }} />}
-      {f >= LABEL && (
-        <div style={{ ...hud, left: dx + box / 2 + 16, top: dy - 58, fontSize: 40, textShadow: '0 0 6px #000, 0 2px 10px #000' }}>
-          {'P21kR1x'.slice(0, Math.min(7, Math.floor((f - LABEL) * 1.8) + 1))}
+      {lin > 0 && (
+        <div style={{ position: 'absolute', left: LX + (1 - lin) * 120, top: LY, width: LS, height: LS, overflow: 'hidden', opacity: lin, border: `3px solid ${AMBER}`, background: '#ddd', boxShadow: '0 12px 50px rgba(0,0,0,0.8)' }}>
+          <Img src={staticFile('assets/ph/blink_plates/sky.webp')} style={{ position: 'absolute', left: LS / 2 - MID[0] * zi, top: LS / 2 - MID[1] * zi, width: PW * zi, height: PH * zi, maxWidth: 'none', imageRendering: 'pixelated', filter: 'grayscale(1) invert(1) contrast(1.35) brightness(0.97)' }} />
+          {blinking && <div style={{ position: 'absolute', left: ldx - 9, top: ldy - 9, width: 18, height: 18, borderRadius: '50%', background: 'radial-gradient(circle, #050505 0%, #111 45%, rgba(0,0,0,0) 72%)' }} />}
+          {f >= TRACK0 && (
+            <svg style={{ position: 'absolute', left: 0, top: 0, width: LS, height: LS }} viewBox={`0 0 ${LS} ${LS}`}>
+              <polyline points={line} fill="none" stroke="#d27a00" strokeWidth={4} strokeLinecap="round" />
+              {lp.map(([x, y], i) => (tr * 3 >= i - 0.01 ? <circle key={i} cx={x} cy={y} r={i === 3 ? 26 * snap : 16} fill="none" stroke="#d27a00" strokeWidth={i === 3 ? 5 : 3} /> : null))}
+            </svg>
+          )}
+          <div style={{ ...hud, left: 0, top: 0, right: 0, fontSize: 30, background: 'rgba(0,0,0,0.78)', padding: '8px 14px' }}>
+            {blinking ? `EXP ${k + 1}/4 · ${STAMP[k]} UT` : 'SURVEY · DIFFERENCE VIEW'}
+          </div>
         </div>
       )}
-      {f >= FLAG && (Math.floor((f - FLAG) / 3) % 2 === 0 || f >= FLAG + 9) && (
-        <div style={{ ...hud, left: dx + box / 2 + 16, top: dy - 6, fontSize: 40, background: AMBER, color: '#140c00', padding: '0 12px' }}>NEO?</div>
-      )}
-      {/* the readout: the exposure count, once through and then held */}
-      {blinking && (
-        <div style={{ ...hud, right: 70, bottom: 64, fontSize: 36, background: 'rgba(0,0,0,0.6)', padding: '8px 16px' }}>
-          EXP {k + 1}/4 · {STAMP[k]} UT
+      {f >= LABEL && (
+        <div style={{ position: 'absolute', left: LX, top: LY + LS + 18, display: 'flex', flexWrap: 'wrap', width: LS, gap: '6px 16px', alignItems: 'center' }}>
+          <div style={{ ...hud, position: 'relative', fontSize: 44, textShadow: '0 0 6px #000, 0 2px 10px #000' }}>{'P21kR1x'.slice(0, Math.min(7, Math.floor((f - LABEL) * 1.8) + 1))}</div>
+          {f >= FLAG && (Math.floor((f - FLAG) / 3) % 2 === 0 || f >= FLAG + 9) && <div style={{ ...hud, position: 'relative', fontSize: 44, background: AMBER, color: '#140c00', padding: '0 12px' }}>NEO?</div>}
+          {f >= FLAG + 4 && <div style={{ ...hud, position: 'relative', whiteSpace: 'nowrap', flexBasis: '100%', fontSize: 30, color: '#cfd3da', textShadow: '0 0 6px #000' }}>MOVING · NOT IN CATALOGUE</div>}
         </div>
       )}
     </AbsoluteFill>

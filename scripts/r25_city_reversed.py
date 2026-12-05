@@ -57,7 +57,7 @@ def graded(k):
     return _c[k]
 
 A0 = dict(cx=0.5, cy=0.5, w=1.0)     # the full width of the source: as much of the city as the camera saw
-A1 = dict(cx=0.27, cy=0.53, w=0.52)  # onto the left block, where the rooms come on (the few that go off are on the tower, right)
+A1 = dict(cx=0.43, cy=0.56, w=0.6)   # round 26: onto the centre block where most rooms come on, the dark tower (right) kept out
 for f in frames:
     t = f / (NOUT - 1)
     sk = lerp(S0, S1, t); k0 = int(np.ceil(sk)); k1 = max(S1, k0 - 1); a = k0 - sk   # backward

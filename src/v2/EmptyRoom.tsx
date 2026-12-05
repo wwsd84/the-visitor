@@ -338,30 +338,40 @@ const PhoneInsert: React.FC<{ k: number; n: number }> = ({ k, n }) => {
  *   loggia, dust sheets streaming past), the curtains streaming into the room in gusts, glass across the floor (a real
  *   photograph's glints), haze rolling in. Nobody. Nearly locked off.
  */
-export const ARCH32 = 106;
+export const ARCH32 = 999;   // round 26: the whole shot is the archive (the CG room is gone); SixHours clamps the range to the shot
 export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  if (f < ARCH32) return <ChelWindowArchive f={f} n={ARCH32} />;
-  return <EmptyRoom25 k={f - ARCH32} n={dur - ARCH32} />;
+  return <ChelWindowArchive f={f} n={dur} />;
 };
 
-// the push, in the photograph's own pixels (1280x720): from nearly the whole frame (the watermark, y > 700, left out)
-// to the opening, the window frame hanging into the room and the empty dark behind it
-const AW0 = { cx: 652, cy: 349, w: 1236 }, AW1 = { cx: 535, cy: 342, w: 640 };
+/**
+ * Round 26: the real photograph only ("Broken window in Chelyabinsk", Miass, Wikimedia Commons, CC BY-SA 3.0), the original
+ * 1280 px file with no sharpening (the 3x plate's haloing is gone), never enlarged past ~2.2x. Two framings with a hard cut:
+ * a wide of the school wall, held nearly still with a slow drift (the label reads here, top left, clear of the windows);
+ * then a medium on the blown-in frame and the empty dark classroom behind it, pushing slowly in as the line lands.
+ */
+const ACUT = 72;
+const FR = [
+  [{ cx: 652, cy: 352, w: 1236 }, { cx: 640, cy: 350, w: 1170 }],     // wide: the whole wall, the watermark (y > 700) out
+  [{ cx: 600, cy: 410, w: 900 }, { cx: 575, cy: 395, w: 760 }],        // medium: the frame hanging in, the empty room behind
+];
 const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) => {
-  const t = Math.min(1, Math.max(0, f / (n + 14)));       // still moving at the cut
-  const e = 0.5 - 0.5 * Math.cos(Math.PI * t);
-  const w = AW0.w * Math.pow(AW1.w / AW0.w, e);           // constant-feeling zoom (log space)
-  const cx = AW0.cx + (AW1.cx - AW0.cx) * e, cy = AW0.cy + (AW1.cy - AW0.cy) * e;
-  const s = 1920 / w;                                       // screen px per photo px
-  const lab = interpolate(f, [6, 14], [0, 1], clamp);
+  const B = f < ACUT ? 0 : 1;
+  const t = B === 0 ? f / ACUT : (f - ACUT) / Math.max(1, n - ACUT);
+  const e = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, t * 0.85 + 0.05));
+  const [a, b] = FR[B];
+  const w = a.w * Math.pow(b.w / a.w, e);
+  const cx = a.cx + (b.cx - a.cx) * e, cy = a.cy + (b.cy - a.cy) * e;
+  const s = 1920 / w;
+  const lab = interpolate(f, [6, 14, ACUT - 10, ACUT - 2], [0, 1, 1, 0], clamp);
+  const fade = interpolate(f, [n - 10, n], [1, 0.0], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <Img src={staticFile(P + 'chel_window_3x.jpg')} style={{ position: 'absolute', left: 960 - cx * s, top: 540 - cy * s, width: 1280 * s, height: 720 * s, filter: 'contrast(1.04) saturate(0.92)' }} />
-      <AbsoluteFill style={{ background: vignette(0.4) }} />
-      <div style={{ position: 'absolute', right: 56, bottom: 52, opacity: lab, background: 'rgba(8,8,10,0.84)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
+      <Img src={staticFile(P + 'chel_window_orig.jpg')} style={{ position: 'absolute', left: 960 - cx * s, top: 540 - cy * s, width: 1280 * s, height: 720 * s, imageRendering: 'auto', filter: `contrast(1.06) saturate(0.88) brightness(${B ? 0.92 : 1})`, opacity: fade }} />
+      <AbsoluteFill style={{ background: vignette(B ? 0.5 : 0.38) }} />
+      <div style={{ position: 'absolute', left: 64, top: 70, opacity: lab, background: 'rgba(8,8,10,0.84)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>REAL PHOTO · WINDOWS BLOWN IN BY THE SHOCK WAVE</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>A SCHOOL · WINDOWS BLOWN IN BY THE SHOCK WAVE</div>
       </div>
     </AbsoluteFill>
   );
