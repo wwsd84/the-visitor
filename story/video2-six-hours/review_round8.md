@@ -359,3 +359,16 @@ Round-24 changes (drastic, per CLAUDE.md):
 | 32 emptyRoom | 5 | 5 | panes not blown in, flat ochre fill for the storm, phone reads as CG; reviewer asks for real 2013 aftermath photos |
 
 Blocker: upload.wikimedia.org has returned 429 to every download for over an hour (real Kalachevo shock-wave clip, CC BY 3.0, and the aftermath photos).
+
+## Round 25 (motion review, fresh cold reviewer; 31 still held back)
+
+Changes since round 24: 16 point appears only after the card, single EXP pass, drawn track, single-image pull-back; 26 real time-lapse played in reverse (sky lifts to dawn, rooms come on), phone macro removed; 29 archive runs longer, white-out to a real facade with wheeling tower shadows; 32 real 2013 archive photo of a blown-in school window, then a short wrecked-room shot, phone removed.
+
+| Shot | R23 | R24 | R25 | Main complaint |
+|---|---|---|---|---|
+| 16 controlRoom2 | 5 | 6 | 5 | opens on dark vignette; card eats 7/16 of the strip; point ~4 px, lost among stars; colour astrophoto reads as wallpaper |
+| 26 cityPhones | 5 | 6 | 6 | push drifts right into a dark tower; few windows switch on; no city scale |
+| 29 airburst | 6 | 6 | 5.5 | archive half ~8; after it no visible white-out, shadow reads as a flat band, city doesn't match 26, stat fades early |
+| 32 emptyRoom | 5 | 5 | 5 | caption covers the shattered panes; push ends on the frame; soft photo; room reads CG |
+
+Reviewer-to-reviewer variance is now larger than the round-to-round change (each new reviewer asks for a different concept; round 25 asked 16 for monochrome survey plates, close to the round-22 build that scored 5). Next: a blind calibration review mixing these four with shots that passed at 7–8 in round 1 (19 dawnDomes, 24 corridor, 33 rubin), to check whether the bar has drifted before the next rebuild.
