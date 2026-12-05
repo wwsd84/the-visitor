@@ -3,13 +3,14 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 import { vignette } from '../ui/DocOverlay';
 
 /**
- * 26: the city before dawn ("The corridor ends near a city of a million people."). Round 24: the whole shot is one real
- * time-lapse as filmed, no cut and no inserts (the alert is shot 27's).
+ * 26: the city before dawn ("The corridor ends near a city of a million people."). Round 25: the whole shot is one real
+ * time-lapse, no cut and no inserts (the alert is shot 27's), played in reverse.
  *
  * The backs of terraced houses in Brussels ("Sunset on Avenue Marie-José, Woluwe-Saint-Lambert", Trougnouf, Wikimedia
- * Commons, CC BY 4.0), the section after the sky has settled to night, in which real rooms keep lighting up.
- * scripts/r24_city_graded.py gives every frame one exposure, one white balance and one tone curve (no masks, no keys, no
- * replaced sky), crossfades neighbouring source frames, and pushes in slowly toward the block where most rooms light.
+ * Commons, CC BY 4.0) were filmed from dusk into night; played backward over source frames 102 -> 76 the city-lit
+ * overcast lifts toward a violet blue hour and rooms come on (39 switch on, 14 off). scripts/r25_city_reversed.py gives
+ * every frame one exposure, one white balance and one tone curve (no masks, no keys, no replaced sky), crossfades
+ * neighbouring source frames, and pushes in slowly from the full source width onto the block where the rooms come on.
  */
 const CITY_N = 150;
 const pad = (n: number) => String(n).padStart(3, '0');

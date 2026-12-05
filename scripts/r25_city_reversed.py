@@ -1,23 +1,28 @@
-"""Shot 26, round 24: the city wakes, the real time-lapse as filmed (the whole shot: 150 frames, no cut).
+"""Shot 26, round 25: the city wakes, the real time-lapse played in reverse (the whole shot: 150 frames, no cut).
 
-Round 23 (motion review 5/10): the lit windows read as composited (wavy masks, blobs, smeared interiors). Round 24 drops
-per-window work entirely. The source is a locked-off time-lapse of the backs of terraced houses in Brussels ("Sunset on
-Avenue Marie-José, Woluwe-Saint-Lambert", Trougnouf, Wikimedia Commons, CC BY 4.0), in which real rooms light up one by
-one. Every pixel of every frame gets the same treatment:
-  - one exposure and white balance per frame (the facades' median brought back to the first frame's: the camera's own
-    exposure ramp taken out), the same three numbers for the whole frame;
-  - one global tone curve (a power on luminance, colour kept) that takes the evening exposure down to night: the rooms,
-    being the brightest things in frame, stay bright with their own interiors, everything else falls to the blue;
-  - a global cool split-tone in the shadows, a crossfade between neighbouring source frames, and a slow push.
+The source is a locked-off time-lapse of the backs of terraced houses in Brussels ("Sunset on Avenue Marie-José,
+Woluwe-Saint-Lambert", Trougnouf, Wikimedia Commons, CC BY 4.0), filmed from dusk into night. Played forward (round 24)
+it told the wrong story: the sky darkens and rooms go out, people going to bed. Played backward over source frames
+102 -> 76, the sky lifts from the city-lit overcast toward a violet blue hour and rooms come on: of the windows that
+switch in that span, 39 switch on and 14 off (32 end lit that started dark), measured by scripts on the source.
+Frames 103-107 (a plane's trail) are left out; nothing in the span has a direction a viewer could read backwards
+(no traffic, people or smoke in frame; the overcast has no visible drift at this rate).
+Every pixel of every frame gets the same treatment:
+  - one exposure and white balance per frame (the facades' median brought to the blue-hour reference frame), plus a
+    slow global exposure lift over the shot (the light coming up);
+  - one global tone curve (a power on luminance, colour kept): the rooms, the brightest things in frame, keep their own
+    interiors, everything else falls to pre-dawn;
+  - a global cool split-tone over shadows and mids (never warm), a crossfade between neighbouring source frames, and one
+    slow push from the full width of the source frame onto the block where the rooms come on.
 No masks, no keys, no sky replacement: the sky and every window are the camera's.
 
-usage: python3 -I scripts/r24_city_graded.py <frames dir> <out dir> [frames: a-b or list]
+usage: python3 -I scripts/r25_city_reversed.py <frames dir> <out dir> [frames: a-b or list]
 """
 import os, sys, numpy as np, cv2
 
 src, out = sys.argv[1], sys.argv[2]
 W, H = 2560, 1440
-NOUT, S0, S1 = 150, 58, 120   # the section where the sky has settled to night and rooms keep lighting, played ~2.4x slower
+NOUT, S0, S1 = 150, 102, 76   # played backward: source 102 -> 76, ~5.8x slower than filmed
 frames = list(range(NOUT))
 if len(sys.argv) > 3:
     a = sys.argv[3]
@@ -42,19 +47,20 @@ def graded(k):
     im = load(k)
     lvl = np.array([np.median(im[..., c][band]) for c in range(3)], np.float32)
     im = im * (ref_lvl / lvl)                        # one exposure and white balance for the frame
+    im = im * lerp(0.82, 1.08, sstep(0, 1, (S0 - k) / (S0 - S1)))   # the light coming up over the shot (global)
     L = np.maximum(lum(im), 1e-4)
     Lo = 0.9 * np.clip(L, 0, 1.2) ** 2.4             # one tone curve for the frame: evening to night
     o = im * (Lo / L)[..., None]
-    sh = (1 - sstep(0.0, 0.25, Lo))[..., None]       # global split-tone: shadows toward blue
-    o = o * (1 - sh * 0.35) + sh * 0.35 * Lo[..., None] * np.array([0.7, 0.9, 1.45], np.float32)
+    sh = (1 - sstep(0.05, 0.55, Lo))[..., None]      # global split-tone: shadows and mids toward blue-violet, rooms kept
+    o = o * (1 - sh * 0.45) + sh * 0.45 * Lo[..., None] * np.array([0.78, 0.84, 1.45], np.float32)
     _c[k] = o.astype(np.float32)
     return _c[k]
 
-A0 = dict(cx=0.5, cy=0.46, w=0.88)
-A1 = dict(cx=0.57, cy=0.52, w=0.62)  # ending tighter on the tower and the block to its right, where most rooms light (clear of a plane's trail at the top right)
+A0 = dict(cx=0.5, cy=0.5, w=1.0)     # the full width of the source: as much of the city as the camera saw
+A1 = dict(cx=0.27, cy=0.53, w=0.52)  # onto the left block, where the rooms come on (the few that go off are on the tower, right)
 for f in frames:
     t = f / (NOUT - 1)
-    sk = lerp(S0, S1, t); k0 = int(np.floor(sk)); k1 = min(S1, k0 + 1); a = sk - k0
+    sk = lerp(S0, S1, t); k0 = int(np.ceil(sk)); k1 = max(S1, k0 - 1); a = k0 - sk   # backward
     rgb = graded(k0) * (1 - a) + graded(k1) * a
     p = sstep(0, 1, t)
     cw = lerp(A0['w'], A1['w'], p) * SW; ch = cw * H / W
