@@ -389,3 +389,15 @@ Changes: 32 is all real archive (the CG room cut); 29 archive, then a 30-tile gr
 | 32 emptyRoom | 4.5 (cal.) | 6 | |
 
 All four now score at or above the controls. Follow-ups applied (26b): 32 one slow push on the wide (the medium crop read as a jump-zoom); 16 loupe enters after the card clears, smaller softer point.
+
+## Round 27 (blind, controls mixed in: rubin 6, corridor 6.5, domes 6.5)
+
+31 rebuilt on the real Kalachevo footage (Христофор Балько, CC BY 3.0; fetched via the user's Drive after Wikimedia throttled this container): tilt from the trail to the village, then the quiet street with the real boom on BW_OURS. Mix: no approaching roar, everything at once on the arrival.
+
+| Shot | Before | R27 |
+|---|---|---|
+| 31 shockwave | 4 | **7** (best in set) |
+| 32 emptyRoom | 6 | 6 |
+| 16 controlRoom2 | 6 | 5.5 (point made too faint in 26b; dead hold at the end) |
+
+Round 28 changes: 16 visible point with a ring on each new exposure, the field keeps moving, the loupe closes in on the flag; 32 colder and darker, slower fade.
