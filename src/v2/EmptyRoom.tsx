@@ -324,10 +324,143 @@ const PhoneInsert: React.FC<{ k: number; n: number }> = ({ k, n }) => {
   );
 };
 
+/**
+ * 32, round 25: the phone is gone. "But the rooms behind them are empty."
+ *
+ * A (0 .. ARCH32): ARCHIVE. A real photograph from Chelyabinsk, 2013: a whole window frame blown into a school building,
+ *   the dark room behind it empty ("Broken window in Chelyabinsk", Miass, Wikimedia Commons, CC BY-SA 3.0; softened and
+ *   enlarged by scripts/r25_room32_plate.py). One slow, smooth push toward the opening; the first frame already leaves
+ *   the photographer's watermark (bottom left) outside. Labelled like 29's archive; the clock and the dramatization tag
+ *   step aside over it (SixHours ARCHIVE_IN_SHOTS).
+ * B (ARCH32 .. end): a hard cut to our room, a new camera in the real one (Poly Haven small_empty_room_1, CC0, seen from
+ *   the side so the bare corner and the empty floor fill the frame), minutes after the wave: the door's glass gone but
+ *   for straight-edged pieces held in the frame, the storm outside through the holes (31's real haboob footage over the
+ *   loggia, dust sheets streaming past), the curtains streaming into the room in gusts, glass across the floor (a real
+ *   photograph's glints), haze rolling in. Nobody. Nearly locked off.
+ */
+export const ARCH32 = 106;
 export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  if (f >= CUT32) return <PhoneInsert k={f - CUT32} n={dur - CUT32} />;
-  return <WreckedRoom f={f} />;
+  if (f < ARCH32) return <ChelWindowArchive f={f} n={ARCH32} />;
+  return <EmptyRoom25 k={f - ARCH32} n={dur - ARCH32} />;
+};
+
+// the push, in the photograph's own pixels (1280x720): from nearly the whole frame (the watermark, y > 700, left out)
+// to the opening, the window frame hanging into the room and the empty dark behind it
+const AW0 = { cx: 652, cy: 349, w: 1236 }, AW1 = { cx: 535, cy: 342, w: 640 };
+const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) => {
+  const t = Math.min(1, Math.max(0, f / (n + 14)));       // still moving at the cut
+  const e = 0.5 - 0.5 * Math.cos(Math.PI * t);
+  const w = AW0.w * Math.pow(AW1.w / AW0.w, e);           // constant-feeling zoom (log space)
+  const cx = AW0.cx + (AW1.cx - AW0.cx) * e, cy = AW0.cy + (AW1.cy - AW0.cy) * e;
+  const s = 1920 / w;                                       // screen px per photo px
+  const lab = interpolate(f, [6, 14], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <Img src={staticFile(P + 'chel_window_3x.jpg')} style={{ position: 'absolute', left: 960 - cx * s, top: 540 - cy * s, width: 1280 * s, height: 720 * s, filter: 'contrast(1.04) saturate(0.92)' }} />
+      <AbsoluteFill style={{ background: vignette(0.4) }} />
+      <div style={{ position: 'absolute', right: 56, bottom: 52, opacity: lab, background: 'rgba(8,8,10,0.84)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>REAL PHOTO · WINDOWS BLOWN IN BY THE SHOCK WAVE</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// the draft: gusts, one big one through the middle of the shot
+const gust25 = (k: number) => Math.min(1, Math.max(0, 0.42 + 0.36 * Math.sin(k * 0.11 - 0.6) + 0.2 * Math.sin(k * 0.31 + 1.1) + 0.1 * Math.sin(k * 0.67)));
+// a curtain streaming: each row of the cloth shifted and stretched sideways, more toward the hem, a ripple running down
+// it, the folds' shading moving with it. Draws into a 2560x1440 canvas.
+const drawCurtain = (g: CanvasRenderingContext2D, img: HTMLImageElement, k: number, o: { x0: number; x1: number; y1: number; push: number; stretch: number; rip: number; lift: number; ph: number }) => {
+  const G = gust25(k - o.ph * 3), Gs = gust25(k - 4 - o.ph * 3);
+  g.clearRect(0, 0, 2560, 1440);
+  const w = o.x1 - o.x0;
+  for (let y = 0; y < o.y1; y += 2) {
+    const s = y / o.y1;
+    const wave = Math.sin(y * 0.011 - k * 0.42 + o.ph) * (0.35 + 0.65 * Gs);
+    const dx = Math.pow(s, 1.5) * o.push * (0.25 + G) + o.rip * s * wave;
+    const st = 1 + o.stretch * s * s * (0.3 + G);
+    const dy = y - o.lift * Math.pow(s, 3) * G;
+    g.drawImage(img, o.x0, y, w, 2, o.x0 + dx, dy, w * st, 2.6);
+  }
+  // the folds' shading travelling down the cloth
+  g.globalCompositeOperation = 'source-atop';
+  for (let y = 0; y < o.y1; y += 4) {
+    const s = y / o.y1, v = Math.sin(y * 0.011 - k * 0.42 + o.ph + 0.9);
+    g.fillStyle = v > 0 ? `rgba(0,0,0,${(0.32 * v * s * (0.4 + Gs)).toFixed(3)})` : `rgba(255,240,220,${(-0.07 * v * s * (0.4 + Gs)).toFixed(3)})`;
+    g.fillRect(0, y - o.lift * Math.pow(s, 3) * G, 2560, 4);
+  }
+  g.globalCompositeOperation = 'source-over';
+};
+
+const EmptyRoom25: React.FC<{ k: number; n: number }> = ({ k, n }) => {
+  const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
+  const m = (file: string): React.CSSProperties => { const u = `url(${staticFile(P + file)})`; return { WebkitMaskImage: u, maskImage: u, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }; };
+  const G = gust25(k), pulse = 0.85 + 0.25 * G;
+  const curR = useImg(P + 'room32_curR.png'), curL = useImg(P + 'room32_curL.png');
+  const rRef = useRef<HTMLCanvasElement>(null), lRef = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const gr = rRef.current?.getContext('2d'), gl = lRef.current?.getContext('2d');
+    if (gr && curR) drawCurtain(gr, curR, k, { x0: 1180, x1: 1520, y1: 1100, push: 120, stretch: 0.22, rip: 22, lift: 70, ph: 0 });
+    if (gl && curL) drawCurtain(gl, curL, k, { x0: 0, x1: 790, y1: 1440, push: 30, stretch: 0.06, rip: 14, lift: 0, ph: 2.1 });
+  }, [k, curR, curL]);
+  const ROOM = `brightness(${0.4 * (0.95 + 0.08 * G)}) saturate(0.55) sepia(0.32) contrast(1.06)`;
+  const sheet = (v: number, sc: number, op: number, blur: number, i: number, flt: string, mode: React.CSSProperties['mixBlendMode']) => (
+    <div style={{ ...full, opacity: op, mixBlendMode: mode, backgroundImage: `url(${staticFile('assets/archive/use/haboob_tex.jpg')})`, backgroundRepeat: 'repeat', backgroundSize: `${1400 * sc}px ${900 * sc}px`,
+      backgroundPosition: `${k * v + i * 600}px ${k * v * 0.1 + i * 200}px`, filter: `blur(${blur}px) ${flt}` }} />
+  );
+  // the body of the cloud boiling past, carried across the opening by the wind (the same footage's darkest billows)
+  const up = 6 + (k / Math.max(1, n - 1)) * 30, u0 = Math.min(46, Math.floor(up)), u1 = Math.min(46, u0 + 1), ufr = up - u0;
+  const billow = (i: number, op: number, extra: string) => (
+    <Img src={staticFile(`assets/ph/haboob2/u_${String(i).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: -320 + 6 * k, top: -330, width: 1900, height: 1068, opacity: op,
+      filter: `sepia(0.9) saturate(1.1) brightness(${1.1 * pulse}) contrast(1.6)${extra}` }} />
+  );
+  // the dust thickens with distance: the loggia two metres away is plain, the trees and towers past it are shapes
+  const FAR = 'linear-gradient(180deg, #000 0%, #000 22%, rgba(0,0,0,0.75) 29%, rgba(0,0,0,0.5) 33%, rgba(0,0,0,0.42) 100%)';
+  const outside = (extra = '') => (
+    <>
+      {/* the same view exposed for outside: the loggia beyond the door, the city past it (real, the room's own 360) */}
+      <Img src={staticFile(P + 'room32_out.jpg')} style={{ ...full, filter: `sepia(0.8) saturate(1.15) hue-rotate(-8deg) brightness(${0.68 * pulse}) contrast(0.95)${extra}` }} />
+      <div style={{ ...full, WebkitMaskImage: FAR, maskImage: FAR, background: `rgba(178,134,90,${0.82 * (0.92 + 0.1 * G)})` }} />
+      {/* the dust cloud rolling past in front of the city (real haboob footage, its billows), carried by the wind */}
+      <div style={{ ...full, WebkitMaskImage: FAR, maskImage: FAR, mixBlendMode: 'multiply', opacity: 1 }}>
+        {billow(u0, 1, extra)}
+        {billow(u1, ufr, extra)}
+      </div>
+      {/* sheets of dust streaming past the door, fast near, slower far */}
+      {sheet(18, 0.8, 0.4, 1.5, 0, 'sepia(0.8) brightness(0.95) contrast(2.2)', 'screen')}
+      {sheet(30, 1.5, 0.3, 5, 1, 'sepia(0.7) brightness(0.9) contrast(1.8)', 'multiply')}
+    </>
+  );
+  const push = 1 + 0.018 * (k / n);
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: '760px 470px' }}>
+        <Img src={staticFile(P + 'room32_back.jpg')} style={{ ...full, filter: ROOM }} />
+        {/* through the holes */}
+        <div style={{ ...full, ...m('room32_holes.png') }}>{outside()}</div>
+        {/* what glass is left: the storm through it a little bent, darker and greener, a sheen across it */}
+        <div style={{ ...full, ...m('room32_rem.png') }}>
+          <div style={{ ...full, transform: 'translate(6px, -4px) scale(1.004)' }}>{outside(' blur(1.6px)')}</div>
+          <div style={{ ...full, background: 'rgba(34,36,30,0.42)' }} />
+          <div style={{ ...full, background: `linear-gradient(118deg, rgba(255,240,220,0) ${30 + 6 * Math.sin(k * 0.05)}%, rgba(255,240,220,0.16) ${40 + 6 * Math.sin(k * 0.05)}%, rgba(255,240,220,0) ${52 + 6 * Math.sin(k * 0.05)}%)` }} />
+        </div>
+        <div style={{ ...full, ...m('room32_remedge.png'), background: `rgba(255,238,214,${0.8 * pulse})` }} />
+        {/* light from the opening, on the floor and in the air */}
+        <div style={{ ...full, mixBlendMode: 'screen', background: `radial-gradient(ellipse 700px 260px at 640px 840px, rgba(190,146,100,${0.32 * pulse}) 0%, rgba(190,146,100,0) 100%)` }} />
+        <Img src={staticFile(P + 'room32_glass.png')} style={{ ...full, opacity: 0.95, filter: `brightness(${0.95 * pulse}) sepia(0.25)` }} />
+        <canvas ref={rRef} width={2560} height={1440} style={{ ...full, filter: ROOM }} />
+        <canvas ref={lRef} width={2560} height={1440} style={{ ...full, filter: ROOM }} />
+        {/* the dust coming in: sheets rolling off the opening into the room */}
+        <div style={{ ...full, WebkitMaskImage: 'radial-gradient(ellipse 900px 700px at 700px 420px, #000 0%, rgba(0,0,0,0.5) 45%, transparent 100%)', maskImage: 'radial-gradient(ellipse 900px 700px at 700px 420px, #000 0%, rgba(0,0,0,0.5) 45%, transparent 100%)' }}>
+          {sheet(10, 1.6, 0.22 * pulse, 6, 3, 'sepia(0.9) brightness(0.75) contrast(1.6)', 'screen')}
+          {sheet(6, 2.4, 0.14 * pulse, 12, 4, 'sepia(0.9) brightness(0.7) contrast(1.3)', 'screen')}
+        </div>
+        <div style={{ ...full, mixBlendMode: 'screen', background: 'radial-gradient(ellipse 1100px 800px at 720px 420px, rgba(160,122,86,0.12) 0%, rgba(140,106,74,0.04) 55%, rgba(0,0,0,0) 100%)' }} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: vignette(0.5) }} />
+    </AbsoluteFill>
+  );
 };
 
 const WreckedRoom: React.FC<{ f: number }> = ({ f }) => {

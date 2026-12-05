@@ -470,6 +470,15 @@
    "license": "CC BY 3.0",
    "credit": "Chelyabinsk fireball dashcam, 15 Feb 2013: Aleksandr Ivanov / Wikimedia Commons (CC BY 3.0, text removed)",
    "use": "opening of the airburst (29), labelled ARCHIVE on screen: source frames 670–747 as shown, flash peak on local frame 67; dashcam date/time text inpainted (scripts/r23_chel_frames.py)"
+  },
+  {
+   "file": "public/assets/ph/plates/chel_window_3x.jpg (from assets_src/chel_broken_window_1280.jpg)",
+   "source": "https://commons.wikimedia.org/wiki/File:Broken_window_in_Chelyabinsk.JPG",
+   "title": "Broken window in Chelyabinsk",
+   "author": "Miass (Wikimedia Commons, own work)",
+   "license": "CC BY-SA 3.0",
+   "credit": "“Broken window in Chelyabinsk”, 15 Feb 2013, Miass / Wikimedia Commons (CC BY-SA 3.0, cropped)",
+   "use": "opening of the empty room (32), shown directly as archive and labelled ARCHIVE on screen (local frames 0–105): a slow push from the whole photo toward the blown-in window frame and the empty room behind it; the photographer's watermark (bottom left) is outside the frame throughout; JPEG blocking softened and enlarged 3x (scripts/r25_room32_plate.py archive). Earlier rounds used it only as a glass texture (scripts/r12_room_glass.py)"
   }
  ]
 }

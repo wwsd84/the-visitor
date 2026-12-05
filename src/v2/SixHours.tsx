@@ -6,6 +6,7 @@ import { DocOverlay, MONO, OSW } from '../ui/DocOverlay';
 import { useAssetsReady } from '../lib/assets';
 import { SCENES } from './scenes';
 import { ARCH } from './WindowLight';
+import { ARCH32 } from './EmptyRoom';
 import { BROLL } from './Broll';
 import { ARCHIVE } from './Archive';
 const CUTS = new Set(TL.SHOTS.flatMap((s) => [s.from, s.from + s.dur]));
@@ -21,7 +22,9 @@ const DRAMA: Record<string, string> = {
   trajectory: 'FICTIONAL SCENARIO', probability: 'FICTIONAL SCENARIO', nightEarth: 'FICTIONAL SCENARIO', corridor: 'FICTIONAL SCENARIO',
 };
 // real footage opening a dramatized shot (29 opens on the Chelyabinsk dashcam, labelled ARCHIVE): no dramatization tag over it
-const ARCHIVE_IN_SHOTS = TL.SHOTS.filter((s) => s.id === 'airburst').map((s) => ({ from: s.from, dur: ARCH }));
+// (round 25) and 32 opens on a real photograph of a window blown in at Chelyabinsk, labelled ARCHIVE
+const ARCHIVE_IN_SHOTS = [...TL.SHOTS.filter((s) => s.id === 'airburst').map((s) => ({ from: s.from, dur: ARCH })),
+  ...TL.SHOTS.filter((s) => s.id === 'emptyRoom').map((s) => ({ from: s.from, dur: ARCH32 }))];
 // contiguous runs with the same text, so the tag holds across a cut instead of blinking
 const DRAMA_RUNS = TL.SHOTS.reduce<{ from: number; to: number; text: string }[]>((acc, s) => {
   const t = DRAMA[s.id]; if (!t) return acc;
