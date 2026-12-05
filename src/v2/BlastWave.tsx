@@ -1,44 +1,45 @@
 import React from 'react';
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
-import { vignette } from '../ui/DocOverlay';
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { MONO, vignette } from '../ui/DocOverlay';
 
 /**
- * 31, round 23: no compositing. Five straight cuts of one real haboob (Phoenix, 5 July 2011, TheOkjoe, CC BY 3.0),
- * graded only, so it reads as the camera saw it:
+ * 31 "shockwave", round 27: real archive only. "The shock wave reaches the city a couple of minutes later. Windows break
+ * for tens of kilometres."
  *
- *  - 0-75: the wall rolling over the desert, the low sun still under it (src 286 s, real time).
- *  - 75-150: under its face: the wall towers over the scrub, the last bright sky going (src 364.3-366.3 s, at two-thirds speed).
- *  - 150-196: looking straight up as the wall's edge rolls over the last of the sky.
- *  - 196-212: the hit: brush thrashing in the gust front, the camera knocked about.
- *  - 212-end: inside it, the murk, where only the lights of the street still show.
+ * Христофор Балько, "Взрыв метеорита в челябинске" (Kalachevo, Chelyabinsk, 15 February 2013), Wikimedia Commons,
+ * CC BY 3.0; 640x352 source, frames extracted at 30 fps, lightly denoised and enlarged (public/assets/ph/kal):
+ *  A (0 .. CUT): the camera tilts down from the trail, still hanging in the sky, past a pole onto the village roofs
+ *    (source 114.0 s on).
+ *  B (CUT .. end): the quiet street, minutes after the flash; the boom arrives (source 165.67 s, the first loud sample)
+ *    exactly on BW_OURS, where the film's mix puts its boom; the camera jolts. Held on the frame before anyone walks
+ *    into view (people appear from ~166.5 s).
+ * Labelled ARCHIVE; the clock and the dramatization tag step aside (SixHours ARCHIVE_IN_SHOTS).
  */
 export const BW_OURS = 196;
-const CUT_A = 75, CUT1 = 150, CUT3 = BW_OURS + 16;
-const real = (p: string, k: number, n: number) => staticFile(`assets/ph/haboob2/${p}_${String(Math.max(0, Math.min(n, Math.round(k)))).padStart(3, '0')}.jpg`);
-const rt = (f: number) => Math.floor(f * 25 / 30); // real time: 25 fps source in a 30 fps comp
-const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const CUT = 110;
+const B0 = Math.round((165.67 - 162.8) * 30);     // b_ index of the boom: 86 -> local 196
+const B_LAST = 106;                                // ~166.33 s: hold here
+const pad3 = (n: number) => String(n).padStart(3, '0');
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const dt = f - BW_OURS;
-  // the hit: one hard jolt when the front reaches us (the footage carries its own shake after that)
-  const jolt = dt < 0 ? 0 : Math.exp(-dt / 5) * 30;
-  const ox = jolt * Math.sin(f * 2.3) + (dt >= 0 && dt < 2 ? -24 : 0), oy = jolt * 0.7 * Math.sin(f * 3.1 + 1);
-  const smear = dt >= 0 && dt < 6 ? 3 * Math.exp(-dt / 2) : 0;
-  const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
-  // the light goes as the wall takes the sun: each cut a little darker and browner than the last
-  const grade = (sep: number, br: number, ct = 1.08) => `sepia(${sep}) saturate(0.85) brightness(${br}) contrast(${ct})`;
+  const A = f < CUT;
+  const k = A ? Math.min(110, f) : Math.max(0, Math.min(B_LAST, B0 + (f - BW_OURS)));
+  const src = staticFile(`assets/ph/kal/${A ? 'a' : 'b'}_${pad3(k)}.jpg`);
+  // a slow push on the street while it waits; frozen at the hold
+  const push = A ? 1.02 : 1.02 + 0.05 * interpolate(f, [CUT, dur], [0, 1], clamp);
+  const lab = interpolate(f, [6, 14], [0, 1], clamp);
+  const line2 = A ? 'REAL FOOTAGE · THE TRAIL, MINUTES AFTER THE FLASH' : f < BW_OURS ? 'REAL FOOTAGE · MINUTES LATER, THE STREET' : 'REAL FOOTAGE · THE SHOCK WAVE ARRIVES';
+  const hit = f >= BW_OURS && f < BW_OURS + 8 ? 1 - (f - BW_OURS) / 8 : 0;
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `translate(${ox}px, ${oy}px)`, filter: smear > 0.2 ? `blur(${smear}px)` : undefined }}>
-        {f < CUT_A && <Img src={real('a', rt(f), 64)} style={{ ...full, filter: grade(0.25, 0.95, 1.1), transform: `scale(${1.04 + 0.05 * f / CUT_A})` }} />}
-        {f >= CUT_A && f < CUT1 && <Img src={real('b', 8 + (f - CUT_A) * 50 / (CUT1 - CUT_A), 64)} style={{ ...full, filter: grade(0.35, lerp(0.92, 0.82, (f - CUT_A) / (CUT1 - CUT_A))), transform: `scale(${1.04 + 0.04 * (f - CUT_A) / (CUT1 - CUT_A)})` }} />}
-        {f >= CUT1 && f < BW_OURS && <Img src={real('u', 6 + (f - CUT1) * 40 / (BW_OURS - CUT1), 46)} style={{ ...full, filter: grade(0.5, 0.84, 1.12), transform: `scale(${1.06 + 0.12 * sstep(CUT1, BW_OURS, f)})` }} />}
-        {f >= BW_OURS && f < CUT3 && <Img src={real('k', f - BW_OURS, 18)} style={{ ...full, filter: grade(0.5, 0.8, 1.15), transform: 'scale(1.1)' }} />}
-        {f >= CUT3 && <Img src={real('m', f - CUT3, 19)} style={{ ...full, filter: grade(0.55, lerp(0.78, 0.6, sstep(CUT3, dur, f)), 1.1), transform: `scale(${1.08 + 0.03 * sstep(CUT3, dur, f)})` }} />}
-      </AbsoluteFill>
-      <AbsoluteFill style={{ background: vignette(0.42 + 0.12 * sstep(0, dur, f)) }} />
+      <Img src={src} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${push})`, transformOrigin: '50% 45%', filter: `contrast(1.06) saturate(0.92) brightness(${1 + 0.25 * hit})` }} />
+      <AbsoluteFill style={{ background: vignette(0.36) }} />
+      <div style={{ position: 'absolute', right: 56, bottom: 52, opacity: lab, background: 'rgba(8,8,10,0.82)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · NEAR CHELYABINSK, 2013</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>{line2}</div>
+      </div>
     </AbsoluteFill>
   );
 };
