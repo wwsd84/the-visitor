@@ -5,6 +5,7 @@ import * as TL from './timeline';
 import { DocOverlay, MONO, OSW } from '../ui/DocOverlay';
 import { useAssetsReady } from '../lib/assets';
 import { SCENES } from './scenes';
+import { ARCH } from './WindowLight';
 import { BROLL } from './Broll';
 import { ARCHIVE } from './Archive';
 const CUTS = new Set(TL.SHOTS.flatMap((s) => [s.from, s.from + s.dur]));
@@ -19,6 +20,8 @@ const DRAMA: Record<string, string> = {
   tc3: 'RECONSTRUCTION', // the real 2008 event, drawn: not footage
   trajectory: 'FICTIONAL SCENARIO', probability: 'FICTIONAL SCENARIO', nightEarth: 'FICTIONAL SCENARIO', corridor: 'FICTIONAL SCENARIO',
 };
+// real footage opening a dramatized shot (29 opens on the Chelyabinsk dashcam, labelled ARCHIVE): no dramatization tag over it
+const ARCHIVE_IN_SHOTS = TL.SHOTS.filter((s) => s.id === 'airburst').map((s) => ({ from: s.from, dur: ARCH }));
 // contiguous runs with the same text, so the tag holds across a cut instead of blinking
 const DRAMA_RUNS = TL.SHOTS.reduce<{ from: number; to: number; text: string }[]>((acc, s) => {
   const t = DRAMA[s.id]; if (!t) return acc;
@@ -28,7 +31,7 @@ const DRAMA_RUNS = TL.SHOTS.reduce<{ from: number; to: number; text: string }[]>
 }, []).flatMap((r) => {
   // a real photo cut into a dramatized shot carries its own REAL tag: the dramatization tag steps aside for it
   let parts = [r];
-  for (const b of TL.INSERTS) parts = parts.flatMap((q) => b.from >= q.to || b.from + b.dur <= q.from ? [q]
+  for (const b of [...TL.INSERTS, ...ARCHIVE_IN_SHOTS]) parts = parts.flatMap((q) => b.from >= q.to || b.from + b.dur <= q.from ? [q]
     : [{ ...q, to: b.from }, { ...q, from: b.from + b.dur }].filter((x) => x.to - x.from > 20));
   return parts;
 });
