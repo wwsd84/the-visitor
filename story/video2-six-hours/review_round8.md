@@ -325,3 +325,9 @@ From this round the working rules require a fundamentally different approach for
 - 29 and 32: one room, one locked framing, before and after. In 29 the window-frame shadows swing across the wall as the bolide crosses, then the flash blooms into the room, followed by silence and the stat. The exterior skyline and the smoke pillars are gone. 32 is the same framing after the blast, dim and dust-choked, with no city through the window (shot 31 ends in a brown-out).
 - 31: three cuts, all from one real storm. On the rooftop, the front is billowing and opaque: buildings go in lobe by lobe instead of ghosting, and the mirrored dust base is gone. Then real footage looking straight up as the wall's edge rolls over the sky. Then the hit, with brush thrashing and the camera knocked about. Then the murk, where only the street lights show.
 - Text: the pop labels are bigger (the warning label 38→54 px, the others 30→40, subtitles 24→32). The chapter numeral is 84 px with a 5 px rule.
+
+## Round 22 cold scores
+
+16: 6 · 26: 6 · 29: 5 · 31: 5 · 32: 6. None passes, though every concept was replaced.
+
+The reviewer's top fix for 31 was "replace the matte with real haboob footage", and for 26 "real lit windows from a real timelapse". Both shots already are real footage of exactly that. Either the grading and compositing make the real footage read as synthetic, or contact sheets at this size can't separate the two.
