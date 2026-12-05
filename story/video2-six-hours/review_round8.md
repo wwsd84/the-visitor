@@ -348,3 +348,14 @@ Round-24 changes (drastic, per CLAUDE.md):
 - 29: stay on the real archive through the flash and the swinging shadows after it; the room only for the stat, alive (trail and smoke in the window sky, light still settling).
 - 31: concept replaced (see below).
 - 32: locked on 29's exact framing, wrecked, real storm moving outside; then a macro insert of the phone among the glass, alert readable, 07:55.
+
+## Round 24 (motion review, fresh cold reviewer; 31 held back pending real shock-wave archive)
+
+| Shot | R23 | R24 | Main complaint |
+|---|---|---|---|
+| 16 controlRoom2 | 5 | 6 | plate great; detection beat built badly: dot visible during the card and too bright, EXP readout loops, no track, label mid-typing, pull-back reads as a crossfade with a grade jump, final flag a speck |
+| 26 cityPhones | 5 | 6 | real footage good, but the sky darkens (dusk) and rooms go out, the opposite of waking; no sense of a million people |
+| 29 airburst | 6 | 6 | archive is the best material; fictional clock over real footage; pasted-looking smoke trail; shadow sweep barely visible |
+| 32 emptyRoom | 5 | 5 | panes not blown in, flat ochre fill for the storm, phone reads as CG; reviewer asks for real 2013 aftermath photos |
+
+Blocker: upload.wikimedia.org has returned 429 to every download for over an hour (real Kalachevo shock-wave clip, CC BY 3.0, and the aftermath photos).
