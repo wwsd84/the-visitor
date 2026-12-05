@@ -401,3 +401,12 @@ All four now score at or above the controls. Follow-ups applied (26b): 32 one sl
 | 16 controlRoom2 | 6 | 5.5 (point made too faint in 26b; dead hold at the end) |
 
 Round 28 changes: 16 visible point with a ring on each new exposure, the field keeps moving, the loupe closes in on the flag; 32 colder and darker, slower fade.
+
+## Round 28 (blind, controls: rubin 5.5, domes 6)
+
+| Shot | R27 | R28 |
+|---|---|---|
+| 16 controlRoom2 | 5.5 | 6.5 |
+| 32 emptyRoom | 6 | 6.5 |
+
+All rebuilt shots now score at or above the shots that passed in round 1, judged by the same blind reviewers (the bar the user chose after the calibration). Last fix: 16's loupe close-in capped so all four exposure positions stay in the panel. Delivered and uploaded after this round.
