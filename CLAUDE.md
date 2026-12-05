@@ -17,6 +17,20 @@ Renders, encodes and uploads here take minutes to hours. Never sit idle waiting 
 
 A Stop hook (`.claude/hooks/keep-working-while-rendering.sh`) enforces this: if a render, encode or upload is still running, the first attempt to stop is sent back with this reminder.
 
+## When a shot fails review: drastic change, never a tweak
+
+The aim is to clear 7 in one or two rounds, not to creep up over dozens of reviews.
+
+- Every shot under 7 gets a **fundamentally different approach** in the next round. Change at least one of these:
+  - the source (new real footage or a new photo plate);
+  - the composition or camera angle;
+  - the core technique.
+  Adjusting the parameters of the same build doesn't count.
+- Aim each change at **+2 points or more**. If a planned change would plausibly gain only half a point, it isn't drastic enough: pick a bigger one.
+- **Fix the main complaint first.** Ask the reviewer what one change would most raise the score, and make that change the centre of the rebuild.
+- **Two strikes.** If a shot misses 7 twice with the same concept, throw the concept out. Re-storyboard the moment with a different idea, a different shot, or real archive footage, or cut it and cover the line another way.
+- Before rendering, compare the new stills side by side with the failed ones. If a cold viewer couldn't tell at a glance that it's a different shot, it isn't drastic enough.
+
 ## Quality bar: push every shot to the highest level, whatever the effort or time
 
 1. **Score every shot.** After each pass, score every shot /10 against LEMMiNO / Kurzgesagt-tier reference frames (story/<video>/review_*.md). Nothing ships below 7. A shot under 6 is rebuilt with a different technique, not tuned.
