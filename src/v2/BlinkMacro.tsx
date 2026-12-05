@@ -57,8 +57,8 @@ export const ShotConsoleBlink: React.FC<{ dur: number }> = () => {
   // the loupe
   const lin = ease(interpolate(f, [BLINK_START, BLINK_START + 6], [0, 1], clamp));
   const cin = ease(interpolate(f, [FLAG, DUR], [0, 1], clamp));
-  const zi = s * LZ * (1 + 0.45 * cin);
-  const LC: [number, number] = [MID[0] + (DOT[3][0] - MID[0]) * cin * 0.8, MID[1] + (DOT[3][1] - MID[1]) * cin * 0.8];
+  const zi = s * LZ * (1 + 0.12 * cin);   // a gentle close-in: all four positions stay inside the panel
+  const LC: [number, number] = MID;
   const lpos = (p: [number, number]) => [LS / 2 + (p[0] - LC[0]) * zi, LS / 2 + (p[1] - LC[1]) * zi];
   const [ldx, ldy] = lpos(DOT[k]);
   const tr = interpolate(f, [TRACK0, TRACK1], [0, 1], clamp);
