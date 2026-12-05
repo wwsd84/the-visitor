@@ -460,7 +460,7 @@
    "author": "Trougnouf (Wikimedia Commons, own work)",
    "license": "CC BY 4.0",
    "credit": "“Sunset on Avenue Marie-José, Woluwe-Saint-Lambert”, Trougnouf / Wikimedia Commons (CC BY 4.0)",
-   "use": "the city waking (26): source frames 44–121 retimed over 90 frames; exposure ramp removed, houses graded to pre-dawn, each lit room shown as filmed (one global gain), sky replaced with a dawn, slow push (scripts/r23_city_timelapse.py)"
+   "use": "the city waking (26): source frames 62–120 over 70 frames, shown as filmed: one exposure, white balance and tone curve per frame (no masks, no sky replacement), cropped, slow push (scripts/r24_city_graded.py)"
   },
   {
    "file": "public/assets/ph/chel/c_000.jpg … c_100.jpg (from the source video, frames 660–760)",

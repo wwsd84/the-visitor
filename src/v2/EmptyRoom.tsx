@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AbsoluteFill, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
-import { vignette } from '../ui/DocOverlay';
+import { MONO, OSW, vignette } from '../ui/DocOverlay';
 import GLINTS from './room_glints.json';
 import SHARDS from './room_shards.json';
 
@@ -84,7 +84,7 @@ const inBeam = (r: () => number): [number, number] => {   // a random point insi
 const MOTES32 = (() => { const r = rng(321); return Array.from({ length: 560 }, () => [-0.9 + 2.6 * r(), 0.1 + 2.4 * r(), 0.45 + 1.5 * r(), r(), r()]); })();
 const C32 = { PW: 3200, PH: 1800, FOC: 1600 / Math.tan((50 * Math.PI) / 180), PITCH: (-10 * Math.PI) / 180, CAMH: 1.5 };
 const PHONE: [number, number] = [1080, 998];   // where the phone lies (plate px)
-export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
+export const ShotEmptyRoomR23: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const dustRef = useRef<HTMLCanvasElement>(null), trickRef = useRef<HTMLCanvasElement>(null), flrRef = useRef<HTMLCanvasElement>(null);
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
@@ -211,6 +211,215 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         </div>
         <canvas ref={trickRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.6px)' }} />
         <canvas ref={dustRef} width={1920} height={1080} style={{ ...full, mixBlendMode: 'screen' }} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: vignette(0.5) }} />
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * 32, round 24: two shots in one.
+ *
+ * A (0 .. CUT32): locked off on exactly 29's framing (scale RF about RF_O), wrecked: a match cut from the intact room.
+ *   Through the holes in the bent frame, the storm itself: real footage from inside the haboob (31's, tail lights in
+ *   the murk; steadied by scripts/r24_storm_stab.py), slowed, the dust streaming past. What glass is left is dirty glass
+ *   with the storm seen through it, its edges dark, not lit. The air: haze in the shafts of light from the holes, rolling
+ *   in. The torn flap of the left curtain swings in the draft.
+ * B (CUT32 .. end): a hard cut to the floor, close: the dropped phone face up among the glass (scripts/r24_phone_macro_plate.py),
+ *   still showing 26's alert, its clock at 07:55, dust settling on the screen; a slow push.
+ */
+const CUT32 = 80;
+const RF32 = 1.1, RF32_X = 1344;   // = WindowLight's RF and RF_O ('70% 0%' of 1920): 29's framing
+// floor (metres) -> screen, the same homography as scripts/r24_phone_macro_plate.py
+const HFS = [[9600, 1745.4545, 960], [0, -4909.0909, 1080], [0, 1.8181818, 1]];
+const mul3 = (A: number[][], B: number[][]) => A.map((r) => [0, 1, 2].map((j) => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+/** a homography as a CSS matrix3d (for an element at left 0, top 0, transform-origin 0 0) */
+const m3d = (M: number[][]) => `matrix3d(${[M[0][0], M[1][0], 0, M[2][0], M[0][1], M[1][1], 0, M[2][1], 0, 0, 1, 0, M[0][2], M[1][2], 0, M[2][2]].map((v) => v.toFixed(6)).join(',')})`;
+// the phone: 74 x 155 mm, drawn at 10 px per mm, lying face up at (PX, PZ) on the floor, turned PA
+const PHW = 740, PHH = 1550, PX = -0.008, PZ = 0.112, PA = (-9 * Math.PI) / 180;
+const phoneM = (() => {
+  const c = Math.cos(PA), s = Math.sin(PA), k = 1e-4;
+  const A = [[c * k, s * k, PX - c * k * PHW / 2 - s * k * PHH / 2], [s * k, -c * k, PZ - s * k * PHW / 2 + c * k * PHH / 2], [0, 0, 1]];
+  return mul3(HFS, A);
+})();
+const onScreen = (u: number, v: number) => { const M = phoneM, w = M[2][0] * u + M[2][1] * v + M[2][2]; return [(M[0][0] * u + M[0][1] * v + M[0][2]) / w, (M[1][0] * u + M[1][1] * v + M[1][2]) / w]; };
+const PH_C = onScreen(PHW / 2, PHH / 2);
+// dust landing on the screen: each speck arrives at its own time and stays
+const SPECKS = (() => { const r = rng(2424); return Array.from({ length: 420 }, () => ({ u: r(), v: r(), t: Math.pow(r(), 0.8), s: 0.6 + 2.6 * Math.pow(r(), 3), a: 0.25 + 0.5 * r() })); })();
+const BOKEH = (() => { const r = rng(77); return Array.from({ length: 16 }, () => ({ x: r() * 1920, y: r() * 1080, r: 30 + 90 * r(), vx: -0.3 + 0.6 * r(), vy: 0.25 + 0.5 * r(), a: 0.04 + 0.07 * r() })); })();
+const CRACKS: [number, number][][] = [
+  [[560, 1210], [470, 1120], [380, 1090], [240, 980], [120, 940], [0, 880]],
+  [[560, 1210], [610, 1060], [640, 900], [700, 760], [740, 700]],
+  [[560, 1210], [430, 1290], [300, 1420], [250, 1550]],
+  [[560, 1210], [690, 1270], [740, 1300]],
+  [[470, 1120], [500, 1000], [470, 860]],
+  [[610, 1060], [520, 1020], [430, 1040]],
+];
+
+const PhoneInsert: React.FC<{ k: number; n: number }> = ({ k, n }) => {
+  const t = k / Math.max(1, n - 1);
+  const push = 1 + 0.075 * ease(Math.min(1, t));
+  const glow = 0.9 + 0.1 * Math.sin(k * 0.21);
+  const specRef = useRef<HTMLCanvasElement>(null), airRef = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const g = specRef.current?.getContext('2d'); if (!g) return;
+    g.clearRect(0, 0, PHW, PHH);
+    const tl = 0.12 + 0.88 * t;                       // most of it already down when we cut in; it keeps coming
+    for (const q of SPECKS) {
+      if (q.t > tl) continue;
+      const fade = Math.min(1, (tl - q.t) * 30);
+      g.fillStyle = `rgba(214,196,168,${q.a * fade})`;
+      g.beginPath(); g.ellipse(q.u * PHW, q.v * PHH, q.s, q.s * (0.7 + 0.3 * ((q.u * 97) % 1)), q.v * 6, 0, 6.28); g.fill();
+    }
+  }, [t]);
+  useLayoutEffect(() => {
+    const g = airRef.current?.getContext('2d'); if (!g) return;
+    g.clearRect(0, 0, 1920, 1080);
+    // dust in the air between the lens and the floor, out of focus: soft discs drifting down through the phone's light
+    for (const b of BOKEH) {
+      const x = ((b.x + b.vx * k * 3) % 2100 + 2100) % 2100 - 90, y = ((b.y + b.vy * k * 3) % 1260 + 1260) % 1260 - 90;
+      const gr = g.createRadialGradient(x, y, 0, x, y, b.r);
+      gr.addColorStop(0, `rgba(200,210,235,${b.a})`); gr.addColorStop(0.7, `rgba(200,210,235,${b.a * 0.8})`); gr.addColorStop(1, 'rgba(200,210,235,0)');
+      g.fillStyle = gr; g.fillRect(x - b.r, y - b.r, b.r * 2, b.r * 2);
+    }
+  }, [k]);
+  const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
+  return (
+    <AbsoluteFill style={{ background: '#050505', overflow: 'hidden' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${PH_C[0]}px ${PH_C[1]}px` }}>
+        <Img src={staticFile(P + 'macro_floor.jpg')} style={full} />
+        {/* the phone's own light on the boards and the glass round it */}
+        <div style={{ ...full, mixBlendMode: 'screen', background: `radial-gradient(ellipse 700px 560px at ${PH_C[0]}px ${PH_C[1]}px, rgba(110,145,230,${0.42 * glow}) 0%, rgba(80,110,200,${0.16 * glow}) 45%, rgba(60,90,180,0) 80%)` }} />
+        {/* contact shadow, then the body's edge (it is 8 mm thick), then the face */}
+        <div style={{ position: 'absolute', left: 0, top: 0, width: PHW, height: PHH, transformOrigin: '0 0', transform: m3d(phoneM) }}>
+          <div style={{ position: 'absolute', left: -30, top: -10, width: PHW + 60, height: PHH + 70, borderRadius: 120, background: 'rgba(0,0,0,0.75)', filter: 'blur(26px)' }} />
+          <div style={{ position: 'absolute', left: 0, top: 26, width: PHW, height: PHH, borderRadius: 96, background: '#1c1d21' }} />
+          <div style={{ position: 'absolute', inset: 0, borderRadius: 96, background: '#0b0c0f', boxShadow: '0 0 0 4px #3a3c42' }}>
+            <div style={{ position: 'absolute', inset: 22, borderRadius: 76, overflow: 'hidden', background: 'linear-gradient(180deg, #1d2a48 0%, #0c1222 70%, #070a12 100%)', opacity: glow }}>
+              <div style={{ position: 'absolute', top: 120, width: '100%', textAlign: 'center', fontFamily: OSW, fontWeight: 300, fontSize: 210, color: '#e8edf6', letterSpacing: 2 }}>07:55</div>
+              <div style={{ position: 'absolute', left: 38, right: 38, top: 470, borderRadius: 40, overflow: 'hidden', background: 'rgba(242,243,247,0.98)', boxShadow: '0 10px 40px rgba(0,0,0,0.45)' }}>
+                <div style={{ background: '#c62218', color: '#fff', fontFamily: MONO, fontWeight: 700, fontSize: 50, letterSpacing: 1, padding: '30px 34px', whiteSpace: 'nowrap' }}>⚠ EMERGENCY ALERT</div>
+                <div style={{ padding: '30px 38px 40px', fontFamily: "'Inter', sans-serif", color: '#111' }}>
+                  <div style={{ fontWeight: 700, fontSize: 70, lineHeight: 1.1 }}>Extreme threat. Stay indoors.</div>
+                  <div style={{ fontWeight: 400, fontSize: 56, lineHeight: 1.18, marginTop: 16, color: '#222' }}>Move to an inner room, away from windows.</div>
+                </div>
+              </div>
+            </div>
+            {/* the glass is cracked from a corner; dust settles on it */}
+            <svg width={PHW} height={PHH} style={{ position: 'absolute', left: 0, top: 0 }}>
+              {CRACKS.map((c, i) => <polyline key={i} points={c.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="rgba(235,240,255,0.55)" strokeWidth={i < 3 ? 3 : 2} />)}
+              {CRACKS.map((c, i) => <polyline key={`s${i}`} points={c.map(([x, y]) => `${x + 2},${y + 3}`).join(' ')} fill="none" stroke="rgba(0,0,0,0.35)" strokeWidth={2} />)}
+            </svg>
+            <div style={{ position: 'absolute', inset: 22, borderRadius: 76, background: `rgba(190,170,140,${0.05 + 0.1 * t})` }} />
+            <canvas ref={specRef} width={PHW} height={PHH} style={{ position: 'absolute', left: 0, top: 0, width: PHW, height: PHH }} />
+            <div style={{ position: 'absolute', inset: 22, borderRadius: 76, background: 'linear-gradient(160deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 40%)' }} />
+          </div>
+        </div>
+        {/* a piece of the window lying across the phone's corner */}
+        <Img src={staticFile(P + 'macro_slab.png')} style={{ position: 'absolute', left: PH_C[0] + 150, top: PH_C[1] + 190, width: 275 * 2.1, height: 110 * 2.1, mixBlendMode: 'screen', transform: 'rotate(-28deg) scaleY(0.8)', transformOrigin: '50% 50%' }} />
+      </AbsoluteFill>
+      <canvas ref={airRef} width={1920} height={1080} style={{ ...full, mixBlendMode: 'screen' }} />
+      <AbsoluteFill style={{ background: vignette(0.55) }} />
+    </AbsoluteFill>
+  );
+};
+
+export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  if (f >= CUT32) return <PhoneInsert k={f - CUT32} n={dur - CUT32} />;
+  return <WreckedRoom f={f} />;
+};
+
+const WreckedRoom: React.FC<{ f: number }> = ({ f }) => {
+  const trickRef = useRef<HTMLCanvasElement>(null), flrRef = useRef<HTMLCanvasElement>(null);
+  const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
+  const m3 = (n: string): React.CSSProperties => { const u = `url(${staticFile(P + n)})`; return { WebkitMaskImage: u, maskImage: u, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }; };
+  const mask = m3('room_panes_3.png');
+  // gusts: the storm breathes, the light through the holes with it, the flap answers a beat later
+  const gust = (x: number) => 0.5 + 0.5 * (0.6 * Math.sin(x * 0.07) + 0.4 * Math.sin(x * 0.19 + 1.3));
+  const pulse = 0.82 + 0.22 * gust(f);
+  // the storm: 20 real frames, run at a quarter speed with each blended into the next
+  const sp = (f / (CUT32 - 1)) * 19, i0 = Math.min(19, Math.floor(sp)), i1 = Math.min(19, i0 + 1), fr = sp - i0;
+  const storm = (i: number, op: number, extra = '') => (
+    <Img src={staticFile(`assets/ph/haboob2s/m_${String(i).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: 300 - 14 * (f / CUT32), top: 20, width: 1640, height: 922, opacity: op,
+      filter: `sepia(0.35) saturate(1.2) brightness(${0.62 * pulse}) contrast(2.1)${extra}` }} />
+  );
+  const roll = (v: number, sc: number, op: number, blur: number, i: number, flt: string) => (
+    <div style={{ ...full, opacity: op, backgroundImage: `url(${staticFile('assets/archive/use/haboob_tex.jpg')})`, backgroundRepeat: 'repeat', backgroundSize: `${1400 * sc}px ${900 * sc}px`,
+      backgroundPosition: `${-f * v + i * 600}px ${f * v * 0.12 + i * 200}px`, filter: `blur(${blur}px) ${flt}` }} />
+  );
+  const trickle = useMemo(() => { const r = rng(53); return Array.from({ length: 80 }, (_, i) => ({ sx: [1010, 1240, 1450][i % 3], off: r(), per: 40 + r() * 20, jx: (r() - 0.5) * 12, s: 0.8 + r() * 1.2, a: 0.2 + r() * 0.25 })); }, []);
+  useLayoutEffect(() => {
+    const g = trickRef.current?.getContext('2d'); if (!g) return;
+    g.clearRect(0, 0, 1920, 1080);
+    for (const q of trickle) {
+      const t = (f / q.per + q.off) % 1, y = 70 + 0.25 * Math.pow(t * q.per * 1.5, 2);
+      if (y > 930) continue;
+      g.fillStyle = `rgba(190,172,148,${q.a})`; g.beginPath(); g.ellipse(q.sx + q.jx * (0.3 + t), y, q.s, q.s * 1.8, 0, 0, 6.28); g.fill();
+    }
+  }, [f, trickle]);
+  // a few pieces lying flat on the floor, dark, catching the light from the holes only as the gusts brighten it
+  const shards = useMemo(() => { const r = rng(909); return Array.from({ length: 16 }, () => {
+    const x = 720 + r() * 760, y = 955 + Math.pow(r(), 0.8) * 110, s = (8 + r() * 18) * (0.6 + (y - 940) / 180); const n = 4 + Math.floor(r() * 2);
+    return { x, y, s, rot: r() * 6.28, ph: r() * 6, pts: Array.from({ length: n }, (_, j) => { const a = (j / n) * 6.28 + r() * 0.6; const rr = 0.5 + 0.5 * r(); return [Math.cos(a) * rr, Math.sin(a) * rr]; }) };
+  }); }, []);
+  useLayoutEffect(() => {
+    const g = flrRef.current?.getContext('2d'); if (!g) return;
+    g.clearRect(0, 0, 1920, 1080);
+    for (const q of shards) {
+      g.save(); g.translate(q.x, q.y); g.scale(1, 0.28); g.rotate(q.rot);
+      g.beginPath(); q.pts.forEach(([px, py], j) => (j ? g.lineTo(px * q.s, py * q.s) : g.moveTo(px * q.s, py * q.s))); g.closePath();
+      g.fillStyle = 'rgba(30,30,28,0.28)'; g.fill();
+      const tw = Math.pow(0.5 + 0.5 * Math.sin(f * 0.05 + q.ph), 6) * pulse;
+      g.strokeStyle = `rgba(190,176,150,${0.08 + 0.3 * tw})`; g.lineWidth = 1.2; g.stroke();
+      g.restore();
+    }
+  }, [f, shards, pulse]);
+  // the torn flap: the draft pushes it into the room in gusts, it swings back
+  const sway = 1.5 + 3.6 * gust(f - 6) + 1.4 * Math.sin(f * 0.23 + 0.4);
+  // haze in the shafts: the light from each hole down across the room, the dust rolling through it
+  const shaft = (q: [number, number][], op: number) => (
+    <div style={{ ...full, opacity: op * pulse, filter: 'blur(30px)', mixBlendMode: 'screen' }}>
+      <div style={{ ...full, clipPath: `polygon(${q.map(([x, y]) => `${x}px ${y}px`).join(',')})` }}>
+        <div style={{ ...full, background: `linear-gradient(${180 + 30}deg, rgba(200,160,112,0) ${q[0][1] / 10.8}%, rgba(200,160,112,0.42) ${q[0][1] / 10.8 + 40}%, rgba(170,132,92,0.12) 90%, rgba(150,116,82,0) 100%)` }} />
+        {roll(-2.2, 0.9, 0.5, 4, 5, 'sepia(0.8) brightness(0.9) contrast(1.6)')}
+      </div>
+    </div>
+  );
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <AbsoluteFill style={{ transform: `scale(${RF32})`, transformOrigin: `${RF32_X}px 0px` }}>
+        <Img src={staticFile(P + 'room_after3.jpg')} style={{ ...full, filter: 'brightness(0.34) saturate(0.55) contrast(1.08)' }} />
+        {/* through the holes: the storm itself, streaming past */}
+        <div style={{ ...full, ...mask }}>
+          <div style={{ ...full, background: 'rgb(118,96,72)' }} />
+          {storm(i0, 1)}
+          {storm(i1, fr)}
+          {/* the dust streaming past the window in sheets, fast near, slower far */}
+          <div style={{ ...full, mixBlendMode: 'screen' }}>{roll(4.5, 1.3, 0.5, 2, 0, 'sepia(0.8) brightness(0.8) contrast(2.2)')}</div>
+          <div style={{ ...full, mixBlendMode: 'multiply' }}>{roll(8, 0.75, 0.45, 1, 1, 'sepia(0.6) brightness(1.1) contrast(1.8)')}</div>
+        </div>
+        {/* what glass is left: dirty, the storm seen through it a little bent and darker; its broken edges dark */}
+        {(['A', 'B'] as const).map((id) => (
+          <div key={id} style={{ ...full, ...m3(`room_rem${id}_3.png`) }}>
+            <div style={{ ...full, transform: 'translate(6px, -4px)' }}>{storm(i0, 1, ' blur(2.5px)')}</div>
+            <div style={{ ...full, background: 'rgba(70,58,44,0.42)' }} />
+            {roll(0.4, 0.7, 0.35, 0.6, 3, 'sepia(0.6) brightness(1.05) contrast(1.2)')}
+          </div>
+        ))}
+        <Img src={staticFile(P + 'room_shade_3.png')} style={{ ...full, mixBlendMode: 'multiply' }} />
+        <Img src={staticFile(P + 'room_edge_3.png')} style={{ ...full, opacity: 0.5, filter: 'brightness(0.25) sepia(0.6)' }} />
+        <Img src={staticFile(P + 'room_cracks_3.png')} style={{ ...full, opacity: 0.25, filter: 'brightness(0.6)' }} />
+        <div style={{ ...full, filter: 'blur(40px)', opacity: 0.22 * pulse, mixBlendMode: 'screen' }}><div style={{ ...full, ...mask, background: 'rgb(190,148,104)' }} /></div>
+        {/* the torn flap */}
+        <Img src={staticFile(P + 'room_flap.png')} style={{ ...full, filter: 'brightness(0.34) saturate(0.55) contrast(1.08)', transformOrigin: '575px 655px', transform: `translate(${4 + 6 * gust(f - 6)}px, 9px) rotate(${-sway}deg) skewX(${1.6 * Math.sin(f * 0.11 + 0.5)}deg)` }} />
+        <Img src={staticFile(P + 'room_floor.png')} style={{ ...full, filter: 'brightness(0.72) sepia(0.4)', opacity: 0.95 }} />
+        <canvas ref={flrRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.6px)' }} />
+        <div style={{ ...full, background: `radial-gradient(ellipse 560px 160px at 1180px 990px, rgba(196,156,112,${0.4 * pulse}) 0%, rgba(196,156,112,0) 100%)`, mixBlendMode: 'screen' }} />
+        {BPOLYS.map((q, i) => <React.Fragment key={i}>{shaft(q, [0.5, 0.42, 0.3, 0.32][i])}</React.Fragment>)}
+        {/* the room's air, thickest by the window */}
+        <div style={{ ...full, background: 'radial-gradient(ellipse 900px 760px at 1200px 520px, rgba(170,132,94,0.26) 0%, rgba(150,116,82,0.12) 50%, rgba(120,92,66,0.03) 100%)', mixBlendMode: 'screen' }} />
+        <canvas ref={trickRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.6px)' }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: vignette(0.5) }} />
     </AbsoluteFill>

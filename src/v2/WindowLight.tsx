@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { MONO, vignette } from '../ui/DocOverlay';
 import { AB_BURST } from './Airburst';
+import { PhotoTrail } from './PhotoTrail';
 
 /**
  * 29, rebuilt (round 10): the airburst seen only through its light, inside an empty room in the city.
@@ -40,7 +41,7 @@ const jit = Array.from({ length: 64 }, (_, i) => ((i * 0.6180339) % 1));
  * cuts hard into the room, still inside the flash: the whole frame clipped white, then the window's bars throw hard
  * shadows that race across the wall and floor as the light fades and swings (the fragments flare twice), then nothing:
  * no patch is left on the wall, only the room in its daylight, the clear sky and the city through the window. */
-export const ARCH = 78;
+export const ARCH = 144;   // round 24: the archive runs on past the flash (the fragments burning out, the trail), the room only carries the stat
 /** the room's framing: pushed in a little from the plate, so the power strip sits low, clear of the ×1,000 card (32 opens on the same frame) */
 export const RF = 1.1, RF_O = '70% 0%';
 export const ROOM_CUT = ARCH;
@@ -50,11 +51,11 @@ const PEAK = 46;
 const roomLight = (f: number) => {
   if (f < ARCH) return PEAK;
   const t = f - ARCH;
-  return (t < 4 ? PEAK : PEAK * Math.exp(-(t - 4) / 7)) + bumpF(f, ARCH + 14, 7, 3) + bumpF(f, ARCH + 25, 3.5, 3);
+  return (t < 4 ? PEAK : PEAK * Math.exp(-(t - 4) / 13)) + bumpF(f, ARCH + 16, 8, 4) + bumpF(f, ARCH + 31, 4, 4);   // round 24: a ~1.5 s sweep
 };
 /** the direct light through the window dies completely once the flash is over: no ghost of the window left on the wall */
-const directAt = (f: number) => 1 - Math.min(1, Math.max(0, (f - ARCH - 30) / 18));
-const tR = (f: number) => Math.min(1, Math.max(0, (f - ARCH) / 32));
+const directAt = (f: number) => 1 - Math.min(1, Math.max(0, (f - ARCH - 38) / 20));
+const tR = (f: number) => Math.min(1, Math.max(0, (f - ARCH) / 46));
 const dirAt = (f: number, daz = 0, del = 0) => {
   const t = ease(tR(f));
   const az = (80 - 58 * t + daz) * DEG, el = (14 + 16 * t + del) * DEG;   // racing: the bars sweep across the wall to the floor
@@ -63,7 +64,7 @@ const dirAt = (f: number, daz = 0, del = 0) => {
 const softAt = (f: number) => 0.45 + 1.4 * tR(f);
 /** The fireball cools as it fades: white, then warm. */
 const tintAt = (f: number) => {
-  const w = interpolate(f, [ARCH, ARCH + 20, ARCH + 50], [0, 0.45, 1], clamp);
+  const w = interpolate(f, [ARCH, ARCH + 24, ARCH + 60], [0, 0.45, 1], clamp);
   return [1, 0.97 - 0.17 * w, 0.92 - 0.36 * w];
 };
 
@@ -189,8 +190,12 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
   const clip = interpolate(f, [ARCH, ARCH + 4, ARCH + 20], [1, 1, 0], clamp);
   const bl = Math.min(1, L / 40);
   // when the stat lands (the pop card on the left), the left of the frame falls darker
-  const statDim = interpolate(f, [AB_BURST + 75, AB_BURST + 95], [0, 1], clamp);
+  const statDim = interpolate(f, [150, 168], [0, 1], clamp);   // the card pops at local 156
   const base = 0.42 * (0.35 + 0.65 * e);
+  // after the sweep: the fire light in the sky dies over ~3 s and the room settles from amber back to the day's grey
+  const rt = Math.max(0, (f - ARCH) / Math.max(1, dur - ARCH));
+  const glow = Math.exp(-Math.max(0, f - ARCH - 6) / 42) * (1 + 0.12 * Math.sin(f * 0.6) * Math.exp(-Math.max(0, f - ARCH) / 30));
+  const settle = interpolate(f, [ARCH + 20, ARCH + 110], [0, 1], clamp);
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
@@ -200,7 +205,17 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
           {/* round 23: what is through the window: the sky and the city, clear (the plate's own window was blown out) */}
           {PANE_COMP.map((q, i) => (
             <div key={i} style={{ ...full, clipPath: `polygon(${q.map(([x, y]) => `${x}px ${y}px`).join(',')})` }}>
-              <Img src={staticFile('assets/ph/plates/airburst_lc.jpg')} style={{ position: 'absolute', left: 360, top: -40, width: 1760, height: 990, filter: `brightness(${0.5 + 0.55 * e}) saturate(0.9)` }} />
+              <Img src={staticFile('assets/ph/plates/airburst_lc.jpg')} style={{ position: 'absolute', left: 360 - 6 * rt, top: -40 - 3 * rt, width: 1760 * (1 + 0.008 * rt), height: 990 * (1 + 0.008 * rt), filter: `brightness(${(0.5 + 0.55 * e) * (0.82 + 0.18 * settle)}) saturate(${0.75 + 0.35 * (1 - settle)}) sepia(${0.35 * (1 - settle)})` }} />
+              {/* the sky over the city glows where it burst, and fades */}
+              <div style={{ ...full, mixBlendMode: 'screen', background: `radial-gradient(ellipse 520px 380px at 1590px 320px, rgba(255,196,120,${0.75 * glow}) 0%, rgba(255,150,80,${0.3 * glow}) 45%, rgba(255,140,70,0) 100%)` }} />
+              {/* the real Chelyabinsk trail (Plekhanov), hanging over the city: lit hot by the burst, cooling to smoke, spreading and drifting */}
+              <PhotoTrail from={{ x: 800 + 18 * rt, y: 168 + 6 * rt }} to={{ x: 1600 + 22 * rt, y: 318 + 8 * rt }} reveal={1} across={1.05 + 0.45 * rt} flip day feather={0.02}
+                opacity={0.97} filter={`brightness(${0.92 + 0.9 * glow}) sepia(${0.55 * glow}) saturate(${1 + 0.8 * glow}) contrast(1.22)`} />
+              {/* the head, still burning out */}
+              <div style={{ ...full, mixBlendMode: 'screen', background: `radial-gradient(circle 80px at 1595px 318px, rgba(255,240,210,${0.9 * glow * glow}) 0%, rgba(255,170,90,${0.4 * glow}) 40%, rgba(255,150,80,0) 100%)` }} />
+              {/* the glass itself: a dirty pane's sheen and the room's reflection, sliding as the light swings */}
+              <div style={{ ...full, mixBlendMode: 'screen', background: `linear-gradient(${112 + 10 * tR(f)}deg, rgba(255,255,255,0) ${18 + 30 * tR(f)}%, rgba(255,246,230,${0.05 + 0.1 * glow}) ${26 + 30 * tR(f)}%, rgba(255,255,255,0) ${36 + 30 * tR(f)}%, rgba(255,255,255,0) 70%, rgba(220,230,255,0.06) 82%, rgba(255,255,255,0) 92%)` }} />
+              <div style={{ ...full, opacity: 0.16, mixBlendMode: 'multiply', background: 'linear-gradient(180deg, rgba(40,36,30,0.9), rgba(40,36,30,0) 25%, rgba(40,36,30,0) 80%, rgba(40,36,30,0.9))' }} />
             </div>
           ))}
           <canvas ref={dodge} width={MW} height={MH} style={{ ...full, mixBlendMode: 'color-dodge', filter: 'blur(1.1px)' }} />
@@ -213,6 +228,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
           background: `radial-gradient(ellipse ${34 + 40 * bl}% ${52 + 45 * bl}% at 58% 42%, rgba(${255 * tint[0]},${255 * tint[1]},${255 * tint[2]},0.9), rgba(255,255,255,0) 70%)` }} />
       </AbsoluteFill>
       <canvas ref={motes} width={1920} height={1080} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, mixBlendMode: 'screen', transform: `scale(${RF})`, transformOrigin: RF_O }} />
+      <AbsoluteFill style={{ mixBlendMode: 'soft-light', opacity: 0.55 * (1 - settle), background: 'linear-gradient(100deg, rgba(120,70,30,0.0) 20%, rgba(255,150,70,0.9) 75%)' }} />
       <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: clip, background: '#fff' }} />
       <AbsoluteFill style={{ opacity: statDim, background: 'linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.35) 30%, rgba(0,0,0,0) 48%)' }} />
       <AbsoluteFill style={{ background: vignette(0.45) }} />
@@ -235,7 +251,7 @@ const expo = (f: number) => EXPO[Math.max(0, Math.min(EXPO.length - 1, Math.roun
  * scripts/r23_chel_frames.py). c_k is clip frame 660 + k; the clip's flash peak (737) lands on AB_BURST. */
 const ShotChelArchive: React.FC = () => {
   const f = useCurrentFrame();
-  const k = Math.max(0, Math.min(100, f + 10));
+  const k = Math.max(0, Math.min(180, f + 10));
   const lab = interpolate(f, [4, 12], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
