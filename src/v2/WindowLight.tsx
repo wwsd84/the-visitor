@@ -105,7 +105,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
   const dodge = useRef<HTMLCanvasElement>(null), glass = useRef<HTMLCanvasElement>(null), beams = useRef<HTMLCanvasElement>(null);
   const L = roomLight(f), s = dirAt(Math.min(f, ROOM_CUT)), tint = tintAt(f);
   // the source is not a point (a glowing sheath, a halo, the trail): a ring of directions round it gives every shadow a soft penumbra
-  const ring = [[0, 0], [3.2, 0], [-3.2, 0], [0, 3.2], [0, -3.2], [2.3, 2.3], [-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3]].map(([a, b]) => dirAt(Math.min(f, ROOM_CUT), a, b));
+  const ring = [[0, 0], [0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9], [0.65, 0.65], [-0.65, -0.65], [0.65, -0.65], [-0.65, 0.65]].map(([a, b]) => dirAt(Math.min(f, ROOM_CUT), a, b));
   // the camera's exposure chases the light with a lag: the burst clips before it clamps, then the room drops for a beat
   const e = expo(f);
   useLayoutEffect(() => {
@@ -156,7 +156,7 @@ export const ShotWindowFlash: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ transform: `translate(${fx}px, ${fy}px) scale(${push})`, transformOrigin: '42% 55%' }}>
         <div style={{ ...full, isolation: 'isolate' }}>
           <Img src={staticFile('assets/ph/plates/room.jpg')} style={{ ...full, filter: `brightness(${base}) saturate(0.85) contrast(1.04)` }} />
-          <canvas ref={dodge} width={MW} height={MH} style={{ ...full, mixBlendMode: 'color-dodge', filter: 'blur(1.6px)' }} />
+          <canvas ref={dodge} width={MW} height={MH} style={{ ...full, mixBlendMode: 'color-dodge', filter: 'blur(1.1px)' }} />
           {/* overexposed glass halates onto its frame */}
           <canvas ref={glass} width={MW} height={MH} style={{ ...full, mixBlendMode: 'color-dodge', filter: 'blur(7px)' }} />
         </div>

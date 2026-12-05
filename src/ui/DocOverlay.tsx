@@ -330,9 +330,9 @@ const Countdown: React.FC<{ f: number; CLOCK: Clock[] }> = ({ f, CLOCK }) => {
   return (
     <div style={{ position: 'absolute', top: 74, left: 110 }}>
       <div style={{ position: 'relative', height: 62, overflow: 'hidden', minWidth: 520 }}>
-        {c.slam && prev && prev.value && gone > 0 && <div style={{ position: 'absolute', top: 0, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: gone }}><HM v={prev.value} u={30} /></div>}
-        {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 62, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: 1 - roll }}><HM v={prev.value} u={30} /></div>}
-        <div style={{ position: 'absolute', top: (1 - roll) * 62, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value && !c.slam ? roll : s }}><HM v={c.value} u={30} /></div>
+        {c.slam && prev && prev.value && gone > 0 && <div style={{ position: 'absolute', top: 0, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: gone }}><HM v={prev.value} u={38} /></div>}
+        {prev && prev.value && roll < 1 && <div style={{ position: 'absolute', top: -roll * 62, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color: prev.tone === 'rewind' ? '#f4f4f1' : AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: 1 - roll }}><HM v={prev.value} u={38} /></div>}
+        <div style={{ position: 'absolute', top: (1 - roll) * 62, fontFamily: OSW, fontWeight: 600, fontSize: 50, letterSpacing: 8, color, textShadow: '0 2px 14px rgba(0,0,0,0.9)', opacity: prev && prev.value && !c.slam ? roll : s }}><HM v={c.value} u={38} /></div>
       </div>
       {c.sub && <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 36, letterSpacing: 4, color: '#f4f6f8', marginTop: 4, textShadow: '0 0 4px rgba(0,0,0,0.95), 0 2px 12px rgba(0,0,0,0.9)', opacity: prev?.sub === c.sub ? (c.slam ? Math.max(gone, s) : 1) : s }}>{c.sub}</div>}
       {prNow !== undefined && (

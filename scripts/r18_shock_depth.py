@@ -97,7 +97,7 @@ for f in frames:
         cx = lead * W + cw * (0.38 + off)
         lay = place(t * 0.9 + k0, cx, bottom + i * 30 * SC, tall * sc, True)
         wall = over(wall, lay)  # nearest first is the leading one: draw the trailing ones behind
-    wall = cv2.GaussianBlur(wall, (0, 0), 1.6 * SC)  # the keyed edge is too crisp for a cloud kilometres away
+    wall = cv2.GaussianBlur(wall, (0, 0), 3.0 * SC)  # round 20: softer still: dust, not a crisp cumulus  # the keyed edge is too crisp for a cloud kilometres away
     # below and behind the cloud frames' faded bases the wall continues to the ground: solid dust, to the right of the flank
     flank = sstep(lead - 0.02, lead + 0.10, xs)
     base_y = sstep(HOR - 0.12 * (1 + 2 * p), HOR + 0.1, ys)
@@ -116,9 +116,13 @@ for f in frames:
     dust_rgb = (wrgb * wa + fill_rgb * (1 - wa) * fill_a[..., None]) / np.maximum(cov, 1e-3)
     # the dense interior of the footage is soft: lift its local contrast so the billows inside the wall read
     lo = cv2.GaussianBlur(dust_rgb, (0, 0), 18 * SC)
-    dust_rgb = np.clip(lo + (dust_rgb - lo) * 2.2, 0, 1)
+    dust_rgb = np.clip(lo + (dust_rgb - lo) * 1.5, 0, 1)
+    # round 20: it read as a sunlit cumulus. Dust is brown and dull: highlights rolled off hard, colour pulled to the soil
+    dl = dust_rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    dl = 0.55 * dl / (0.55 + dl)  * 1.55
+    dust_rgb = dl[..., None] * np.array([1.0, 0.8, 0.6], np.float32) * 1.05
     hz = 0.4 * (1 - sstep(0, 120, t))
-    dust_rgb = dust_rgb * (1 - hz) + np.array([0.6, 0.62, 0.64], np.float32) * hz
+    dust_rgb = dust_rgb * (1 - hz) + np.array([0.56, 0.5, 0.44], np.float32) * hz
     # the wall is lit from above: its lower half, under its own mass, goes dark
     dust_rgb *= (1 - 0.4 * sstep(HOR - 0.25, HOR + 0.4, ys))[..., None]
     dust_rgb *= lerp(1.0, 0.72, sstep(60, 190, t))
@@ -135,7 +139,8 @@ for f in frames:
     city = plate * (1 - 0.62 * shadow * np.array([1.0, 1.04, 1.1], np.float32))
     dimg = sstep(50, 190, t)
     city = city * (1 - 0.35 * dimg) * np.array([1.0, 0.93, 0.82], np.float32) ** dimg
-    haze_a = np.clip(0.6 * np.exp(-ahead / 0.045) * cov + 0.1 * dimg * (1 - disp[..., None]), 0, 0.95) * sstep(5, 40, t)
+    # round 20: the air fills with dust ahead of the wall, so nothing stands crisp in front of it (the tower read as pasted on)
+    haze_a = np.clip(0.65 * np.exp(-ahead / 0.09) * cov + 0.38 * dimg * (1 - disp[..., None]) ** 0.7, 0, 0.95) * sstep(5, 40, t)
     haze_rgb = np.array([0.47, 0.38, 0.28], np.float32) * (0.85 + 0.3 * tex) * lerp(1.0, 0.7, dimg)
     city = city * (1 - haze_a) + haze_rgb * haze_a
     city = city * (1 - inside) + dust_rgb * inside

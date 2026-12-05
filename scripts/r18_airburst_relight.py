@@ -38,8 +38,8 @@ def core(f):
     if f < BURST: return head(f)
     age = clamp01((f - BURST) / (267 - BURST)); return (B[0] + 30 * ease(age), B[1] - 40 * ease(age))
 
-plate = cv2.imread(os.path.join(PL, 'airburst.jpg'))[:, :, ::-1].astype(np.float32) / 255
-fg = cv2.imread(os.path.join(PL, 'airburst_fg.png'), cv2.IMREAD_UNCHANGED)[:, :, 3].astype(np.float32) / 255
+plate = cv2.imread(os.path.join(PL, 'airburst_lc.jpg'))[:, :, ::-1].astype(np.float32) / 255
+fg = cv2.imread(os.path.join(PL, 'airburst_fg_lc.png'), cv2.IMREAD_UNCHANGED)[:, :, 3].astype(np.float32) / 255
 disp = np.load(disp_path)
 
 # work at a lower resolution for the geometry (normals, shadows), then upsample the light
@@ -73,7 +73,7 @@ def light_dir(sx, sy):
     L = np.array([(u - GW / 2) / fpx, (v - GH / 2) / fpx, 1.0], np.float32)
     # it is far higher than its place on screen suggests (and the size of a small sun): lift the direction toward the zenith,
     # so it rakes the roofs and decks instead of only backlighting the facades
-    L[1] -= 0.85; L /= np.linalg.norm(L)
+    L[1] -= 0.45; L /= np.linalg.norm(L)  # round 20: less lift, so the light swings across the faces as the point crosses
     return L, u, v
 
 def shadow(L, steps=48, stride=6.0):
@@ -88,7 +88,7 @@ def shadow(L, steps=48, stride=6.0):
         ui = np.clip(u, 0, GW - 1).astype(np.int32); vi = np.clip(v, 0, GH - 1).astype(np.int32)
         zb = Z[vi, ui]; isc = fgm[vi, ui] > 0.5
         occ = inb & isc & (zb < qz - 1.5) & (qz - zb < 60)
-        vis = np.where(occ, vis * 0.25, vis)
+        vis = np.where(occ, vis * 0.05, vis)  # round 20: hard shadows (a point brighter than the sun)
     return vis
 
 warm = np.array([1.0, 0.9, 0.74], np.float32)
@@ -103,12 +103,13 @@ for f in frames:
     # a wrap term: the point is big and bright and the air scatters it; faces just past the terminator still catch some
     wrap = np.clip(((N * L[None, None, :]).sum(axis=2) + 0.25) / 1.25, 0, 1)
     vis = shadow(L)
-    vis = cv2.GaussianBlur(vis, (0, 0), 1.0)
+    vis = cv2.GaussianBlur(vis, (0, 0), 0.6)
     # and the whole sky round it glows: every upward-facing surface gets a share, unshadowed
     up = np.clip(-N[..., 1], 0, 1)
-    I = (0.75 * ndl + 0.25 * wrap) * (0.12 + 0.88 * vis) + 0.25 * up
+    # round 20: hard light, little fill, so the light can be strong without going milky: lit faces blaze, shadows stay dark
+    I = (0.9 * ndl + 0.1 * wrap) * (0.03 + 0.97 * vis) + 0.06 * up
     # silhouettes facing the point catch a rim of it
-    I = cv2.GaussianBlur(I, (0, 0), 1.6)  # the depth's normals are noisy on flat walls: keep the light broad
+    I = cv2.GaussianBlur(I, (0, 0), 0.9)  # the depth's normals are noisy on flat walls: keep the light broad
     I = np.clip(I * fgm, 0, 1)
     Iw = cv2.resize(I, (W, H), interpolation=cv2.INTER_CUBIC)
     Iw = np.clip(Iw, 0, 1) * fg_out
