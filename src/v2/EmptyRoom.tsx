@@ -70,12 +70,14 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const cur = useImg(P + 'room_curtains.png'), curR = useImg(P + 'room_curtainR.png');   // curR: the right one, its hem line cleaned
   const beamRef = useRef<HTMLCanvasElement>(null), beamTex = useImg('assets/archive/use/haboob_tex.jpg');
-  const curRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null), airRef = useRef<HTMLCanvasElement>(null), glintRef = useRef<HTMLCanvasElement>(null);
+  const beam2Ref = useRef<HTMLCanvasElement>(null), curRef = useRef<HTMLCanvasElement>(null), dustRef = useRef<HTMLCanvasElement>(null), airRef = useRef<HTMLCanvasElement>(null), glintRef = useRef<HTMLCanvasElement>(null);
   // the draft: one hard gust as the wave's wind arrives (the shot opens on it), then the air keeps coming in
-  const whipAt = (t: number) => sstep(0, 6, t) * Math.exp(-Math.max(0, t - 6) / 22) * (1 + 0.25 * Math.sin(Math.max(0, t - 6) * 0.35));
+  // (r20) the movement builds and settles: a small shove as the shot opens, then the big gust peaks mid-shot and dies away
+  const whipAt = (t: number) => 0.3 * sstep(0, 6, t) * Math.exp(-Math.max(0, t - 6) / 16)
+    + 0.8 * sstep(28, 72, t) * Math.exp(-Math.max(0, t - 72) / 28) * (1 + 0.22 * Math.sin(Math.max(0, t - 28) * 0.31));
   const whip = whipAt(f);
   const shardsNow = (SHARDS as number[][]).map((sd) => shardGeo(sd, f, whipAt(f - 2 - sd[5] * 4)));
-  const gust = (t: number) => 0.6 + 0.4 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1) + 0.25 * Math.sin(t * 0.11);
+  const gust = (t: number) => (0.45 + 0.55 * sstep(10, 70, t) * (1 - 0.5 * sstep(100, 160, t))) * (0.6 + 0.4 * Math.sin(t * 0.045) * Math.sin(t * 0.017 + 1) + 0.25 * Math.sin(t * 0.11));
   useLayoutEffect(() => {
     // the left curtain, row by row (1px rows, so no steps): the edge on the wall is held where it hangs, the cloth is
     // thrown out across the opening and into the room, the hem most; a ripple runs down the folds. They only ever widen
@@ -103,10 +105,12 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       g.fillStyle = w > 0 ? `rgba(225,228,236,${0.13 * k * w * w})` : `rgba(0,0,0,${0.22 * k * w * w})`;
       g.fillRect(540, y, 700, 4);
     }
+    // (r20) the cloth is in the room's shadow now: darker, and solid
+    g.fillStyle = 'rgba(16,12,9,0.38)'; g.fillRect(0, 0, 1920, 1080);
     // (r19) the plaster dust the blast blew in has settled in the curtains' lower folds and hems
-    for (let y = 740; y < 1080; y += 3) {
-      const t = Math.pow((y - 740) / 340, 1.4);
-      g.fillStyle = `rgba(200,182,152,${0.32 * t * (0.75 + 0.25 * Math.sin(y * 0.07))})`;
+    for (let y = 760; y < 1080; y += 3) {
+      const t = Math.pow((y - 760) / 320, 1.4);
+      g.fillStyle = `rgba(176,156,128,${0.3 * t * (0.75 + 0.25 * Math.sin(y * 0.07))})`;
       g.fillRect(480, y, 1440, 3);
     }
     g.globalCompositeOperation = 'source-over';
@@ -134,7 +138,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       // the beam's own glow
       g.globalAlpha = 1;
       const gl = g.createLinearGradient(x + w / 2, y + h / 2, x + w / 2 + D[0] * L, y + h / 2 + D[1] * L);
-      gl.addColorStop(0, `rgba(214,170,122,${0.1 * k})`); gl.addColorStop(1, 'rgba(214,170,122,0)');
+      gl.addColorStop(0, `rgba(244,204,150,${0.2 * k})`); gl.addColorStop(1, 'rgba(244,204,150,0)');
       g.fillStyle = gl; g.fillRect(0, 0, 1920, 1080);
       // fade it along its length and toward its sides
       g.globalCompositeOperation = 'destination-in';
@@ -144,6 +148,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       g.restore(); g.globalCompositeOperation = 'source-over';
     }
     g.globalAlpha = 1;
+    const g2 = beam2Ref.current?.getContext('2d'); if (g2 && beamRef.current) { g2.clearRect(0, 0, 1920, 1080); g2.drawImage(beamRef.current, 0, 0); }
   }, [f, beamTex]);
 
   // (round 17) dust in the room, backlit and out of focus: soft warm discs, never points. Three depths: far ones small and
@@ -169,7 +174,7 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
       const ph = (f / m.life + m.off) % 1;
       const run = ph + 0.1 * (1 - Math.exp(-f / 12));
       const x = m.x + m.dx * run + 10 * Math.sin(f * 0.03 + m.wob), y = m.y + m.dy * run + 8 * Math.sin(f * 0.025 + m.wob * 1.7);
-      const lit = inShaft(x, y) ? 1 : 0.3;
+      const lit = inShaft(x, y) ? 1.7 : 0.2;   // (r20) caught in the shafts, lost in the shadow
       const a = m.a * Math.sin(Math.PI * ph) * lit;
       if (a < 0.004) continue;
       disc(x, y, m.s, a);
@@ -206,12 +211,19 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
     const g = glintRef.current?.getContext('2d'); if (!g) return;
     g.clearRect(0, 0, 1920, 1080);
     for (const [x, y, ph, floor] of GLINTS as number[][]) {
-      const tw = Math.pow(Math.max(0, Math.sin(ph * 40 + f * (floor ? 0.09 : 0.06) + x * 0.013)), 8);
-      const a = (floor ? 0.7 : 0.8) * tw; if (a < 0.02) continue;
-      const r = floor ? 5 : 7;
+      const tw = Math.min(1, Math.pow(Math.max(0, Math.sin(ph * 40 + f * (floor ? 0.09 : 0.06) + x * 0.013)), 8) + (floor ? 0.42 : 0));
+      const a = (floor ? 1 : 0.8) * tw; if (a < 0.02) continue;
+      const r = floor ? 6.5 : 7;
       // (r17) a soft round bloom, no star, no streak
       const gr = g.createRadialGradient(x, y, 0, x, y, r * 2); gr.addColorStop(0, `rgba(255,248,236,${a * 0.55})`); gr.addColorStop(0.5, `rgba(255,244,226,${a * 0.25})`); gr.addColorStop(1, 'rgba(255,244,226,0)');
       g.fillStyle = gr; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
+    }
+    // (r20) the big pieces lying in the light on the floor: their faces catch it as the camera moves in
+    for (const [x, y, rx, ry, ph] of [[760, 1012, 46, 12, 0], [1010, 978, 34, 9, 1.9], [1162, 1036, 52, 13, 3.3], [880, 1050, 26, 7, 4.4]] as const) {
+      const a = 0.22 + 0.5 * Math.pow(0.5 + 0.5 * Math.sin(f * 0.05 + ph), 3);
+      g.save(); g.translate(x, y); g.scale(1, ry / rx);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(255,246,228,${a})`); gr.addColorStop(0.6, `rgba(255,240,214,${a * 0.35})`); gr.addColorStop(1, 'rgba(255,240,214,0)');
+      g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
     }
     // a hanging shard turned to the light flashes along its edge
     for (const { pts, ctch } of shardsNow) {
@@ -222,12 +234,62 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
     }
   }, [f, shardsNow]);
 
-  const tu = ease(interpolate(f, [0, dur - 10], [0, 1], clamp));
+  // (r20) early in the shot the last of it comes down: pieces of glass and plaster dropping from the head of the door
+  // frame (cracked by the wave), turning and flashing as they fall, landing on the sill and the floor with a puff of
+  // plaster dust and staying there; two thin streams of plaster dust trickle from the cracks above the frame and die away
+  const fragRef = useRef<HTMLCanvasElement>(null);
+  const frags = useMemo(() => { const r = rng(41); return Array.from({ length: 48 }, () => {
+    const glass = r() < 0.55;
+    const sides = 3 + Math.floor(r() * 3), rad = Array.from({ length: sides }, () => 0.55 + 0.45 * r());
+    return { glass, x0: 930 + r() * 600, y0: -60 + r() * 80, t0: 70 * r() * r(), vx: -(0.4 + r() * 2.2), land: 930 + r() * 140,
+      s: glass ? 4 + r() * 7 : 2.5 + r() * 3.5, spin: (r() - 0.5) * 0.5, ph: r() * 6, rad, a0: r() * 6 };
+  }); }, []);
+  const trickle = useMemo(() => { const r = rng(53); return Array.from({ length: 140 }, (_, i) => ({ sx: i % 2 ? 1118 : 1342, off: r(), per: 34 + r() * 16, jx: (r() - 0.5) * 10, s: 1.2 + r() * 2.2, a: 0.35 + r() * 0.4 })); }, []);
+  useLayoutEffect(() => {
+    const g = fragRef.current?.getContext('2d'); if (!g) return;
+    g.clearRect(0, 0, 1920, 1080);
+    const G = 0.55;
+    for (const q of frags) {
+      const age = f - q.t0; if (age < 0) continue;
+      const tl = Math.sqrt((2 * (q.land - q.y0)) / G), ta = Math.min(age, tl), landed = age >= tl;
+      const x = q.x0 + q.vx * ta - 0.004 * ta * ta * 8, y = landed ? q.land : q.y0 + 0.5 * G * ta * ta;
+      const rot = q.a0 + q.spin * ta, flat = landed ? 0.35 : 0.5 + 0.5 * Math.abs(Math.cos(rot * 1.7 + q.ph));
+      g.save(); g.translate(x, y); g.rotate(rot); g.scale(1, flat);
+      g.beginPath(); q.rad.forEach((rr, j) => { const a = (j / q.rad.length) * Math.PI * 2; const px = Math.cos(a) * q.s * rr, py = Math.sin(a) * q.s * rr; j ? g.lineTo(px, py) : g.moveTo(px, py); }); g.closePath();
+      if (q.glass) {
+        const fl = landed ? Math.pow(Math.max(0, Math.sin(f * 0.08 + q.ph * 7)), 10) : Math.pow(Math.max(0, Math.sin(rot * 2.2 + q.ph)), 5);
+        g.fillStyle = `rgba(236,238,230,${0.12 + 0.8 * fl})`; g.fill();   // clear glass: seen only when it turns to the light
+      } else {
+        g.fillStyle = 'rgba(150,136,116,0.9)'; g.fill();                       // plaster, in the room's shade
+      }
+      g.restore();
+      if (landed && age - tl < 26) {   // the puff where it lands
+        const k = (age - tl) / 26, rad = 8 + 46 * Math.sqrt(k);
+        const gr = g.createRadialGradient(x, y - rad * 0.3, 0, x, y - rad * 0.3, rad);
+        gr.addColorStop(0, `rgba(226,210,184,${0.4 * (1 - k)})`); gr.addColorStop(1, 'rgba(226,210,184,0)');
+        g.fillStyle = gr; g.fillRect(x - rad, y - rad * 1.3, rad * 2, rad * 2);
+      }
+    }
+    const amp = 1 - sstep(50, 130, f);
+    if (amp > 0.01) for (const q of trickle) {
+      const t = ((f / q.per + q.off) % 1), y = 92 + 0.5 * G * Math.pow(t * q.per * 1.6, 2);
+      if (y > 1060) continue;
+      const x = q.sx + q.jx * (0.3 + t) - 30 * t * t + 2 * Math.sin(f * 0.2 + q.off * 9);
+      g.fillStyle = `rgba(232,220,198,${q.a * amp})`; g.beginPath(); g.ellipse(x, y, q.s, q.s * 1.8, 0, 0, Math.PI * 2); g.fill();
+    }
+  }, [f, frags, trickle]);
+
+  // (r20) the dust outside thins after the opening (the far blocks start to show) and thickens again as a new roll of it
+  // comes in from the left; the sun behind it brightens and dims as thicker and thinner dust drifts across it
+  const haze = 0.82 - 0.32 * sstep(0, 90, f) + 0.3 * sstep(108, 160, f);
+  const pulse = 0.8 + 0.2 * (0.6 * Math.sin(f * 0.075) + 0.4 * Math.sin(f * 0.21 + 1.3));
+  // (r20) the push in keeps going to the end (not eased out)
+  const tl_ = interpolate(f, [0, dur - 1], [0, 1], clamp), tu = 0.4 * tl_ + 0.6 * ease(tl_);
   // the gust also shoves the camera once, a small hand-held recoil
-  const sh = 12 * whip;
+  const sh = 7 * whip;
   // (r17) and drifts a little to the right as it pushes in, so the city moves against the window frame (parallax)
-  const camX = -26 * tu, camY = -6 * tu, shX = sh * Math.sin(f * 2.1), shY = sh * 0.6 * Math.sin(f * 2.9 + 1);
-  const xf = `translate(${shX + camX}px, ${shY + camY}px) scale(${1.06 + 0.16 * tu})`, xo = '57% 84%';   // (r19) anchored low: more of the floor and its glass stays in frame
+  const camX = -26 * tu, camY = 0, shX = sh * Math.sin(f * 2.1), shY = sh * 0.5 * Math.sin(f * 2.9 + 1);
+  const xf = `translate(${shX + camX}px, ${shY + camY}px) scale(${1.07 + 0.26 * tu})`, xo = '57% 90%';   // (r20) anchored near the floor: the floor and its glass stay in frame all the way in
   const fade = 0;   // (r18) the dip at the end is SixHours' EndFade (now partial), so the shot has picture to its last frame
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 };
   const panes = `url(${staticFile(P + 'room_panes.png')})`;
@@ -239,36 +301,51 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   // drifts and pushes in, the near one a little more, the room most: the city moves against the window frame
   const tex = staticFile('assets/archive/use/haboob_tex.jpg');
   const shock = staticFile('assets/ph/plates/shock.jpg');
-  const plate = (flt: string) => <Img src={shock} style={{ position: 'absolute', left: 300, top: -30, width: 1780, height: 1001, filter: flt }} />;
+  const plate = (flt: string) => <Img src={shock} style={{ position: 'absolute', left: 155, top: -30, width: 1780, height: 1001, filter: flt }} />;
   const dust = (v: number, op: number, sc: number, top: number, blur: number, i: number) => (
     <div style={{ position: 'absolute', left: -200, top: top - 300 * sc * 0.3, width: 2320, height: 300 * sc * 1.4, opacity: op * (1 + 0.25 * Math.sin(f * 0.03 + i)),
       backgroundImage: `url(${tex})`, backgroundRepeat: 'repeat-x', backgroundSize: `${2100 * sc}px ${300 * sc * 1.4}px`, backgroundPosition: `${-(f + 40 * (1 - Math.exp(-f / 12))) * v * 3 + i * 700}px 0px`,
       filter: `blur(${blur}px) brightness(1.08) sepia(0.5)` }} />
   );
   const par = (k: number, sc: number) => ({ ...full, transform: `translate(${-(camX + shX * 0.7) * k}px, ${-(camY + shY * 0.7) * k}px) scale(${1 - sc * tu})`, transformOrigin: '1230px 480px' });
+  // (r20) rebuilt: the city as silhouettes against the glowing dust. The sky is a bright, warm dust glow with the sun a
+  // brighter smudge in it; the plate is multiplied into it, so the buildings read dark against it. Haze over it by depth:
+  // the far blocks at the horizon vanish, the tower fades upward, the near roofs below half-read. Dust drifts across at
+  // three depths and speeds; at the end a darker roll of it comes in from the left
+  const darkDust = (v: number, op: number, sc: number, top: number, blur: number, i: number) => (
+    <div style={{ position: 'absolute', left: -200, top: top - 300 * sc * 0.3, width: 2320, height: 300 * sc * 1.4, opacity: op,
+      backgroundImage: `url(${tex})`, backgroundRepeat: 'repeat-x', backgroundSize: `${2100 * sc}px ${300 * sc * 1.4}px`, backgroundPosition: `${-f * v * 3 + i * 700}px 0px`,
+      filter: `blur(${blur}px) brightness(0.85) sepia(0.9) saturate(1.3)` }} />
+  );
+  const fires: [number, number, number][] = [[1040, 548, 0], [1296, 578, 1.7], [1452, 540, 3.1]];
   const outside = (dx: number, dy: number) => (
     <div style={{ ...full, transform: `translate(${dx}px, ${dy}px)` }}>
-      <div style={{ ...full, background: 'linear-gradient(180deg, rgb(168,134,98) 0%, rgb(158,124,90) 55%, rgb(140,108,78) 100%)' }} />
-      {/* far: the city at the horizon and the sky, pale and soft, its blacks lifted far into the haze */}
-      <div style={par(0.92, 0.11)}>
-        {plate('grayscale(0.7) sepia(0.9) brightness(0.62) contrast(0.32) blur(3px)')}
-        <div style={{ ...full, background: 'linear-gradient(180deg, rgba(166,132,96,0.86) 0%, rgba(160,126,90,0.8) 50%, rgba(152,118,84,0.72) 75%, rgba(146,112,80,0.62) 100%)' }} />
-        {dust(0.6, 0.6, 1.2, 300, 3, 0)}{dust(1.1, 0.45, 1.8, 620, 4, 2)}
+      <div style={par(0.92, 0.06)}>
+        <div style={{ position: 'absolute', left: -200, top: -200, width: 2320, height: 1480, background: 'linear-gradient(180deg, rgb(240,214,170) 0%, rgb(236,202,154) 45%, rgb(214,172,124) 68%, rgb(176,136,98) 100%)' }} />
+        <div style={{ ...full, background: `radial-gradient(ellipse 560px 420px at 1440px 210px, rgba(255,244,218,${0.75 * pulse}) 0%, rgba(255,234,196,${0.28 * pulse}) 45%, rgba(255,234,196,0) 100%)` }} />
+        {/* the buildings, cut from their sky (scripts/r20_city_sil.py), dark against the glow */}
+        <Img src={staticFile(P + 'shock_bld.png')} style={{ position: 'absolute', left: 155, top: -30, width: 1780, height: 1001, filter: 'grayscale(0.6) sepia(0.7) brightness(0.34) contrast(1.2) blur(1px)' }} />
+        {/* fires burning somewhere in the city, pulsing through the dust */}
+        {fires.map(([x, y, p], i) => (
+          <div key={i} style={{ position: 'absolute', left: x - 70, top: y - 34, width: 140, height: 68, background: 'radial-gradient(closest-side, rgba(255,150,70,0.95), rgba(255,120,50,0))',
+            opacity: 0.25 + 0.25 * (0.5 + 0.5 * Math.sin(f * 0.23 + p) * Math.sin(f * 0.11 + p * 2)), mixBlendMode: 'screen', filter: 'blur(5px)' }} />
+        ))}
+        {/* the haze by depth: the far blocks at the horizon (y ~ 420-560) vanish, the tower fades upward, the near roofs half-read */}
+        <div style={{ ...full, background: `linear-gradient(180deg, rgba(240,212,166,${0.2 + 0.35 * haze}) 0%, rgba(240,210,164,${0.33 + 0.35 * haze}) 30%, rgba(238,206,160,${0.58 + 0.38 * haze}) 45%, rgba(230,194,148,${0.3 + 0.32 * haze}) 58%, rgba(214,174,128,${0.12 + 0.28 * haze}) 76%, rgba(206,166,122,${0.12 + 0.3 * haze}) 100%)` }} />
+        {dust(0.5, 0.55 * haze, 1.3, 250, 3, 0)}{dust(1.0, 0.5 * haze, 1.9, 540, 4, 2)}
       </div>
-      {/* near: the roofs and streets below, with more of their contrast, fading out upward into the far layer */}
-      <div style={{ ...par(0.62, 0.09), WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, transparent 46%, black 74%)', maskImage: 'linear-gradient(180deg, transparent 0%, transparent 46%, black 74%)' }}>
-        {plate('grayscale(0.65) sepia(0.85) brightness(0.55) contrast(0.5) blur(1.6px)')}
-        <div style={{ ...full, background: 'rgb(150,116,82)', opacity: 0.55 + 0.08 * sstep(0, 120, f) }} />
+      {/* near: the roofs and streets below, half-read through the dust, fading out upward into the far layer */}
+      <div style={{ ...par(0.62, 0.04), WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, transparent 58%, black 76%)', maskImage: 'linear-gradient(180deg, transparent 0%, transparent 58%, black 76%)' }}>
+        {plate('grayscale(0.4) sepia(0.6) brightness(0.62) contrast(1.25) blur(0.8px)')}
+        <div style={{ ...full, background: 'rgb(214,174,128)', opacity: 0.2 + 0.32 * haze }} />
       </div>
       {/* near dust, between the window and the near roofs: big, soft, fast */}
-      <div style={par(0.45, 0.07)}>{dust(3.6, 0.5, 2.8, 480, 6, 1)}{dust(2.4, 0.35, 3.6, 120, 8, 3)}</div>
-      {/* the whole view through a brown veil: 31 ended in a dust-out a minute ago */}
-      <div style={{ ...full, background: 'rgb(150,118,84)', opacity: 0.28 }} />
+      <div style={par(0.45, 0.03)}>{dust(3.2, 0.38 * haze, 2.8, 480, 6, 1)}{dust(2.2, 0.28 * haze, 3.6, 120, 8, 3)}{darkDust(2.6, 0.3 * sstep(100, 165, f), 3.4, 280, 6, 4)}</div>
     </div>
   );
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: xf, transformOrigin: xo, filter: 'sepia(0.2) saturate(0.8) brightness(0.9) contrast(1.08)' }}>
+      <AbsoluteFill style={{ transform: xf, transformOrigin: xo, filter: 'sepia(0.22) saturate(0.95) contrast(1.16)' }}>
         <Img src={staticFile(P + 'room_after.jpg')} style={full} />   {/* (r18) with the aftermath: glass, plaster dust, cracks (scripts/r18_room_aftermath.py) */}
         {/* the holes: no glass between the room and the day, the outside air rolling past, thick with dust */}
         <div style={{ ...full, ...mask }}>{outside(0, 0)}</div>
@@ -329,18 +406,22 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ ...full, ...mask }}><canvas ref={airRef} width={1920} height={1080} style={full} /></div>
         <Img src={staticFile(P + 'room_spec.png')} style={{ ...full, mixBlendMode: 'screen', opacity: 0.85 + 0.15 * Math.sin(f * 0.21) }} />
         <Img src={staticFile(P + 'room_floor.png')} style={full} />
-        {/* the glints are on the glass and the floor: behind the curtains */}
+        {/* (r20) the only light in the room is the door: everything else falls into deep, warm shadow (scripts/r20_room_light.py) */}
+        <Img src={staticFile(P + 'room_light.png')} style={{ ...full, mixBlendMode: 'multiply' }} />
+        {/* where the shafts land on the floor, among the glass */}
+        <div style={{ ...full, background: 'radial-gradient(ellipse 430px 80px at 780px 1035px, rgba(255,222,170,1) 0%, rgba(255,214,160,0.4) 55%, rgba(255,214,160,0) 100%)', opacity: (0.32 + 0.3 * (1 - haze)) * pulse, mixBlendMode: 'screen' }} />
+        {/* (r18) light shafts through the broken panes, full of dust moving with the wind; brighter when the dust outside thins */}
+        <canvas ref={beamRef} width={1920} height={1080} style={{ ...full, mixBlendMode: 'screen', filter: 'blur(8px) sepia(0.55)', opacity: (0.5 + 0.55 * (1 - haze)) * pulse }} />
+        {/* the room's air is full of the dust, thicker toward the opening, drifting with the draft */}
+        <div style={{ ...full, background: 'radial-gradient(ellipse 760px 700px at 1180px 520px, rgba(232,196,150,1) 0%, rgba(232,196,150,0.3) 60%, rgba(232,196,150,0) 100%)', opacity: 0.1 + 0.1 * haze, mixBlendMode: 'screen' }} />
+        <div style={{ ...full, backgroundImage: `url(${tex})`, backgroundSize: '2600px 1300px', backgroundPosition: `${-f * 1.4 - 300}px ${f * 0.35 - 100}px`, opacity: 0.08 + 0.08 * haze, mixBlendMode: 'screen', filter: 'blur(14px) sepia(0.8)' }} />
+        {/* the glints are on the glass and the floor */}
         <canvas ref={glintRef} width={1920} height={1080} style={{ ...full, mixBlendMode: 'screen' }} />
-        <canvas ref={curRef} width={1920} height={1080} style={full} />
-        {/* (r18) light shafts through the broken panes, full of dust moving with the wind */}
-        <canvas ref={beamRef} width={1920} height={1080} style={{ ...full, mixBlendMode: 'screen', filter: 'blur(12px) sepia(0.9) saturate(1.2)', opacity: 0.6 }} />
-        {/* the room fills with a little of the dust */}
-        {/* (r19) the light that comes in is dim, brown and diffuse: the day outside is a dust cloud */}
-        <div style={{ ...full, background: 'rgb(220,196,164)', mixBlendMode: 'multiply' }} />
-        {/* (r19) and the room's air is full of the dust: a warm veil, thicker toward the opening, drifting with the draft */}
-        <div style={{ ...full, background: 'radial-gradient(ellipse at 62% 45%, rgba(186,156,120,1) 0%, rgba(170,142,108,0.6) 55%, rgba(150,124,94,0.35) 100%)', opacity: 0.16 + 0.06 * sstep(0, 40, f), mixBlendMode: 'screen' }} />
-        <div style={{ ...full, backgroundImage: `url(${tex})`, backgroundSize: '2600px 1300px', backgroundPosition: `${-f * 1.4 - 300}px ${f * 0.35 - 100}px`, opacity: 0.16, mixBlendMode: 'screen', filter: 'blur(16px) sepia(0.8)' }} />
+        <canvas ref={fragRef} width={1920} height={1080} style={{ ...full, filter: 'blur(0.8px)' }} />
         <canvas ref={dustRef} width={1920} height={1080} style={full} />
+        {/* the curtains in front of it all: solid cloth */}
+        <canvas ref={curRef} width={1920} height={1080} style={full} />
+        <canvas ref={beam2Ref} width={1920} height={1080} style={{ ...full, mixBlendMode: 'screen', filter: 'blur(14px) sepia(0.55)', opacity: (0.18 + 0.2 * (1 - haze)) * pulse }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: vignette(0.5) }} />
       <AbsoluteFill style={{ background: '#000', opacity: fade }} />
