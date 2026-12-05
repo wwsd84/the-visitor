@@ -452,6 +452,15 @@
    "license": "CC BY 3.0",
    "credit": "“Dust Storm on 7-5-2011”, TheOkjoe / Wikimedia Commons, CC BY 3.0",
    "use": "shock-wave dust wall (31): 287.7–295.3 s at 30 fps, mirrored, a desert tree painted out, graded, and composited as the sky behind the city and through it by scripts/r21_shock_haboob.py"
+  },
+  {
+   "file": "public/assets/ph/city_tl/c_000.webp … c_105.webp (from assets_src/woluwe/)",
+   "source": "https://commons.wikimedia.org/wiki/File:Sunset_on_Avenue_Marie-Jos%C3%A9,_Woluwe-Saint-Lambert_(DSC_1895_-_DSC_1926).webm",
+   "title": "Sunset on Avenue Marie-José, Woluwe-Saint-Lambert (DSC 1895 - DSC 1926)",
+   "author": "Trougnouf (Wikimedia Commons, own work)",
+   "license": "CC BY 4.0",
+   "credit": "“Sunset on Avenue Marie-José, Woluwe-Saint-Lambert”, Trougnouf / Wikimedia Commons (CC BY 4.0)",
+   "use": "the city waking (26): source frames 30–121 retimed over 106 frames; exposure ramp removed, houses graded to pre-dawn, each room's real light kept, a phone glow added in each window before it lights, sky replaced with a dawn, slow push (scripts/r22_city_timelapse.py)"
   }
  ]
 }

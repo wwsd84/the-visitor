@@ -2,7 +2,7 @@ import React from 'react';
 import { ShotBlink, ShotHeadOn, ShotStaticStrip } from './Survey';
 import * as RR from './RealRoom';
 import { ShotConsoleBlink } from './BlinkMacro';
-import { ShotCityWake } from './CityWake';
+import { ShotCityTimelapse } from './CityTimelapse';
 import { ShotAirburstCut } from './WindowLight';
 import { ShotBlastWave } from './BlastWave';
 import { ShotEmptyRoom } from './EmptyRoom';
@@ -52,7 +52,7 @@ export const SCENES: Record<string, SceneFC> = {
   dawnDomes: ({ dur }) => <ShotDomes dur={dur} mode="open" />,
   domesClose: ({ dur }) => <ShotDomes dur={dur} mode="close" />,
   rubin: ({ dur }) => <ShotRubin dur={dur} />,
-  cityPhones: ({ dur }) => <ShotCityWake dur={dur} />,
+  cityPhones: ({ dur }) => <ShotCityTimelapse dur={dur} />,
   tc3: ({ dur }) => <PS.ShotDesertTrailP dur={dur} />,
   chelyabinsk: ({ dur }) => <PS.ShotChelyabinskP dur={dur} />,
   window: ({ dur }) => <PS.ShotWindowP dur={dur} />,
