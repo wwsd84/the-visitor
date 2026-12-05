@@ -55,7 +55,7 @@ export const ShotConsoleBlink: React.FC<{ dur: number }> = () => {
   const open = interpolate(f, [0, 22], [0, 1], clamp);
   const hud: React.CSSProperties = { position: 'absolute', fontFamily: MONO, fontWeight: 600, letterSpacing: 2, color: '#f2f3f5' };
   // the loupe
-  const lin = ease(interpolate(f, [BLINK_START - 8, BLINK_START], [0, 1], clamp));
+  const lin = ease(interpolate(f, [BLINK_START, BLINK_START + 6], [0, 1], clamp));
   const zi = s * LZ;
   const lpos = (p: [number, number]) => [LS / 2 + (p[0] - MID[0]) * zi, LS / 2 + (p[1] - MID[1]) * zi];
   const [ldx, ldy] = lpos(DOT[k]);
@@ -81,7 +81,7 @@ export const ShotConsoleBlink: React.FC<{ dur: number }> = () => {
       {lin > 0 && (
         <div style={{ position: 'absolute', left: LX + (1 - lin) * 120, top: LY, width: LS, height: LS, overflow: 'hidden', opacity: lin, border: `3px solid ${AMBER}`, background: '#ddd', boxShadow: '0 12px 50px rgba(0,0,0,0.8)' }}>
           <Img src={staticFile('assets/ph/blink_plates/sky.webp')} style={{ position: 'absolute', left: LS / 2 - MID[0] * zi, top: LS / 2 - MID[1] * zi, width: PW * zi, height: PH * zi, maxWidth: 'none', imageRendering: 'pixelated', filter: 'grayscale(1) invert(1) contrast(1.35) brightness(0.97)' }} />
-          {blinking && <div style={{ position: 'absolute', left: ldx - 9, top: ldy - 9, width: 18, height: 18, borderRadius: '50%', background: 'radial-gradient(circle, #050505 0%, #111 45%, rgba(0,0,0,0) 72%)' }} />}
+          {blinking && <div style={{ position: 'absolute', left: ldx - 7, top: ldy - 6, width: 13, height: 11, borderRadius: '50%', filter: 'blur(1.2px)', background: 'radial-gradient(circle, rgba(20,20,20,0.85) 0%, rgba(40,40,40,0.6) 45%, rgba(0,0,0,0) 75%)' }} />}
           {f >= TRACK0 && (
             <svg style={{ position: 'absolute', left: 0, top: 0, width: LS, height: LS }} viewBox={`0 0 ${LS} ${LS}`}>
               <polyline points={line} fill="none" stroke="#d27a00" strokeWidth={4} strokeLinecap="round" />

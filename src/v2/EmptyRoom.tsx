@@ -350,26 +350,25 @@ export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
  * a wide of the school wall, held nearly still with a slow drift (the label reads here, top left, clear of the windows);
  * then a medium on the blown-in frame and the empty dark classroom behind it, pushing slowly in as the line lands.
  */
-const ACUT = 72;
+const ACUT = 9999;   // round 26b: one framing only (the medium crop read as a jump-zoom on a soft source)
 const FR = [
-  [{ cx: 652, cy: 352, w: 1236 }, { cx: 640, cy: 350, w: 1170 }],     // wide: the whole wall, the watermark (y > 700) out
-  [{ cx: 600, cy: 410, w: 900 }, { cx: 575, cy: 395, w: 760 }],        // medium: the frame hanging in, the empty room behind
+  [{ cx: 652, cy: 352, w: 1236 }, { cx: 600, cy: 372, w: 1010 }],     // one slow push on the wide toward the blown-in frame; ~1.9x at most
 ];
 const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) => {
-  const B = f < ACUT ? 0 : 1;
-  const t = B === 0 ? f / ACUT : (f - ACUT) / Math.max(1, n - ACUT);
+  const B = 0;
+  const t = f / Math.max(1, n);
   const e = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, t * 0.85 + 0.05));
   const [a, b] = FR[B];
   const w = a.w * Math.pow(b.w / a.w, e);
   const cx = a.cx + (b.cx - a.cx) * e, cy = a.cy + (b.cy - a.cy) * e;
   const s = 1920 / w;
-  const lab = interpolate(f, [6, 14, ACUT - 10, ACUT - 2], [0, 1, 1, 0], clamp);
+  const lab = interpolate(f, [6, 14, 80, 90], [0, 1, 1, 0], clamp);
   const fade = interpolate(f, [n - 10, n], [1, 0.0], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <Img src={staticFile(P + 'chel_window_orig.jpg')} style={{ position: 'absolute', left: 960 - cx * s, top: 540 - cy * s, width: 1280 * s, height: 720 * s, imageRendering: 'auto', filter: `contrast(1.06) saturate(0.88) brightness(${B ? 0.92 : 1})`, opacity: fade }} />
       <AbsoluteFill style={{ background: vignette(B ? 0.5 : 0.38) }} />
-      <div style={{ position: 'absolute', left: 64, top: 70, opacity: lab, background: 'rgba(8,8,10,0.84)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
+      <div style={{ position: 'absolute', left: 64, bottom: 64, opacity: lab, background: 'rgba(8,8,10,0.84)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>A SCHOOL · WINDOWS BLOWN IN BY THE SHOCK WAVE</div>
       </div>

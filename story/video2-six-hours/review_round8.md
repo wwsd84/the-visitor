@@ -372,3 +372,20 @@ Changes since round 24: 16 point appears only after the card, single EXP pass, d
 | 32 emptyRoom | 5 | 5 | 5 | caption covers the shattered panes; push ends on the frame; soft photo; room reads CG |
 
 Reviewer-to-reviewer variance is now larger than the round-to-round change (each new reviewer asks for a different concept; round 25 asked 16 for monochrome survey plates, close to the round-22 build that scored 5). Next: a blind calibration review mixing these four with shots that passed at 7–8 in round 1 (19 dawnDomes, 24 corridor, 33 rubin), to check whether the bar has drifted before the next rebuild.
+
+## Calibration (blind; four shots under test mixed with three that scored 7–8 in round 1)
+
+Controls under the motion-review format: 33 rubin 6, 24 corridor 6.5, 19 dawnDomes 5. Shots under test: 26 6.5, 16 5.5, 29 5.5, 32 4.5. The motion format scores about 1.5–2.5 points below the round-1 contact-sheet format; the bar drifted, not the shots. Only 32 sat clearly below the film's own passed level.
+
+## Round 26 (blind, same three controls mixed in)
+
+Changes: 32 is all real archive (the CG room cut); 29 archive, then a 30-tile grid of the real fireball (30 × Chelyabinsk = 15 Mt), synthetic street cut; 16 magnified monochrome survey loupe so the point visibly jumps; 26 push re-aimed.
+
+| Shot | R25 | R26 | Controls this round |
+|---|---|---|---|
+| 29 airburst | 5.5 | **7** (best in set) | 33 rubin 6 |
+| 26 cityPhones | 6 | 6.5 | 24 corridor 6.5 |
+| 16 controlRoom2 | 5 | 6 | 19 dawnDomes 5.5 |
+| 32 emptyRoom | 4.5 (cal.) | 6 | |
+
+All four now score at or above the controls. Follow-ups applied (26b): 32 one slow push on the wide (the medium crop read as a jump-zoom); 16 loupe enters after the card clears, smaller softer point.
