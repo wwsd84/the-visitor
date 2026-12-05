@@ -259,7 +259,7 @@ const ShotChelArchive: React.FC = () => {
       <AbsoluteFill style={{ background: vignette(0.35) }} />
       <div style={{ position: 'absolute', right: 56, bottom: 52, opacity: lab, background: 'rgba(8,8,10,0.82)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 2, color: '#f0bc58', marginTop: 4 }}>REAL FOOTAGE · ABOUT 1/30 OF THIS ENERGY</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>REAL FOOTAGE · ABOUT 1/30 OF THIS ENERGY</div>
       </div>
     </AbsoluteFill>
   );
@@ -267,5 +267,91 @@ const ShotChelArchive: React.FC = () => {
 
 export const ShotAirburstCut: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  return f < ARCH ? <ShotChelArchive /> : <ShotWindowFlash dur={dur} />;
+  return f < ARCH ? <ShotChelArchive /> : <ShotStreetLight dur={dur} />;   // round 25: the street, not the room (ShotWindowFlash kept)
+};
+
+/**
+ * Round 25: after the archive, our burst seen only through its light on a real city (the rooftops-and-facades plate of
+ * the opening, public/assets/ph/plates/cityDay.jpg, from Poly Haven's sunset_jhbcentral, CC0). One long slow move across
+ * the facades: the white-out, then the light of a source far brighter than the sun, low over the roofs off to the right,
+ * throws the shadows of the towers beside it (off frame) hard across the facades and the roofs; as it falls and fades
+ * the shadows wheel round, lengthen and soften; then the light settles, the sky warm at first and cooling to the day's grey.
+ * Everything is drawn in one canvas: the plate dimmed (the camera's exposure clamped by the flash), the plate overexposed
+ * and tinted by the source, masked by the shadows (polygons in plate space, so they stay on the buildings as the camera
+ * moves), and the plate's own relief embossed toward the light, so window reveals and ledges catch it as it swings.
+ */
+const SPW = 3200, SPH = 1800;
+// the towers off frame to the right whose shadows cross the facades (plate px: a point high on each, its width)
+const TOWERS: [number, number, number][] = [[3350, -150, 300], [3600, 260, 380], [3420, 760, 170], [3950, -40, 520], [4300, 520, 300]];
+export const ShotStreetLight: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const plate = useLoaded('assets/ph/plates/cityDay.jpg');
+  const cv = useRef<HTMLCanvasElement>(null);
+  const t = f - ARCH;
+  const u = Math.max(0, Math.min(1, t / Math.max(1, dur - ARCH - 1)));
+  // the source: a hold at full, then falling away over ~2 s with two late flares (fragments)
+  const Ls = t < 3 ? 1 : Math.exp(-(t - 3) / 48) + 0.22 * bumpF(f, ARCH + 22, 1, 5) + 0.12 * bumpF(f, ARCH + 44, 1, 6);
+  // the shadows wheel: steep and short at first, then lengthening toward the horizontal as the source sinks and moves on
+  const ang = (124 + 56 * ease(Math.min(1, t / 105)) + 4 * u) * DEG;
+  const pen = 3 + 22 * Math.min(1, t / 90);                       // a point at first, a spreading cloud later: softer edges
+  const settle = interpolate(f, [ARCH + 45, ARCH + 120], [0, 1], clamp);
+  // one long slow move: across the facades and in
+  const sc = 0.66 + 0.06 * ease(u), ox = -(SPW * sc - 1920) * (0.05 + 0.75 * ease(u)), oy = -(SPH * sc - 1080) * (0.62 - 0.12 * ease(u));
+  useLayoutEffect(() => {
+    const c = cv.current; if (!c || !plate) return;
+    const g = c.getContext('2d')!;
+    const W = 1920, H = 1080;
+    const tf = (x: number, y: number) => [ox + x * sc, oy + y * sc];
+    const lit = document.createElement('canvas'); lit.width = W; lit.height = H; const gl = lit.getContext('2d')!;
+    const msk = document.createElement('canvas'); msk.width = W; msk.height = H; const gm = msk.getContext('2d')!;
+    // base: the plate as the clamped exposure leaves it, the shadow side lit by the sky and the bounce
+    const amb = 0.42 + 0.55 * settle + 0.2 * (1 - Ls) * (1 - settle);
+    g.filter = `brightness(${amb}) saturate(${0.8 + 0.2 * settle})`;
+    g.drawImage(plate, ox, oy, SPW * sc, SPH * sc);
+    // lit: overexposed, the colour of the source (white-hot, cooling to amber)
+    const warm = Math.min(1, t / 40);
+    gl.filter = `brightness(${1 + 2.6 * Ls}) sepia(${0.15 + 0.5 * warm}) saturate(${1.1 + 0.6 * warm}) contrast(1.05)`;
+    gl.drawImage(plate, ox, oy, SPW * sc, SPH * sc);
+    // emboss toward the light: the relief (window reveals, ledges, units) lit on the side facing it, shaded on the other
+    const dx = -Math.cos(ang) * 5, dy = -Math.sin(ang) * 5;
+    gl.filter = 'grayscale(1) brightness(1.4)'; gl.globalCompositeOperation = 'multiply'; gl.globalAlpha = 0.5;
+    gl.drawImage(plate, ox + dx, oy + dy, SPW * sc, SPH * sc);
+    gl.globalAlpha = 1; gl.globalCompositeOperation = 'source-over'; gl.filter = 'none';
+    // the shadows of the towers, hard at first
+    gm.fillStyle = '#fff'; gm.fillRect(0, 0, W, H);
+    gm.filter = `blur(${pen}px)`; gm.fillStyle = '#000';
+    const d = [Math.cos(ang), Math.sin(ang)], n = [-d[1], d[0]];
+    for (const [px, py, w] of TOWERS) {
+      const a = [px + n[0] * w / 2, py + n[1] * w / 2], b = [px - n[0] * w / 2, py - n[1] * w / 2], L = 9000;
+      const q = [a, b, [b[0] + d[0] * L, b[1] + d[1] * L], [a[0] + d[0] * L, a[1] + d[1] * L]].map(([x, y]) => tf(x, y));
+      gm.beginPath(); q.forEach(([x, y], i) => (i ? gm.lineTo(x, y) : gm.moveTo(x, y))); gm.closePath(); gm.fill();
+    }
+    gm.filter = 'none';
+    gl.globalCompositeOperation = 'destination-in';
+    // (the mask is white where lit: use it as alpha via a luminance-to-alpha pass)
+    const md = gm.getImageData(0, 0, W, H), dd = md.data;
+    for (let i = 0; i < dd.length; i += 4) { dd[i + 3] = dd[i]; }
+    gm.putImageData(md, 0, 0);
+    gl.drawImage(msk, 0, 0);
+    gl.globalCompositeOperation = 'source-over';
+    g.filter = 'none';
+    g.globalAlpha = Math.min(1, 1.5 * Ls + 0.04);
+    g.drawImage(lit, 0, 0);
+    g.globalAlpha = 1;
+  }, [plate, f, ox, oy, sc, ang, pen, Ls, settle, t]);
+  // the source's glow in the sky, off to the right, falling; then the sky settles from warm to the day's cool grey
+  const sx = 2150 - 120 * Math.min(1, t / 60), sy = -60 + 260 * Math.min(1, t / 70);
+  const clip = interpolate(f, [ARCH, ARCH + 3, ARCH + 16], [1, 1, 0], clamp);
+  const statDim = interpolate(f, [150, 168], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <canvas ref={cv} width={1920} height={1080} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} />
+      <AbsoluteFill style={{ mixBlendMode: 'screen', background: `radial-gradient(ellipse 1100px 800px at ${sx}px ${sy}px, rgba(255,226,180,${0.85 * Ls}) 0%, rgba(255,170,100,${0.35 * Ls}) 35%, rgba(255,150,90,0) 75%)` }} />
+      <AbsoluteFill style={{ mixBlendMode: 'soft-light', opacity: 0.5 * (1 - settle) * Math.min(1, t / 25), background: 'linear-gradient(180deg, rgba(255,150,70,1), rgba(200,100,50,0.6))' }} />
+      <AbsoluteFill style={{ mixBlendMode: 'soft-light', opacity: 0.45 * settle, background: 'linear-gradient(180deg, rgba(90,120,170,1), rgba(70,90,120,0.6))' }} />
+      <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: clip, background: '#fff' }} />
+      <AbsoluteFill style={{ opacity: statDim, background: 'linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.35) 30%, rgba(0,0,0,0) 48%)' }} />
+      <AbsoluteFill style={{ background: vignette(0.4) }} />
+    </AbsoluteFill>
+  );
 };

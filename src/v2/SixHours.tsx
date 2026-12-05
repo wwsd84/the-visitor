@@ -98,7 +98,8 @@ const EndFade: React.FC<{ dur: number }> = ({ dur }) => { const f = useCurrentFr
 
 /** The corner clock steps aside while a chapter card is up in 16 (the slam has just put −6:00 on screen; the card and
  *  the clock together were redundant and crowded). */
-const HIDE_CLOCK: [number, number][] = TL.CARDS.filter((c) => c.type === 'chapter' && TL.SHOTS.some((s) => s.id === 'controlRoom2' && c.from >= s.from && c.from < s.from + s.dur)).map((c) => [c.from - 4, c.to + 2] as [number, number]);
+// round 25: and while 29's real Chelyabinsk footage is on screen (our countdown over it would claim it as ours)
+const HIDE_CLOCK: [number, number][] = [...ARCHIVE_IN_SHOTS.map((b) => [b.from, b.from + b.dur] as [number, number]), ...TL.CARDS.filter((c) => c.type === 'chapter' && TL.SHOTS.some((s) => s.id === 'controlRoom2' && c.from >= s.from && c.from < s.from + s.dur)).map((c) => [c.from - 4, c.to + 2] as [number, number])];
 
 export const SixHours: React.FC = () => {
   const ready = useAssetsReady();
