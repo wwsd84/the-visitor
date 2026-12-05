@@ -64,24 +64,22 @@ const noiseTile = () => {
   g.putImageData(im, 0, 0); NOISE = c; return c;
 };
 const drawListBig = (g: CanvasRenderingContext2D, w: number, h: number, f: number, rowsOn: number) => {
-  // round 18: an emissive screen. Near-black navy where nothing is lit, bright type, big enough to read at phone size
-  // (rows 72 px on an 860 px panel, about 34 px in the frame when the list comes up), and only the NEO row highlighted
-  g.fillStyle = '#060c18'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#16294a'; g.fillRect(0, 0, w, 104);
-  g.font = '700 60px "IBM Plex Mono"'; g.fillStyle = '#e4eefb'; g.fillText('CANDIDATES', 30, 72);
-  g.font = '600 46px "IBM Plex Mono"'; g.fillStyle = '#9fb8d8'; g.fillText('04:52', w - 170, 70);
-  const rows: [string, string][] = [['P21kQ9c', 'main belt'], ['P21kR02', 'main belt'], ['P21kR1x', 'NEO?'], ['P21kR3b', 'known']];
+  // round 20: three rows, type twice the size (the header about 13 px and the rows about 16 px tall at 540p), every row
+  // at full brightness, only the NEO? row highlighted; no clock in the header
+  g.fillStyle = '#071020'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#1a2f52'; g.fillRect(0, 0, w, 150);
+  g.font = '700 96px "IBM Plex Mono"'; g.fillStyle = '#eaf2fd'; g.fillText('CANDIDATES', 40, 108);
+  const rows: [string, string][] = [['P21kQ9c', 'belt'], ['P21kR1x', 'NEO?'], ['P21kR3b', 'known']];
   rows.forEach(([id, kind], i) => {
-    const on = Math.min(1, Math.max(0, rowsOn * 4 - i)); if (on <= 0) return;
-    const hot = i === 2; const y = 214 + i * 122;
+    const on = Math.min(1, Math.max(0, rowsOn * 3 - i)); if (on <= 0) return;
+    const hot = i === 1; const y = 300 + i * 170;
     g.globalAlpha = on;
-    if (hot) { g.fillStyle = `rgba(255,176,64,${0.94 + 0.06 * Math.sin(f * 0.35)})`; g.fillRect(10, y - 82, w - 20, 112); }
-    g.font = '700 74px "IBM Plex Mono"'; g.fillStyle = hot ? '#1a0d00' : '#f2f7ff'; g.fillText(id, 30, y);
-    g.font = hot ? '800 74px "IBM Plex Mono"' : '600 66px "IBM Plex Mono"'; g.fillStyle = hot ? '#1a0d00' : '#c4d4ea'; g.fillText(kind, 400, y);
+    if (hot) { g.fillStyle = `rgba(255,178,66,${0.95 + 0.05 * Math.sin(f * 0.35)})`; g.fillRect(12, y - 122, w - 24, 160); }
+    g.font = '700 100px "IBM Plex Mono"'; g.fillStyle = hot ? '#1a0d00' : '#f2f7ff'; g.fillText(id, 40, y);
+    g.font = '700 100px "IBM Plex Mono"'; g.fillStyle = hot ? '#1a0d00' : '#d6e2f2'; g.fillText(kind, 500, y);
     g.globalAlpha = 1;
   });
-  if (rowsOn >= 1) { g.font = '600 58px "IBM Plex Mono"'; g.fillStyle = '#b8cbe4'; g.fillText('>', 30, 668); if (Math.floor(f / 12) % 2 === 0) { g.fillStyle = '#e4eefb'; g.fillRect(76, 622, 32, 54); } }
-  const n = noiseTile(); g.globalAlpha = 0.07; g.globalCompositeOperation = 'overlay';
+  const n = noiseTile(); g.globalAlpha = 0.06; g.globalCompositeOperation = 'overlay';
   const ox = (f * 97) % 256, oy = (f * 61) % 256;
   for (let y = -oy; y < h; y += 256) for (let x = -ox; x < w; x += 256) g.drawImage(n, x, y);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -133,7 +131,7 @@ const drawScreen = (g: CanvasRenderingContext2D, w: number, h: number, f: number
   // round 16: the panel's line structure on the warped image (it bows with it), modulating the bright type and the bar
   // hardest, and the bezel's shadow on the panel's edge, so the image sits inside the glass, not on it
   g.save(); g.globalCompositeOperation = 'multiply';
-  for (let y = 0; y < h; y += 4) { const v = (2 * y) / h - 1; g.fillStyle = `rgba(188,188,198,${0.75 - 0.12 * v * v})`; g.fillRect(0, y, w, 1.5); }
+  for (let y = 0; y < h; y += 4) { const v = (2 * y) / h - 1; g.fillStyle = `rgba(206,206,214,${0.8 - 0.1 * v * v})`; g.fillRect(0, y, w, 1.5); }
   // the panel's sub-pixel stripes, faint
   for (let x = 0; x < w; x += 3) { g.fillStyle = 'rgba(255,215,215,1)'; g.fillRect(x, 0, 1, h); g.fillStyle = 'rgba(215,255,215,1)'; g.fillRect(x + 1, 0, 1, h); g.fillStyle = 'rgba(215,220,255,1)'; g.fillRect(x + 2, 0, 1, h); }
   g.globalCompositeOperation = 'source-over';
@@ -143,11 +141,13 @@ const drawScreen = (g: CanvasRenderingContext2D, w: number, h: number, f: number
   }
   g.restore();
   // the glow off the bright type and the amber bar (only what is bright blooms)
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * on; g.filter = 'brightness(0.75) contrast(2.4) blur(8px)'; g.drawImage(g.canvas, 0, 0); g.restore();
+  // round 20: no glow laid over the panel (it read as a flat, even halo); the panel's own unevenness instead: brightest a
+  // little above centre, falling off into the corners like a real backlight
   // the tube's bulge: darker into the corners
-  { const v = g.createRadialGradient(w * 0.5, h * 0.5, h * 0.35, w * 0.5, h * 0.5, w * 0.72); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.5)'); g.fillStyle = v; g.fillRect(0, 0, w, h); }
+  { const v = g.createRadialGradient(w * 0.5, h * 0.5, h * 0.35, w * 0.5, h * 0.5, w * 0.72); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.62)'); g.fillStyle = v; g.fillRect(0, 0, w, h); }
+  { const bl = g.createLinearGradient(0, 0, w * 0.3, h); bl.addColorStop(0, 'rgba(0,0,0,0.16)'); bl.addColorStop(0.5, 'rgba(0,0,0,0)'); g.fillStyle = bl; g.fillRect(0, 0, w, h); }
   // the room in the glass: the desk and the keyboards below, mirrored, faint and soft
-  if (desk) { g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.11; g.filter = 'blur(5px) brightness(1.4) saturate(0.4)'; g.translate(0, h); g.scale(1, -1); g.drawImage(desk, 900, 1500, 1300, 660, -40, 0, w + 80, h * 0.55); g.restore(); }
+  if (desk) { g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.17; g.filter = 'blur(4px) brightness(1.5) saturate(0.4)'; g.translate(0, h); g.scale(1, -1); g.drawImage(desk, 900, 1500, 1300, 660, -40, 0, w + 80, h * 0.55); g.restore(); }
   // reflections on the glass: two ceiling lights and a soft diagonal sheen, as on the screens round it
   g.save(); g.globalCompositeOperation = 'screen';
   for (const [x, y, r, al] of [[0.22, 0.12, 0.09, 0.16], [0.71, 0.07, 0.06, 0.12]] as const) {
@@ -155,7 +155,34 @@ const drawScreen = (g: CanvasRenderingContext2D, w: number, h: number, f: number
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   }
   const sh = g.createLinearGradient(0, 0, w, h); sh.addColorStop(0, 'rgba(255,255,255,0.1)'); sh.addColorStop(0.18, 'rgba(255,255,255,0.0)'); sh.addColorStop(0.52, 'rgba(255,255,255,0)'); sh.addColorStop(0.57, 'rgba(255,255,255,0.07)'); sh.addColorStop(0.62, 'rgba(255,255,255,0)');
-  void sh; g.restore(); // round 19: no glare streak (it read as fake)
+  // round 20: the glass catches the room: one broad, soft sheen across the top corner (not a streak)
+  { const gs = g.createLinearGradient(0, 0, w * 0.55, h * 0.6); gs.addColorStop(0, 'rgba(200,210,230,0.09)'); gs.addColorStop(0.45, 'rgba(200,210,230,0.03)'); gs.addColorStop(1, 'rgba(200,210,230,0)'); g.fillStyle = gs; g.fillRect(0, 0, w, h); }
+  void sh; g.restore();
+};
+/** Round 20: monitor A's two image panels. In the photograph they show a star's guide image and a wavefront sensor,
+ * which read as a solar observatory. Here they are the search itself, on a real survey field (Vera C. Rubin
+ * Observatory, CC BY 4.0): the left a blink between two exposures, one faint dot stepping across the stars inside its
+ * marker; the right the difference image, flat noise but for that dot's pair. */
+const A_LEFT: Q = [[730, 1212], [951, 1216], [955, 1421], [735, 1425]];
+const A_RIGHT: Q = [[995, 1250], [1205, 1248], [1207, 1438], [998, 1438]];
+const drawSurvey = (g: CanvasRenderingContext2D, w: number, h: number, f: number, img: HTMLImageElement | null, diff: boolean) => {
+  g.fillStyle = '#0b0d10'; g.fillRect(0, 0, w, h); if (!img) return;
+  const ep = Math.floor(f / 14) % 2; // the blink: 14 frames per exposure
+  const ax = w * (0.56 + 0.05 * ep), ay = h * (0.44 - 0.025 * ep);
+  if (!diff) {
+    g.filter = 'contrast(1.25) brightness(1.05)'; g.drawImage(img, 1410 + ep, 820, 520, 520, 0, 0, w, h); g.filter = 'none';
+    g.fillStyle = 'rgba(235,238,242,0.95)'; g.beginPath(); g.arc(ax, ay, w * 0.012, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(120,230,140,0.95)'; g.lineWidth = w * 0.012; g.strokeRect(ax - w * 0.07, ay - w * 0.07, w * 0.14, w * 0.14);
+    g.font = `600 ${Math.round(h * 0.07)}px "IBM Plex Mono"`; g.fillStyle = 'rgba(200,210,220,0.9)'; g.fillText(ep ? 'EXP 2' : 'EXP 1', w * 0.04, h * 0.1);
+  } else {
+    g.fillStyle = '#5a5d62'; g.fillRect(0, 0, w, h);
+    const n = noiseTile(); g.globalAlpha = 0.35; g.globalCompositeOperation = 'overlay'; g.drawImage(n, (f * 37) % 64, 0, 128, 128, 0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    // the residuals of bright stars that did not quite subtract
+    for (const [x, y] of [[0.2, 0.3], [0.72, 0.18], [0.35, 0.77], [0.84, 0.66]]) { g.fillStyle = 'rgba(40,42,46,0.6)'; g.beginPath(); g.arc(w * x, h * y, w * 0.018, 0, 7); g.fill(); g.fillStyle = 'rgba(150,152,158,0.6)'; g.beginPath(); g.arc(w * x + 2, h * y + 1, w * 0.012, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(245,245,248,0.95)'; g.beginPath(); g.arc(w * 0.61, h * 0.42, w * 0.016, 0, 7); g.fill();
+    g.fillStyle = 'rgba(8,8,10,0.95)'; g.beginPath(); g.arc(w * 0.56, h * 0.445, w * 0.016, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(120,230,140,0.95)'; g.lineWidth = w * 0.012; g.strokeRect(w * 0.5, h * 0.36, w * 0.17, w * 0.15);
+  }
 };
 const CR2 = TL.SHOTS.find((s) => s.id === 'controlRoom2');
 const CH3 = TL.CARDS.find((c) => c.type === 'chapter' && CR2 && c.from >= CR2.from && c.from < CR2.from + CR2.dur);
@@ -187,13 +214,13 @@ const BloomPlate: React.FC<{ src: string }> = ({ src }) => {
     // an outline-shaped halo)
     g.fillStyle = '#000'; g.fillRect(1190 / 4, 1000 / 4, (1830 - 1190) / 4, (1530 - 1000) / 4);
   }, [img]);
-  return <canvas ref={ref} width={960} height={540} style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160, filter: 'brightness(0.55) contrast(4) saturate(0.8) blur(26px)', mixBlendMode: 'screen', opacity: 0.55 }} />;
+  return <canvas ref={ref} width={960} height={540} style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160, filter: 'brightness(0.55) contrast(4) saturate(0.8) blur(26px)', mixBlendMode: 'screen', opacity: 0.36 }} />;
 };
 /** Where monitor B's light falls in front of it (round 17): its stand and the desk top under it; then (on the nearer
  * desk layer) the keyboard and the desk's front edge. */
 const DESK_MASK_BG = 'radial-gradient(ellipse 520px 200px at 1520px 1540px, #000 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0) 100%)';
 const DESK_MASK_FG = 'radial-gradient(ellipse 720px 260px at 1420px 1720px, #000 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0) 100%)';
-const MID_MASK = 'radial-gradient(ellipse 1000px 520px at 2050px 1620px, #000 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0) 100%), radial-gradient(ellipse 520px 520px at 2100px 1100px, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%)';
+const MID_MASK = 'radial-gradient(ellipse 1000px 520px at 2050px 1620px, #000 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0) 100%), radial-gradient(ellipse 420px 460px at 2300px 1120px, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%)';
 export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   // the chapter title sits over the middle of the frame: the list comes up on its monitor once the title has gone
@@ -211,12 +238,15 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const sFg = s * (1 + 0.04 * (s - 1));
   const flick = 1 + 0.02 * Math.sin(f * 1.3) * Math.sin(f * 0.37);
   const q = B_SCREEN; const cx = (q[2][0] + q[3][0]) / 2, cy = (q[2][1] + q[3][1]) / 2, wq = Math.abs(q[2][0] - q[3][0]);
-  const screenLook = `blur(1.15px) contrast(0.9) saturate(0.85) brightness(${(1.22 * flick).toFixed(3)})`; // round 19: the photograph's softness
+  const screenLook = `blur(1.1px) contrast(0.92) saturate(0.85) brightness(${(1.06 * flick).toFixed(3)})`; // round 19: the photograph's softness
   // the grade: true blacks (the photograph's lifted, noisy darks pulled down to black), the screens left hot
   const plateGrade = 'url(#cr2-levels) saturate(0.9)';
   const fgMask = `linear-gradient(180deg, rgba(0,0,0,0) ${FG_TOP - 60}px, #000 ${FG_TOP + 40}px)`;
   const plate = staticFile('assets/archive/use/cr_console_night.jpg');
+  const cs = CH3 && CR2 ? CH3.from - CR2.from : 1e9;
+  const cardBlur = interpolate(f, [cs - 4, cs + 8, chEnd - 14, chEnd + 4], [0, 4, 4, 0], clamp);
   const deskImg = useImgEl(plate);
+  const fieldImg = useImgEl(staticFile('assets/archive/use/field_a.jpg'));
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <svg width={0} height={0} style={{ position: 'absolute' }}>
@@ -232,6 +262,8 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
           </feComponentTransfer>
         </filter>
       </svg>
+      {/* round 20: the room drops out of focus behind the chapter title (a dip under the type), and back for the list */}
+      <div style={{ position: 'absolute', inset: 0, filter: cardBlur > 0.05 ? `blur(${cardBlur.toFixed(2)}px)` : undefined }}>
       <Plate s={s} ox={CR2_O[0]} oy={CR2_O[1]}>
         <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: plateGrade }} />
         {/* the practicals: the screens left in the room bloom a little into the dark (only what is bright survives) */}
@@ -242,18 +274,20 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
           background: 'radial-gradient(ellipse 1500px 520px at 1700px 1560px, rgba(96,128,180,0.42), rgba(60,84,130,0.12) 60%, rgba(0,0,0,0) 100%), radial-gradient(ellipse 1300px 700px at 2400px 420px, rgba(80,110,165,0.3), rgba(0,0,0,0) 80%)' }} />
         {/* round 18: B's bezel. In the photograph it is lit silver by a white screen; with our dark list on it, it falls
             back to the dark of the room (it read as an outline-shaped halo round the screen) */}
-        <svg width={3840} height={2160} style={{ position: 'absolute', left: 0, top: 0, opacity: 0.25 + 0.5 * listOn }}>
+        <svg width={3840} height={2160} style={{ position: 'absolute', left: 0, top: 0, opacity: 0.55 + 0.45 * listOn }}>
           <defs><filter id="cr2-bez"><feGaussianBlur stdDeviation={7} /></filter></defs>
           <path fillRule="evenodd" filter="url(#cr2-bez)" fill="rgb(3,4,7)"
             d={`M1236,1026 L1806,1024 L1806,1500 L1236,1504 Z M${B_SCREEN.map(([x, y]) => `${x},${y}`).join(' L')} Z`} />
         </svg>
         {/* round 19: the photograph's own lens bloom round B's white screen (on the wall above and to its right) goes too */}
-        <svg width={3840} height={2160} style={{ position: 'absolute', left: 0, top: 0, opacity: 0.2 + 0.5 * listOn }}>
-          <defs><filter id="cr2-halo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={34} /></filter></defs>
-          <path fillRule="evenodd" filter="url(#cr2-halo)" fill="rgb(3,4,7)" d="M1250,900 L1960,900 L1960,1480 L1250,1480 Z M1250,1030 L1800,1030 L1800,1480 L1250,1480 Z" />
+        <svg width={3840} height={2160} style={{ position: 'absolute', left: 0, top: 0, opacity: 0.3 + 0.38 * listOn }}>
+          <defs><filter id="cr2-halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation={70} /></filter></defs>
+          <path fillRule="evenodd" filter="url(#cr2-halo)" fill="rgb(3,4,7)" d="M1200,930 L1900,930 L1900,1500 L1200,1500 Z M1262,1050 L1782,1050 L1782,1470 L1262,1470 Z" />
         </svg>
         {/* round 17: no bloom outside the bezel; the screen's glow stays inside its glass */}
         <Monitor p={q} w={LW} h={LH} f={f} draw={(g, w, h) => drawScreen(g, w, h, f, rowsOn, listOn, deskImg)} style={{ filter: screenLook }} />
+        <Monitor p={A_LEFT} w={300} h={280} f={f} draw={(g, w, h) => drawSurvey(g, w, h, f, fieldImg, false)} style={{ filter: 'blur(1.2px) brightness(0.95)' }} />
+        <Monitor p={A_RIGHT} w={300} h={270} f={f} draw={(g, w, h) => drawSurvey(g, w, h, f, fieldImg, true)} style={{ filter: 'blur(1.2px) brightness(0.95)' }} />
         {/* the neighbouring screen is turned down a little as the list comes up: it stays lit, but B is the brightest */}
         <div style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, CONSOLE.A), background: '#05070a', opacity: 0.62 * listOn }} />
         {/* its light on the monitor's stand and the desk under it: the photograph's own surfaces, lifted, cool */}
@@ -277,6 +311,7 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
         <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: `brightness(3.2) contrast(1.1) saturate(0.4) blur(${(0.3 + 0.5 * (s - 1)).toFixed(2)}px)`, mixBlendMode: 'screen', opacity: (0.48 + 0.27 * listOn) * flick,
           WebkitMaskImage: DESK_MASK_FG, maskImage: DESK_MASK_FG }} />
       </Plate>
+      </div>
       {/* round 16: the room's own shadow over the top-left corner (the shelf and the old monitor up there drop away), so
           the corner countdown reads over dark, not over a lit screen: about -1.5 stops at its centre, feathered wide */}
       {/* round 18: the room drops into shadow behind the −6:00 slam (its UNTIL IMPACT sat over the upper monitors) and
@@ -284,7 +319,7 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ opacity: interpolate(f, [0, 3, 34, 46], [0, 1, 1, 0], clamp),
         background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.72) 30%, rgba(0,0,0,0.72) 52%, rgba(0,0,0,0.5) 75%, rgba(0,0,0,0.42) 100%)' }} />
       {CH3 && CR2 && <AbsoluteFill style={{ opacity: interpolate(f, [CH3.from - CR2.from - 4, CH3.from - CR2.from + 8, chEnd - 18, chEnd + 8], [0, 1, 1, 0], clamp),
-        background: 'radial-gradient(ellipse 760px 300px at 960px 540px, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.36) 55%, rgba(0,0,0,0.22) 100%)' }} />}
+        background: 'radial-gradient(ellipse 820px 320px at 960px 540px, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.5) 55%, rgba(0,0,0,0.26) 100%)' }} />}
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse 620px 360px at 320px 130px, rgba(0,0,0,0.66) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.18) 75%, rgba(0,0,0,0) 100%)' }} />
       <AbsoluteFill style={{ background: vignette(0.4) }} />
     </AbsoluteFill>
