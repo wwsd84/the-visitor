@@ -1,13 +1,12 @@
 /**
  * Shot 16 "controlRoom2".
- * Round 24 (motion review of round 23: 5/10 — the four exposures were not registered so the whole field flickered,
- * the room and two title beats came first, the card ghosted through the cut, a scan streak read as an artefact, the
- * box came up empty). Rebuilt with no room at all: the whole shot is ONE real star field, positive (the Rubin image of
- * the Trifid and Lagoon field, graded by scripts/r24_sky_plate.py), so the clock slam and the chapter card read over
- * black sky. A tight crop on a dark lane holds while the card plays and fades. Only once it is gone does anything
- * change: the "exposures" are the same pixels, only the bright point steps across four positions and the readout
- * counts EXP n/4. The box snaps onto the point, its track and P21kR1x / NEO? follow, then the camera pulls back to the
- * whole plate: the point is one speck in the Milky Way, still boxed.
+ * Round 25 (motion review of round 24: 6/10, plate and cards praised, the detection beat built badly). One real star
+ * field throughout (the Rubin image of the Trifid field, graded once by scripts/r24_sky_plate.py, never crossfaded).
+ * A tight crop holds while the clock and the chapter card play; there is no point at all until the card has cleared.
+ * Then a faint point (no halo, about a mid-faint field star) steps across four positions over identical pixels while
+ * the readout counts EXP 1/4 .. 4/4 once and holds. The track is drawn through the four positions, the box snaps onto
+ * the last one, P21kR1x types out and NEO? flags, and only then the camera makes one short continuous pull back on the
+ * same image (3.75x to 2.4x) and holds with the flagged point near the centre.
  */
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
@@ -16,76 +15,83 @@ import { MONO } from '../ui/DocOverlay';
 
 const SHOT = TL.SHOTS.find((x) => x.id === 'controlRoom2');
 const CARD = TL.CARDS.find((c) => c.type === 'chapter' && SHOT && c.from >= SHOT.from && c.from < SHOT.from + SHOT.dur);
-const CARD_END = CARD && SHOT ? CARD.to - SHOT.from : 100;
-export const BLINK_START = CARD_END + 2;      // nothing changes until the card has gone
-const EXPF = 5;                               // frames per exposure (6 Hz)
-const SNAP = BLINK_START + 4 * EXPF;          // after one full cycle
-const TRACK = SNAP + 2, LABEL = SNAP + 4, FLAG = SNAP + 8;
-const PULL0 = SNAP + 10, PULL1 = SHOT ? SHOT.dur - 1 : 149;
+const DUR = SHOT ? SHOT.dur : 150;
+/** the card's fade ends exactly at its `to`: the point appears on that frame, not before */
+export const BLINK_START = CARD && SHOT ? CARD.to - SHOT.from : 100;
+const EXPF = 6;                                   // frames per exposure, EXP 1..4 once each, then hold on 4/4
+const LAST = BLINK_START + 3 * EXPF;              // EXP 4/4 starts
+const TRACK0 = LAST + 2, TRACK1 = LAST + 5;       // the track draws through the four positions
+const SNAP = LAST + 4;                            // box snaps onto the last position
+const LABEL = SNAP + 2, FLAG = LABEL + 5;         // label fully typed by LABEL+4
+const PULL0 = FLAG, PULL1 = DUR - 5;              // one short pull back, then a hold
 
 /** the plate: 4096 x 2512 source px; at full view it is 1920 wide */
 const PW = 4096, PH = 2512, S0 = 1920 / PW;
-/** the point's four positions in source px (no bright star within ~16 px; chosen by a search over the plate) */
-const STEP: [number, number] = [20, -8];
-const P0: [number, number] = [3045, 595];   // a clear lane in the dark field above the Trifid
+/** the four positions in source px (a lane with no star brighter than a mid-faint one within ~10 px; searched on the plate) */
+const STEP: [number, number] = [30, -12];
+const P0: [number, number] = [3046, 699];
 const DOT = [0, 1, 2, 3].map((e) => [P0[0] + STEP[0] * e, P0[1] + STEP[1] * e] as [number, number]);
 const MID: [number, number] = [P0[0] + STEP[0] * 1.5, P0[1] + STEP[1] * 1.5];
 const STAMP = ['04:41:12', '04:44:12', '04:47:12', '04:50:12'];
 const AMBER = '#ffb21e';
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const ease = (x: number) => x * x * (3 - 2 * x);
+const Z_TIGHT = 3.75, Z_END = 2.4;
 
 export const ShotConsoleBlink: React.FC<{ dur: number }> = () => {
   const f = useCurrentFrame();
   const blinking = f >= BLINK_START;
-  const k = blinking ? Math.floor((f - BLINK_START) / EXPF) % 4 : 0;
-  // camera: a tight crop on the lane (3.6x) with a slow push, then a pull back to the whole plate
+  const k = blinking ? Math.min(3, Math.floor((f - BLINK_START) / EXPF)) : 0;
+  // camera: a slow eased push under the card, frozen through the blink, then one eased log-zoom pull back
+  const push = ease(interpolate(f, [0, BLINK_START], [0, 1], clamp));
+  const zT = 3.55 + (Z_TIGHT - 3.55) * push;
   const pull = ease(interpolate(f, [PULL0, PULL1], [0, 1], clamp));
-  const zTight = interpolate(f, [0, PULL0], [3.6, 3.75], clamp);
-  // the pull is eased in log-zoom so it reads as one smooth dolly out
-  const z = Math.exp(Math.log(zTight) * (1 - pull));
+  const z = Math.exp(Math.log(zT) + (Math.log(Z_END) - Math.log(zT)) * pull);
   const s = S0 * z;   // comp px per source px
-  // the lane's middle sits just left of centre (room for the labels); the full plate is centred
-  const tightX = 1060 - MID[0] * s, tightY = 520 - MID[1] * s;
-  const fullX = 0, fullY = (1080 - PH * S0) / 2;
-  // the plate always covers the frame
-  const tx = Math.min(0, Math.max(1920 - PW * s, tightX + (fullX - tightX) * pull));
-  const ty = Math.min(0, Math.max(1080 - PH * s, tightY + (fullY - tightY) * pull));
+  // tight: the lane's middle at frame centre; end: the flagged point just left of centre (label to its right)
+  const ax = MID[0] + (DOT[3][0] - MID[0]) * pull, ay = MID[1] + (DOT[3][1] - MID[1]) * pull;
+  const sx = 960 + (880 - 960) * pull, sy = 540 + (530 - 540) * pull;
+  const tx = Math.min(0, Math.max(1920 - PW * s, sx - ax * s));
+  const ty = Math.min(0, Math.max(1080 - PH * s, sy - ay * s));
   const scr = (p: [number, number]) => [tx + p[0] * s, ty + p[1] * s];
-  // the sky opens up from black under the clock slam
   const open = interpolate(f, [0, 22], [0, 1], clamp);
   const [dx, dy] = scr(DOT[k]);
-  const box = interpolate(f, [SNAP, SNAP + 3], [70, 34], clamp);
+  const box = interpolate(f, [SNAP, SNAP + 3], [190, 96], clamp);
   const hud: React.CSSProperties = { position: 'absolute', fontFamily: MONO, fontWeight: 600, letterSpacing: 2, color: '#f2f3f5' };
-  // the point: brighter than anything near it, a touch larger than the field stars, with a little glow
-  const core = Math.max(2.4, 3.2 * s), glow = Math.max(6, 9 * s);
+  // the point: a small soft disc about as bright as a mid-faint field star, no halo; it reads because it moves
+  const r = 2.2 + 0.6 * (s / (S0 * Z_TIGHT));
+  const tr = interpolate(f, [TRACK0, TRACK1], [0, 1], clamp);
+  const pts = DOT.map((p) => scr(p));
+  // the track line grows from the first position to the last
+  const seg = tr * 3, si = Math.min(2, Math.floor(seg)), sf = seg - si;
+  const tip = [pts[si][0] + (pts[si + 1][0] - pts[si][0]) * sf, pts[si][1] + (pts[si + 1][1] - pts[si][1]) * sf];
+  const line = [...pts.slice(0, si + 1), tip].map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      {/* positioned and sized directly (a transformed 4096 px layer gets clipped by the rasteriser) */}
       <Img src={staticFile('assets/ph/blink_plates/sky.webp')} style={{ position: 'absolute', left: tx, top: ty, width: PW * s, height: PH * s, maxWidth: 'none', opacity: open }} />
-      {/* the moving point, drawn in screen space at its plate position (identical plate pixels underneath) */}
-      <div style={{ position: 'absolute', left: dx - glow, top: dy - glow, width: glow * 2, height: glow * 2, borderRadius: '50%', opacity: open,
-        background: `radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,1) ${(100 * core / glow / 2).toFixed(1)}%, rgba(225,235,255,0.45) ${(100 * core / glow).toFixed(1)}%, rgba(200,215,255,0) 100%)` }} />
-      {f >= TRACK && (
+      {blinking && (
+        <div style={{ position: 'absolute', left: dx - r * 1.6, top: dy - r * 1.6, width: r * 3.2, height: r * 3.2, borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(232,236,245,0.95) 0%, rgba(232,236,245,0.85) 38%, rgba(220,228,245,0) 62%)' }} />
+      )}
+      {f >= TRACK0 && (
         <svg style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} viewBox="0 0 1920 1080">
-          <polyline points={DOT.map((p) => scr(p).map((v) => v.toFixed(1)).join(',')).join(' ')} fill="none" stroke={AMBER} strokeWidth={2.5} strokeDasharray="6 6" opacity={0.9 * (1 - 0.6 * pull)} />
-          {DOT.map((p, i) => { if (i === k) return null; const [x, y] = scr(p); return <circle key={i} cx={x} cy={y} r={9} fill="none" stroke={AMBER} strokeWidth={2.5} opacity={0.8 * (1 - pull)} />; })}
+          <polyline points={line} fill="none" stroke={AMBER} strokeWidth={4} strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.9))' }} />
+          {pts.slice(0, 3).map(([x, y], i) => (tr * 3 >= i ? <circle key={i} cx={x} cy={y} r={12} fill="none" stroke={AMBER} strokeWidth={3.5} style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.9))' }} /> : null))}
         </svg>
       )}
-      {f >= SNAP && <div style={{ position: 'absolute', left: dx - box / 2, top: dy - box / 2, width: box, height: box, border: `3px solid ${AMBER}`, boxShadow: '0 0 6px rgba(0,0,0,0.6)' }} />}
+      {f >= SNAP && <div style={{ position: 'absolute', left: dx - box / 2, top: dy - box / 2, width: box, height: box, border: `4px solid ${AMBER}`, boxShadow: '0 0 6px rgba(0,0,0,0.7), inset 0 0 6px rgba(0,0,0,0.5)' }} />}
       {f >= LABEL && (
-        <div style={{ ...hud, left: dx + 30, top: dy - 52, fontSize: 36, textShadow: '0 0 6px #000, 0 2px 10px #000' }}>
+        <div style={{ ...hud, left: dx + box / 2 + 16, top: dy - 58, fontSize: 40, textShadow: '0 0 6px #000, 0 2px 10px #000' }}>
           {'P21kR1x'.slice(0, Math.min(7, Math.floor((f - LABEL) * 1.8) + 1))}
         </div>
       )}
       {f >= FLAG && (Math.floor((f - FLAG) / 3) % 2 === 0 || f >= FLAG + 9) && (
-        <div style={{ ...hud, left: dx + 30, top: dy - 6, fontSize: 36, background: AMBER, color: '#140c00', padding: '0 10px' }}>NEO?</div>
+        <div style={{ ...hud, left: dx + box / 2 + 16, top: dy - 6, fontSize: 40, background: AMBER, color: '#140c00', padding: '0 12px' }}>NEO?</div>
       )}
-      {/* the readout: the only thing that marks the exposure switch */}
+      {/* the readout: the exposure count, once through and then held */}
       {blinking && (
-        <div style={{ ...hud, right: 70, bottom: 64, textAlign: 'right', lineHeight: 1.25, background: 'rgba(0,0,0,0.55)', padding: '8px 14px' }}>
-          <div style={{ fontSize: 36 }}>EXP {k + 1}/4 · {STAMP[k]} UT</div>
-          <div style={{ fontSize: 32, color: '#c9ccd3' }}>FIELD R-2207</div>
+        <div style={{ ...hud, right: 70, bottom: 64, fontSize: 36, background: 'rgba(0,0,0,0.6)', padding: '8px 16px' }}>
+          EXP {k + 1}/4 · {STAMP[k]} UT
         </div>
       )}
     </AbsoluteFill>
