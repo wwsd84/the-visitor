@@ -46,7 +46,7 @@ export const ShotConsoleBlink: React.FC<{ dur: number }> = () => {
   const blinking = f >= BLINK_START;
   const k = blinking ? Math.min(3, Math.floor((f - BLINK_START) / EXPF)) : 0;
   const push = ease(interpolate(f, [0, BLINK_START], [0, 1], clamp));
-  const z = 3.55 + (Z_TIGHT - 3.55) * push;
+  const z = 3.55 + (Z_TIGHT - 3.55) * push + 0.22 * ease(interpolate(f, [BLINK_START, DUR], [0, 1], clamp));
   const s = S0 * z;
   // the lane sits left of centre so the loupe has the right
   const tx = Math.min(0, Math.max(1920 - PW * s, 640 - MID[0] * s));
@@ -56,8 +56,10 @@ export const ShotConsoleBlink: React.FC<{ dur: number }> = () => {
   const hud: React.CSSProperties = { position: 'absolute', fontFamily: MONO, fontWeight: 600, letterSpacing: 2, color: '#f2f3f5' };
   // the loupe
   const lin = ease(interpolate(f, [BLINK_START, BLINK_START + 6], [0, 1], clamp));
-  const zi = s * LZ;
-  const lpos = (p: [number, number]) => [LS / 2 + (p[0] - MID[0]) * zi, LS / 2 + (p[1] - MID[1]) * zi];
+  const cin = ease(interpolate(f, [FLAG, DUR], [0, 1], clamp));
+  const zi = s * LZ * (1 + 0.45 * cin);
+  const LC: [number, number] = [MID[0] + (DOT[3][0] - MID[0]) * cin * 0.8, MID[1] + (DOT[3][1] - MID[1]) * cin * 0.8];
+  const lpos = (p: [number, number]) => [LS / 2 + (p[0] - LC[0]) * zi, LS / 2 + (p[1] - LC[1]) * zi];
   const [ldx, ldy] = lpos(DOT[k]);
   const tr = interpolate(f, [TRACK0, TRACK1], [0, 1], clamp);
   const lp = DOT.map(lpos);
@@ -80,8 +82,9 @@ export const ShotConsoleBlink: React.FC<{ dur: number }> = () => {
       )}
       {lin > 0 && (
         <div style={{ position: 'absolute', left: LX + (1 - lin) * 120, top: LY, width: LS, height: LS, overflow: 'hidden', opacity: lin, border: `3px solid ${AMBER}`, background: '#ddd', boxShadow: '0 12px 50px rgba(0,0,0,0.8)' }}>
-          <Img src={staticFile('assets/ph/blink_plates/sky.webp')} style={{ position: 'absolute', left: LS / 2 - MID[0] * zi, top: LS / 2 - MID[1] * zi, width: PW * zi, height: PH * zi, maxWidth: 'none', imageRendering: 'pixelated', filter: 'grayscale(1) invert(1) contrast(1.35) brightness(0.97)' }} />
-          {blinking && <div style={{ position: 'absolute', left: ldx - 7, top: ldy - 6, width: 13, height: 11, borderRadius: '50%', filter: 'blur(1.2px)', background: 'radial-gradient(circle, rgba(20,20,20,0.85) 0%, rgba(40,40,40,0.6) 45%, rgba(0,0,0,0) 75%)' }} />}
+          <Img src={staticFile('assets/ph/blink_plates/sky.webp')} style={{ position: 'absolute', left: LS / 2 - LC[0] * zi, top: LS / 2 - LC[1] * zi, width: PW * zi, height: PH * zi, maxWidth: 'none', imageRendering: 'pixelated', filter: 'grayscale(1) invert(1) contrast(1.35) brightness(0.97)' }} />
+          {blinking && <div style={{ position: 'absolute', left: ldx - 8, top: ldy - 7, width: 16, height: 14, borderRadius: '50%', filter: 'blur(0.6px)', background: 'radial-gradient(circle, rgba(8,8,8,1) 0%, rgba(15,15,15,0.9) 50%, rgba(0,0,0,0) 80%)' }} />}
+          {blinking && f < TRACK0 && (() => { const ph = (f - BLINK_START) % EXPF; const rr = 14 + ph * 7; return <div style={{ position: 'absolute', left: ldx - rr, top: ldy - rr, width: rr * 2, height: rr * 2, borderRadius: '50%', border: '3px solid #d27a00', opacity: 1 - ph / EXPF }} />; })()}
           {f >= TRACK0 && (
             <svg style={{ position: 'absolute', left: 0, top: 0, width: LS, height: LS }} viewBox={`0 0 ${LS} ${LS}`}>
               <polyline points={line} fill="none" stroke="#d27a00" strokeWidth={4} strokeLinecap="round" />

@@ -363,10 +363,10 @@ const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) => {
   const cx = a.cx + (b.cx - a.cx) * e, cy = a.cy + (b.cy - a.cy) * e;
   const s = 1920 / w;
   const lab = interpolate(f, [6, 14, 80, 90], [0, 1, 1, 0], clamp);
-  const fade = interpolate(f, [n - 10, n], [1, 0.0], clamp);
+  const fade = interpolate(f, [n - 28, n], [1, 0.0], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <Img src={staticFile(P + 'chel_window_orig.jpg')} style={{ position: 'absolute', left: 960 - cx * s, top: 540 - cy * s, width: 1280 * s, height: 720 * s, imageRendering: 'auto', filter: `contrast(1.06) saturate(0.88) brightness(${B ? 0.92 : 1})`, opacity: fade }} />
+      <Img src={staticFile(P + 'chel_window_orig.jpg')} style={{ position: 'absolute', left: 960 - cx * s, top: 540 - cy * s, width: 1280 * s, height: 720 * s, imageRendering: 'auto', filter: `contrast(1.08) saturate(0.62) brightness(${0.86 - 0.08 * t}) hue-rotate(-8deg)`, opacity: fade }} />
       <AbsoluteFill style={{ background: vignette(B ? 0.5 : 0.38) }} />
       <div style={{ position: 'absolute', left: 64, bottom: 64, opacity: lab, background: 'rgba(8,8,10,0.84)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
