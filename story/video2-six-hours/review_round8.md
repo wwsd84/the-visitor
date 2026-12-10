@@ -435,3 +435,31 @@ What changed (drastic, not tuned):
 | Shorts: letterbox, unreadable text, no captions, CTA in the UI zone | New builder on a clean render: 9:16 crops that pan with the subject, word-timed captions, phone-size numbers and tags, title and "FULL FILM · SIX HOURS" at the top. Short 2 dropped; three Shorts |
 
 Next: a fresh cold viewer on the revised export, with none of these findings shared.
+
+## Round 29b: recut from the fresh playbook review
+
+Reports: `playbook_review/round29_film_cold_viewer.md` and `round29_film_auditor.md`, written independently on the round-29 master and saved before either was read against the other. Auditor verdict: RECUT (provisional). Each change below targets a named exit point or a trust error, not a tweak.
+
+| Finding | Change |
+|---|---|
+| 2:08 "1,232" against the spoken "fifteen hundred" (count-up caught mid-count, flagged twice) | Static "≈ 1,500" |
+| 4:42 "79,654,074" invents precision | Static "≈ 80 MILLION" |
+| The fireball (film 1:44 and thumbnail B) flew *toward* the Sun | Path mirrored: it enters from the Sun's glare and runs down-left; thumbnail B now shows the trail coming out of the Sun, caption "IT CAME OUT OF THE SUN" (was "WE'D SEE IT TOO LATE", which contradicted the answer) |
+| The 60 m card gave away the ×1,000 climax | Rows now "≈ 3 × wider than Chelyabinsk · most rocks this size: never seen"; the 18 m rock stands on the same ground line |
+| Two different alerts for one event | One text on every phone ("Asteroid impact at 07:52. Extreme threat. Stay inside, away from windows.") |
+| Sun not mentioned until 2:15 (cold viewer); auditor Option A | The film opens on the real Magnitogorsk dashcam: "NOBODY SAW IT COMING. / IT CAME OUT OF THE SUN." Then the phone; the card reads "THE NEXT ONE, WE SAW SIX HOURS AWAY." The phone frame is pushed in 2.3× so the headline reads |
+| First exit 0:16–0:24: a static still of a parked truck | The cold open's survey field continues: dot after dot is flagged and tagged MISS (with miss distances), the 04:52 dot stays ringed |
+| 2:30–3:07 stall: −6:00 frozen 36 s, detection inset 30 s early, nebula backdrop | Chapter III opens on the size plate itself; no clock or console until the discovery; −6:00 slams in on "At four fifty-two… one does"; gaps tightened (~5 s) |
+| Paranal / VLT shown as the survey telescope, twice | Dawn twilight is the real Catalina Sky Survey dome graded from night to dawn; the VLT stills at the end are gone |
+| −0:10 frozen in the ops room | The clock runs −0:10 → −0:01 |
+| 4:51 payoff told, not shown | New shot: the empty room with glass on the floor, then the building's inner corridor (Poly Haven CC0 panorama) with a family kneeling against the wall around a phone and a man by the far door, silhouettes only; act IV's music rises under it, so the chapter break no longer sounds like an ending |
+| 6:08–6:33: 25 s of two borrowed stills | Bookend: a twilight survey field; harmless dots tagged MISS; the glare climbs on "every night, before sunrise"; on "…the one that isn't" one dot moves and an orange ring starts to draw; cut to black (with the clock) before it closes |
+| Too many fiction labels | DRAMATIZATION and RECONSTRUCTION only |
+| Legends too small on a phone | Stat lines 20 → 32 px, orbit legend and "telescopes still in darkness" 22–23 → 40 px; the 40 % panel adds "rocks like ours (60 m): most still unfound" |
+| No end screen | REAL / FICTION card moved up; "WATCH NEXT" heading with the lower half clear for The Visitor |
+| Flat mix (3.6 LU) | Bed −4 dB under chapters I–II, climbing from −3 to +2 dB through chapter III to the phones |
+| Repetition: DART's 10 months twice | DART card drops the flight-time row |
+
+Not changed: the 5:14 "white rectangle" is the third Rubin tile entering (intentional); chapter IV order kept (the auditor's own case against: moving DART forward risks the build to the thesis line).
+
+Next: render, assemble, then a fresh cold viewer and auditor on the new export (playbook section 4), without these notes.

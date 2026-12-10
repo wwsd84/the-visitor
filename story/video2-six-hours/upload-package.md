@@ -5,19 +5,19 @@
 |---|---|
 | `Six_Hours_1440p.mp4` | The film: 1440p, English mix |
 | `Six_Hours.en.srt` | English subtitles |
-| `thumbnail_B.jpg`, `thumbnail_D.jpg` | Test & Compare with these two. Lead with B (the Chelyabinsk fireball over real snowfields, "we'd see it too late"); D is the rock an instant before it bursts over a real city skyline ("would we see it coming?"). A (observer at the wall display) and C (Kulik's 1929 forest photo) are kept as files but not recommended: in the cold-audience test neither said what the video is about at feed size |
+| `thumbnail_B.jpg`, `thumbnail_D.jpg` | Test & Compare with these two. Lead with B (the Chelyabinsk fireball over real snowfields, its trail coming straight out of the Sun, "IT CAME OUT OF THE SUN"; round 29b: the old "we'd see it too late" contradicted the film's answer, and the fireball used to fly toward the Sun); D is the rock an instant before it bursts over a real city skyline ("would we see it coming?"). A (observer at the wall display) and C (Kulik's 1929 forest photo) are kept as files but not recommended: in the cold-audience test neither said what the video is about at feed size |
 | `shorts/` | Three vertical Shorts (*The One Nobody Saw*, *If Your Phone Said This*, *Nothing to Send*), each with word-timed captions and a "full film" line naming Six Hours, plus a 20-second teaser |
 
 ## Upload steps (YouTube Studio)
 1. **Upload the film** (English audio is built in).
 2. **Title.** Pick one, then test others later:
-   - **What If an Asteroid Came Out of the Sun?** (recommended: thumbnail B's "we'd see it too late" then adds to the title instead of repeating it, which both cold-audience reviewers flagged)
+   - **What If an Asteroid Came Out of the Sun?** (recommended with thumbnail B: the title asks it, the thumbnail shows it)
    - The Asteroid We'd See Six Hours Too Late (the earlier pick; if you use it, lead with thumbnail D, whose text doesn't repeat it)
    - The Blind Spot Where Asteroids Hide
 3. **Thumbnail:** under Thumbnail, choose **Test & compare** and add the options.
 4. **Description:** paste the text below.
 5. **Subtitles:** in Subtitles, choose Add language and upload `Six_Hours.en.srt`.
-6. **End screen:** link The Visitor as the "watch next" video, and add this video to The Visitor's end screen.
+6. **End screen:** the last 20 s (the REAL / FICTION card) keep the lower half clear under a "WATCH NEXT" heading: put The Visitor there as the video element, and add this video to The Visitor's end screen.
 7. **Visibility:** Public. Pick a release time when your audience is usually online.
 
 ## Description
@@ -27,14 +27,14 @@ Since 2008, we've caught 13 asteroids before they hit Earth. Every one of them w
 So what if a bigger one did the same, and we only spotted it six hours out? One night-shift observer, one dot that moved, and a countdown with nothing to send. The countdown is fiction. The blind spots, the near misses and the fixes are real.
 
 Chapters
-0:00 The alert
-0:10 04:52
-0:38 Caught in time
-1:41 The blind spot
-2:30 Six hours
+0:00 Nobody saw it coming
+0:14 04:52
+0:37 Caught in time
+1:40 The blind spot
+2:29 Six hours
 4:57 Closing the gap
 6:08 Today
-6:34 Real vs fiction, sources and credits
+6:30 Real vs fiction, sources and credits
 
 Sources
 [1] Jenniskens, P. et al. (2009). The impact and recovery of asteroid 2008 TC3. Nature 458, 485.
@@ -47,10 +47,10 @@ Also: Rubin Observatory First Look (2025); ATLAS (University of Hawaiʻi).
 
 Music: "Question Mark" and "Mystical Tension" by Dream Cave, "Never the End" by Stefan Ekström (Epidemic Sound).
 3D model (CC BY 4.0, via Sketchfab): Eric Rigged 001 by Renderpeople. Animation: Mixamo.
-Archive imagery: DART/DRACO footage NASA/Johns Hopkins APL. Sun: NASA/SDO and the AIA, EVE and HMI science teams. NEO Surveyor render: NASA/JPL-Caltech. Earth, Moon and Milky Way maps: Solar System Scope (solarsystemscope.com), CC BY 4.0, based on NASA imagery. Rubin First Look images and "A Swarm of New Asteroids": NSF–DOE Vera C. Rubin Observatory, CC BY 4.0 (video re-encoded, images cropped). Paranal photos: Enrico Sacchetti/ESO and ESO/M. Claro, CC BY 4.0. Catalina Sky Survey observatory, Mount Lemmon: Daniel Oberhaus, CC BY-SA 4.0. 2008 TC3 fragment: NASA/SETI Institute/P. Jenniskens. Tunguska, 1929: Leonid Kulik (public domain). Tunguska site from orbit: Sentinel-2 cloudless 2016 by EOX IT Services GmbH (s2maps.eu), contains modified Copernicus Sentinel data 2016, CC BY 4.0; the 1908 flattened-area outline drawn on it is approximate. The shock wave arriving (labelled ARCHIVE): real footage filmed at Kalachevo, near Chelyabinsk, 15 February 2013, by Христофор Балько ("Взрыв метеорита в челябинске", via Wikimedia Commons, CC BY 3.0; https://commons.wikimedia.org/wiki/File:Взрыв_метеорита_в_челябинске.ogv), two excerpts, denoised, enlarged and graded, the second ending before anyone walks into view. The smoke train of the dramatized airburst is real footage of a rocket launch's exhaust column, NASA Kennedy Space Center causeway camera ("Causeway Main Launch dust removal", NASA Image and Video Library, public domain), keyed and laid along the meteor's path; no launch is shown. Chelyabinsk trail photos: Uragan. TT and Nikita Plekhanov, CC BY-SA 3.0 (cropped). Chelyabinsk fireball dashcam, Magnitogorsk, 15 February 2013: Noo4891 via Wikimedia Commons (public domain). Chelyabinsk fireball dashcam, 15 February 2013 (the airburst's opening, labelled ARCHIVE): Aleksandr Ivanov via Wikimedia Commons, CC BY 3.0, date/time overlay removed; https://commons.wikimedia.org/wiki/File:Взрыв_метеорита_над_Челябинском_15_02_2013_avi-iCawTYPtehk.ogv. Control room, Paranal: ESO/M. Zamani, E. Facon/ESO and ESO, CC BY 4.0 (360° panoramas reprojected into camera moves, photos relit as night, screen content replaced). The city waking before dawn is a real time-lapse ("Sunset on Avenue Marie-José, Woluwe-Saint-Lambert", Trougnouf, via Wikimedia Commons, CC BY 4.0; https://commons.wikimedia.org/wiki/File:Sunset_on_Avenue_Marie-Jos%C3%A9,_Woluwe-Saint-Lambert_(DSC_1895_-_DSC_1926).webm), filmed at dusk and played in reverse so that the sky lifts toward dawn, with one exposure, white balance and tone curve per frame, cropped, with a slow push; the rooms lighting up are the real ones, switching off at the end of an evening, seen backwards. Window blown in at Chelyabinsk, 15 February 2013 (shown as the 1,500 injured are counted, labelled ARCHIVE): "Broken window in Chelyabinsk", Miass via Wikimedia Commons, CC BY-SA 3.0, cropped and shown with a slow push; https://commons.wikimedia.org/wiki/File:Broken_window_in_Chelyabinsk.JPG. The scale grid after the airburst repeats Aleksandr Ivanov's dashcam footage (above) as 30 tiles.
+Archive imagery: DART/DRACO footage NASA/Johns Hopkins APL. Sun: NASA/SDO and the AIA, EVE and HMI science teams. NEO Surveyor render: NASA/JPL-Caltech. Earth, Moon and Milky Way maps: Solar System Scope (solarsystemscope.com), CC BY 4.0, based on NASA imagery. Rubin First Look images and "A Swarm of New Asteroids": NSF–DOE Vera C. Rubin Observatory, CC BY 4.0 (video re-encoded, images cropped). Catalina Sky Survey observatory, Mount Lemmon: Daniel Oberhaus, CC BY-SA 4.0. 2008 TC3 fragment: NASA/SETI Institute/P. Jenniskens. Tunguska, 1929: Leonid Kulik (public domain). Tunguska site from orbit: Sentinel-2 cloudless 2016 by EOX IT Services GmbH (s2maps.eu), contains modified Copernicus Sentinel data 2016, CC BY 4.0; the 1908 flattened-area outline drawn on it is approximate. The shock wave arriving (labelled ARCHIVE): real footage filmed at Kalachevo, near Chelyabinsk, 15 February 2013, by Христофор Балько ("Взрыв метеорита в челябинске", via Wikimedia Commons, CC BY 3.0; https://commons.wikimedia.org/wiki/File:Взрыв_метеорита_в_челябинске.ogv), two excerpts, denoised, enlarged and graded, the second ending before anyone walks into view. The smoke train of the dramatized airburst is real footage of a rocket launch's exhaust column, NASA Kennedy Space Center causeway camera ("Causeway Main Launch dust removal", NASA Image and Video Library, public domain), keyed and laid along the meteor's path; no launch is shown. Chelyabinsk trail photos: Uragan. TT and Nikita Plekhanov, CC BY-SA 3.0 (cropped). Chelyabinsk fireball dashcam, Magnitogorsk, 15 February 2013: Noo4891 via Wikimedia Commons (public domain). Chelyabinsk fireball dashcam, 15 February 2013 (the airburst's opening, labelled ARCHIVE): Aleksandr Ivanov via Wikimedia Commons, CC BY 3.0, date/time overlay removed; https://commons.wikimedia.org/wiki/File:Взрыв_метеорита_над_Челябинском_15_02_2013_avi-iCawTYPtehk.ogv. Control room, Paranal: ESO/M. Zamani, E. Facon/ESO and ESO, CC BY 4.0 (photo relit, screen content replaced). The inner corridor where the family shelters, and the empty room: Poly Haven panoramas (CC0), reprojected, with the figures added as silhouettes. The city waking before dawn is a real time-lapse ("Sunset on Avenue Marie-José, Woluwe-Saint-Lambert", Trougnouf, via Wikimedia Commons, CC BY 4.0; https://commons.wikimedia.org/wiki/File:Sunset_on_Avenue_Marie-Jos%C3%A9,_Woluwe-Saint-Lambert_(DSC_1895_-_DSC_1926).webm), filmed at dusk and played in reverse so that the sky lifts toward dawn, with one exposure, white balance and tone curve per frame, cropped, with a slow push; the rooms lighting up are the real ones, switching off at the end of an evening, seen backwards. Window blown in at Chelyabinsk, 15 February 2013 (shown as the 1,500 injured are counted, labelled ARCHIVE): "Broken window in Chelyabinsk", Miass via Wikimedia Commons, CC BY-SA 3.0, cropped and shown with a slow push; https://commons.wikimedia.org/wiki/File:Broken_window_in_Chelyabinsk.JPG. The scale grid after the airburst repeats Aleksandr Ivanov's dashcam footage (above) as 30 tiles.
 3D models, textures, HDRIs and the background photographs of the reconstructions (snowfields, desert, room, city skyline): Poly Haven (CC0). The survey-camera fields are cut from Rubin's Virgo cluster image (CC BY 4.0). Sound effects: Epidemic Sound.
 
-Made by hand, without AI-generated video or stock footage; real archive imagery is labelled on screen. Narration voiced with ElevenLabs. The opening alert, the room, the countdown and the city are fiction; the Chelyabinsk camera footage and the Tunguska sequences are reconstructions, except the dashcam clip labelled ARCHIVE that opens the airburst, which is real (Aleksandr Ivanov, 2013).
+Made by hand, without AI-generated video or stock footage; real archive imagery is labelled on screen. Narration voiced with ElevenLabs. The film opens on real dashcam footage (Magnitogorsk, 2013). The phone alert, the room, the corridor, the survey fields, the countdown and the city are fiction; the Chelyabinsk camera footage and the Tunguska sequences are reconstructions, except the dashcam clip labelled ARCHIVE that opens the airburst, which is real (Aleksandr Ivanov, 2013).
 
 #asteroid #space #astronomy
 ```
