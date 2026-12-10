@@ -381,7 +381,11 @@ export const BrokenPanes: React.FC<{ f: number; seed?: number; blown?: boolean }
   );
 };
 const WIN = { x0: 0.02, x1: 0.55, y0: -0.66, y1: 0.8, d: 2.7, floor: -1.35 };
-export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, empty = false }) => {
+// round 31: where the watcher stands, a pace inside the window, and which way they face (away from us, toward the glass)
+const WATCH_SX = 0.3, WATCH_D = 2.05;
+const WATCH_AT: V3 = (() => { const p = onPlate('room', WATCH_SX, 0, WATCH_D); return [p[0], WIN.floor, p[2]]; })();
+const WATCH_YAW = Math.atan2(-WATCH_AT[0], -WATCH_AT[2]) + Math.PI;
+export const ShotWindowP: React.FC<{ dur: number; empty?: boolean; same?: boolean }> = ({ dur, empty = false, same = false }) => {
   const f = useCurrentFrame();
   const P: PlateName = 'room';
   const plate = usePlate(P), env = usePHHdri('small_empty_room_1');
@@ -396,9 +400,9 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
       const p = new THREE.Vector3(...onPlate(P, sx, sy, WIN.d));
       const inward = p.clone().normalize().multiplyScalar(-(1.8 + r() * 3.6));
       const v = inward.add(new THREE.Vector3((r() - 0.5) * 2.2, (r() - 0.2) * 1.6, (r() - 0.5) * 1.2));
-      return { p, v, s: 0.012 + r() * r() * 0.07, w: new THREE.Vector3(r() * 14, r() * 14, r() * 14), asp: 0.4 + r() * 0.8 };
+      return { p, v, s: (0.012 + r() * r() * 0.07) * (same ? 1.6 : 1), w: new THREE.Vector3(r() * 14, r() * 14, r() * 14), asp: 0.4 + r() * 0.8 };
     });
-  }, [empty]);
+  }, [empty, same]);
   const tt = empty ? 30 : t;
   const poses = shards.map((s) => {
     // fall time to the floor; after that the shard lies still
@@ -447,14 +451,19 @@ export const ShotWindowP: React.FC<{ dur: number; empty?: boolean }> = ({ dur, e
   // the aftermath is its own shot, not shot 10 again: it opens low on the glass across the floor and tilts up to the
   // empty frame, in the dusty, warm light now coming straight in
   const tu = ease(interpolate(f, [0, dur], [0, 1], clamp));
-  const xf = empty ? `scale(${1.45 - 0.2 * tu})` : `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 20}deg) scale(${push})`;
-  const xo = empty ? `58% ${97 - 50 * tu}%` : '60% 50%';
+  // round 31 (same): the aftermath from shot 10's own camera, so the room reads as the one the watcher stood in, now empty
+  const xf = empty && !same ? `scale(${1.45 - 0.2 * tu})` : empty ? `scale(${1.0 + 0.04 * tu})` : `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 20}deg) scale(${push})`;
+  const xo = empty && !same ? `58% ${97 - 50 * tu}%` : '60% 50%';
   if (!plate || !env) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ transform: xf, transformOrigin: xo, filter: empty ? 'sepia(0.22) saturate(0.75) brightness(0.95) contrast(1.06)' : `brightness(${0.92 + light * 0.45}) saturate(${1 - light * 0.25})` }}>
         <PlateStage name={P} plate={plate} k={0.95} bloom={1.2} bloomThreshold={0.9} far={60}>
           <Env tex={env} k={1} />
+          {/* round 31: someone at the window, looking at the light (the empty room under "people went to their windows"
+              scored 6.5): a silhouette, back to us, against the glow */}
+          {!empty && <MocapCharacter file="sketchfab/man_rigged.glb" height={1.76} source="mixamo/Standing_Idle.fbx" time={1.2 + f / 30} plaster silhouette lockXZ
+            position={WATCH_AT} rotationY={WATCH_YAW} relaxHands={0.35} />}
           {(empty || t > 0) && poses.map((q, i) => (
             <group key={i} position={q.p} rotation={q.r} scale={[q.s, q.s * q.asp, q.s]}>
               <mesh geometry={shardGeos[i % shardGeos.length]} material={shardMat} />

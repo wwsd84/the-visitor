@@ -40,8 +40,8 @@ SHORTS = [
               (12.93, 14.0, '◀◀ 6 HOURS EARLIER', 'cardAmber'), (14.27, 17.4, 'A REAL FIND\\NLOOKS LIKE THIS', 'note'),
               (0.6, 3.5, 'THIS ONE WAS REAL.\\NNOBODY SAW IT COMING.', 'card')]),
   dict(name='short3_nothing_to_send', title='NOTHING TO SEND', segs=[
-      (208.60, 217.30, 'full', 0.17, 0.19, 'REAL IMAGE · DART, 2022'),
-      (217.30, 222.40, 'full', 0.60, 0.66, 'DRAMATIZATION'),
+      (208.60, 217.30, 'full', 0.78, 0.74, 'REAL IMAGE · DART, 2022'),  # round 31: shot 20 is the to-scale timeline; DART's image sits top right
+      (217.30, 222.40, 'full', 0.85, 0.86, 'DRAMATIZATION'),  # the loupe on the 3-hour sliver
       (223.30, 228.30, 'full', 0.45, 0.68, 'DRAMATIZATION'),
       (228.30, 237.36, 'full', 0.50, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
       (237.40, 243.03, 'full', 0.52, 0.58, 'DRAMATIZATION'),

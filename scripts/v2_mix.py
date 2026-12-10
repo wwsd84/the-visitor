@@ -14,6 +14,7 @@ DURS = {s['id']: s['dur'] / FPS for s in SHOTS}
 AB_BURST = int(re.search(r'export const AB_BURST = (\d+);', open('src/v2/Airburst.tsx').read()).group(1))  # the burst frame in shot 29
 CUTAWAY_HIT = int(re.search(r'export const CUTAWAY_HIT = (\d+);', open('src/v2/Cutaway.tsx').read()).group(1))
 SHELTER_CUT = int(re.search(r'export const SHELTER_CUT = (\d+);', open('src/v2/Shelter.tsx').read()).group(1))
+SHELTER_CUT = int(re.search(r'export const ROOM_SPLIT = (\d+);', open('src/v2/R31.tsx').read()).group(1))  # round 31: 28 is shot 10's room, after, then the cross-section
 BW_OURS = int(re.search(r'export const BW_OURS = (\d+);', open('src/v2/BlastWave.tsx').read()).group(1))  # shot 31: the wave reaches our roof
 LINES = json.loads(re.search(r'LINES: .*?= (\[.*?\]);', t).group(1))
 cue = lambda text: next(l['from'] for l in LINES if text in l['text']) / FPS
@@ -134,9 +135,9 @@ def sfx():
         if cd['type'] == 'pop': place(out, cd['from'] / FPS, clip('glitch_thud'), -16)
     # ---- Act I/II: Chelyabinsk's explosion, then the window
     place(out, cue('It exploded'), clip('boom', 0.0, 4.0), -9)
-    # 2008 TC3 over the desert (06): a distant, muffled boom on the flash (TC3_FB = 580 in PlateShots.tsx)
+    # 2008 TC3 (06): a distant, muffled boom as the real hot spot appears in the ring (TC3.hit = 556 in src/v2/R31.tsx)
     tb = clip('boom', 0.0, 3.5, fin=0.03, fout=1.4); tb = np.stack([lpf(tb[:, 0], 320), lpf(tb[:, 1], 320)], 1)
-    place(out, S['tc3'] + 580 / FPS, tb / max(1e-6, np.abs(tb).max()), -19)
+    place(out, S['tc3'] + 556 / FPS, tb / max(1e-6, np.abs(tb).max()), -19)
     place(out, cue('Around fifteen') - 18 / FPS, clip('glass_large'), -14)  # playbook recut: under the fictional climax, which is now the loudest
     # ---- the fiction's airburst: a felt rumble under the white-out; the front's wind building; the hit as it reaches us
     place(out, S['airburst'] + (AB_BURST - 2) / FPS, clip('rumble', 3.0, 6.0, fin=0.2, fout=1.5), -6)  # on the burst (frame AB_BURST of the shot)
@@ -154,7 +155,7 @@ def sfx():
     place(out, S['emptyRoom'], clip('wind', 10.0, SHELTER_CUT / FPS + 0.3, fin=0.6, fout=0.3), -21)
     place(out, S['emptyRoom'] + SHELTER_CUT / FPS, clip('wind', 20.0, DURS['emptyRoom'] - SHELTER_CUT / FPS, fin=0.05, fout=0.6), -30)
     # round 29c: the cutaway: the blast-side windows go as the wave front reaches the facade
-    place(out, S['emptyRoom'] + CUTAWAY_HIT / FPS - 0.02, clip('glass_large'), -15)
+    # (round 31: no glass here: the room is already broken when we see it)
     # ---- round 29f: the climax (src/v2/Climax.tsx): the curtain's glow building (frames 0-60), then outside, the head
     # climbing out of the sunrise (74-158), the burst on 158 (TAG + F1), white-out, black on 192; then a hard silence until
     # the archive. The burst is the loudest moment of the film (at least 2 LU over the cold open's)
@@ -197,14 +198,17 @@ for c0, c1, g0, g1 in ((S['airburst'] + 0.1, ab - 0.1, 1.0, 0.06), (ab - 0.1, ab
     i0, i1 = int(c0 * SR), int(c1 * SR); bed[i0:i1] *= np.linspace(np.sqrt(g0), np.sqrt(g1), i1 - i0)[:, None] ** 2
 # playbook recut: the music steps back 3 dB under the last minutes (the phones, the watch) and is gone through the room's
 # return and its black, so the climax has room
-i0, i1 = int(S['cityPhones'] * SR), int((S['roomReturn'] - 1.5) * SR); bed[i0:i1] *= 0.71
-i2 = int(S['roomReturn'] * SR); bed[i1:i2] *= np.linspace(0.71, 0, i2 - i1)[:, None]; bed[i2:int((ab + 0.6) * SR)] = 0  # (the airburst beat's own ramp brings it back from ab + 0.6)
+# round 31 (auditor: the impact only ~4 LU over the narration): −4.4 dB here, not −3
+i0, i1 = int(S['cityPhones'] * SR), int((S['roomReturn'] - 1.5) * SR); bed[i0:i1] *= 0.6
+i2 = int(S['roomReturn'] * SR); bed[i1:i2] *= np.linspace(0.6, 0, i2 - i1)[:, None]; bed[i2:int((ab + 0.6) * SR)] = 0  # (the airburst beat's own ramp brings it back from ab + 0.6)
 # (round 29b: the dashcam opens the film, before the music starts on the survey field)
 # round 29b (auditor: a flat 3.6 LU mix): the bed steps back 4 dB under chapters I–II, so the countdown has somewhere to
 # build to; through chapter III it climbs back from −3 dB to +2 dB up to the phones
 def ramp(a, b, g0, g1):
     i0, i1 = int(a * SR), int(b * SR); bed[i0:i1] *= np.linspace(g0, g1, i1 - i0)[:, None]
 ramp(S['title'] + 4.0, S['size60'], 0.63, 0.63); ramp(S['size60'], S['blink2'], 0.63, 0.7); ramp(S['blink2'], S['cityPhones'], 0.7, 1.26)
+# round 31 (auditor: the credits music at −12/−13 LUFS, hotter than the film): 4 dB down under the credits
+ramp(S['credits'] - 1.0, S['credits'], 1.0, 0.63); ramp(S['credits'], DUR, 0.63, 0.63)
 # duck under the voice (smoothed envelope)
 env = np.abs(voice).max(axis=1); win = int(0.25 * SR)
 env = np.convolve(env, np.ones(win) / win, mode='same'); duck = 1 - 0.55 * np.clip(env / (env.max() * 0.15 + 1e-6), 0, 1)

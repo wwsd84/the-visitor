@@ -471,16 +471,20 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
         {head('MUSIC AND SOUND')}
         {line('Epidemic Sound · "Question Mark", Dream Cave · "Mystical Tension", Dream Cave · "Never the End", Stefan Ekström · Sound effects: Epidemic Sound')}
         {head('3D')}
-        {line('Renderpeople · "Eric Rigged 001" (Sketchfab, CC BY 4.0) · animation: Mixamo · Models, textures, HDRIs and the background photographs of the reconstructions: Poly Haven (CC0)')}
-        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 2, color: '#e7d3b0', marginTop: 44 }}>Made by hand, without AI-generated video.</div>
+        {line('The observer at the window: Renderpeople · "Eric Rigged 001" (Sketchfab, CC BY 4.0), animation: Mixamo, shown as a silhouette · Models, textures, HDRIs and the background photographs of the reconstructions: Poly Haven (CC0)')}
+        {head('ARCHIVE')}
+        {line('NASA, ESA, ESO, EUMETSAT, Rubin Observatory, ATLAS and Wikimedia Commons contributors · every image credited on screen and in the description')}
+        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 2, color: '#e7d3b0', marginTop: 36 }}>Made by hand, without AI-generated video.</div>
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: b2, padding: '0 220px', boxSizing: 'border-box', justifyContent: 'center' }}>
         {head('ARCHIVE IMAGERY AND FOOTAGE')}
         {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · NEO Surveyor: NASA/JPL-Caltech · Comet Lovejoy, 2011: courtesy of SOHO/LASCO consortium; SOHO is an ESA–NASA project · 2014 AA discovery images: NASA/JPL-Caltech/CSS-Univ. of Arizona')}
         {line('Earth, Moon and Milky Way maps: Solar System Scope (CC BY 4.0), based on NASA imagery · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0) · Tunguska from orbit: EOX Sentinel-2 cloudless 2016, contains modified Copernicus Sentinel data (CC BY 4.0)')}
-        {line('Control room: ESO/M. Zamani, E. Facon/ESO, ESO (CC BY 4.0; photo relit, screens replaced) · Inner corridor and rooms: Poly Haven panoramas (CC0)')}
+        {line('Control room: ESO/M. Zamani, E. Facon/ESO, ESO (CC BY 4.0; photo relit, screens replaced) · The room: Poly Haven panorama (CC0)')}
+        {line('2008 TC3 expedition: NASA/SETI Institute/P. Jenniskens · Meteosat-8 views of the 2008 TC3 fireball: © EUMETSAT 2008 (spot retouched out, then restored) · 2018 LA: NASA/JPL-Caltech/CSS-Univ. of Arizona · 2023 CX1: Wokege (CC BY-SA 4.0) · 2024 BX1 over Berlin: Michael Aye, Franck Marchis (CC0) · 2024 YR4: ATLAS / University of Hawaiʻi / NASA')}
+        {line('Observatories at night, Wikimedia Commons (CC BY-SA 4.0): TÜBİTAK RTT150, R. Ya. Zhuchkov · GOTO, La Palma, Benjamin Godson · TNG, La Palma, Gianni0088')}
         {line('Catalina Sky Survey: Daniel Oberhaus (CC BY-SA 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik · Shock wave arriving, Kalachevo, 2013: Христофор Балько / Wikimedia Commons (CC BY 3.0, excerpted and enlarged) · City time-lapse: “Sunset on Avenue Marie-José, Woluwe-Saint-Lambert”, Trougnouf / Wikimedia Commons (CC BY 4.0), played in reverse and graded')}
-        {line('Chelyabinsk fireball dashcam, Magnitogorsk: Noo4891 / Wikimedia Commons (public domain) · Chelyabinsk fireball dashcam, 15 Feb 2013: Aleksandr Ivanov / Wikimedia Commons (CC BY 3.0, text removed) · Chelyabinsk trail: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped, mirrored and composited) · City towers: Mostafa Meraji (CC0) · Window blown in: “Broken window in Chelyabinsk”, Miass / Wikimedia Commons (CC BY-SA 3.0, cropped)')}
+        {line('Chelyabinsk fireball dashcam, Magnitogorsk: Noo4891 / Wikimedia Commons (public domain) · Chelyabinsk fireball dashcam, 15 Feb 2013 (the climax and its aftermath): Aleksandr Ivanov / Wikimedia Commons (CC BY 3.0, text removed) · Chelyabinsk trail: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped) · Window blown in: “Broken window in Chelyabinsk”, Miass / Wikimedia Commons (CC BY-SA 3.0, cropped)')}
         {line('Europe at night from the ISS: NASA Johnson Space Center, Earth Science and Remote Sensing Unit · Infrared asteroid: NASA/JPL-Caltech/UCLA (WISE) · DART debris tail: NASA, ESA, J.-Y. Li (PSI), J. DePasquale (STScI) · Dimorphos boulders: NASA, ESA, D. Jewitt (UCLA)')}
         {line('Rubin video re-encoded, images cropped and graded; survey fields cut from Rubin’s Virgo cluster image')}
       </AbsoluteFill>

@@ -18,10 +18,11 @@ const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCH
 const DRAMA: Record<string, string> = {
   observerWatch: 'DRAMATIZATION',
   neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', phoneAlert: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
-  tc3: 'RECONSTRUCTION', // the real 2008 event, drawn: not footage
+  // round 31: tc3 is all real evidence now (Meteosat-8, the search expedition's photographs): no tag
   chelyabinsk: 'RECONSTRUCTION', window: 'RECONSTRUCTION', // playbook recut: the drawn 2013 fireball and room were untagged next to REAL PHOTOs
   // round 29b: two labels only, DRAMATIZATION (invented) and RECONSTRUCTION (a real event, drawn)
-  trajectory: 'DRAMATIZATION', probability: 'DRAMATIZATION', nightEarth: 'DRAMATIZATION', corridor: 'DRAMATIZATION',
+  // round 31: nightEarth is real photographs now; its odds carry their own OUR STORY · FICTION label
+  trajectory: 'DRAMATIZATION', probability: 'DRAMATIZATION', corridor: 'DRAMATIZATION',
 };
 // real footage opening a dramatized shot (29 opens on the Chelyabinsk dashcam, labelled ARCHIVE): no dramatization tag over it
 // (round 25) and 32 opens on a real photograph of a window blown in at Chelyabinsk, labelled ARCHIVE
@@ -105,7 +106,8 @@ const EndFade: React.FC<{ dur: number }> = ({ dur }) => { const f = useCurrentFr
 /** The corner clock steps aside while a chapter card is up in 16 (the slam has just put −6:00 on screen; the card and
  *  the clock together were redundant and crowded). */
 // round 25: and while 29's real Chelyabinsk footage is on screen (our countdown over it would claim it as ours)
-const HIDE_CLOCK: [number, number][] = [...ARCHIVE_IN_SHOTS.map((b) => [b.from, b.from + b.dur] as [number, number]), ...TL.CARDS.filter((c) => c.type === 'chapter' && TL.SHOTS.some((s) => s.id === 'controlRoom2' && c.from >= s.from && c.from < s.from + s.dur)).map((c) => [c.from - 4, c.to + 2] as [number, number])];
+// round 31: and over the watcher's monitor, which shows the same minutes (the two read as a doubled number)
+const HIDE_CLOCK: [number, number][] = [...ARCHIVE_IN_SHOTS.map((b) => [b.from, b.from + b.dur] as [number, number]), ...TL.SHOTS.filter((s) => s.id === 'observerWatch').map((s) => [s.from, s.from + s.dur] as [number, number]), ...TL.CARDS.filter((c) => c.type === 'chapter' && TL.SHOTS.some((s) => s.id === 'controlRoom2' && c.from >= s.from && c.from < s.from + s.dur)).map((c) => [c.from - 4, c.to + 2] as [number, number])];
 
 export const SixHours: React.FC<{ clean?: boolean }> = ({ clean = false }) => {
   const ready = useAssetsReady();

@@ -22,12 +22,13 @@ SHOTS = [
   ('dashcam',      [],             0,   0,   4.0, ('', '', None)),
   ('coldOpen',     [],             0,   0,   10,  None),  # VFX flash-forward: the fictional rock over the city, no narration
   # round 29d: the countdown from the first discovery shot (04:52 at the telescope against the city's 07:52 read as three hours)
-  ('blink',        [0],            1.2, 1.0, 0,   ('−6:00', 'UNTIL IMPACT', 'warn')),
+  # round 31: real 2014 AA frames here, so no fictional clock over them: the −6:00 slams in on "This one doesn't"
+  ('blink',        [0],            1.2, 1.0, 0,   None),
   # round 29b: the same survey field, not a parked-truck still: dot after dot is flagged and tagged MISS
   ('blinkMiss',    [1],            0.6, 0.6, 0,   None),
   # round 29f: the dead zone after "This one doesn't." (8 s without a voice) is cut to the title's trail pass: shorter tail,
   # shorter title, the voice back half a second into chapter I
-  ('trajectory',   [2],            0.8, 0.6, 5,   None),
+  ('trajectory',   [2],            0.8, 0.6, 5,   ('−6:00', 'UNTIL IMPACT', 'warn')),
   # round 30: 2.6 s (with the chapter card gone, the voice is back sooner)
   ('title',        [],             0,   0,   2.6, ('', '', None)),
   # round 29c: chapter I runs tight (the auditor's first exit sat in its pauses): shorter tails and leads between shots
@@ -123,7 +124,7 @@ cards = [
   {'type': 'file', 'from': L(4)['from'], 'to': E('tc3') - 6, 'title': '2008 TC3', 'ref': '[1]',
    'rows': ['FIRST ASTEROID SPOTTED {BEFORE IMPACT}', 'SIZE ≈ {4} METRES', 'FELL: NUBIAN DESERT, SUDAN', 'METEORITES: {RECOVERED}'],
    'source': 'Source: Jenniskens et al., Nature, 2009'},
-  {'type': 'stat', 'from': L(6)['from'], 'to': L(6)['to'] + 20, 'value': '13', 'text': 'Asteroids spotted before impact, 2008 to today', 'ref': '[2]'},
+  # round 31: the 13 is the evidence wall's own header (src/v2/R31.tsx ShotCaught)
   {'type': 'chapter', 'from': S('chelyabinsk') + 6, 'to': S('chelyabinsk') + 72, 'num': 'I', 'title': 'THE BLIND SPOT'},
   {'type': 'file', 'from': L(11)['from'], 'to': E('chelyabinsk') - 6, 'title': 'CHELYABINSK, RUSSIA', 'ref': '[3]',
    'rows': ['15 FEBRUARY {2013}', 'SIZE ≈ {18} METRES', 'SPEED ≈ {19} KM PER SECOND', 'ENERGY ≈ {500} KILOTONS', 'SEEN BEFORE IMPACT: {NO}'],
@@ -136,7 +137,7 @@ cards = [
    'rows': ['30 JUNE {1908}', 'SIZE ≈ {50–100} METRES', 'FOREST FLATTENED ≈ {2,150} KM²', 'TREES DOWN ≈ {80 MILLION}', 'CRATER: {NONE}'],
    'source': 'Source: Encyclopaedia Britannica'},
   {'type': 'chapter', 'from': S('rubin') + 6, 'to': S('rubin') + 72, 'num': 'III', 'title': 'CLOSING THE GAP'},
-  {'type': 'stat', 'from': L(B(23))['from'], 'to': E('percent') - 4, 'value': '≈ 40%', 'text': 'Of the asteroids big enough to destroy a city (140 m and up) found so far. Rocks like ours (60 m): most still unfound', 'ref': '[5]'},
+  # round 31: the 40 % is drawn by the dot field itself (src/v2/R31.tsx ShotDotField)
   {'type': 'file', 'from': L(B(24))['from'] + 20, 'to': L(B(25))['from'] - 4, 'title': 'DART', 'ref': '[6]',
    'rows': ['IMPACT: 26 SEPTEMBER {2022}', 'TARGET: DIMORPHOS, {160} M', 'ORBIT CHANGED BY {33} MINUTES'],
    'source': 'Source: Thomas et al., Nature, 2023'},
@@ -157,9 +158,10 @@ def pop(i, word, nth=1, dur=72, **kw):
 if WORDS:
     for c in cards:  # (see the 2008 TC3 card above)
         # round 12: the card comes after the burst, over the glowing train (it sat over an empty plate before the fireball)
-        if c.get('title') == '2008 TC3': c['from'] = S('tc3') + 604; c['to'] = W(5, 'sand') - 4; c['fast'] = True; c['big'] = True
+        # round 31: over the real Meteosat-8 view, on "a boulder about four metres across" (the shot is all real evidence now)
+        if c.get('title') == '2008 TC3': c['from'] = W(3, 'boulder', lead=0.2); c['to'] = W(4, 'for', lead=0.3); c['fast'] = True; c['big'] = True
     cards += [
-      pop(5, 'nineteen', value='19 HOURS', label='OF WARNING', sub='2008 TC3', side='left', back=True),  # left, under the fireball's path (round 12: on a backing)
+      # round 31: the 19 hours is the shot's own counter, running out on "exploded" (src/v2/R31.tsx ShotTC3Real)
       pop(10, 'nineteen', value='19 KM/S', label='≈ 68,000 KM/H', side='right'),
       pop(11, 'hiroshima', value='×30', label='HIROSHIMA BOMBS', icons=30, side='right'),
       pop(13, 'fifteen', value='≈ 1,500', label='PEOPLE HURT', sub='MOSTLY BY FLYING GLASS', side='left'),
@@ -175,11 +177,12 @@ inserts = []
 if WORDS:
     # playbook recut: the real Catalina dome opens chapter I, so "This isn't made up" lands on a real photograph, not the drawn desert
     # (which now arrives on "a boulder"); the VLT over the Hungarian discovery (wrong telescope, wrong country) is gone
-    inserts.append({'from': S('tc3'), 'dur': W(3, 'boulder', lead=0.3) - S('tc3'), 'kind': 'catalina'})
+    # round 31: the daytime dome still is gone (a night discovery; first skip point): 06 opens on the real expedition
     # round 29c: the surveyor shot now opens on the NASA illustration itself (src/v2/Archive.tsx ShotSurveyorIR)
     # the real Chelyabinsk school windows belong here, under the injuries they caused (they sat under "the rooms are empty")
     # round 29f: from "One to two minutes later": the reconstructed room is held 3.5 s, not 7
-    inserts.append({'from': W(12, 'one', lead=0.3), 'dur': E('window') - W(12, 'one', lead=0.3), 'kind': 'chelSchool'})
+    # round 31: from "arrived": the room (now with the watcher at the glass) carries the first line, the real window the glass
+    inserts.append({'from': W(12, 'arrived', lead=0.1), 'dur': E('window') - W(12, 'arrived', lead=0.1), 'kind': 'chelSchool'})
     # real archive material replacing whole CG shots: Act IV opens on the ISS at sunrise, then Rubin's first image and its asteroid swarm;
     # the twilight survey and the closing shot are ESO photographs of Paranal
     sw, two = W(B(20), 'switched', lead=0.2), W(B(20), 'two', lead=0.2)
