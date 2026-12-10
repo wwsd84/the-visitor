@@ -10,7 +10,7 @@ import { CleanCtx } from './clean';
  */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const ease = (x: number) => x * x * (3 - 2 * x);
-type KB = { x: number; y: number; s: number }; // pan centre (0..1) and zoom
+type KB = { x: number; y: number; s: number; s0?: number }; // pan centre (0..1) and zoom (from s0, default 1, to s)
 
 // the real-image tag: a soft dark scrim in the corner under it, so it stays legible over bright, busy plates (gravel,
 // snow, sky) without a hard box
@@ -38,7 +38,7 @@ export const ArchiveStill: React.FC<{ dur: number; src: string; from: KB; to: KB
 
 export const ArchiveVideo: React.FC<{ src: string; startSec: number; rate?: number; credit: string; kind?: string; zoom?: KB; dur?: number; grade?: string; square?: boolean }> = ({ src, startSec, rate = 1, credit, kind = 'REAL FOOTAGE', zoom, dur = 1, grade, square = false }) => {
   const f = useCurrentFrame(); const t = interpolate(f, [0, dur], [0, 1], clamp);
-  const s = zoom ? 1 + (zoom.s - 1) * t : 1;
+  const s = zoom ? (zoom.s0 ?? 1) + (zoom.s - (zoom.s0 ?? 1)) * t : 1;
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       {/* square footage letterboxed in a 16:9 file: fill the sides with a blurred, dark copy of itself instead of black bars */}
@@ -65,12 +65,13 @@ export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
   chelTrail1: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_over_city.jpg" pos="50% 92%" from={{ x: 0.5, y: 0.9, s: 1.0 }} to={{ x: 0.64, y: 0.3, s: 1.24 }} credit={C.uragan} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
   // round 29f: the 17 s still is split: the real dashcam for "hit the atmosphere at nineteen kilometres per second", the
   // flash landing on "exploded" (the cut to Plekhanov's trail is on it)
-  chelDash: ({ dur }) => <ArchiveVideo dur={dur} src="chelyabinsk_dashcam_magnitogorsk.mp4" startSec={0.6} rate={0.85} zoom={{ x: 0.38, y: 0.62, s: 1.12 }} grade="contrast(1.06)" credit="PUBLIC DOMAIN (WIKIMEDIA COMMONS)" kind="REAL FOOTAGE · THE CHELYABINSK FIREBALL, FILMED ABOUT 200 KM AWAY" />,
+  chelDash: ({ dur }) => <ArchiveVideo dur={dur} src="chelyabinsk_dashcam_magnitogorsk.mp4" startSec={0.6} rate={0.85} zoom={{ x: 0.38, y: 0.3, s0: 1.3, s: 1.42 }} grade="contrast(1.06)" credit="PUBLIC DOMAIN (WIKIMEDIA COMMONS)" kind="REAL FOOTAGE · THE CHELYABINSK FIREBALL, FILMED ABOUT 200 KM AWAY" />,
+  cx1Sky: ({ dur }) => <ArchiveStill dur={dur} src="cx1_fireball_france_2023.jpg" from={{ x: 0.5, y: 0.42, s: 1.0 }} to={{ x: 0.52, y: 0.5, s: 1.14 }} credit="WOKEGE (WIKIMEDIA COMMONS) · CC BY-SA 4.0" kind="REAL PHOTO · 2023 CX1 OVER NORTHERN FRANCE, 13 FEBRUARY 2023" />,
   chelTrail2: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_from_drama_theatre.jpg" from={{ x: 0.3, y: 0.45, s: 1.12 }} to={{ x: 0.7, y: 0.5, s: 1.12 }} credit={C.plekhanov} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
   tunguskaKulik: ({ dur }) => <ArchiveStill dur={dur} src="tunguska_kulik_1929_flattened_forest.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.4, y: 0.6, s: 1.25 }} credit={C.kulik} kind="REAL PHOTO · TUNGUSKA, 21 YEARS AFTER" grade="contrast(1.08)" />,
   tc3Fragment: ({ dur }) => <ArchiveStill dur={dur} src="almahata_sitta_fragment_in_desert.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.5, y: 0.45, s: 1.18 }} credit={C.jenniskens} kind="REAL PHOTO · A PIECE OF 2008 TC3, NUBIAN DESERT" />,
   rubinFirst: ({ dur }) => <ArchiveStill dur={dur} src="rubin_trifid_lagoon_10k.jpg" from={{ x: 0.35, y: 0.45, s: 1.0 }} to={{ x: 0.3, y: 0.42, s: 1.35 }} credit={C.rubin} kind="REAL IMAGE · RUBIN'S FIRST LOOK, 2025" />,
-  rubinSwarmOpen: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={4.6} rate={0.6} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
+  rubinSwarmOpen: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={3.85} rate={0.45} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
   rubinSwarm: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={22} rate={0.55} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
   domesTwilight: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_auxiliary_telescope_domes_twilight.jpg" from={{ x: 0.5, y: 0.55, s: 1.12 }} to={{ x: 0.55, y: 0.5, s: 1.0 }} credit={C.esoSacchetti} kind="REAL PHOTO · PARANAL, CHILE" />,
   catalina: ({ dur }) => <ArchiveStill dur={dur} src="catalina_sky_survey_dusk.jpg" from={{ x: 0.62, y: 0.55, s: 1.18 }} to={{ x: 0.58, y: 0.5, s: 1.04 }} credit={C.oberhaus} kind="REAL PHOTO · CATALINA SKY SURVEY, MOUNT LEMMON, ARIZONA" />,

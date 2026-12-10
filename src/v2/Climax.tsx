@@ -84,7 +84,7 @@ const Exterior: React.FC = () => {
         <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)', opacity: 1 - flash }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: '#fffaf0', opacity: white }} />
-      <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: 'rgba(244,240,232,0.95)', background: 'rgba(5,6,9,0.72)', padding: '6px 14px', opacity: 1 - Math.min(1, flash * 1.5) }}>RECONSTRUCTION · 07:52 · THE CITY</div>
+      <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: 'rgba(244,240,232,0.95)', background: 'rgba(5,6,9,0.72)', padding: '6px 14px', opacity: 1 - Math.min(1, flash * 1.5) }}>DRAMATIZATION · 07:52 · THE CITY</div>
     </AbsoluteFill>
   );
 };

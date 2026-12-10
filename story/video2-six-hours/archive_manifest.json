@@ -536,6 +536,18 @@
    "credit": "NASA, ESA, D. Jewitt (UCLA)",
    "bytes": 534475,
    "notes": "Unmodified."
+  },
+  {
+   "file": "cx1_fireball_france_2023.jpg",
+   "subject": "2023 CX1 (Sar2667) fireball over northern France, 13 February 2023, 30-second exposure",
+   "kind": "image",
+   "width": 3000,
+   "height": 2000,
+   "source_url": "https://commons.wikimedia.org/wiki/File:Sar2667_as_it_entered_Earth%27s_atmosphere_over_the_north_of_France.jpg",
+   "license": "CC BY-SA 4.0",
+   "credit": "Wokege (Wikimedia Commons)",
+   "bytes": 529522,
+   "notes": "Downscaled from a 3840 px Commons thumbnail; shown cropped with a slow push."
   }
  ]
 }

@@ -197,6 +197,8 @@ if WORDS:
     inserts += [{'from': ex, 'dur': js - ex, 'kind': 'chelTrail1'}, {'from': js, 'dur': hp - js, 'kind': 'chelDash'},
                 {'from': hp, 'dur': E('chelyabinsk') - hp, 'kind': 'chelTrail2'},
                 {'from': W(5, 'sand'), 'dur': E('tc3') - W(5, 'sand'), 'kind': 'tc3Fragment'},
+                # round 29f: the real 2023 CX1 fireball over northern France, from "a Hungarian astronomer" until Berlin
+                {'from': W(7, 'hungarian', lead=0.3), 'dur': W(7, '2024', lead=0.3) - W(7, 'hungarian', lead=0.3), 'kind': 'cx1Sky'},
                 {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'}]
 # the Tunguska file card leaves as Kulik's photograph arrives (its 80 million is the pop that follows)
 for c in cards:

@@ -15,36 +15,37 @@ W, H = 2560, 1440
 D = 'story/video2-six-hours/'
 
 # round 29d: short 3 opens on DART's real still (Dimorphos, then Didymos and OURS · 3 HOURS); short 2 drops 04:52
-# round 29c: retimed to the round-29c timeline (chapter I is 3.6 s shorter); short 3 opens on the real DART footage
+# round 29f: retimed to the round-29f timeline; short 1 opens on the trail photo and the real dashcam, short 3 ends on the new climax
+# (was: round 29c: retimed to the round-29c timeline (chapter I is 3.6 s shorter); short 3 opens on the real DART footage
 SHORTS = [
   dict(name='short1_nobody_saw_it', title='THE ONE NOBODY SAW', segs=[
-      (109.50, 110.90, 'full', 0.50, 0.52, 'RECONSTRUCTION'),
-      (110.90, 113.50, 'full', 0.52, 0.62, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (113.50, 116.10, 'full', 0.40, 0.50, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (116.70, 123.40, 'full', 0.62, 0.60, 'RECONSTRUCTION'),
-      (123.40, 130.37, 'full', 0.30, 0.36, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (130.90, 145.10, 'full', 0.10, 0.80, 'DIAGRAM · NOT TO SCALE'),
-    ], texts=[(141.50, 145.10, 'IT CAME OUT OF THE SUN.', 'card')]),
+      (90.40, 94.27, 'full', 0.52, 0.60, 'REAL PHOTO · CHELYABINSK, 2013'),
+      (94.27, 102.47, 'full', 0.42, 0.46, 'REAL FOOTAGE · CHELYABINSK, 2013'),
+      (102.47, 108.77, 'full', 0.40, 0.50, 'REAL PHOTO · CHELYABINSK, 2013'),
+      (108.80, 112.23, 'full', 0.62, 0.60, 'RECONSTRUCTION'),
+      (112.23, 123.03, 'full', 0.30, 0.36, 'REAL PHOTO · CHELYABINSK, 2013'),
+      (123.03, 137.76, 'full', 0.10, 0.80, 'DIAGRAM · NOT TO SCALE'),
+    ], texts=[(134.16, 137.76, 'IT CAME OUT OF THE SUN.', 'card')]),
   dict(name='short2_if_your_phone_said_this', title='IF YOUR PHONE SAID THIS', segs=[
       (4.0, 5.67, 'full', 0.50, 0.50, 'DRAMATIZATION'),
       (5.67, 10.0, 'full', 0.40, 0.74, 'DRAMATIZATION'),
       (10.0, 14.0, 'full', 0.50, 0.50, None),
       (14.0, 20.4, 'full', 0.50, 0.50, 'DRAMATIZATION'),
       (0.0, 3.5, 'full', 0.33, 0.36, 'REAL FOOTAGE · CHELYABINSK, 2013'),
-      (33.0, 37.5, 'fit', 0, 0, None),
+      (33.0, 36.2, 'fit', 0, 0, None),
     ], texts=[(10.13, 11.53, 'THE NEXT ONE, WE SAW\\NIT SIX HOURS AWAY.', 'card'), (11.6, 12.87, 'WE STILL\\NCOULDN’T STOP IT.', 'cardRed'),
               (12.93, 14.0, '◀◀ 6 HOURS EARLIER', 'cardAmber'), (14.27, 17.4, 'SIX HOURS\\NBEFORE IMPACT', 'note'),
               (0.6, 3.5, 'THIS ONE WAS REAL.\\NNOBODY SAW IT COMING.', 'card')]),
   dict(name='short3_nothing_to_send', title='NOTHING TO SEND', segs=[
-      (216.57, 225.27, 'full', 0.17, 0.19, 'REAL IMAGE · DART, 2022'),
-      (225.27, 230.37, 'full', 0.60, 0.66, 'REAL IMAGE · DART, 2022'),
-      (231.27, 236.27, 'full', 0.45, 0.68, 'DRAMATIZATION'),
-      (236.27, 245.33, 'full', 0.50, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
-      (245.37, 250.97, 'full', 0.52, 0.58, 'DRAMATIZATION'),
-      (252.73, 259.73, 'full', 0.50, 0.50, 'DRAMATIZATION'),
-    ], texts=[(220.37, 225.27, '10 MONTHS\\NJUST TO GET THERE', 'cardAmber'),
-              (231.43, 236.27, 'IMPACT IN 2½ HOURS', 'note'), (245.47, 250.97, 'IMPACT IN 10 MINUTES', 'note'),
-              (259.03, 259.73, 'THE FULL STORY:\\NSIX HOURS', 'card')]),
+      (209.20, 217.90, 'full', 0.17, 0.19, 'REAL IMAGE · DART, 2022'),
+      (217.90, 223.00, 'full', 0.60, 0.66, 'REAL IMAGE · DART, 2022'),
+      (223.90, 228.90, 'full', 0.45, 0.68, 'DRAMATIZATION'),
+      (228.90, 237.96, 'full', 0.50, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
+      (238.00, 243.63, 'full', 0.52, 0.58, 'DRAMATIZATION'),
+      (244.10, 251.70, 'full', 0.50, 0.50, 'DRAMATIZATION'),
+    ], texts=[(213.00, 217.90, '10 MONTHS\\NJUST TO GET THERE', 'cardAmber'),
+              (224.06, 228.90, 'IMPACT IN 2½ HOURS', 'note'), (238.13, 243.63, 'IMPACT IN 10 MINUTES', 'note'),
+              (250.50, 251.70, 'THE FULL STORY:\\NSIX HOURS', 'card')]),
 ]
 
 
