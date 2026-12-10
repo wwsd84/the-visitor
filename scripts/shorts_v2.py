@@ -14,15 +14,16 @@ SCALE = 4 / 3  # the clean render's scale: 2560x1440, the film's delivery size
 W, H = 2560, 1440
 D = 'story/video2-six-hours/'
 
+# round 29c: retimed to the round-29c timeline (chapter I is 3.6 s shorter); short 3 opens on the real DART footage
 SHORTS = [
   dict(name='short1_nobody_saw_it', title='THE ONE NOBODY SAW', segs=[
-      (113.1, 114.5, 'full', 0.50, 0.52, 'RECONSTRUCTION'),
-      (114.5, 117.1, 'full', 0.52, 0.62, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (117.1, 119.7, 'full', 0.40, 0.50, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (120.3, 127.0, 'full', 0.62, 0.60, 'RECONSTRUCTION'),
-      (127.0, 133.97, 'full', 0.30, 0.36, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (134.5, 148.7, 'full', 0.10, 0.80, 'DIAGRAM · NOT TO SCALE'),
-    ], texts=[(145.1, 148.7, 'IT CAME OUT OF THE SUN.', 'card')]),
+      (109.50, 110.90, 'full', 0.50, 0.52, 'RECONSTRUCTION'),
+      (110.90, 113.50, 'full', 0.52, 0.62, 'REAL PHOTO · CHELYABINSK, 2013'),
+      (113.50, 116.10, 'full', 0.40, 0.50, 'REAL PHOTO · CHELYABINSK, 2013'),
+      (116.70, 123.40, 'full', 0.62, 0.60, 'RECONSTRUCTION'),
+      (123.40, 130.37, 'full', 0.30, 0.36, 'REAL PHOTO · CHELYABINSK, 2013'),
+      (130.90, 145.10, 'full', 0.10, 0.80, 'DIAGRAM · NOT TO SCALE'),
+    ], texts=[(141.50, 145.10, 'IT CAME OUT OF THE SUN.', 'card')]),
   dict(name='short2_if_your_phone_said_this', title='IF YOUR PHONE SAID THIS', segs=[
       (4.0, 5.67, 'full', 0.50, 0.50, 'DRAMATIZATION'),
       (5.67, 10.0, 'full', 0.40, 0.74, 'DRAMATIZATION'),
@@ -31,18 +32,18 @@ SHORTS = [
       (0.0, 3.5, 'full', 0.33, 0.36, 'REAL FOOTAGE · CHELYABINSK, 2013'),
       (33.0, 37.5, 'fit', 0, 0, None),
     ], texts=[(10.13, 11.53, 'THE NEXT ONE, WE SAW\\NIT SIX HOURS AWAY.', 'card'), (11.6, 12.87, 'WE STILL\\NCOULDN’T STOP IT.', 'cardRed'),
-              (12.93, 14.0, '◀◀ 6 HOURS EARLIER', 'cardAmber'), (14.27, 17.4, '04:52 AT THE TELESCOPE\\N01:52 IN THE CITY', 'note'),
+              (12.93, 14.0, '◀◀ 6 HOURS EARLIER', 'cardAmber'), (14.27, 17.4, '04:52 AT THE TELESCOPE\\NSIX HOURS BEFORE IMPACT', 'note'),
               (0.6, 3.5, 'THIS ONE WAS REAL.\\NNOBODY SAW IT COMING.', 'card')]),
   dict(name='short3_nothing_to_send', title='NOTHING TO SEND', segs=[
-      (220.17, 228.87, 'full', 0.66, 0.62, 'REAL IMAGE · DART, 2022'),
-      (228.87, 233.97, 'full', 0.22, 0.86, 'DIAGRAM'),
-      (234.87, 239.87, 'full', 0.45, 0.68, 'DRAMATIZATION'),
-      (239.87, 248.93, 'full', 0.50, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
-      (248.97, 254.57, 'full', 0.52, 0.58, 'DRAMATIZATION'),
-      (256.33, 263.33, 'full', 0.50, 0.50, 'DRAMATIZATION'),
-    ], texts=[(223.97, 228.87, '10 MONTHS\\NJUST TO GET THERE', 'cardAmber'),
-              (235.03, 239.87, 'IMPACT IN 2½ HOURS', 'note'), (249.07, 254.57, 'IMPACT IN 10 MINUTES', 'note'),
-              (262.63, 263.33, 'THE FULL STORY:\\NSIX HOURS', 'card')]),
+      (216.57, 225.27, 'full', 0.36, 0.52, 'REAL FOOTAGE · DART, 2022'),
+      (225.27, 230.37, 'full', 0.86, 0.50, 'REAL FOOTAGE · DART, 2022'),
+      (231.27, 236.27, 'full', 0.45, 0.68, 'DRAMATIZATION'),
+      (236.27, 245.33, 'full', 0.50, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
+      (245.37, 250.97, 'full', 0.52, 0.58, 'DRAMATIZATION'),
+      (252.73, 259.73, 'full', 0.50, 0.50, 'DRAMATIZATION'),
+    ], texts=[(220.37, 225.27, '10 MONTHS\\NJUST TO GET THERE', 'cardAmber'),
+              (231.43, 236.27, 'IMPACT IN 2½ HOURS', 'note'), (245.47, 250.97, 'IMPACT IN 10 MINUTES', 'note'),
+              (259.03, 259.73, 'THE FULL STORY:\\NSIX HOURS', 'card')]),
 ]
 
 

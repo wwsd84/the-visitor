@@ -463,3 +463,22 @@ Reports: `playbook_review/round29_film_cold_viewer.md` and `round29_film_auditor
 Not changed: the 5:14 "white rectangle" is the third Rubin tile entering (intentional); chapter IV order kept (the auditor's own case against: moving DART forward risks the build to the thesis line).
 
 Next: render, assemble, then a fresh cold viewer and auditor on the new export (playbook section 4), without these notes.
+
+## Round 29c (after the round-29b cold viewer, auditor and per-shot scorer)
+
+Every shot under 6 got a new technique or source, not a tweak. Science and continuity errors the auditor found were fixed at the source.
+
+| Shot (29b score) | Main complaint | Round 29c change |
+|---|---|---|
+| 28 emptyRoom (3) | torn panorama, sticker silhouettes, blue phone blob | Replaced by an architectural cutaway of one floor (code-drawn perspective): the wave front sweeps in, blast-side windows burst and the glass lands deep in empty rooms, then a push-in on the inner corridor where small warm figures shelter (phone glows). Glass SFX on the hit. |
+| 12 size60 (4) | floating rocks, no real reference | True-scale 2D chart: a log pull-out from Chelyabinsk's 18 m rock to the 60 m rock beside a 20-storey block, car and person; measure card; labels fade at the frame edges. |
+| 16 neocp (4) | a table on a slide | The list on the control room's centre monitor (dark page, new row drops in, cursor, follow-up requests from observatories west of the discovery), push-in until it fills the frame. |
+| 20 dartCompare (4) | bar chart, near-black launch line | Real DART approach footage (the part the later DART shot doesn't use), tracked zoom on Didymos, a 306-day counter on "ten months"; on "With three hours" the footage stops and goes cold and a red "3 HOURS" lands. |
+| 08 scale (5) | mannequin lineup | Same 2D chart family: person, car, TC3, CX1, BX1 (< 1 m) at true scale; "But the one that hurt people" hard-cuts to the frozen real dashcam frame. |
+| 22 phoneAlert / cold open | clipped/washed body text | Three-line body, darker card and heavier weight; DRAMATIZATION 34 px on a dark box; "6 HOURS EARLIER" 76 px amber. |
+
+Science/continuity: the orbit, the corridor and the globe all end on the same fictional city (Iberia); follow-up sites are ones still in darkness west of the discovery (Antalya, Calar Alto, La Palma; on the list also Crete, La Sagra, Tenerife), not the Americas or Hawaii; the 01:52 card is gone (hook card: SIX HOURS BEFORE IMPACT); exposure stamps precede 04:52; bookend label states the twilight sweep; the Sun ring sits off the disc; 2024 BX1 "< 1 M"; "13 caught" verified (ESA NEOCC, Oct 2026: 2026 RW1 is the 13th). Relay-globe labels hand over one at a time (they had piled up).
+
+Pacing: chapter I gaps closed (−3.6 s); chapter IV opens on Rubin's real asteroid swarm.
+
+Shorts retimed (−3.6 s from Chelyabinsk on); short 3 opens on the real DART footage; short 2 drops the 01:52 line. Upload chapters: 0:37 / 1:36 / 2:25 / 4:54 / 6:04 / 6:26.

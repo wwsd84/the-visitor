@@ -30,11 +30,11 @@ Chapters
 0:00 Nobody saw it coming
 0:14 04:52
 0:37 Caught in time
-1:40 The blind spot
-2:29 Six hours
-4:57 Closing the gap
-6:08 Today
-6:30 Real vs fiction, sources and credits
+1:36 The blind spot
+2:25 Six hours
+4:54 Closing the gap
+6:04 Today
+6:26 Real vs fiction, sources and credits
 
 Sources
 [1] Jenniskens, P. et al. (2009). The impact and recovery of asteroid 2008 TC3. Nature 458, 485.
