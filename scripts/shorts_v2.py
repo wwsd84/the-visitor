@@ -6,7 +6,7 @@ truth tag per segment, the title and a call to action naming the film at the top
 Called from make_shorts.py (VIDEO=v2). Each segment: (a, b, mode, x0, x1, tag) in film seconds; mode 'full' crops a 9:16
 column (its centre panning from x0 to x1, as fractions of the width), 'square' a 1:1 block set high in the frame, 'fit'
 the whole 16:9 frame on black. Texts: (a, b, text, style) in film seconds, drawn while their segment plays."""
-import json, os, re, subprocess
+import glob, json, os, re, shutil, subprocess
 
 FPS = 30
 CLEAN = 'out/v2_clean'
@@ -76,6 +76,8 @@ def clean_ranges(segs):
             subprocess.run(['npx', 'remotion', 'render', 'SixHoursClean', f + '.part.mp4', f'--frames={fa}-{fb}', '--muted', '--crf=16', '--log=error',
                             '--timeout=300000', f'--scale={SCALE}', '--concurrency=3'], check=True)
             os.replace(f + '.part.mp4', f)
+            # each render bundles a full copy of public/ (gigabytes) and can leave it behind
+            for b in glob.glob('/tmp/remotion-webpack-bundle-*'): shutil.rmtree(b, ignore_errors=True)
         yield f, fa / FPS
 
 
