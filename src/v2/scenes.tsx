@@ -31,7 +31,8 @@ export const SCENES: Record<string, SceneFC> = {
   coldOpen: ({ dur }) => <ShotColdOpenP dur={dur} />,
   roomReturn: ({ dur }) => <ShotClimax dur={dur} />,  // round 29f: the curtain tag, then the burst over the city (it replayed the cold open)
   dashcam: ({ dur }) => <DashcamReal dur={dur} />,
-  blink: ({ dur }) => <ShotBlink dur={dur} />,
+  blink: ({ dur }) => <R30.ShotRealBlink dur={dur} />,  // round 30: real 2014 AA discovery frames (the synthetic field scored 6)
+  blinkOld: ({ dur }) => <ShotBlink dur={dur} />,
   trajectory: ({ dur }) => <ShotIssTrack dur={dur} />,
   headOn: ({ dur }) => <ShotHeadOn3D dur={dur} />,
   staticDot: ({ dur }) => <ShotStaticStrip dur={dur} />,

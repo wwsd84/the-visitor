@@ -33,11 +33,11 @@ SHORTS = [
       (4.0, 5.67, 'full', 0.50, 0.50, 'DRAMATIZATION'),
       (5.67, 10.0, 'full', 0.40, 0.74, 'DRAMATIZATION'),
       (10.0, 14.0, 'full', 0.50, 0.50, None),
-      (14.0, 20.4, 'full', 0.50, 0.50, 'DRAMATIZATION'),
+      (14.0, 20.4, 'full', 0.70, 0.70, 'REAL DISCOVERY IMAGES · 2014 AA'),  # round 30: the real discovery frames (the viewer sits right)
       (0.0, 3.5, 'full', 0.33, 0.36, 'REAL FOOTAGE · CHELYABINSK, 2013'),
       (33.0, 35.6, 'fit', 0, 0, None),  # round 30: the title is 2.6 s
     ], texts=[(10.13, 11.53, 'THE NEXT ONE, WE SAW\\NIT SIX HOURS AWAY.', 'card'), (11.6, 12.87, 'WE STILL\\NCOULDN’T STOP IT.', 'cardRed'),
-              (12.93, 14.0, '◀◀ 6 HOURS EARLIER', 'cardAmber'), (14.27, 17.4, 'SIX HOURS\\NBEFORE IMPACT', 'note'),
+              (12.93, 14.0, '◀◀ 6 HOURS EARLIER', 'cardAmber'), (14.27, 17.4, 'A REAL FIND\\NLOOKS LIKE THIS', 'note'),
               (0.6, 3.5, 'THIS ONE WAS REAL.\\NNOBODY SAW IT COMING.', 'card')]),
   dict(name='short3_nothing_to_send', title='NOTHING TO SEND', segs=[
       (208.60, 217.30, 'full', 0.17, 0.19, 'REAL IMAGE · DART, 2022'),

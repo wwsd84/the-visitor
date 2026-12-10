@@ -362,3 +362,46 @@ export const ShotBlindSunReal: React.FC<{ dur: number }> = ({ dur }) => {
     </AbsoluteFill>
   );
 };
+
+/**
+ * 02 (round 30): "a computer flags a dot that moved" on real discovery frames. The synthetic field scored 6 ("static
+ * synthetic field"), so the moment is shown as it really looks: the Catalina Sky Survey's four exposures of asteroid 2014 AA
+ * (1 January 2014, NASA/JPL-Caltech/CSS-Univ. of Arizona, public domain), the only animated set that is free to use. The
+ * frames are 269 px, so they are shown pixel-true in a large viewer, not stretched to the screen; the stars stay put, one
+ * dot steps across (the magenta rings are the survey's own). 2014 AA hit Earth about 21 hours later, over the Atlantic.
+ */
+const AA_POS = [[25, 116], [96, 123], [170, 131], [243, 138]]; // the asteroid in each 269×256 frame
+export const ShotRealBlink: React.FC<{ dur: number; flagAt?: number }> = ({ dur, flagAt = 84 }) => {
+  const f = useCurrentFrame();
+  const k = Math.floor(f / 14) % 4;
+  const VS = 3.6, VW = 269 * VS, VH = 256 * VS, VX = 1840 - VW, VY = (1080 - VH) / 2 + 10;
+  const push = 1 + 0.035 * ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const [ax, ay] = AA_POS[k];
+  const px = VX + ax * VS, py = VY + ay * VS;
+  const on = ramp(f, flagAt, flagAt + 12), txt = (i: number) => ramp(f, 38 + i * 14, 52 + i * 14); // after the countdown's slam
+  return (
+    <AbsoluteFill style={{ background: '#07080a' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${VX + VW / 2}px 540px` }}>
+        <div style={{ position: 'absolute', left: VX - 3, top: VY - 3, width: VW + 6, height: VH + 6, border: '3px solid #2a2e35', background: '#000' }} />
+        <Img src={staticFile(`assets/archive/use/disc_2014aa/f_${k + 1}.webp`)} style={{ position: 'absolute', left: VX, top: VY, width: VW, height: VH, imageRendering: 'pixelated', filter: 'contrast(1.05)' }} />
+        <div style={{ position: 'absolute', left: VX, top: VY - 44, width: VW, display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontSize: 24, letterSpacing: 3, color: '#aeb5bf' }}>
+          <span>CATALINA SKY SURVEY · MT LEMMON</span><span style={{ color: '#f1ede4' }}>EXPOSURE {k + 1} / 4</span>
+        </div>
+        {/* the flag: a bracket that follows the moving dot, from the moment the software marks it */}
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: on }}>
+          {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy], i) => <path key={i} d={`M${px + sx * 52},${py + sy * 30} L${px + sx * 52},${py + sy * 52} L${px + sx * 30},${py + sy * 52}`} fill="none" stroke={AMBER} strokeWidth={4} />)}
+          <line x1={px + 52} y1={py - 52} x2={px + 110} y2={py - 110} stroke={AMBER} strokeWidth={3} />
+        </svg>
+        <div style={{ position: 'absolute', left: Math.min(px + 116, VX + VW - 330), top: py - 160, opacity: on, fontFamily: MONO, fontWeight: 700, fontSize: 32, letterSpacing: 2, color: AMBER, background: 'rgba(5,6,9,0.85)', padding: '6px 14px' }}>MOVING OBJECT</div>
+      </AbsoluteFill>
+      <div style={{ position: 'absolute', left: 90, top: 300, width: 640, fontFamily: MONO, color: '#d6dae0' }}>
+        <div style={{ opacity: txt(0), fontSize: 26, letterSpacing: 4, color: AMBER, fontWeight: 700 }}>WHAT A REAL FIND LOOKS LIKE</div>
+        <div style={{ opacity: txt(1), fontFamily: OSW, fontWeight: 600, fontSize: 92, lineHeight: 1.05, color: '#f4f1ea', marginTop: 10 }}>2014 AA</div>
+        <div style={{ opacity: txt(1), fontSize: 24, letterSpacing: 3, color: '#aeb5bf', marginTop: 4 }}>1 JANUARY 2014</div>
+        <div style={{ opacity: txt(2), fontSize: 30, lineHeight: 1.4, marginTop: 18 }}>Four exposures, minutes apart.<br />The stars stay put.<br /><span style={{ color: '#fff', fontWeight: 700 }}>One dot moves.</span></div>
+        <div style={{ opacity: ramp(f, flagAt + 20, flagAt + 36), fontSize: 26, lineHeight: 1.4, marginTop: 26, color: '#ffb2a0' }}>It hit Earth 21 hours later,<br />over the Atlantic.</div>
+      </div>
+      <TagC kind="REAL DISCOVERY IMAGES · 2014 AA" credit="NASA / JPL-CALTECH / CSS-UNIV. OF ARIZONA" />
+    </AbsoluteFill>
+  );
+};

@@ -476,7 +476,7 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: b2, padding: '0 220px', boxSizing: 'border-box', justifyContent: 'center' }}>
         {head('ARCHIVE IMAGERY AND FOOTAGE')}
-        {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · NEO Surveyor: NASA/JPL-Caltech · Comet Lovejoy, 2011: courtesy of SOHO/LASCO consortium; SOHO is an ESA–NASA project')}
+        {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · NEO Surveyor: NASA/JPL-Caltech · Comet Lovejoy, 2011: courtesy of SOHO/LASCO consortium; SOHO is an ESA–NASA project · 2014 AA discovery images: NASA/JPL-Caltech/CSS-Univ. of Arizona')}
         {line('Earth, Moon and Milky Way maps: Solar System Scope (CC BY 4.0), based on NASA imagery · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0) · Tunguska from orbit: EOX Sentinel-2 cloudless 2016, contains modified Copernicus Sentinel data (CC BY 4.0)')}
         {line('Control room: ESO/M. Zamani, E. Facon/ESO, ESO (CC BY 4.0; photo relit, screens replaced) · Inner corridor and rooms: Poly Haven panoramas (CC0)')}
         {line('Catalina Sky Survey: Daniel Oberhaus (CC BY-SA 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik · Shock wave arriving, Kalachevo, 2013: Христофор Балько / Wikimedia Commons (CC BY 3.0, excerpted and enlarged) · City time-lapse: “Sunset on Avenue Marie-José, Woluwe-Saint-Lambert”, Trougnouf / Wikimedia Commons (CC BY 4.0), played in reverse and graded')}
