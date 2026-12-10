@@ -491,3 +491,20 @@ Science/continuity: the orbit, the corridor and the globe all end on the same fi
 Pacing: chapter I gaps closed (−3.6 s); chapter IV opens on Rubin's real asteroid swarm.
 
 Shorts retimed (−3.6 s from Chelyabinsk on); short 3 opens on the real DART footage; short 2 drops the 01:52 line. Upload chapters: 0:37 / 1:36 / 2:25 / 4:54 / 6:04 / 6:26.
+
+## Round 29d (after the round-29c cold viewer, auditor and per-shot scorer; mean 6.75)
+
+Every shot under 7 got a new source, composition or technique.
+
+| Shot (29c score) | Main complaint | Round 29d change |
+|---|---|---|
+| 16 neocp (5) | CG control room, list unreadable | The room is gone: the public NEO list fills the frame, rows slide down as the new 100-score object drops in with a NEW badge; follow-up requests to Antalya, Crete, Calar Alto, La Palma list on the right. |
+| 20 dartCompare (5) | footage dim, the point lost | DART's real DRACO image of Didymos and Dimorphos, slow push, Dimorphos ringed; a 306-day flight counter on the left, then "OURS · 3 HOURS" slams in on the line. |
+| 08 scale (5) | flat cartoon rocks, mannequins | Rocks carry real asteroid surface (Didymos, DART), clipped to each outline and shaded; person and car as dark rim-lit silhouettes; the frozen dashcam frame is labelled as archive. |
+| 12 size60 (6) | same | Same real-surface rocks at true scale beside the 20-storey block. |
+| 06 tc3 (6) | empty desert, prediction too late | The prediction starts 4 s earlier, and a 19-hour countdown to TC3's predicted 02:46 UTC runs down to the strike. |
+| 09 chelyabinsk (6) | photo crop lost the city | The real trail photo covers the whole shot, framed low so the city sits under the trail, then pushes up the trail. |
+| 14 dawnDomes (6) | CG domes | Real photo: ESO's Paranal telescope domes at twilight, graded from night to dawn. |
+| 29 rubin (6) | logo and white tiles in the swarm | Starts after the logo and white tiles; only the dense real asteroid mosaic. |
+
+Auditor and cold-viewer fixes: the opening clock is −6:00 UNTIL IMPACT (no more 04:52 vs six vs three hours) and the hook card is gone; the bookend ends on a push-in to the ringed moving object labelled MOVING OBJECT; the end card (REAL/FICTION and WATCH NEXT) now holds the last 12 s, after the credits; shot 13's FICTION label is on a dark box at twice the size; on shot 18 Antalya's label runs west, so it no longer covers the discovery site. The climax replay of the cold open stays on purpose: the film tells the viewer it will come back to it.
