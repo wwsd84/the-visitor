@@ -22,9 +22,10 @@ SHOTS = [
   ('blinkMiss',    [1],            0.6, 0.6, 0,   None),
   ('trajectory',   [2],            0.8, 1.6, 5,   None),
   ('title',        [],             0,   0,   4.5, ('', '', None)),
-  ('tc3',          [3, 4, 5],      1.2, 1.5, 0,   None),
-  ('impactMap',    [6, 7],         0.8, 1.5, 0,   None),
-  ('scale',        [8, 9],         0.8, 2.0, 0,   None),
+  # round 29c: chapter I runs tight (the auditor's first exit sat in its pauses): shorter tails and leads between shots
+  ('tc3',          [3, 4, 5],      1.2, 0.6, 0,   None),
+  ('impactMap',    [6, 7],         0.4, 0.6, 0,   None),
+  ('scale',        [8, 9],         0.4, 1.0, 0,   None),
   ('chelyabinsk',  [10, 11],       1.2, 1.5, 0,   None),
   ('window',       [12, 13],       0.8, 2.0, 0,   None),
   ('blindSun',     [14, 15],       0.8, 1.5, 0,   None),
@@ -104,7 +105,8 @@ def L(i):  # frames of narration line i
 cards = [
   # playbook recut: "WOULD WE EVEN SEE IT COMING?" contradicted "WE SAW IT SIX HOURS AWAY"; and 04:52 against the alert's 07:52
   # read as three hours. The telescope is three time zones east of the city: say so
-  {'type': 'hook', 'from': S('blink') + 8, 'to': S('blink') + 92, 'text': 'IN THE CITY, IT’S 01:52'},
+  # round 29c: no second clock (three times on screen at once was a puzzle): the card states the stakes instead
+  {'type': 'hook', 'from': S('blink') + 8, 'to': S('blink') + 92, 'text': 'SIX HOURS BEFORE IMPACT'},
   {'type': 'chapter', 'from': S('tc3') + 6, 'to': S('tc3') + 72, 'num': 'I', 'title': 'CAUGHT IN TIME'},
   # off before the photograph of the real fragment, which gets the frame to itself; the 19 hours are the pop's to say
   {'type': 'file', 'from': L(4)['from'], 'to': E('tc3') - 6, 'title': '2008 TC3', 'ref': '[1]',
@@ -168,7 +170,9 @@ if WORDS:
     sw, two = W(B(20), 'switched', lead=0.2), W(B(20), 'two', lead=0.2)
     # playbook recut: the ISS aurora (no asteroid in it) is gone: chapter IV opens on Rubin's own shot
     # round 29b: and from the chapter card on (it opened on a drawn, generic dome)
-    inserts += [{'from': S('rubin'), 'dur': two - S('rubin'), 'kind': 'rubinFirst'},
+    # round 29c: the chapter opens on asteroids, Rubin's real detections (12 s of nebula read as filler); the nebula only for "switched on"
+    inserts += [{'from': S('rubin'), 'dur': sw - S('rubin'), 'kind': 'rubinSwarmOpen'},
+                {'from': sw, 'dur': two - sw, 'kind': 'rubinFirst'},
                 {'from': two, 'dur': E('rubin') - two, 'kind': 'rubinSwarm'},
 ]
     # the real thing, right after each reconstruction: Chelyabinsk's trail over the city, a TC3 fragment where it fell, Tunguska in 1929

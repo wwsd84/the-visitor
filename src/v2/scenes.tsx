@@ -1,6 +1,8 @@
+import { ShotControlRoom } from './ControlRoom';
+import { ShotCutaway } from './Cutaway';
+import { ShotScale2D } from './ScaleChart';
 import React from 'react';
 import { ShotBlink, ShotHeadOn, ShotStaticStrip, ShotBlinkMiss, ShotBookend } from './Survey';
-import { ShotShelter } from './Shelter';
 import { TwilightDome } from './Archive';
 import { cueIn } from './Diagrams';
 import * as RR from './RealRoom';
@@ -8,7 +10,7 @@ import { ShotConsoleBlink } from './BlinkMacro';
 import { ShotCityTimelapse } from './CityTimelapse';
 import { ShotAirburstCut } from './WindowLight';
 import { ShotBlastWave } from './BlastWave';
-import { DashcamReal } from './Archive';
+import { DashcamReal, ShotDartFlight } from './Archive';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
 import * as I from './Impact';
@@ -40,16 +42,16 @@ export const SCENES: Record<string, SceneFC> = {
   dawnNormal: ({ dur }) => <RR.ShotRoomToday dur={dur} />,
   title: ({ dur }) => <ShotTitleFx dur={dur} />,
   impactMap: ({ dur }) => <ShotImpactGlobe dur={dur} />,
-  scale: ({ dur }) => <PS.ShotLineupP dur={dur} />,
+  scale: ({ dur }) => <ShotScale2D dur={dur} />,  // round 29c: a true-scale chart (was CG scans on a plate)
   blindSun: ({ dur }) => <ShotBlindSun3D dur={dur} />,
   ok2019: ({ dur }) => <ShotEarthMoon3D dur={dur} />,
   okMiss: ({ dur }) => <ShotEarthMoon3D dur={dur} miss />,
-  size60: ({ dur }) => <PS.ShotLineupP dur={dur} big />,
+  size60: ({ dur }) => <ShotScale2D dur={dur} big />,
   sunApproach: ({ dur }) => <ShotRockFromSun dur={dur} />,
-  neocp: ({ dur }) => <DS.ShotNeocpX dur={dur} />,
+  neocp: ({ dur }) => <ShotControlRoom dur={dur} mode="list" />,  // round 29c: the list on the control-room monitor (the flat table scored 4)
   probability: ({ dur }) => <ShotProbability3D dur={dur} />,
   corridor: ({ dur }) => <ShotCorridorGlobe dur={dur} />,
-  dartCompare: ({ dur }) => <DS.ShotDartCompareX dur={dur} />,
+  dartCompare: ({ dur }) => <ShotDartFlight dur={dur} c3={cueIn('dartCompare', 'With three hours', 261)} tenAt={cueIn('dartCompare', 'The last time', 24) + 150} />,  // round 29c: real DART footage (the bar zoom scored 4)
   phoneAlert: ({ dur }) => <ShotColdOpenP dur={dur} alert />,
   atlas: ({ dur }) => <ShotAtlasGlobe dur={dur} />,
   percent: ({ dur }) => <ShotPercent3D dur={dur} />,
@@ -61,7 +63,8 @@ export const SCENES: Record<string, SceneFC> = {
   tc3: ({ dur }) => <PS.ShotDesertTrailP dur={dur} />,
   chelyabinsk: ({ dur }) => <PS.ShotChelyabinskP dur={dur} />,
   window: ({ dur }) => <PS.ShotWindowP dur={dur} />,
-  emptyRoom: ({ dur }) => <ShotShelter dur={dur} />,  // round 29b: the empty room, then the people, safe in the corridor
+  emptyRoom: ({ dur }) => <ShotCutaway dur={dur} />,  // round 29c: the cutaway (the corridor plate scored 3)
+  // emptyRoomOld: ShotShelter (round 29b)  // round 29b: the empty room, then the people, safe in the corridor
   airburst: ({ dur }) => <ShotAirburstCut dur={dur} />,
   shockwave: ({ dur }) => <ShotBlastWave dur={dur} />,
   tunguska: ({ dur }) => <ShotTunguskaMap dur={dur} />,

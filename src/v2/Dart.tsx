@@ -141,10 +141,12 @@ export const ShotDart: React.FC<{ dur: number }> = ({ dur }) => {
       {/* the real approach, from DART's own camera, up to the moment of impact */}
       {f < hit && <Sequence durationInFrames={hit}><DracoApproach dur={hit} /></Sequence>}
       <div style={{ position: 'absolute', right: 120, top: 110, textAlign: 'right', opacity: lab }}>
-        <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 6, color: '#f2f2f0' }}>DIMORPHOS'S ORBIT</div>
-        <div style={{ fontFamily: MONO, fontSize: 22, color: '#a7afba', marginTop: 10 }}>BEFORE · 11 H 55 MIN</div>
-        <div style={{ fontFamily: MONO, fontSize: 22, color: AMBER, marginTop: 6 }}>AFTER · 11 H 22 MIN</div>
-        <div style={{ fontFamily: MONO, fontSize: 22, color: '#6b7380', marginTop: 12 }}>ORBIT CHANGE EXAGGERATED FOR VISIBILITY</div>
+        {/* round 29c: the proof of the 33 minutes was set at 22 px (about 7 px on a phone) */}
+        <div style={{ fontFamily: OSW, fontSize: 40, letterSpacing: 6, color: '#f2f2f0' }}>DIMORPHOS'S ORBIT</div>
+        <div style={{ fontFamily: MONO, fontSize: 36, color: '#c3c9d2', marginTop: 12 }}>BEFORE · 11 H 55 MIN</div>
+        <div style={{ fontFamily: MONO, fontSize: 36, color: AMBER, marginTop: 6 }}>AFTER · 11 H 22 MIN</div>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 64, color: AMBER, marginTop: 6 }}>−33 MIN</div>
+        <div style={{ fontFamily: MONO, fontSize: 24, color: '#8a929e', marginTop: 12 }}>ORBIT CHANGE EXAGGERATED FOR VISIBILITY</div>
       </div>
     </AbsoluteFill>
   );

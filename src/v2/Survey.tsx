@@ -99,12 +99,11 @@ export const PhotoField: React.FC<{ src: 'field_a' | 'field_b' | 'field_c' | 'fi
 };
 
 const BLINK = 14; // frames per exposure
-/** The camera's own artefacts: hot pixels and a faint bad column (no readout sweep: it read as a rendering fault). */
+/** The camera's own artefacts: hot pixels (round 29c: no bad column; like the readout sweep, it read as a rendering seam). */
 const HOT = Array.from({ length: 26 }, (_, i) => [((i * 7919) % 1913) + 3, ((i * 104729) % 1071) + 4, (i % 3) + 1]);
 const Ccd: React.FC = () => {
   return (
     <svg style={{ position: 'absolute', inset: 0 }} width={1920} height={1080} viewBox="0 0 1920 1080">
-      <rect x={1337} y={0} width={1} height={1080} fill="#fff" opacity={0.05} />
       {HOT.map(([x, yy, s], i) => <rect key={i} x={x} y={yy} width={s} height={s} fill={i % 5 ? '#fff' : '#ff6a5a'} opacity={0.55} />)}
     </svg>
   );
@@ -315,7 +314,7 @@ const MissTag: React.FC<{ x: number; y: number; on: number; out: number; text: s
 };
 const MISSES: (Mover & { at: number; text: string; sub: string })[] = [
   { x: 0.22, y: 0.30, dx: 0.010, dy: 0.004, mag: 0.62, at: 18, text: 'MISS', sub: '4.1 MILLION KM' },
-  { x: 0.80, y: 0.22, dx: -0.008, dy: 0.006, mag: 0.55, at: 40, text: 'MISS', sub: '12 MILLION KM' },
+  { x: 0.68, y: 0.30, dx: -0.008, dy: 0.006, mag: 0.55, at: 40, text: 'MISS', sub: '12 MILLION KM' },
   { x: 0.30, y: 0.70, dx: 0.012, dy: -0.002, mag: 0.6, at: 60, text: 'MISS', sub: '2.7 MILLION KM' },
   { x: 0.74, y: 0.66, dx: -0.006, dy: -0.008, mag: 0.5, at: 78, text: 'MISS', sub: '31 MILLION KM' },
   { x: 0.46, y: 0.18, dx: 0.009, dy: 0.003, mag: 0.48, at: 96, text: 'MISS', sub: '7.8 MILLION KM' },
@@ -334,7 +333,7 @@ export const ShotBlinkMiss: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ background: '#111' }}>
       <PhotoField src="field_a" k={k} zoom={zoom} />
       <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 7, k, t: f, movers: [mover, ...MISSES], zoom, photo: true })} />
-      <Hud k={k} n={4} time={times([4, 42, 12], k + 4)} label="SURVEY FIELD 2207 · DRAMATIZATION" />
+      <Hud k={k} n={4} time={times([4, 42, 12], k)} label="SURVEY FIELD 2207 · DRAMATIZATION" />
       {MISSES.map((m, i) => { const [x, y] = pos(m.x + m.dx * k, m.y + m.dy * k);
         return <MissTag key={i} x={x} y={y} on={interpolate(f, [m.at, m.at + 22], [0, 1], clamp)} out={interpolate(f, [m.at + 70, m.at + 90], [0, 0.78], clamp)} text={m.text} sub={m.sub} />; })}
       <Flag x={mx} y={my} on={1} text="MOVING OBJECT" r={34} />
@@ -366,7 +365,7 @@ export const ShotBookend: React.FC<{ dur: number; cue: (t: string, d: number) =>
         <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 19, k, t: f, movers: [...harmless, ...(oneOn ? [one] : [])], zoom, photo: true })} />
         {/* the brightest, hardest part of the sky: the glare climbs from the bottom edge and washes the faint stars out */}
         <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: glare, background: 'radial-gradient(ellipse 140% 90% at 50% 125%, rgba(255,226,190,0.95) 0%, rgba(214,196,176,0.55) 38%, rgba(120,120,128,0.18) 70%, rgba(0,0,0,0) 100%)' }} />
-        <Hud k={k} n={4} time={times([5, 51, 40], k)} label="TWILIGHT SWEEP · 8° FROM THE SUN · DRAMATIZATION" />
+        <Hud k={k} n={4} time={times([5, 51, 40], k)} label="TWILIGHT SWEEP · LOW IN THE EAST, BEFORE SUNRISE · DRAMATIZATION" />
         {harmless.map((m, i) => { const [x, y] = pos(m.x + m.dx * k, m.y + m.dy * k);
           return <MissTag key={i} x={x} y={y} on={interpolate(f, [m.at, m.at + 22], [0, 1], clamp)} out={Math.max(interpolate(f, [m.at + 120, m.at + 150], [0, 0.5], clamp), interpolate(f, [cEvery, cEvery + 30], [0, 1], clamp))} text="MISS" sub="HARMLESS" />; })}
         {oneOn && <svg style={{ position: 'absolute', inset: 0 }} width={1920} height={1080}>

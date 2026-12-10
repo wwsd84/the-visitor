@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { MONO, OSW, vignette } from '../ui/DocOverlay';
 import { ChelWindowArchive } from './EmptyRoom';
 import { CleanCtx } from './clean';
@@ -67,6 +67,7 @@ export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
   tunguskaKulik: ({ dur }) => <ArchiveStill dur={dur} src="tunguska_kulik_1929_flattened_forest.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.4, y: 0.6, s: 1.25 }} credit={C.kulik} kind="REAL PHOTO · TUNGUSKA, 21 YEARS AFTER" grade="contrast(1.08)" />,
   tc3Fragment: ({ dur }) => <ArchiveStill dur={dur} src="almahata_sitta_fragment_in_desert.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.5, y: 0.45, s: 1.18 }} credit={C.jenniskens} kind="REAL PHOTO · A PIECE OF 2008 TC3, NUBIAN DESERT" />,
   rubinFirst: ({ dur }) => <ArchiveStill dur={dur} src="rubin_trifid_lagoon_10k.jpg" from={{ x: 0.35, y: 0.45, s: 1.0 }} to={{ x: 0.3, y: 0.42, s: 1.35 }} credit={C.rubin} kind="REAL IMAGE · RUBIN'S FIRST LOOK, 2025" />,
+  rubinSwarmOpen: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={1} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
   rubinSwarm: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={8} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
   domesTwilight: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_auxiliary_telescope_domes_twilight.jpg" from={{ x: 0.5, y: 0.55, s: 1.12 }} to={{ x: 0.55, y: 0.5, s: 1.0 }} credit={C.esoSacchetti} kind="REAL PHOTO · PARANAL, CHILE" />,
   catalina: ({ dur }) => <ArchiveStill dur={dur} src="catalina_sky_survey_dusk.jpg" from={{ x: 0.62, y: 0.55, s: 1.18 }} to={{ x: 0.58, y: 0.5, s: 1.04 }} credit={C.oberhaus} kind="REAL PHOTO · CATALINA SKY SURVEY, MOUNT LEMMON, ARIZONA" />,
@@ -136,6 +137,50 @@ export const TwilightDome: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 64, letterSpacing: 8, color: '#ffb24a' }}>DAWN TWILIGHT</div>
         <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 3, color: '#f4f1ea', marginTop: 4 }}>THE ONLY TIME A TELESCOPE<br />CAN LOOK NEAR THE SUN</div>
       </div>}
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * Round 29c, 20 (the bar-chart zoom scored 4): the comparison carried by real footage. DART's own camera on the approach to
+ * Didymos (the part of the file the later DART shot doesn't use), with the flight's length counting up beside it; on "With
+ * three hours" the footage stops and goes cold, and the only number left is ours.
+ */
+// the file is square footage pillarboxed in 16:9: fade its edges so the pillarbox seam can't show once zoomed
+const SQMASK = { WebkitMaskImage: 'linear-gradient(90deg, transparent 23.6%, #000 27%, #000 73%, transparent 76.4%)', maskImage: 'linear-gradient(90deg, transparent 23.6%, #000 27%, #000 73%, transparent 76.4%)' };
+export const ShotDartFlight: React.FC<{ dur: number; c3: number; tenAt: number }> = ({ dur, c3, tenAt }) => {
+  const f = useCurrentFrame();
+  const sm = (a: number, b: number) => { const x = interpolate(f, [a, b], [0, 1], clamp); return x * x * (3 - 2 * x); };
+  const days = Math.max(1, Math.round(306 * sm(tenAt - 30, tenAt + 70)));
+  const cold = sm(c3 - 4, c3 + 10), slam = sm(c3 + 4, c3 + 12);
+  const SRC = 'dart_draco_final_approach.mp4', RATE = 1.6; // stop before Didymos leaves the bottom of the raw frame
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      {/* tracked zoom: Didymos drifts down-left through the raw frame; keep it large, left of centre */}
+      {(() => {
+        const tSrc = 0.4 + (Math.min(f, c3) / 30) * RATE + Math.max(0, f - c3) / 30 * 0.03;
+        const ax = interpolate(tSrc, [0.4, 9, 17.8], [0.41, 0.36, 0.31], clamp), ay = interpolate(tSrc, [0.4, 9, 17.8], [0.63, 0.72, 0.84], clamp);
+        const Z = interpolate(tSrc, [0.4, 17.8], [2.3, 1.75], clamp);
+        const tx = (0.36 - 0.5 - Z * (ax - 0.5)) * 1920, ty = (0.52 - 0.5 - Z * (ay - 0.5)) * 1080;
+        return (
+          <AbsoluteFill style={{ filter: `grayscale(${cold}) brightness(${1 - cold * 0.55})`, transform: `translate(${tx}px, ${ty}px) scale(${Z})` }}>
+            <OffthreadVideo src={staticFile(`assets/archive/use/${SRC}`)} startFrom={Math.round(0.4 * 30)} playbackRate={RATE} muted style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', display: f < c3 ? 'block' : 'none', ...SQMASK }} />
+            {f >= c3 && <Sequence from={c3}><OffthreadVideo src={staticFile(`assets/archive/use/${SRC}`)} startFrom={Math.round((0.4 + (c3 / 30) * RATE) * 30)} playbackRate={0.03} muted style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', ...SQMASK }} /></Sequence>}
+          </AbsoluteFill>
+        );
+      })()}
+      <AbsoluteFill style={{ background: 'linear-gradient(180deg, #000 0px, #000 40px, rgba(0,0,0,0) 110px)' }} />{/* the raw frame's top edge */}
+      <Finish /><TagC kind="REAL FOOTAGE · DART'S CAMERA, 26 SEPTEMBER 2022" credit={C.apl} />
+      {/* right of the square frame: the flight, then ours */}
+      <div style={{ position: 'absolute', right: 70, top: 300, width: 400, textAlign: 'left' }}>
+        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: '#c9ced6', opacity: sm(10, 24) }}>DART'S FLIGHT</div>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, lineHeight: 1, color: '#f2f2f0', opacity: sm(tenAt - 34, tenAt - 22) * (1 - 0.45 * cold) }}>{days}<span style={{ fontSize: 62, marginLeft: 14, letterSpacing: 4 }}>{days === 1 ? 'DAY' : 'DAYS'}</span></div>
+        <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: '#9aa3af', marginTop: 6, opacity: sm(tenAt, tenAt + 14) * (1 - 0.45 * cold) }}>NOV 2021 → SEP 2022</div>
+        <div style={{ marginTop: 70, opacity: slam, transform: `scale(${1.25 - 0.25 * slam})`, transformOrigin: 'left center' }}>
+          <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: '#ff6a50' }}>OURS</div>
+          <div style={{ fontFamily: OSW, fontWeight: 700, fontSize: 150, lineHeight: 1, color: '#ff4a36', textShadow: '0 0 40px rgba(255,74,54,0.4)' }}>3<span style={{ fontSize: 62, marginLeft: 14, letterSpacing: 4 }}>HOURS</span></div>
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };

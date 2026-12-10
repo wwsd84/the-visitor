@@ -12,6 +12,7 @@ SHOTS = json.loads(re.search(r'SHOTS = (\[.*?\]);', t).group(1))
 S = {s['id']: s['from'] / FPS for s in SHOTS}
 DURS = {s['id']: s['dur'] / FPS for s in SHOTS}
 AB_BURST = int(re.search(r'export const AB_BURST = (\d+);', open('src/v2/Airburst.tsx').read()).group(1))  # the burst frame in shot 29
+CUTAWAY_HIT = int(re.search(r'export const CUTAWAY_HIT = (\d+);', open('src/v2/Cutaway.tsx').read()).group(1))
 SHELTER_CUT = int(re.search(r'export const SHELTER_CUT = (\d+);', open('src/v2/Shelter.tsx').read()).group(1))
 BW_OURS = int(re.search(r'export const BW_OURS = (\d+);', open('src/v2/BlastWave.tsx').read()).group(1))  # shot 31: the wave reaches our roof
 LINES = json.loads(re.search(r'LINES: .*?= (\[.*?\]);', t).group(1))
@@ -149,6 +150,8 @@ def sfx():
     # round 29b: 32 is the empty room (the draft through the broken window), then the corridor: quieter, only a faint wind
     place(out, S['emptyRoom'], clip('wind', 10.0, SHELTER_CUT / FPS + 0.3, fin=0.6, fout=0.3), -21)
     place(out, S['emptyRoom'] + SHELTER_CUT / FPS, clip('wind', 20.0, DURS['emptyRoom'] - SHELTER_CUT / FPS, fin=0.05, fout=0.6), -30)
+    # round 29c: the cutaway: the blast-side windows go as the wave front reaches the facade
+    place(out, S['emptyRoom'] + CUTAWAY_HIT / FPS - 0.02, clip('glass_large'), -15)
     # ---- playbook recut: the climax returns to the cold open's room: the same sounds on the same frames, the biggest boom
     # of the film on the white-out, then a hard second of silence before the archive (the real flash)
     r = S['roomReturn']

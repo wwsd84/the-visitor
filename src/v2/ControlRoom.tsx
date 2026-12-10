@@ -20,7 +20,7 @@ import { mulberry32 } from '../lib/random';
  * The observatory control room, at night and at dawn. One plaster figure (the observer) at a desk of monitors.
  * Modes: discover (cold open), act3 (back at −6:00), watch (the corridor on the wall, minutes to impact), dawn (an ordinary morning).
  */
-export type RoomMode = 'discover' | 'act3' | 'watch' | 'dawn';
+export type RoomMode = 'discover' | 'act3' | 'watch' | 'dawn' | 'list';
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 type V3 = [number, number, number];
 
@@ -55,6 +55,41 @@ export const drawList = (g: CanvasRenderingContext2D, w: number, h: number, f: n
     if (hot) { g.fillStyle = `rgba(255,170,60,${0.25 + 0.15 * Math.sin(f * 0.3)})`; g.fillRect(14, y - 26, w - 28, 34); }
     g.fillStyle = hot ? '#ffcf8a' : '#5f7186'; g.fillText(r, 24, y);
   });
+};
+/** Round 29c: the public confirmation list as a page on the centre monitor (dramatization; not the real site's design). The new
+ *  object drops in at the top, then follow-up requests arrive from observatories west of the discovery, where dawn comes later. */
+export const drawNeocp = (g: CanvasRenderingContext2D, w: number, h: number, f: number) => {
+  const sm = (a: number, b: number) => { const x = Math.min(1, Math.max(0, (f - a) / (b - a))); return x * x * (3 - 2 * x); };
+  g.fillStyle = '#0a111d'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#18263c'; g.fillRect(0, 0, w, 96);
+  g.font = '600 44px "IBM Plex Mono", monospace'; g.fillStyle = '#ffffff'; g.fillText('NEO CONFIRMATION LIST', 48, 64);
+  g.font = '400 30px "IBM Plex Mono", monospace'; g.fillStyle = '#9fb3c8'; g.textAlign = 'right'; g.fillText('PUBLIC · UPDATED 04:5' + (f < 22 ? '1' : '3'), w - 48, 62); g.textAlign = 'left';
+  const cols = [48, 420, 700, 930, 1210];
+  g.font = '500 30px "IBM Plex Mono", monospace'; g.fillStyle = '#7d8ca1'; ['OBJECT', 'POSTED', 'MAG', 'NEO SCORE', ''].forEach((t, i) => g.fillText(t, cols[i], 160));
+  g.fillStyle = '#2c3a50'; g.fillRect(40, 182, w - 80, 2);
+  const rows = [['A11bQ3z', '03:10', '21.8', '41'], ['C44kT9a', '02:47', '22.1', '12'], ['ZTF0bF2', '01:58', '20.9', '63'], ['P21kM0c', '00:31', '21.4', '8'], ['K25Wq7e', '23:02', '22.0', '27'], ['P21kJ4r', '22:40', '21.6', '19']];
+  const drop = sm(18, 34); const RH = 104, top = 250;
+  rows.forEach((r, i) => { const y = top + (i + drop) * RH; if (y > h - 20) return; g.font = '400 50px "IBM Plex Mono", monospace'; g.fillStyle = '#8b99ad'; r.forEach((c, j) => g.fillText(c, cols[j], y)); g.fillStyle = '#1c2738'; g.fillRect(40, y + 34, w - 80, 1); });
+  if (drop > 0) {
+    const y = top; g.globalAlpha = drop;
+    g.fillStyle = `rgba(255,178,74,${0.2 + 0.07 * Math.sin(f * 0.35)})`; g.fillRect(40, y - 64, w - 80, 96);
+    g.fillStyle = '#ffb24a'; g.fillRect(40, y - 64, 10, 96);
+    g.font = '700 54px "IBM Plex Mono", monospace'; g.fillStyle = '#ffd59e'; ['P21kR1x', '04:52', '19.2', '100'].forEach((c, j) => g.fillText(c, cols[j], y));
+    g.fillStyle = '#c0392b'; g.fillRect(cols[4], y - 46, 150, 62); g.font = '700 40px "IBM Plex Mono", monospace'; g.fillStyle = '#fff'; g.fillText('NEW', cols[4] + 30, y);
+    g.globalAlpha = 1;
+  }
+  // follow-up requests: a side panel
+  const px = 1440; g.fillStyle = '#111c2e'; g.fillRect(px, 120, w - px - 40, h - 160);
+  g.font = '600 28px "IBM Plex Mono", monospace'; g.fillStyle = '#7d8ca1'; g.fillText('FOLLOW-UP', px + 24, 170);
+  ['ANTALYA', 'CRETE', 'CALAR ALTO', 'LA SAGRA', 'TENERIFE', 'LA PALMA'].forEach((o, i) => {
+    const a = sm(44 + i * 14, 52 + i * 14); if (a <= 0) return; g.globalAlpha = a;
+    g.font = '500 38px "IBM Plex Mono", monospace'; g.fillStyle = '#ffb24a'; g.fillText('→', px + 24, 240 + i * 66); g.fillStyle = '#dfe6ef'; g.fillText(o, px + 70, 240 + i * 66); g.globalAlpha = 1;
+  });
+  // a cursor hovering the new row
+  const cx = 300 + 40 * sm(30, 60), cy = top - 10 + 6 * sm(30, 60);
+  if (f > 30) { g.fillStyle = '#f4f6f8'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cy + 44); g.lineTo(cx + 12, cy + 33); g.lineTo(cx + 22, cy + 54); g.lineTo(cx + 30, cy + 50); g.lineTo(cx + 20, cy + 30); g.lineTo(cx + 36, cy + 30); g.closePath(); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke(); }
+  // the screen's own texture: faint scanlines
+  g.fillStyle = 'rgba(0,0,0,0.18)'; for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1);
 };
 const drawChart = (g: CanvasRenderingContext2D, w: number, h: number, f: number) => {
   g.fillStyle = '#04070b'; g.fillRect(0, 0, w, h);
@@ -158,7 +193,8 @@ const Dust: React.FC<{ f: number; warm: number }> = ({ f, warm }) => {
 
 const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ mode, f, dur, kit }) => {
   const print = kit.print;
-  const mon = useCanvasTex(960, 540), list = useCanvasTex(480, 300), chart = useCanvasTex(480, 300), wall = useCanvasTex(1280, 720), win = useCanvasTex(512, 640);
+  const MW = mode === 'list' ? 1920 : 960, MH = mode === 'list' ? 1080 : 540;
+  const mon = useCanvasTex(MW, MH), list = useCanvasTex(480, 300), chart = useCanvasTex(480, 300), wall = useCanvasTex(1280, 720), win = useCanvasTex(512, 640);
   const term = useCanvasTex(512, 384);
   // the laptop's screen panel shows the terminal (planar UVs over the panel, an unlit, slightly dimmed glow)
   useMemo(() => {
@@ -176,8 +212,8 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
   const dawn = mode === 'dawn' ? interpolate(f, [0, dur], [0.75, 1], clamp) : mode === 'watch' ? 0.45 : 0.08;
   // draw this frame's screen contents
   const k = Math.floor(f / 14) % 4;
-  drawField(mon.g, 960, 540, { seed: mode === 'act3' ? 19 : 7, k: mode === 'dawn' ? 0 : k, t: f, movers: mode === 'dawn' ? [] : [MOVER], twilight: mode === 'act3' ? 1 : 0, zoom: 1.2 });
-  if (alert && mode !== 'watch') { const g = mon.g; g.strokeStyle = '#ffb347'; g.lineWidth = 3; g.beginPath(); g.arc(((MOVER.x + MOVER.dx * k - 0.5) * 1.2 + 0.5) * 960, ((MOVER.y + MOVER.dy * k - 0.5) * 1.2 + 0.5) * 540, 24, 0, Math.PI * 2); g.stroke(); }
+  if (mode === 'list') drawNeocp(mon.g, MW, MH, f); else drawField(mon.g, 960, 540, { seed: mode === 'act3' ? 19 : 7, k: mode === 'dawn' ? 0 : k, t: f, movers: mode === 'dawn' ? [] : [MOVER], twilight: mode === 'act3' ? 1 : 0, zoom: 1.2 });
+  if (alert && mode !== 'watch' && mode !== 'list') { const g = mon.g; g.strokeStyle = '#ffb347'; g.lineWidth = 3; g.beginPath(); g.arc(((MOVER.x + MOVER.dx * k - 0.5) * 1.2 + 0.5) * 960, ((MOVER.y + MOVER.dy * k - 0.5) * 1.2 + 0.5) * 540, 24, 0, Math.PI * 2); g.stroke(); }
   drawList(list.g, 480, 300, f, alert); drawChart(chart.g, 480, 300, f);
   if (mode === 'watch') drawCorridor(wall.g, 1280, 720, f); else drawField(wall.g, 1280, 720, { seed: 11, k: 0, t: 0, zoom: 0.8 });
   drawWindow(win.g, 512, 640, dawn); drawTerm(term.g, 512, 384, f, mode);
@@ -249,14 +285,14 @@ const Room: React.FC<{ mode: RoomMode; f: number; dur: number; kit: Kit }> = ({ 
       <Put o={kit.tubes} at={[-0.6, 2.86, -0.9]} />
       <Put o={kit.tubes2} at={[1.8, 2.86, -0.9]} />
       <Screen tex={list.t} size={[0.56, 0.35]} pos={[-0.72, 1.06, -1.38]} rotY={0.32} glow={1.2} />
-      <Screen tex={mon.t} size={[0.72, 0.405]} pos={[0, 1.1, -1.5]} glow={(mode === 'dawn' ? 1.0 : 1.5) * (1 + 0.05 * Math.sin(f * 1.7) * Math.sin(f * 0.43))} />
+      <Screen tex={mon.t} size={[0.72, 0.405]} pos={[0, 1.1, -1.5]} glow={(mode === 'dawn' ? 1.0 : mode === 'list' ? 1.05 : 1.5) * (1 + 0.05 * Math.sin(f * 1.7) * Math.sin(f * 0.43))} />
       <Screen tex={chart.t} size={[0.56, 0.35]} pos={[0.72, 1.06, -1.38]} rotY={-0.32} glow={1.2} />
       <mesh position={[0, 0.775, -1.02]}><boxGeometry args={[0.46, 0.02, 0.15]} /><meshStandardMaterial color="#2c2f35" /></mesh>
       <mesh position={[0.4, 0.78, -1.0]}><cylinderGeometry args={[0.04, 0.035, 0.1, 16]} /><meshStandardMaterial color="#d8d2c4" roughness={0.4} /></mesh>
       {/* the observer: plaster, at the desk, eyes on the centre monitor (or the wall display) */}
-      <MocapCharacter file="sketchfab/man_rigged.glb" height={1.78} source={mode === 'watch' ? 'mixamo/Looking_Up_alt.fbx' : 'mixamo/Standing_Idle.fbx'} time={mode === 'watch' ? 3.0 : 1.2} plaster smooth silhouette lockXZ
+      {mode !== 'list' && <MocapCharacter file="sketchfab/man_rigged.glb" height={1.78} source={mode === 'watch' ? 'mixamo/Looking_Up_alt.fbx' : 'mixamo/Standing_Idle.fbx'} time={mode === 'watch' ? 3.0 : 1.2} plaster smooth silhouette lockXZ
         position={[0.12, 0, -0.62]} rotationY={Math.PI + (mode === 'watch' ? 0.25 : 0.05)} relaxHands={mode === 'dawn' ? 0.75 : 0.35}
-        lookAt={{ target: mode === 'watch' ? [-0.55, 1.95, -2.55] : [0, 1.1, -1.5], weight: 1 }} />
+        lookAt={{ target: mode === 'watch' ? [-0.55, 1.95, -2.55] : [0, 1.1, -1.5], weight: 1 }} />}
       {/* light */}
       {(() => { // the rim on the observer's edges: from the window at dawn, from the wall display in the watch, from the monitors otherwise
         if (mode === 'dawn') setSilhouetteRim([2.2, 0.6, -2.1], '#ffb27a', 1.6);
@@ -295,6 +331,9 @@ const CAMS: Record<RoomMode, (f: number, d: number) => Cam> = {
   // low, behind: the figure dark against the corridor on the wall display
   watch: (f, d) => ({ pos: [keys(f, [0, d], [0.6, 0.48]), 0.95, keys(f, [0, d], [1.75, 1.4])], target: [-0.3, 1.62, -2.5], fov: 50 }),
   // morning: from the far left, across the room to the window and the telescopes in daylight
+  // round 29c, 16: the public list on the centre monitor: from behind the empty chair, a slow push until the screen fills the frame
+  list: (f, d) => { const u = interpolate(f, [0, d], [0, 1], clamp); const e = u * u * (3 - 2 * u) * 0.75 + u * 0.25;
+    return { pos: [interpolate(e, [0, 1], [0.42, 0.0]), interpolate(e, [0, 1], [1.5, 1.1]), interpolate(e, [0, 1], [0.4, -0.7])], target: [interpolate(e, [0, 1], [-0.05, -0.07]), interpolate(e, [0, 1], [1.1, 1.15]), -1.5], fov: interpolate(e, [0, 1], [44, 36]) }; },
   dawn: (f, d) => ({ pos: [keys(f, [0, d], [-2.0, -1.75]), 1.45, keys(f, [0, d], [1.9, 1.6])], target: [1.6, 1.3, -2.3], fov: 48 }),
 };
 

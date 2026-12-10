@@ -400,7 +400,8 @@ export const ShotTrajectory3D: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={cam} bloom={1.1} bloomThreshold={0.7} background="#000" far={100000}>
         <SkyPhoto tex={mw} radius={500} k={2.2} rotation={[0, 1.57, 0.45]} />
-        <PhotoEarth radius={1} spin={0.9 + f * 0.002} tilt={0.41} sunDir={[-0.7, 0.3, 0.6]} />
+        {/* round 29c: the globe turns so the orbit's end lands on the same fictional city as the impact corridor (39.7 N, 8.1 W) */}
+        <PhotoEarth radius={1} spin={2.258 + (f - dur) * 0.002} tilt={0.41} sunDir={[-0.7, 0.3, 0.6]} />
         <mesh geometry={tube}><meshBasicMaterial color="#ffb24a" toneMapped={false} /></mesh>
         <primitive object={rock} position={rockP} rotation={[f * 0.03, f * 0.02, 0]} />
         <Billboards puffs={[{ p: H.clone().multiplyScalar(1.01), size: 0.25 + 0.15 * pulse, c: [3, 0.6, 0.3], a: hitOn }]} max={1} map={softTex()} additive toneMapped={false} />
@@ -485,7 +486,8 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
   // a long lens on the Sun itself (the real disc, SDO/HMI): the rock crosses it as a small black notch, visible only
   // while it is against the disc; off the disc it is lost in the glare, which is the point
   const cam: Cam = { pos: [0, 0.6, 9], target: [0, 0.6, -220], fov: 10.5 - z * 0.8 };
-  const rx = interpolate(z, [0, 1], [-2.6, 1.0]), ry = 0.6 + interpolate(z, [0, 1], [0.45, -0.25]);
+  // round 29c: the ring stays just off the limb, in the glare (a rock seen against the disc itself could never be caught at dawn)
+  const rx = interpolate(z, [0, 1], [-3.6, -2.25]), ry = 0.6 + interpolate(z, [0, 1], [0.35, -0.1]);
   const label = ramp(f, 20, 40);
   if (!ready || !rock || !mw || !sdo) return null;
   return (

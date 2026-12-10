@@ -1,0 +1,155 @@
+/**
+ * Round 29c: the two size comparisons as one true-scale chart (they were CG scans on a photo plate: a white mannequin
+ * and rocks that floated, cut flat at the horizon; the cold reviewer scored them 5 and 4, "video game").
+ * Everything is drawn in metres on one ground line, so the proportions are exact:
+ *  - small: a person, the 4 m rock of 2008 TC3, the two sub-metre rocks of 2023 CX1 and 2024 BX1, a car.
+ *    On "But the one that hurt people…" a hard cut to the real dashcam, frozen on the fireball.
+ *  - big: framed on a person and Chelyabinsk's 18 m rock, then the camera pulls out (one log zoom) until the 60 m rock
+ *    of the fiction fills the frame beside a 20-storey building of the same height.
+ */
+import React, { useMemo } from 'react';
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { mulberry32 } from '../lib/random';
+import { OSW, MONO, AMBER } from '../ui/DocOverlay';
+import { cueIn } from './Diagrams';
+
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+const ease = (x: number) => x * x * (3 - 2 * x);
+const GROUND = 880; // screen y of the ground line
+
+/** An irregular rock outline in metres: width w, about 0.72 w tall, a flat-ish base sitting on (and a little into) the ground. */
+const rockPath = (seed: number, w: number) => {
+  const R = mulberry32(seed); const n = 36; const pts: [number, number][] = [];
+  const bumps = Array.from({ length: 5 }, () => [R() * 6.28, 0.04 + R() * 0.06, 2 + Math.floor(R() * 4)]);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    let r = 1; for (const [ph, amp, k] of bumps) r += amp * Math.sin(k * a + ph);
+    r += (R() - 0.5) * 0.035;
+    let x = Math.cos(a) * r * 0.5 * w, y = Math.sin(a) * r * 0.36 * w + 0.33 * w;
+    if (y < 0.03 * w) y = 0.03 * w * (0.6 + 0.4 * R()); // the base flattens where it rests
+    pts.push([x, y]);
+  }
+  return pts;
+};
+
+type Obj = { kind: 'person' | 'car' | 'rock' | 'building'; x: number; w: number; seed?: number; label: string; size: string; tone?: string; on: number };
+
+const toPath = (pts: [number, number][], X: (m: number) => number, Y: (m: number) => number) =>
+  pts.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(' ') + 'Z';
+
+// a standing person, 1.8 m (arms at the sides), as a polygon in metres
+const PERSON: [number, number][] = [[-0.07, 1.58], [-0.22, 1.5], [-0.26, 1.38], [-0.27, 0.92], [-0.21, 0.9], [-0.19, 1.28], [-0.17, 0.9], [-0.16, 0], [-0.03, 0],
+  [0, 0.8], [0.03, 0], [0.16, 0], [0.17, 0.9], [0.19, 1.28], [0.21, 0.9], [0.27, 0.92], [0.26, 1.38], [0.22, 1.5], [0.07, 1.58]];
+// a hatchback in side view, 4.2 m long, 1.45 m high (wheels drawn separately)
+const CAR: [number, number][] = [[-2.1, 0.3], [-2.1, 0.75], [-1.9, 0.9], [-1.1, 1.0], [-0.6, 1.42], [0.9, 1.45], [1.5, 1.0], [2.0, 0.92], [2.1, 0.7], [2.1, 0.3]];
+
+const Thing: React.FC<{ o: Obj; X: (m: number) => number; Y: (m: number) => number; ppm: number; f: number }> = ({ o, X, Y, ppm, f }) => {
+  const a = ease(interpolate(f, [o.on, o.on + 14], [0, 1], clamp));
+  if (a <= 0) return null;
+  const tone = o.tone ?? '#d9dde3';
+  const sh = <ellipse cx={X(o.x)} cy={GROUND + 2} rx={Math.max(4, o.w * 0.62 * ppm)} ry={Math.max(2, o.w * 0.05 * ppm)} fill="#000" opacity={0.55 * a} />;
+  let body: React.ReactNode = null;
+  if (o.kind === 'person') body = <><path d={toPath(PERSON.map(([x, y]) => [x + o.x, y]), X, Y)} fill="#e7e9ec" /><circle cx={X(o.x)} cy={Y(1.69)} r={0.12 * ppm} fill="#e7e9ec" /></>;
+  if (o.kind === 'car') body = <><path d={toPath(CAR.map(([x, y]) => [x + o.x, y]), X, Y)} fill="#8d96a3" /><path d={toPath([[-0.45, 1.0], [-0.1, 1.34], [0.8, 1.36], [1.25, 1.0]].map(([x, y]) => [x + o.x, y]), X, Y)} fill="#2a3038" />
+    {[-1.35, 1.35].map((d) => <circle key={d} cx={X(o.x + d)} cy={Y(0.33)} r={0.33 * ppm} fill="#1b1e23" stroke="#5c636d" strokeWidth={Math.max(1, 0.06 * ppm)} />)}</>;
+  if (o.kind === 'rock') {
+    const pts = rockPath(o.seed ?? 1, o.w).map(([x, y]) => [x + o.x, y] as [number, number]);
+    const id = `rk${o.seed}`;
+    body = <>
+      <defs>
+        <radialGradient id={id} cx="30%" cy="22%" r="85%"><stop offset="0" stopColor="#8a7d6d" /><stop offset="0.45" stopColor="#4c443b" /><stop offset="1" stopColor="#1f1b18" /></radialGradient>
+      </defs>
+      <path d={toPath(pts, X, Y)} fill={`url(#${id})`} />
+      <path d={toPath(pts, X, Y)} fill="url(#grain)" opacity={0.5} />
+      {/* the sunlit rim, upper left */}
+      <path d={toPath(pts.filter(([x, y]) => x < o.x + o.w * 0.15 && y > o.w * 0.3), X, Y).replace(/Z$/, '')} fill="none" stroke="#e8cfa6" strokeWidth={Math.max(1.2, 0.012 * o.w * ppm)} opacity={0.55} />
+    </>;
+  }
+  if (o.kind === 'building') {
+    const w = o.w, h = 60, x0 = o.x - w / 2; const floors = 20;
+    body = <>
+      <rect x={X(x0)} y={Y(h)} width={w * ppm} height={h * ppm} fill="#1a2029" stroke="#9fb0c4" strokeWidth={2} />
+      {Array.from({ length: floors - 1 }, (_, i) => <line key={i} x1={X(x0)} x2={X(x0 + w)} y1={Y((i + 1) * 3)} y2={Y((i + 1) * 3)} stroke="#9fb0c4" strokeWidth={1} opacity={0.35} />)}
+      {Array.from({ length: floors }, (_, i) => Array.from({ length: 4 }, (_, j) => (
+        <rect key={`${i}-${j}`} x={X(x0 + 1.2 + j * (w - 2.4) / 4)} y={Y(i * 3 + 2.3)} width={((w - 2.4) / 4 - 1.2) * ppm} height={1.4 * ppm} fill={(i * 7 + j * 3) % 5 ? '#2e3845' : '#7d6a45'} />
+      )))}
+    </>;
+  }
+  return <g opacity={a}>{sh}{body}</g>;
+};
+
+const Label: React.FC<{ x: number; y: number; t: string; s: string; tone: string; a: number }> = ({ x, y, t, s, tone, a }) => (
+  <div style={{ position: 'absolute', left: x, top: y, transform: 'translate(-50%, -100%)', textAlign: 'center', opacity: a, whiteSpace: 'nowrap' }}>
+    <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 36, letterSpacing: 3, color: tone, textShadow: '0 2px 10px #000' }}>{t}</div>
+    <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 2, color: '#c9ced5', textShadow: '0 2px 10px #000' }}>{s}</div>
+    <div style={{ width: 2, height: 22, background: tone, opacity: 0.7, margin: '6px auto 0' }} />
+  </div>
+);
+
+export const ShotScale2D: React.FC<{ dur: number; big?: boolean }> = ({ dur, big = false }) => {
+  const f = useCurrentFrame();
+  const cut = big ? Infinity : cueIn('scale', 'But the one', Math.round(dur * 0.72));
+  const zoomAt = big ? cueIn('size60', 'Sixty', Math.round(dur * 0.3)) : 0;
+  // camera: pixels per metre and the metre at screen centre
+  const z = big ? ease(interpolate(f, [zoomAt - 20, zoomAt + 70], [0, 1], clamp)) : interpolate(f, [0, dur], [0, 1], clamp);
+  const ppm = big ? Math.exp(interpolate(z, [0, 1], [Math.log(52), Math.log(9.6)])) : 112 + 8 * z;
+  const cx = big ? interpolate(z, [0, 1], [79, 26.75]) : 0.6; // big: the measure card holds the left third at the end
+  const X = (m: number) => 960 + (m - cx) * ppm, Y = (m: number) => GROUND - m * ppm;
+  const objs: Obj[] = useMemo(() => big ? [
+    // left to right: the 60 m rock, then the car, the person and Chelyabinsk's 18 m rock, then the block; the shot starts framed on
+    // Chelyabinsk and pulls out until everything sits right of the measure card (x > 780)
+    { kind: 'rock', x: 38, w: 60, seed: 2, label: 'THE ROCK (FICTION)', size: '60 M', tone: AMBER, on: 0 },
+    { kind: 'car', x: 71.3, w: 4.2, label: 'CAR', size: '4.2 M', on: 0 },
+    { kind: 'person', x: 74.4, w: 0.55, label: 'PERSON', size: '1.8 M', on: 0 },
+    { kind: 'rock', x: 85, w: 18, seed: 5, label: 'CHELYABINSK', size: '18 M · 2013', tone: '#e8e2d6', on: 0 },
+    { kind: 'building', x: 107, w: 18, label: '20-STOREY BLOCK', size: '≈ 60 M', tone: '#9fb0c4', on: 0 },
+  ] : [
+    { kind: 'person', x: -6.4, w: 0.55, label: 'PERSON', size: '1.8 M', on: 6 },
+    { kind: 'rock', x: -3.0, w: 4, seed: 1, label: '2008 TC3', size: '≈ 4 M', tone: AMBER, on: 18 },
+    { kind: 'rock', x: 0.5, w: 0.7, seed: 4, label: '2023 CX1', size: '< 1 M', tone: AMBER, on: 30 },
+    { kind: 'rock', x: 2.0, w: 0.45, seed: 7, label: '2024 BX1', size: '< 1 M', tone: AMBER, on: 40 },
+    { kind: 'car', x: 5.6, w: 4.2, label: 'CAR', size: '4.2 M', on: 12 },
+  ], [big]);
+  if (f >= cut) {
+    // "But the one that hurt people, we never saw at all": the real one, frozen at the flash
+    const g = f - cut;
+    return (
+      <AbsoluteFill style={{ background: '#000' }}>
+        <Img src={staticFile('assets/archive/use/dashcam_freeze.jpg')} style={{ width: 1920, height: 1080, objectFit: 'cover', transform: `scale(${1.04 + g * 0.0009})`, filter: `saturate(${0.35}) contrast(1.08) brightness(0.92)` }} />
+        <div style={{ position: 'absolute', left: 60, bottom: 60, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#e9e4da', background: 'rgba(5,6,9,0.66)', padding: '6px 14px' }}>ARCHIVE · CHELYABINSK, 2013 · FROZEN FRAME</div>
+      </AbsoluteFill>
+    );
+  }
+  // a metre ruler at the left edge, in the chart's own scale (ticks every 1 m small, every 10 m big)
+  const step = ppm > 40 ? 1 : 10; const ticks: number[] = []; for (let m = 0; m * ppm < 700; m += step) ticks.push(m);
+  const labA = (o: Obj) => ease(interpolate(f, [o.on + 8, o.on + 22], [0, 1], clamp));
+  const fadeSmall = big ? 1 - ease(interpolate(z, [0.25, 0.55], [0, 1], clamp)) : 1;
+  return (
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 40%, #1a1f27 0%, #0b0d11 70%)' }}>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
+        <defs>
+          <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={3} /><feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.6 0" /></filter>
+          <pattern id="grain" width={256} height={256} patternUnits="userSpaceOnUse"><rect width={256} height={256} filter="url(#grainF)" /></pattern>
+        </defs>
+        {/* ground */}
+        <rect x={0} y={GROUND} width={1920} height={1080 - GROUND} fill="#07080b" />
+        <line x1={0} x2={1920} y1={GROUND} y2={GROUND} stroke="#59616d" strokeWidth={2} />
+        {/* ruler */}
+        {ticks.map((m) => <g key={m}><line x1={70} x2={m % (step * 5) === 0 ? 100 : 86} y1={Y(m)} y2={Y(m)} stroke="#6f7884" strokeWidth={2} />
+          {m % (step * 5) === 0 && m > 0 && <text x={108} y={Y(m) + 9} fontFamily={MONO} fontSize={26} fill="#8b939e">{m} M</text>}</g>)}
+        <line x1={70} x2={70} y1={GROUND} y2={Y(ticks[ticks.length - 1] ?? 0)} stroke="#6f7884" strokeWidth={2} />
+        {objs.map((o, i) => <Thing key={i} o={o} X={X} Y={Y} ppm={ppm} f={o.kind === 'person' || o.kind === 'car' ? f : f} />)}
+      </svg>
+      {objs.map((o, i) => {
+        const top = o.kind === 'building' ? 60 : o.kind === 'person' ? 1.9 : o.kind === 'car' ? 1.5 : o.w * 0.72;
+        const small = (o.kind === 'person' || o.kind === 'car') ? fadeSmall : 1;
+        const x = X(o.x); const y = Y(top) - 12;
+        // only show a label once it fits wholly inside the frame (no half-cut labels at the edges mid-zoom)
+        const edge = Math.min(interpolate(x, [80, 200], [0, 1], clamp), interpolate(x, [1720, 1840], [1, 0], clamp), interpolate(y, [140, 190], [0, 1], clamp));
+        if (edge <= 0) return null;
+        return <Label key={i} x={x} y={y} t={o.label} s={o.size} tone={o.tone ?? '#e7e9ec'} a={labA(o) * small * edge} />;
+      })}
+      <div style={{ position: 'absolute', right: 70, bottom: 70, fontFamily: MONO, fontSize: 24, letterSpacing: 3, color: '#8b939e' }}>TRUE SCALE · ROCK SHAPES ILLUSTRATIVE</div>
+    </AbsoluteFill>
+  );
+};

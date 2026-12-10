@@ -35,15 +35,16 @@ const phoneTex = (() => {
     g.font = '500 26px "IBM Plex Mono", monospace'; g.fillStyle = 'rgba(232,237,246,0.7)'; g.fillText('SATURDAY', W / 2, 300);
     // the alert card
     const x = 22, y = 360, w = W - 44, h = 330, r = 30;
-    g.fillStyle = 'rgba(238,240,246,0.97)'; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill();
-    g.textAlign = 'left'; g.fillStyle = '#b3261e'; g.font = '700 22px "IBM Plex Mono", monospace'; g.fillText('⚠ EMERGENCY ALERT', x + 26, y + 52);
+    g.fillStyle = 'rgba(206,209,216,0.97)'; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill();
+    g.textAlign = 'left'; g.fillStyle = '#a3140c'; g.font = '700 25px "IBM Plex Mono", monospace'; g.fillText('⚠ EMERGENCY ALERT', x + 26, y + 52);
     g.fillStyle = '#6b6f78'; g.font = '400 20px "IBM Plex Mono", monospace'; g.textAlign = 'right'; const ago = alert ? (+clock.slice(0, 2)) * 60 + (+clock.slice(3)) - (5 * 60 + 52) : 120;
     g.fillText(ago < 1 ? 'now' : ago < 60 ? `${ago}m ago` : `${Math.floor(ago / 60)}h ago`, x + w - 26, y + 52); g.textAlign = 'left';
     g.fillStyle = '#111'; g.font = '700 38px Inter, sans-serif';
     // round 29b: one message on every phone in the film (the auditor saw two different alerts for the same event)
     ['Asteroid impact', 'at 07:52.'].forEach((l, i) => g.fillText(l, x + 26, y + 112 + i * 46));
-    g.font = '400 30px Inter, sans-serif';
-    ['Extreme threat. Stay inside,', 'away from windows.'].forEach((l, i) => g.fillText(l, x + 26, y + 222 + i * 40));
+    g.fillStyle = '#0a0a0a'; g.font = '600 31px Inter, sans-serif'; // round 29c: heavier + darker (the bloom washed out the 400 weight)
+    // round 29c: three lines (the second clipped at the card's edge)
+    ['Extreme threat.', 'Stay inside, away', 'from windows.'].forEach((l, i) => g.fillText(l, x + 26, y + 214 + i * 38));
     if (cache[key]) { cache[key].needsUpdate = true; return cache[key]; }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache[key] = t; return t;
   };
@@ -150,7 +151,7 @@ export const ShotColdOpen: React.FC<{ dur: number; alert?: boolean }> = ({ dur, 
         </Stage>
       )}
       <AbsoluteFill style={{ background: '#fffaf0', opacity: isBlack ? 0 : white }} />
-      {!isBlack && !alert && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: 'rgba(244,240,232,0.85)', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: 1 - white }}>DRAMATIZATION</div>}
+      {!isBlack && !alert && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: 'rgba(244,240,232,0.95)', background: 'rgba(5,6,9,0.72)', padding: '6px 14px', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: 1 - white }}>DRAMATIZATION</div>}
       {isBlack && <Lines f={f} dur={dur} />}
     </AbsoluteFill>
   );
@@ -169,7 +170,7 @@ const Lines: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
       </div>
       <div style={{ ...big, position: 'absolute', opacity: o2, color: '#ff5a3c', transform: `scale(${1 + (f - T.line2) * 0.0012})` }}>WE STILL COULDN'T STOP IT.</div>
       <div style={{ position: 'absolute', opacity: o3, textAlign: 'center' }}>
-        <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 64, letterSpacing: 12, color: '#ffb24a' }}>◀◀ 6 HOURS EARLIER</div>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 76, letterSpacing: 12, color: '#ffc061', textShadow: '0 0 30px rgba(255,170,60,0.35)' }}>◀◀ 6 HOURS EARLIER</div>
       </div>
     </AbsoluteFill>
   );
@@ -275,7 +276,7 @@ const RoomHook: React.FC<{ dur: number; alert: boolean; mode: 'hook' | 'return' 
         </AbsoluteFill>
       )}
       <AbsoluteFill style={{ background: '#fffaf0', opacity: isBlack ? 0 : white }} />
-      {!isBlack && !clean && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: 'rgba(244,240,232,0.85)', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: 1 - white }}>{alert ? 'DRAMATIZATION · NOT A REAL ALERT' : 'DRAMATIZATION'}</div>}
+      {!isBlack && !clean && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: 'rgba(244,240,232,0.95)', background: 'rgba(5,6,9,0.72)', padding: '6px 14px', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: 1 - white }}>{alert ? 'DRAMATIZATION · NOT A REAL ALERT' : 'DRAMATIZATION'}</div>}
       {isBlack && mode === 'hook' && !clean && <Lines f={f} dur={dur} />}
     </AbsoluteFill>
   );

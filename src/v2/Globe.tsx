@@ -47,7 +47,7 @@ const labelTex = (() => {
 })();
 
 /** A site on the globe: a dot, an expanding ping ring lying on the surface, and a camera-facing label. */
-const Site: React.FC<{ lat: number; lon: number; label: string; sub?: string; color: string; t: number; scale?: number; left?: boolean }> = ({ lat, lon, label, sub = '', color, t, scale = 1, left = false }) => {
+const Site: React.FC<{ lat: number; lon: number; label: string; sub?: string; color: string; t: number; scale?: number; left?: boolean; labelA?: number }> = ({ lat, lon, label, sub = '', color, t, scale = 1, left = false, labelA = 1 }) => {
   const p = ll(lat, lon, 1.002); const n = p.clone().normalize();
   const q = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n), [lat, lon]); // eslint-disable-line react-hooks/exhaustive-deps
   const camera = useThree((st) => st.camera);
@@ -62,7 +62,7 @@ const Site: React.FC<{ lat: number; lon: number; label: string; sub?: string; co
     <group>
       <mesh position={v3(p)} quaternion={q}><circleGeometry args={[0.009 * scale, 24]} /><meshBasicMaterial color={color} transparent opacity={a} toneMapped={false} /></mesh>
       <mesh position={v3(p)} quaternion={q}><ringGeometry args={[(0.012 + ping * 0.06) * scale, (0.015 + ping * 0.06) * scale, 48]} /><meshBasicMaterial color={color} transparent opacity={a * (1 - ping)} toneMapped={false} depthWrite={false} /></mesh>
-      <sprite position={v3(lp)} center={new THREE.Vector2(left ? 1.06 : -0.06, 0.2)} scale={[0.82 * scale, 0.128 * scale, 1]}><spriteMaterial map={labelTex(label, sub, color, left)} transparent opacity={a} depthTest={false} toneMapped={false} /></sprite>
+      <sprite position={v3(lp)} center={new THREE.Vector2(left ? 1.06 : -0.06, 0.2)} scale={[0.82 * scale, 0.128 * scale, 1]}><spriteMaterial map={labelTex(label, sub, color, left)} transparent opacity={a * labelA} depthTest={false} toneMapped={false} /></sprite>
     </group>
   );
 };
@@ -74,25 +74,30 @@ const sunAt = (lon: number, lat = -12): V3 => v3(ll(lat, lon));
 export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
   const step = Math.max(28, Math.floor((dur - 60) / 5));
-  const camLon = interpolate(f, [0, dur], [10, -120], { ...clamp, easing: ease });
-  const cam = v3(ll(22, camLon, 3.7));
+  // round 29c: the geometry has to hold. The rock comes from near the Sun, so a telescope can only see it in its own dawn:
+  // the discovery is three time zones east of the city (04:52 there is 01:52 in the city), and the follow-ups are the
+  // sites west of it whose dawn still comes before 07:52 in the city. (The Americas and Hawaii only reach dawn after impact.)
+  const camLon = interpolate(f, [0, dur], [44, -14], { ...clamp, easing: ease });
+  const cam = v3(ll(30, camLon, 3.4));
   const sites = [
-    { lat: 38, lon: 23, label: 'DISCOVERY · DAWN', sub: 'FICTION', at: 4, color: AMBER },
-    { lat: 28.76, lon: -17.89, label: 'LA PALMA', sub: 'CANARY ISLANDS', at: 4 + step, color: BLUE },
-    { lat: 32.44, lon: -110.79, label: 'MOUNT LEMMON', sub: 'ARIZONA', at: 4 + step * 2, color: BLUE },
-    { lat: -30.24, lon: -70.74, label: 'CERRO PACHÓN', sub: 'CHILE', at: 4 + step * 3, color: BLUE },
-    { lat: 20.71, lon: -156.25, label: 'HALEAKALĀ', sub: 'HAWAIʻI', at: 4 + step * 4, color: BLUE },
+    { lat: 39.78, lon: 41.23, label: 'DISCOVERY · DAWN', sub: 'EASTERN TURKEY · FICTION', at: 4, color: AMBER },
+    { lat: 36.82, lon: 30.34, label: 'ANTALYA', sub: 'TURKEY', at: 4 + step, color: BLUE },
+    { lat: 37.22, lon: -2.55, label: 'CALAR ALTO', sub: 'SPAIN', at: 4 + step * 2, color: BLUE },
+    { lat: 28.76, lon: -17.89, label: 'LA PALMA', sub: 'CANARY ISLANDS', at: 4 + step * 3, color: BLUE },
+    { lat: 39.7, lon: -8.1, label: 'THE CITY', sub: 'FICTION · 1 MILLION PEOPLE', at: 4 + step * 4, color: '#ffd2c4' },
   ];
   if (!ready) return null;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={{ pos: cam, target: [0, 0, 0], fov: 36 }} bloom={1.0} bloomThreshold={0.7} background="#000">
         <Starfield radius={60} time={f / 30} />
-        {/* the Sun is to the east: dawn is just reaching the discovery site */}
-        <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(24 + 92)} />
-        {sites.map((s, i) => <Site key={i} {...s} t={f - s.at} scale={1.4} />)}
+        {/* the Sun is to the east: dawn is just reaching the discovery site; the city is in the dark */}
+        <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(41 + 94)} />
+        {/* one label at a time: a site's label hands over to the next site's (its dot and ping stay), so the names never pile up */}
+        {sites.map((s, i) => <Site key={i} {...s} t={f - s.at} scale={1.4}
+          labelA={i < sites.length - 1 ? 1 - interpolate(f, [sites[i + 1].at - 4, sites[i + 1].at + 8], [0, 1], clamp) : 1} />)}
       </Stage>
-      <div style={{ position: 'absolute', left: 110, bottom: 150, textAlign: 'left', fontFamily: MONO, fontSize: 40, lineHeight: 1.4, letterSpacing: 3, color: '#cfe0ff', textShadow: '0 2px 10px #000' }}>TELESCOPES STILL IN DARKNESS<br />TAKE THEIR TURN</div>
+      <div style={{ position: 'absolute', left: 110, bottom: 150, textAlign: 'left', fontFamily: MONO, fontSize: 40, lineHeight: 1.4, letterSpacing: 3, color: '#cfe0ff', textShadow: '0 2px 10px #000', background: 'rgba(5,6,9,0.62)', padding: '10px 18px' }}>WEST OF IT, TELESCOPES<br />TAKE THEIR TURN AT DAWN</div>
     </AbsoluteFill>
   );
 };
