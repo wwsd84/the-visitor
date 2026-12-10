@@ -10,7 +10,7 @@ import { ShotConsoleBlink } from './BlinkMacro';
 import { ShotCityTimelapse } from './CityTimelapse';
 import { ShotAirburstCut } from './WindowLight';
 import { ShotBlastWave } from './BlastWave';
-import { DashcamReal, ShotDartFlight, ShotSurveyorIR, ShotIssTrack, ShotDartReal } from './Archive';
+import { DashcamReal, ShotDartFlight, ShotSurveyorIR, ShotIssTrack, ShotDartStill, ShotDartReal } from './Archive';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
 import * as I from './Impact';
@@ -48,10 +48,10 @@ export const SCENES: Record<string, SceneFC> = {
   okMiss: ({ dur }) => <ShotEarthMoon3D dur={dur} miss />,
   size60: ({ dur }) => <ShotScale2D dur={dur} big />,
   sunApproach: ({ dur }) => <ShotRockFromSun dur={dur} />,
-  neocp: ({ dur }) => <ShotControlRoom dur={dur} mode="list" />,  // round 29c: the list on the control-room monitor (the flat table scored 4)
+  neocp: ({ dur }) => <RR.ShotConsoleNight dur={dur} neocp />,  // round 29d: the list on a real control room's monitor (the CG room scored 5)
   probability: ({ dur }) => <ShotTargetPlot dur={dur} />,  // round 29c: target plot (the orbit fan scored 5)
   corridor: ({ dur }) => <ShotCorridorGlobe dur={dur} />,
-  dartCompare: ({ dur }) => <ShotDartFlight dur={dur} c3={cueIn('dartCompare', 'With three hours', 261)} tenAt={cueIn('dartCompare', 'The last time', 24) + 150} />,  // round 29c: real DART footage (the bar zoom scored 4)
+  dartCompare: ({ dur }) => <ShotDartStill dur={dur} c3={cueIn('dartCompare', 'With three hours', 261)} tenAt={cueIn('dartCompare', 'The last time', 24) + 150} />,  // round 29c: real DART footage (the bar zoom scored 4)
   phoneAlert: ({ dur }) => <ShotCutaway dur={dur} before />,  // round 29c: the instruction followed (the phone on the rug scored 5); pays off in 28
   atlas: ({ dur }) => <ShotAtlasGlobe dur={dur} />,
   percent: ({ dur }) => <ShotPercentRocks dur={dur} />,  // round 29c: unit chart (the dot spray scored 5)

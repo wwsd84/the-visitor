@@ -81,7 +81,7 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
   const cam = v3(ll(30, camLon, 3.4));
   const sites = [
     { lat: 39.78, lon: 41.23, label: 'DISCOVERY · DAWN', sub: 'EASTERN TURKEY · FICTION', at: 4, color: AMBER },
-    { lat: 36.82, lon: 30.34, label: 'ANTALYA', sub: 'TURKEY', at: 4 + step, color: BLUE },
+    { lat: 36.82, lon: 30.34, label: 'ANTALYA', sub: 'TURKEY', at: 4 + step, color: BLUE, left: true }, // round 29d: label runs west, off the discovery site
     { lat: 37.22, lon: -2.55, label: 'CALAR ALTO', sub: 'SPAIN', at: 4 + step * 2, color: BLUE },
     { lat: 28.76, lon: -17.89, label: 'LA PALMA', sub: 'CANARY ISLANDS', at: 4 + step * 3, color: BLUE },
     { lat: 39.7, lon: -8.1, label: 'THE CITY', sub: 'FICTION · 1 MILLION PEOPLE', at: 4 + step * 4, color: '#ffd2c4' },
@@ -95,7 +95,7 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(41 + 94)} />
         {/* one label at a time: a site's label hands over to the next site's (its dot and ping stay), so the names never pile up */}
         {sites.map((s, i) => <Site key={i} {...s} t={f - s.at} scale={1.4}
-          labelA={i < sites.length - 1 ? 1 - interpolate(f, [sites[i + 1].at - 4, sites[i + 1].at + 8], [0, 1], clamp) : 1} />)}
+          labelA={i < sites.length - 1 ? 1 - interpolate(f, [sites[i + 1].at - 12, sites[i + 1].at], [0, 1], clamp) : 1} />)}
       </Stage>
       <div style={{ position: 'absolute', left: 110, bottom: 150, textAlign: 'left', fontFamily: MONO, fontSize: 40, lineHeight: 1.4, letterSpacing: 3, color: '#cfe0ff', textShadow: '0 2px 10px #000', background: 'rgba(5,6,9,0.62)', padding: '10px 18px' }}>WEST OF IT, TELESCOPES<br />TAKE THEIR TURN AT DAWN</div>
     </AbsoluteFill>

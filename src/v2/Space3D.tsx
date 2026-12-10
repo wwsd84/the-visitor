@@ -514,10 +514,11 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
         })()}
         {/* a scrim under the caption: it sits over the bright disc */}
         <div style={{ position: 'absolute', left: 0, bottom: 0, width: 1300, height: 420, opacity: label, background: 'radial-gradient(ellipse at 0% 100%, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 72%)' }} />
-        <div style={{ position: 'absolute', left: 130, bottom: 150, opacity: label, textShadow: '0 2px 18px rgba(0,0,0,0.9)' }}>
-          <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 8, color: AMBER }}>THE ROCK · 60 M</div>
-          <div style={{ fontFamily: MONO, fontSize: 23, letterSpacing: 4, color: '#9aa4b2', marginTop: 8 }}>FICTION · COMING FROM THE DIRECTION OF THE SUN</div>
-          <div style={{ fontFamily: MONO, fontSize: 21, letterSpacing: 3, color: 'rgba(230,230,230,0.7)', marginTop: 26 }}>● REAL IMAGE · THE SUN IN ULTRAVIOLET · NASA / SDO</div>
+        {/* round 29d: on a dark box and twice the size; the grey 23 px FICTION line over the Sun did not read at 540p */}
+        <div style={{ position: 'absolute', left: 110, bottom: 130, opacity: label, background: 'rgba(5,6,9,0.78)', padding: '16px 24px 18px', borderLeft: `6px solid ${AMBER}` }}>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 48, letterSpacing: 6, color: AMBER }}>THE ROCK · 60 M</div>
+          <div style={{ fontFamily: MONO, fontSize: 32, letterSpacing: 3, color: '#ffffff', marginTop: 6 }}>FICTION · COMING FROM THE SUN</div>
+          <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: 'rgba(230,230,230,0.8)', marginTop: 16 }}>● REAL IMAGE · THE SUN IN ULTRAVIOLET · NASA / SDO</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

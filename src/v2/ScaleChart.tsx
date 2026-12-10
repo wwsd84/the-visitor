@@ -49,22 +49,9 @@ const Thing: React.FC<{ o: Obj; X: (m: number) => number; Y: (m: number) => numb
   const tone = o.tone ?? '#d9dde3';
   const sh = <ellipse cx={X(o.x)} cy={GROUND + 2} rx={Math.max(4, o.w * 0.62 * ppm)} ry={Math.max(2, o.w * 0.05 * ppm)} fill="#000" opacity={0.55 * a} />;
   let body: React.ReactNode = null;
-  if (o.kind === 'person') body = <><path d={toPath(PERSON.map(([x, y]) => [x + o.x, y]), X, Y)} fill="#e7e9ec" /><circle cx={X(o.x)} cy={Y(1.69)} r={0.12 * ppm} fill="#e7e9ec" /></>;
-  if (o.kind === 'car') body = <><path d={toPath(CAR.map(([x, y]) => [x + o.x, y]), X, Y)} fill="#8d96a3" /><path d={toPath([[-0.45, 1.0], [-0.1, 1.34], [0.8, 1.36], [1.25, 1.0]].map(([x, y]) => [x + o.x, y]), X, Y)} fill="#2a3038" />
+  if (o.kind === 'person') body = <><path d={toPath(PERSON.map(([x, y]) => [x + o.x, y]), X, Y)} fill="#4a525d" stroke="#aab4c0" strokeWidth={1.5} /><circle cx={X(o.x)} cy={Y(1.69)} r={0.12 * ppm} fill="#4a525d" stroke="#aab4c0" strokeWidth={1.5} /></>;
+  if (o.kind === 'car') body = <><path d={toPath(CAR.map(([x, y]) => [x + o.x, y]), X, Y)} fill="#4a525d" stroke="#aab4c0" strokeWidth={1.5} /><path d={toPath([[-0.45, 1.0], [-0.1, 1.34], [0.8, 1.36], [1.25, 1.0]].map(([x, y]) => [x + o.x, y]), X, Y)} fill="#2a3038" />
     {[-1.35, 1.35].map((d) => <circle key={d} cx={X(o.x + d)} cy={Y(0.33)} r={0.33 * ppm} fill="#1b1e23" stroke="#5c636d" strokeWidth={Math.max(1, 0.06 * ppm)} />)}</>;
-  if (o.kind === 'rock') {
-    const pts = rockPath(o.seed ?? 1, o.w).map(([x, y]) => [x + o.x, y] as [number, number]);
-    const id = `rk${o.seed}`;
-    body = <>
-      <defs>
-        <radialGradient id={id} cx="30%" cy="22%" r="85%"><stop offset="0" stopColor="#8a7d6d" /><stop offset="0.45" stopColor="#4c443b" /><stop offset="1" stopColor="#1f1b18" /></radialGradient>
-      </defs>
-      <path d={toPath(pts, X, Y)} fill={`url(#${id})`} />
-      <path d={toPath(pts, X, Y)} fill="url(#grain)" opacity={0.5} />
-      {/* the sunlit rim, upper left */}
-      <path d={toPath(pts.filter(([x, y]) => x < o.x + o.w * 0.15 && y > o.w * 0.3), X, Y).replace(/Z$/, '')} fill="none" stroke="#e8cfa6" strokeWidth={Math.max(1.2, 0.012 * o.w * ppm)} opacity={0.55} />
-    </>;
-  }
   if (o.kind === 'building') {
     const w = o.w, h = 60, x0 = o.x - w / 2; const floors = 20;
     body = <>
@@ -76,6 +63,29 @@ const Thing: React.FC<{ o: Obj; X: (m: number) => number; Y: (m: number) => numb
     </>;
   }
   return <g opacity={a}>{sh}{body}</g>;
+};
+
+/** Round 29d (the flat tan rocks scored 5 and 6): each rock is a real asteroid's surface, DART's image of Didymos (NASA/
+ * Johns Hopkins APL), cut to the outline: lit from the upper left like the photograph, its base falling into shadow. A
+ * different crop and turn per rock so no two match. */
+const RockReal: React.FC<{ o: Obj; X: (m: number) => number; Y: (m: number) => number; f: number }> = ({ o, X, Y, f }) => {
+  const a = ease(interpolate(f, [o.on, o.on + 14], [0, 1], clamp));
+  if (a <= 0) return null;
+  const pts = rockPath(o.seed ?? 1, o.w).map(([x, y]) => [X(x + o.x), Y(y)] as [number, number]);
+  const x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0])), y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
+  if (x1 < -50 || x0 > 1970) return null;
+  const w = x1 - x0, h = y1 - y0;
+  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${(x - x0).toFixed(1)} ${(y - y0).toFixed(1)}`).join(' ') + 'Z';
+  const sd = o.seed ?? 1; const flip = sd % 2 ? 1 : -1; const k = 1.25 + 0.15 * (sd % 3);
+  // keep the light from the upper left whichever way the surface is turned: flipped crops are mirrored back by the shading
+  return (
+    <div style={{ position: 'absolute', left: x0, top: y0, width: w, height: h, opacity: a, clipPath: `path('${d}')`, overflow: 'hidden', background: '#2a2622' }}>
+      <Img src={staticFile('assets/v2/rock_surface.jpg')} style={{ position: 'absolute', left: -w * (k - 1) * (0.3 + 0.1 * (sd % 4)), top: -h * (k - 1) * 0.4, width: w * k, height: Math.max(w, h) * k,
+        objectFit: 'cover', transform: `scaleX(${flip})`, filter: 'sepia(0.3) saturate(0.85) contrast(1.45) brightness(0.68)' }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 120% 110% at 28% 18%, rgba(255,226,180,0.22) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.7) 100%)' }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.75) 100%)' }} />
+    </div>
+  );
 };
 
 const Label: React.FC<{ x: number; y: number; t: string; s: string; tone: string; a: number }> = ({ x, y, t, s, tone, a }) => (
@@ -116,7 +126,7 @@ export const ShotScale2D: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
     return (
       <AbsoluteFill style={{ background: '#000' }}>
         <Img src={staticFile('assets/archive/use/dashcam_freeze.jpg')} style={{ width: 1920, height: 1080, objectFit: 'cover', transform: `scale(${1.04 + g * 0.0009})`, filter: `saturate(${0.35}) contrast(1.08) brightness(0.92)` }} />
-        <div style={{ position: 'absolute', left: 60, bottom: 60, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#e9e4da', background: 'rgba(5,6,9,0.66)', padding: '6px 14px' }}>ARCHIVE · CHELYABINSK, 2013 · FROZEN FRAME</div>
+        <div style={{ position: 'absolute', right: 60, top: 56, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#e9e4da', background: 'rgba(5,6,9,0.66)', padding: '6px 14px' }}>ARCHIVE · THE 2013 FIREBALL FROM MAGNITOGORSK · FROZEN</div>
       </AbsoluteFill>
     );
   }
@@ -135,11 +145,12 @@ export const ShotScale2D: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
         <rect x={0} y={GROUND} width={1920} height={1080 - GROUND} fill="#07080b" />
         <line x1={0} x2={1920} y1={GROUND} y2={GROUND} stroke="#59616d" strokeWidth={2} />
         {/* ruler */}
-        {ticks.map((m) => <g key={m}><line x1={70} x2={m % (step * 5) === 0 ? 100 : 86} y1={Y(m)} y2={Y(m)} stroke="#6f7884" strokeWidth={2} />
+        <g opacity={fadeSmall}>{ticks.map((m) => <g key={m}><line x1={70} x2={m % (step * 5) === 0 ? 100 : 86} y1={Y(m)} y2={Y(m)} stroke="#6f7884" strokeWidth={2} />
           {m % (step * 5) === 0 && m > 0 && <text x={108} y={Y(m) + 9} fontFamily={MONO} fontSize={26} fill="#8b939e">{m} M</text>}</g>)}
-        <line x1={70} x2={70} y1={GROUND} y2={Y(ticks[ticks.length - 1] ?? 0)} stroke="#6f7884" strokeWidth={2} />
+        <line x1={70} x2={70} y1={GROUND} y2={Y(ticks[ticks.length - 1] ?? 0)} stroke="#6f7884" strokeWidth={2} /></g>
         {objs.map((o, i) => <Thing key={i} o={o} X={X} Y={Y} ppm={ppm} f={o.kind === 'person' || o.kind === 'car' ? f : f} />)}
       </svg>
+      {objs.filter((o) => o.kind === 'rock').map((o, i) => <RockReal key={`r${i}`} o={o} X={X} Y={Y} f={f} />)}
       {objs.map((o, i) => {
         const top = o.kind === 'building' ? 60 : o.kind === 'person' ? 1.9 : o.kind === 'car' ? 1.5 : o.w * 0.72;
         const small = (o.kind === 'person' || o.kind === 'car') ? fadeSmall : 1;
@@ -149,7 +160,7 @@ export const ShotScale2D: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
         if (edge <= 0) return null;
         return <Label key={i} x={x} y={y} t={o.label} s={o.size} tone={o.tone ?? '#e7e9ec'} a={labA(o) * small * edge} />;
       })}
-      <div style={{ position: 'absolute', right: 70, bottom: 70, fontFamily: MONO, fontSize: 24, letterSpacing: 3, color: '#8b939e' }}>TRUE SCALE · ROCK SHAPES ILLUSTRATIVE</div>
+      <div style={{ position: 'absolute', right: 70, bottom: 70, fontFamily: MONO, fontSize: 24, letterSpacing: 3, color: '#8b939e' }}>TRUE SCALE · SHAPES ILLUSTRATIVE · SURFACE: DIDYMOS (NASA / JHU APL)</div>
     </AbsoluteFill>
   );
 };

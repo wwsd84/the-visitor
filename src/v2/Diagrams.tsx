@@ -430,8 +430,10 @@ export const ShotPercent: React.FC<{ dur: number }> = ({ dur }) => {
 export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   // round 8: the credits were one 10 s wall of small grey text; now two pages, larger and brighter
-  const a = interpolate(f, [0, 20, 270, 300], [0, 1, 1, 0], clamp);
-  const b = interpolate(f, [300, 318, 440, 452], [0, 1, 1, 0], clamp), b2 = interpolate(f, [452, 470], [0, 1], clamp);
+  // round 29d: the end card (the recap and WATCH NEXT) holds the last 12 s, where YouTube's end-screen elements go; the
+  // credit pages come first (it was on for 9.5 s, then the credits replaced it)
+  const b = interpolate(f, [0, 16, 112, 124], [0, 1, 1, 0], clamp), b2 = interpolate(f, [124, 140, 226, 238], [0, 1, 1, 0], clamp);
+  const a = interpolate(f, [240, 262], [0, 1], clamp);
   const col = (title: string, rows: string[], c: string) => (
     <div style={{ width: 760 }}>
       <div style={{ fontFamily: OSW, fontSize: 60, letterSpacing: 12, color: c }}>{title}</div>

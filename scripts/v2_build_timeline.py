@@ -17,7 +17,8 @@ SHOTS = [
   # SUN, then the fictional phone: the premise (the Sun) is on screen in the first three seconds
   ('dashcam',      [],             0,   0,   4.0, ('', '', None)),
   ('coldOpen',     [],             0,   0,   10,  None),  # VFX flash-forward: the fictional rock over the city, no narration
-  ('blink',        [0],            1.2, 1.0, 0,   ('04:52', 'AT THE TELESCOPE', 'rewind')),  # the city is 3 h behind: 01:52 there
+  # round 29d: the countdown from the first discovery shot (04:52 at the telescope against the city's 07:52 read as three hours)
+  ('blink',        [0],            1.2, 1.0, 0,   ('−6:00', 'UNTIL IMPACT', 'warn')),
   # round 29b: the same survey field, not a parked-truck still: dot after dot is flagged and tagged MISS
   ('blinkMiss',    [1],            0.6, 0.6, 0,   None),
   ('trajectory',   [2],            0.8, 1.6, 5,   None),
@@ -106,7 +107,7 @@ cards = [
   # playbook recut: "WOULD WE EVEN SEE IT COMING?" contradicted "WE SAW IT SIX HOURS AWAY"; and 04:52 against the alert's 07:52
   # read as three hours. The telescope is three time zones east of the city: say so
   # round 29c: no second clock (three times on screen at once was a puzzle): the card states the stakes instead
-  {'type': 'hook', 'from': S('blink') + 8, 'to': S('blink') + 92, 'text': 'SIX HOURS BEFORE IMPACT'},
+  # round 29d: the −6:00 slam says it (four "six hours" in seven seconds were too many)
   {'type': 'chapter', 'from': S('tc3') + 6, 'to': S('tc3') + 72, 'num': 'I', 'title': 'CAUGHT IN TIME'},
   # off before the photograph of the real fragment, which gets the frame to itself; the 19 hours are the pop's to say
   {'type': 'file', 'from': L(4)['from'], 'to': E('tc3') - 6, 'title': '2008 TC3', 'ref': '[1]',
@@ -176,7 +177,8 @@ if WORDS:
                 {'from': two, 'dur': E('rubin') - two, 'kind': 'rubinSwarm'},
 ]
     # the real thing, right after each reconstruction: Chelyabinsk's trail over the city, a TC3 fragment where it fell, Tunguska in 1929
-    ex = L(11)['from'] + 40; hp = W(11, 'hiroshima')
+    # round 29d: the real photograph of the trail over the city from the first frame of the chapter (the pasted snowfield composite scored 6)
+    ex = S('chelyabinsk'); hp = W(11, 'hiroshima')
     inserts += [{'from': ex, 'dur': hp - ex, 'kind': 'chelTrail1'}, {'from': hp, 'dur': E('chelyabinsk') - hp, 'kind': 'chelTrail2'},
                 {'from': W(5, 'sand'), 'dur': E('tc3') - W(5, 'sand'), 'kind': 'tc3Fragment'},
                 {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'}]

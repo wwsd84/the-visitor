@@ -344,7 +344,7 @@ export const ShotBlinkMiss: React.FC<{ dur: number }> = ({ dur }) => {
 /** The closing bookend (TODAY): the same kind of field the film began on, low in the dawn sky. The harmless ones blink
  *  and are tagged MISS; on "every night, before sunrise" the frame brightens toward the glare; on "…the one that isn't"
  *  one dot moves across the exposures and an orange ring starts to draw round it; cut to black before it closes. */
-export const BOOKEND_BLACK = 74; // frames after "…and looks for" starts: cut to black (the clock leaves with it)
+export const BOOKEND_BLACK = 92; // frames after "…and looks for" starts: cut to black (the clock leaves with it)
 export const ShotBookend: React.FC<{ dur: number; cue: (t: string, d: number) => number }> = ({ dur, cue }) => {
   const f = useCurrentFrame();
   const k = Math.floor(f / BLINK) % 4;
@@ -357,21 +357,29 @@ export const ShotBookend: React.FC<{ dur: number; cue: (t: string, d: number) =>
   const one: Mover = { x: 0.58, y: 0.56, dx: 0.018, dy: -0.009, mag: 1 };
   const oneOn = f >= cLooks - 6;
   const [ox, oy] = pos(one.x + one.dx * k, one.y + one.dy * k);
-  const ring = interpolate(f, [cLooks + 18, blackAt + 30], [0, 0.55], clamp); // never closes: the cut comes first
+  // round 29d (the last image was a 2 %-wide arc for 1.7 s, invisible on a phone): the camera pushes in on the one dot, the
+  // ring is big and nearly closes, and the opening's MOVING OBJECT tag returns; the cut still comes a beat before it closes
+  const ring = interpolate(f, [cLooks + 10, blackAt], [0, 0.9], { ...clamp, easing: ease });
+  const push = 1 + 0.18 * ease(interpolate(f, [cLooks - 6, blackAt], [0, 1], clamp));
+  const tagOn = interpolate(f, [cLooks + 34, cLooks + 48], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      {f < blackAt && <>
+      {f < blackAt && <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${ox}px ${oy}px` }}>
         <PhotoField src="field_c" k={k} zoom={zoom} twilight={1} />
         <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 19, k, t: f, movers: [...harmless, ...(oneOn ? [one] : [])], zoom, photo: true })} />
         {/* the brightest, hardest part of the sky: the glare climbs from the bottom edge and washes the faint stars out */}
         <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: glare, background: 'radial-gradient(ellipse 140% 90% at 50% 125%, rgba(255,226,190,0.95) 0%, rgba(214,196,176,0.55) 38%, rgba(120,120,128,0.18) 70%, rgba(0,0,0,0) 100%)' }} />
-        <Hud k={k} n={4} time={times([5, 51, 40], k)} label="TWILIGHT SWEEP · LOW IN THE EAST, BEFORE SUNRISE · DRAMATIZATION" />
         {harmless.map((m, i) => { const [x, y] = pos(m.x + m.dx * k, m.y + m.dy * k);
           return <MissTag key={i} x={x} y={y} on={interpolate(f, [m.at, m.at + 22], [0, 1], clamp)} out={Math.max(interpolate(f, [m.at + 120, m.at + 150], [0, 0.5], clamp), interpolate(f, [cEvery, cEvery + 30], [0, 1], clamp))} text="MISS" sub="HARMLESS" />; })}
         {oneOn && <svg style={{ position: 'absolute', inset: 0 }} width={1920} height={1080}>
-          <circle cx={ox} cy={oy} r={58} fill="none" stroke="#ff7a2e" strokeWidth={6} strokeDasharray={`${2 * Math.PI * 58 * ring} ${2 * Math.PI * 58}`} transform={`rotate(-90 ${ox} ${oy})`} />
+          <circle cx={ox} cy={oy} r={64} fill="none" stroke="#ff7a2e" strokeWidth={6} strokeDasharray={`${2 * Math.PI * 64 * ring} ${2 * Math.PI * 64}`} transform={`rotate(-90 ${ox} ${oy})`} style={{ filter: 'drop-shadow(0 0 6px rgba(0,0,0,0.8))' }} />
+          <g opacity={tagOn}>
+            <line x1={ox + 48} y1={oy - 48} x2={ox + 100} y2={oy - 100} stroke="#ff7a2e" strokeWidth={3} />
+            <text x={ox + 110} y={oy - 108} fill="#ff7a2e" fontFamily={OSW} fontWeight={600} fontSize={40} letterSpacing={5} style={{ paintOrder: 'stroke', stroke: 'rgba(0,0,0,0.75)', strokeWidth: 6 }}>MOVING OBJECT</text>
+          </g>
         </svg>}
-      </>}
+      </AbsoluteFill>}
+      {f < blackAt && <Hud k={k} n={4} time={times([5, 51, 40], k)} label="TWILIGHT SWEEP · LOW IN THE EAST, BEFORE SUNRISE · DRAMATIZATION" />}
     </AbsoluteFill>
   );
 };

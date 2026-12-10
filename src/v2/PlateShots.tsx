@@ -237,8 +237,13 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
   }, [f, puffs, sparks, plate, env]); // (the canvas mounts only once the plate has loaded)
   const push = 1 + 0.12 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   // the prediction, drawn on the sky while the narration says it: a dashed track to a reticle where it would come in
-  const pred = interpolate(f, [398, 446], [0, 1], clamp), predO = interpolate(f, [380, 394, FB - 30, FB - 6], [0, 1, 1, 0], clamp);
-  const lab = interpolate(f, [440, 452], [0, 1], clamp);
+  // round 29d (the empty dusk held ~8 s, scored 6): the prediction starts as soon as the desert is up and draws slowly,
+  // and the 19 hours between discovery and impact run down on a clock in the corner, reaching zero at the burst
+  const pred = interpolate(f, [226, 340], [0, 1], clamp), predO = interpolate(f, [206, 222, FB - 30, FB - 6], [0, 1, 1, 0], clamp);
+  const lab = interpolate(f, [332, 346], [0, 1], clamp);
+  const cdO = interpolate(f, [214, 230, FB + 30, FB + 44], [0, 1, 1, 0], clamp);
+  const left = Math.max(0, 19 * 3600 * (1 - interpolate(f, [236, FB], [0, 1], clamp)));
+  const hms = [Math.floor(left / 3600), Math.floor(left / 60) % 60, Math.floor(left) % 60].map((v) => String(v).padStart(2, '0')).join(':');
   const pe = { x: P0.x + dx * pred, y: P0.y + dy * pred };
   const stars = useMemo(() => { const r = mulberry32(17); return Array.from({ length: 150 }, () => ({ x: r() * 1920, y: r() * 470, s: 0.6 + r() * 1.5, a: 0.25 + r() * 0.65, tw: r() * 6 })); }, []);
   const lift = flash > 0 ? Math.min(1, flash) : 0;
@@ -274,6 +279,11 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
           WebkitMaskImage: `radial-gradient(ellipse 70% 90% at ${(PB.x / 19.2).toFixed(1)}% 62%, #000, rgba(0,0,0,0.25) 70%, rgba(0,0,0,0.1) 100%)` }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: vignette(0.4) }} />
+      {cdO > 0 && <div style={{ position: 'absolute', right: 96, top: 770, textAlign: 'right', opacity: cdO, textShadow: '0 2px 12px #000' }}>
+        <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 4, color: '#ffcf8a', fontWeight: 600 }}>2008 TC3 · TIME TO IMPACT</div>
+        <div style={{ fontFamily: OSW, fontSize: 104, fontWeight: 600, lineHeight: 1.05, color: '#f4f1ea', fontVariantNumeric: 'tabular-nums', letterSpacing: 2 }}>{hms}</div>
+        <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: '#c3c8cf' }}>PREDICTED: 02:46 UTC, 7 OCTOBER 2008</div>
+      </div>}
     </AbsoluteFill>
   );
 };

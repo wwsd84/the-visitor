@@ -25,12 +25,12 @@ export const Tag: React.FC<{ kind: string; credit: string }> = ({ kind, credit }
 );
 export const Finish: React.FC = () => <AbsoluteFill style={{ background: vignette(0.6) }} />;
 
-export const ArchiveStill: React.FC<{ dur: number; src: string; from: KB; to: KB; credit: string; kind?: string; grade?: string }> = ({ dur, src, from, to, credit, kind = 'REAL IMAGE', grade }) => {
+export const ArchiveStill: React.FC<{ dur: number; src: string; from: KB; to: KB; credit: string; kind?: string; grade?: string; pos?: string }> = ({ dur, src, from, to, credit, kind = 'REAL IMAGE', grade, pos }) => {
   const f = useCurrentFrame(); const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
   const s = from.s + (to.s - from.s) * t, x = from.x + (to.x - from.x) * t, y = from.y + (to.y - from.y) * t;
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <Img src={staticFile(`assets/archive/use/${src}`)} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: `${x * 100}% ${y * 100}%`, transform: `scale(${s})`, filter: grade }} />
+      <Img src={staticFile(`assets/archive/use/${src}`)} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, transformOrigin: `${x * 100}% ${y * 100}%`, transform: `scale(${s})`, filter: grade }} />
       <Finish /><TagC kind={kind} credit={credit} />
     </AbsoluteFill>
   );
@@ -62,13 +62,13 @@ const C = {
 export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
   // playbook recut: the real school windows, under the injuries they caused (2:09), not under "the rooms are empty"
   chelSchool: ({ dur }) => { const f = useCurrentFrame(); return <ChelWindowArchive f={f} n={dur} />; },
-  chelTrail1: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_over_city.jpg" from={{ x: 0.45, y: 0.45, s: 1.05 }} to={{ x: 0.55, y: 0.4, s: 1.22 }} credit={C.uragan} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
+  chelTrail1: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_over_city.jpg" pos="50% 92%" from={{ x: 0.5, y: 0.9, s: 1.0 }} to={{ x: 0.64, y: 0.3, s: 1.24 }} credit={C.uragan} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
   chelTrail2: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_from_drama_theatre.jpg" from={{ x: 0.3, y: 0.45, s: 1.12 }} to={{ x: 0.7, y: 0.5, s: 1.12 }} credit={C.plekhanov} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
   tunguskaKulik: ({ dur }) => <ArchiveStill dur={dur} src="tunguska_kulik_1929_flattened_forest.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.4, y: 0.6, s: 1.25 }} credit={C.kulik} kind="REAL PHOTO · TUNGUSKA, 21 YEARS AFTER" grade="contrast(1.08)" />,
   tc3Fragment: ({ dur }) => <ArchiveStill dur={dur} src="almahata_sitta_fragment_in_desert.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.5, y: 0.45, s: 1.18 }} credit={C.jenniskens} kind="REAL PHOTO · A PIECE OF 2008 TC3, NUBIAN DESERT" />,
   rubinFirst: ({ dur }) => <ArchiveStill dur={dur} src="rubin_trifid_lagoon_10k.jpg" from={{ x: 0.35, y: 0.45, s: 1.0 }} to={{ x: 0.3, y: 0.42, s: 1.35 }} credit={C.rubin} kind="REAL IMAGE · RUBIN'S FIRST LOOK, 2025" />,
-  rubinSwarmOpen: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={1} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
-  rubinSwarm: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={8} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
+  rubinSwarmOpen: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={4.6} rate={0.6} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
+  rubinSwarm: ({ dur }) => <ArchiveVideo dur={dur} src="rubin_swarm_of_new_asteroids_4k.mp4" startSec={22} rate={0.55} credit={C.rubin} kind="REAL DATA · NEW ASTEROIDS IN RUBIN'S FIRST IMAGES" />,
   domesTwilight: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_auxiliary_telescope_domes_twilight.jpg" from={{ x: 0.5, y: 0.55, s: 1.12 }} to={{ x: 0.55, y: 0.5, s: 1.0 }} credit={C.esoSacchetti} kind="REAL PHOTO · PARANAL, CHILE" />,
   catalina: ({ dur }) => <ArchiveStill dur={dur} src="catalina_sky_survey_dusk.jpg" from={{ x: 0.62, y: 0.55, s: 1.18 }} to={{ x: 0.58, y: 0.5, s: 1.04 }} credit={C.oberhaus} kind="REAL PHOTO · CATALINA SKY SURVEY, MOUNT LEMMON, ARIZONA" />,
   telescopeUT: ({ dur }) => <ArchiveStill dur={dur} src="eso_paranal_unit_telescope_twilight.jpg" from={{ x: 0.55, y: 0.45, s: 1.15 }} to={{ x: 0.5, y: 0.5, s: 1.0 }} credit={C.esoLecleire} kind="REAL PHOTO · A TELESCOPE AT DAWN, PARANAL" />,
@@ -127,12 +127,13 @@ export const TwilightDome: React.FC<{ dur: number }> = ({ dur }) => {
   const night = 1 - t;
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <Img src={staticFile('assets/archive/use/catalina_sky_survey_dusk.jpg')} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '62% 58%', transform: `scale(${1.02 + 0.12 * t})`,
-        filter: `brightness(${0.42 + 0.58 * t}) saturate(${0.55 + 0.45 * t}) hue-rotate(${-14 * night}deg)` }} />
-      {/* the dawn glow rising along the horizon, behind the trees and the dome */}
-      <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: 0.25 + 0.75 * t, background: `radial-gradient(ellipse 70% ${30 + 25 * t}% at 28% 82%, rgba(255,196,140,0.75) 0%, rgba(240,150,110,0.35) 45%, rgba(0,0,0,0) 100%)` }} />
+      {/* round 29d: Paranal's four Auxiliary Telescope domes at twilight (the Catalina dome was a reuse of shot 06; scored 6) */}
+      <Img src={staticFile('assets/archive/use/eso_paranal_auxiliary_telescope_domes_twilight.jpg')} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 60%', transformOrigin: '72% 58%', transform: `scale(${1.04 + 0.14 * t})`,
+        filter: `brightness(${0.4 + 0.6 * t}) saturate(${0.55 + 0.45 * t}) hue-rotate(${-14 * night}deg)` }} />
+      {/* the dawn glow rising along the horizon behind the domes */}
+      <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: 0.2 + 0.6 * t, background: `radial-gradient(ellipse 80% ${22 + 18 * t}% at 40% 66%, rgba(255,186,130,0.6) 0%, rgba(240,150,110,0.25) 45%, rgba(0,0,0,0) 100%)` }} />
       <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(4,8,26,${0.55 * night}) 0%, rgba(4,8,26,${0.2 * night}) 60%, rgba(0,0,0,0) 100%)` }} />
-      <Finish /><TagC kind="REAL PHOTO · CATALINA SKY SURVEY, ARIZONA" credit={C.oberhaus} />
+      <Finish /><TagC kind="REAL PHOTO · TELESCOPES AT TWILIGHT · PARANAL, CHILE" credit={C.esoSacchetti} />
       {!React.useContext(CleanCtx) && <div style={{ position: 'absolute', right: 70, top: 64, textAlign: 'right', opacity: interpolate(f, [10, 22], [0, 1], clamp), textShadow: '0 2px 12px rgba(0,0,0,0.9)' }}>
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 64, letterSpacing: 8, color: '#ffb24a' }}>DAWN TWILIGHT</div>
         <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 3, color: '#f4f1ea', marginTop: 4 }}>THE ONLY TIME A TELESCOPE<br />CAN LOOK NEAR THE SUN</div>
@@ -180,6 +181,43 @@ export const ShotDartFlight: React.FC<{ dur: number; c3: number; tenAt: number }
           <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: '#ff6a50' }}>OURS</div>
           <div style={{ fontFamily: OSW, fontWeight: 700, fontSize: 150, lineHeight: 1, color: '#ff4a36', textShadow: '0 0 40px rgba(255,74,54,0.4)' }}>3<span style={{ fontSize: 62, marginLeft: 14, letterSpacing: 4 }}>HOURS</span></div>
         </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Round 29d, 20 (the tracked footage scored 5: a jump at 4.4 s, soft and small in a black frame). One sharp real image
+ * instead: DART's view of Didymos with Dimorphos, its target, beside it (DRACO, north up), filling the frame and pushing
+ * in slowly. Under it the two numbers side by side: DART's 306 days, then ours, 3 hours, as the image goes cold. */
+export const ShotDartStill: React.FC<{ dur: number; c3: number; tenAt: number }> = ({ dur, c3, tenAt }) => {
+  const f = useCurrentFrame();
+  const sm = (a: number, b: number) => { const x = interpolate(f, [a, b], [0, 1], clamp); return x * x * (3 - 2 * x); };
+  const days = Math.max(1, Math.round(306 * sm(tenAt - 30, tenAt + 70)));
+  const cold = sm(c3 - 4, c3 + 10), slam = sm(c3 + 4, c3 + 12);
+  const on = sm(tenAt - 34, tenAt - 22), lab = sm(8, 26);
+  const W = 1700, H = W * 1629 / 2438, ox = 60, oy = -140;
+  const k = 1 + 0.06 * (f / Math.max(1, dur - 1));
+  const dX = ox + 0.11 * W, dY = oy + 0.52 * H; // Dimorphos
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <AbsoluteFill style={{ transform: `scale(${k})`, transformOrigin: `${ox + 0.4 * W}px ${oy + 0.5 * H}px`, filter: `brightness(${1 - cold * 0.5}) contrast(1.05)` }}>
+        <Img src={staticFile('assets/archive/use/dart_didymos_northup.jpg')} style={{ position: 'absolute', left: ox, top: oy, width: W, height: H }} />
+        <div style={{ position: 'absolute', left: dX - 70, top: dY - 70, width: 140, height: 140, borderRadius: '50%', border: '3px solid rgba(255,178,74,0.9)', opacity: lab * (1 - cold) }} />
+        <div style={{ position: 'absolute', left: dX - 64, top: dY - 150, fontFamily: MONO, color: '#f2f2f0', opacity: lab * (1 - cold), textShadow: '0 2px 8px #000' }}>
+          <div style={{ fontSize: 30, fontWeight: 600, letterSpacing: 3, color: '#ffb24a' }}>DIMORPHOS</div>
+          <div style={{ fontSize: 22, letterSpacing: 2, color: '#c9ced6' }}>160 M · DART'S TARGET</div>
+        </div>
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0) 58%, rgba(0,0,0,0.8) 74%)' }} />
+      <Finish /><TagC kind="REAL IMAGE · DART'S CAMERA, 26 SEPTEMBER 2022 · DIDYMOS AND DIMORPHOS" credit={C.apl} />
+      <div style={{ position: 'absolute', left: 120, top: 700, opacity: on * (1 - 0.45 * cold) }}>
+        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: '#c9ced6' }}>DART'S FLIGHT</div>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, lineHeight: 1, color: '#f2f2f0' }}>{days}<span style={{ fontSize: 62, marginLeft: 14, letterSpacing: 4 }}>{days === 1 ? 'DAY' : 'DAYS'}</span></div>
+        <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: '#9aa3af', marginTop: 6, opacity: sm(tenAt, tenAt + 14) }}>NOV 2021 → SEP 2022</div>
+      </div>
+      <div style={{ position: 'absolute', left: 1180, top: 700, opacity: slam, transform: `scale(${1.25 - 0.25 * slam})`, transformOrigin: 'left center' }}>
+        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: '#ff6a50' }}>OURS</div>
+        <div style={{ fontFamily: OSW, fontWeight: 700, fontSize: 150, lineHeight: 1, color: '#ff4a36', textShadow: '0 0 40px rgba(255,74,54,0.4)' }}>3<span style={{ fontSize: 62, marginLeft: 14, letterSpacing: 4 }}>HOURS</span></div>
       </div>
     </AbsoluteFill>
   );

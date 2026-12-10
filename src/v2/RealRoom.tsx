@@ -102,11 +102,37 @@ const drawListBig = (g: CanvasRenderingContext2D, w: number, h: number, f: numbe
   for (let y = -oy; y < h; y += 256) for (let x = -ox; x < w; x += 256) g.drawImage(n, x, y);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 };
+/** Round 29d: the public confirmation list as this monitor shows it (dramatization; not the real site's design). Big type,
+ * three rows: the new object drops in at the top, highlighted, the older rows slide down. */
+const drawNeocpBig = (g: CanvasRenderingContext2D, w: number, h: number, f: number) => {
+  const sm = (a: number, b: number) => { const x = Math.min(1, Math.max(0, (f - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#13223c'); bg.addColorStop(1, '#0b1528');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#25447a'; g.fillRect(0, 0, w, 132);
+  g.font = '700 62px "IBM Plex Mono"'; g.fillStyle = '#eef4fd'; g.fillText('NEO CONFIRM', 36, 64);
+  g.font = '500 40px "IBM Plex Mono"'; g.fillStyle = '#a9bddb'; g.fillText('PUBLIC LIST · 04:5' + (f < 30 ? '1' : '3'), 36, 114);
+  const drop = sm(26, 44); const RH = 168, top = 300;
+  const rows: [string, string][] = [['A11bQ3z', '41'], ['ZTF0bF2', '63'], ['C44kT9a', '12']];
+  rows.forEach(([id, sc], i) => { const y = top + (i + drop) * RH; if (y > h + 40) return;
+    g.font = '700 92px "IBM Plex Mono"'; g.fillStyle = '#c9d6e8'; g.fillText(id, 36, y); g.textAlign = 'right'; g.fillText(sc, w - 36, y); g.textAlign = 'left';
+    g.fillStyle = 'rgba(160,185,220,0.25)'; g.fillRect(24, y + 44, w - 48, 3); });
+  if (drop > 0) {
+    g.globalAlpha = drop; const y = top;
+    g.fillStyle = `rgba(255,178,66,${0.95 + 0.05 * Math.sin(f * 0.35)})`; g.fillRect(12, y - 112, w - 24, 150);
+    g.font = '700 96px "IBM Plex Mono"'; g.fillStyle = '#1a0d00'; g.fillText('P21kR1x', 36, y); g.textAlign = 'right'; g.fillText('100', w - 36, y); g.textAlign = 'left';
+    g.fillStyle = '#c0392b'; g.fillRect(w - 330, y - 158, 150, 58); g.font = '700 42px "IBM Plex Mono"'; g.fillStyle = '#fff'; g.fillText('NEW', w - 302, y - 113);
+    g.globalAlpha = 1;
+  }
+  const n = noiseTile(); g.globalAlpha = 0.06; g.globalCompositeOperation = 'overlay';
+  const ox = (f * 97) % 256, oy = (f * 61) % 256;
+  for (let y = -oy; y < h; y += 256) for (let x = -ox; x < w; x += 256) g.drawImage(n, x, y);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+};
 /** The list as the glass shows it (round 21: no barrel warp, it bent the type): the panel's line structure, its
  * backlight brightest a little above centre and falling off into the corners, the bezel's shadow on its edge, and the
  * room in the glass (the desk below, mirrored and faint, and one broad soft sheen). */
-const drawScreen = (g: CanvasRenderingContext2D, w: number, h: number, f: number, rowsOn: number, desk: HTMLImageElement | null, field: HTMLImageElement | null) => {
-  drawListBig(g, w, h, f, rowsOn, field);
+const drawScreen = (g: CanvasRenderingContext2D, w: number, h: number, f: number, rowsOn: number, desk: HTMLImageElement | null, field: HTMLImageElement | null, neocp = false) => {
+  if (neocp) drawNeocpBig(g, w, h, f); else drawListBig(g, w, h, f, rowsOn, field);
   g.save(); g.globalCompositeOperation = 'multiply';
   for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(214,214,222,1)'; g.fillRect(0, y, w, 1.4); }
   g.globalCompositeOperation = 'source-over';
@@ -185,10 +211,10 @@ const DESK_MASK_FG = 'radial-gradient(ellipse 720px 240px at 1440px 1760px, #000
  * frame; the other screens are turned down and the room is low-key round it. The camera pushes in on it in one smooth
  * eased move from the full frame, under the -6:00 and the chapter title (which play over the moving room and the
  * scanning screen, with only a short dip in the light), to the list. */
-export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
+export const ShotConsoleNight: React.FC<{ dur: number; neocp?: boolean }> = ({ dur, neocp = false }) => {
   const f = useCurrentFrame();
-  const chEnd = CH3 && CR2 ? CH3.to - CR2.from : 0;
-  const cs = CH3 && CR2 ? CH3.from - CR2.from : 1e9;
+  const chEnd = CH3 && CR2 && !neocp ? CH3.to - CR2.from : 0;
+  const cs = CH3 && CR2 && !neocp ? CH3.from - CR2.from : 1e9;
   const rowsOn = interpolate(f, [chEnd + 2, chEnd + 10], [0, 1], clamp);
   const pu = interpolate(f, [0, dur - 1], [0, 1], clamp);
   const e = 0.7 * (0.5 - 0.5 * Math.cos(Math.PI * pu)) + 0.3 * pu; // eased at both ends, never stopping
@@ -203,7 +229,7 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
   const deskImg = useImgEl(plate);
   const fieldImg = useImgEl(staticFile('assets/archive/use/field_a.jpg'));
   // the room (not the monitor) drops under the -6:00 and, briefly, under the title
-  const roomDip = Math.max(interpolate(f, [0, 3, 28, 42], [0, 0.42, 0.42, 0], clamp), interpolate(f, [cs - 2, cs + 6, chEnd - 12, chEnd], [0, 0.14, 0.14, 0], clamp));
+  const roomDip = neocp ? 0 : Math.max(interpolate(f, [0, 3, 28, 42], [0, 0.42, 0.42, 0], clamp), interpolate(f, [cs - 2, cs + 6, chEnd - 12, chEnd], [0, 0.14, 0.14, 0], clamp));
   const dim = (p: Q, a: number, k: string) => <div key={k} style={{ position: 'absolute', left: 0, top: 0, width: 100, height: 100, transformOrigin: '0 0', transform: quad(100, 100, p), background: '#04060a', opacity: a }} />;
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
@@ -233,7 +259,7 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
         {/* subject separation: the room falls away from the one screen */}
         <div style={{ position: 'absolute', left: 0, top: 0, width: 3840, height: 2160,
           background: `radial-gradient(ellipse 1300px 900px at ${CR2_BC[0]}px ${CR2_BC[1]}px, rgba(0,0,0,0) 35%, rgba(0,0,0,0.45) 100%)` }} />
-        <Monitor p={B_SCREEN} w={LW} h={LH} f={f} draw={(g, w, h) => drawScreen(g, w, h, f, rowsOn, deskImg, fieldImg)} style={{ filter: screenLook }} />
+        <Monitor p={B_SCREEN} w={LW} h={LH} f={f} draw={(g, w, h) => drawScreen(g, w, h, f, rowsOn, deskImg, fieldImg, neocp)} style={{ filter: screenLook }} />
         {/* its light on the desk top below it */}
         <Img src={plate} style={{ position: 'absolute', width: 3840, height: 2160, filter: 'brightness(3) contrast(1.1) saturate(0.4)', mixBlendMode: 'screen', opacity: 0.5 * flick,
           WebkitMaskImage: DESK_MASK_BG, maskImage: DESK_MASK_BG }} />
@@ -248,7 +274,21 @@ export const ShotConsoleNight: React.FC<{ dur: number }> = ({ dur }) => {
       {CH3 && CR2 && <AbsoluteFill style={{ opacity: interpolate(f, [cs - 2, cs + 6, chEnd - 12, chEnd], [0, 1, 1, 0], clamp),
         background: 'radial-gradient(ellipse 640px 220px at 960px 540px, rgba(0,0,0,0.26) 0%, rgba(0,0,0,0.12) 60%, rgba(0,0,0,0) 100%)' }} />}
       <AbsoluteFill style={{ background: vignette(0.4) }} />
+      {neocp && <FollowUps f={f} />}
     </AbsoluteFill>
+  );
+};
+/** Round 29d: the follow-up requests, as type beside the monitor: observatories west of the discovery, still in darkness. */
+const FollowUps: React.FC<{ f: number }> = ({ f }) => {
+  const sites = ['ANTALYA', 'CRETE', 'CALAR ALTO', 'LA PALMA'];
+  const head = interpolate(f, [52, 62], [0, 1], clamp);
+  return (
+    <div style={{ position: 'absolute', left: 1260, top: 330, fontFamily: '"IBM Plex Mono", monospace', color: '#eef2f7', textShadow: '0 2px 10px #000' }}>
+      <div style={{ opacity: head, fontSize: 30, fontWeight: 600, letterSpacing: 3, color: '#ffb24a' }}>FOLLOW-UP REQUESTED</div>
+      <div style={{ opacity: head, fontSize: 22, letterSpacing: 2, color: '#b9c4d2', marginBottom: 16 }}>TELESCOPES STILL IN THE DARK</div>
+      {sites.map((o, i) => { const a = interpolate(f, [64 + i * 12, 72 + i * 12], [0, 1], clamp);
+        return <div key={o} style={{ opacity: a, transform: `translateX(${(1 - a) * 18}px)`, fontSize: 38, fontWeight: 600, lineHeight: '56px' }}><span style={{ color: '#ffb24a' }}>→ </span>{o}</div>; })}
+    </div>
   );
 };
 
