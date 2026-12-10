@@ -505,8 +505,9 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
           const hh = 33 * Math.tan(THREE.MathUtils.degToRad((10.5 - z * 0.8) / 2));
           const x = 960 + (rx / hh) * 540, y = 540 - ((ry - 0.6) / hh) * 540, ring = ramp(f, 8, 26), r = 46 + 6 * Math.sin(f * 0.12);
           return <>
-            <div style={{ position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', border: `5px solid ${AMBER}`, opacity: ring, boxShadow: '0 0 0 3px rgba(0,0,0,0.75), inset 0 0 0 3px rgba(0,0,0,0.6)' }} />
-            <div style={{ position: 'absolute', left: x + r + 18, top: y - 22, opacity: ring, fontFamily: OSW, fontSize: 40, letterSpacing: 5, color: AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.95), 0 0 4px #000', whiteSpace: 'nowrap' }}>IT'S HERE · YOU CAN'T SEE IT</div>
+            <div style={{ position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', border: '6px solid #ffffff', opacity: ring, boxShadow: '0 0 0 5px rgba(0,0,0,0.85), inset 0 0 0 4px rgba(0,0,0,0.7), 0 0 30px rgba(0,0,0,0.6)' }} />
+            {/* white on a dark box: amber on the amber disc did not read at phone size */}
+            <div style={{ position: 'absolute', left: x + r + 22, top: y - 34, opacity: ring, fontFamily: OSW, fontWeight: 600, fontSize: 42, letterSpacing: 4, color: '#ffffff', background: 'rgba(6,6,8,0.8)', padding: '6px 18px 8px', borderLeft: `5px solid ${AMBER}`, whiteSpace: 'nowrap' }}>IT'S HERE · YOU CAN'T SEE IT</div>
           </>;
         })()}
         {/* a scrim under the caption: it sits over the bright disc */}
