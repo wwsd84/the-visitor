@@ -108,12 +108,13 @@ export const ShotCutaway: React.FC<{ dur: number; before?: boolean }> = ({ dur, 
     return { pts, segs, L, t0: 30 + i * 6 + R() * 8 };
   }); }, [people]);
   const placed = people.map((p, i) => {
-    if (!before) return { ...p, h: p.h, walk: 0 };
+    if (!before) return { ...p, h: p.h, walk: 0, dx: 1, dy: 0 };
     const r = routes[i]; const u = ease(interpolate(f, [r.t0, r.t0 + 26 + r.L / 7], [0, 1], clamp)); let d = u * r.L, j = 0;
     while (j < r.segs.length - 1 && d > r.segs[j]) { d -= r.segs[j]; j++; }
     const a = r.pts[j], b = r.pts[j + 1], q = r.segs[j] ? Math.min(1, d / r.segs[j]) : 1;
     const sit = ramp(f, r.t0 + 26 + r.L / 7, r.t0 + 40 + r.L / 7);
-    return { x: a[0] + (b[0] - a[0]) * q, y: a[1] + (b[1] - a[1]) * q, h: 52 + (p.h - 52) * sit, walk: u > 0 && u < 1 ? 1 : 0 };
+    const sl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return { x: a[0] + (b[0] - a[0]) * q, y: a[1] + (b[1] - a[1]) * q, h: 52 + (p.h - 52) * sit, walk: u > 0 && u < 1 ? 1 : 0, dx: (b[0] - a[0]) / sl, dy: (b[1] - a[1]) / sl };
   });
 
   // painter's order: things further from the camera (smaller plan y) first
@@ -185,6 +186,22 @@ export const ShotCutaway: React.FC<{ dur: number; before?: boolean }> = ({ dur, 
         {placed.map((p, i) => {
           const out = p.y < (C_Y0 + C_Y1) / 2 ? 1 : -1; // towards the middle of the corridor
           const b = P(p.x, p.y, 2), k = P(p.x, p.y + out * 30, 14), t = P(p.x, p.y - out * 6, p.h), hd = P(p.x, p.y - out * 8, p.h + 18); const s = F / D;
+          // standing / walking (round 29c: upright figures read as pegs): two legs and two arms that swing while walking
+          if (p.h > 40) {
+            const sw = p.walk ? Math.sin(f * 0.55 + i * 1.7) * 11 : 0;
+            const hip = P(p.x, p.y, 26), sh = P(p.x, p.y, p.h - 6), top = P(p.x, p.y, p.h), hdS = P(p.x, p.y, p.h + 15);
+            const ft1 = P(p.x + p.dx * sw - p.dy * 5, p.y + p.dy * sw + p.dx * 5, 0), ft2 = P(p.x - p.dx * sw + p.dy * 5, p.y - p.dy * sw - p.dx * 5, 0);
+            const hn1 = P(p.x - p.dx * sw * 0.8 - p.dy * 11, p.y - p.dy * sw * 0.8 + p.dx * 11, p.h - 26), hn2 = P(p.x + p.dx * sw * 0.8 + p.dy * 11, p.y + p.dy * sw * 0.8 - p.dx * 11, p.h - 26);
+            return <g key={'p' + i}>
+              {[ft1, ft2].map((ft, j) => <line key={j} x1={hip[0]} y1={hip[1]} x2={ft[0]} y2={ft[1]} stroke="#1a1410" strokeWidth={11 * s} strokeLinecap="round" />)}
+              {[ft1, ft2].map((ft, j) => <line key={'l' + j} x1={hip[0]} y1={hip[1]} x2={ft[0]} y2={ft[1]} stroke="#8a5a30" strokeWidth={8 * s} strokeLinecap="round" />)}
+              {[hn1, hn2].map((hn, j) => <line key={'a' + j} x1={sh[0]} y1={sh[1]} x2={hn[0]} y2={hn[1]} stroke="#c98a4c" strokeWidth={8 * s} strokeLinecap="round" />)}
+              <line x1={hip[0]} y1={hip[1]} x2={top[0]} y2={top[1]} stroke="#1a1410" strokeWidth={27 * s} strokeLinecap="round" />
+              <line x1={hip[0]} y1={hip[1]} x2={top[0]} y2={top[1]} stroke="#eaa760" strokeWidth={22 * s} strokeLinecap="round" />
+              <circle cx={hdS[0]} cy={hdS[1]} r={12 * s} fill="#ffd6a6" stroke="#1a1410" strokeWidth={2.5 * s} />
+              {i % 3 === 1 && <circle cx={hn1[0]} cy={hn1[1]} r={5 * s} fill="#dfeaff" style={{ filter: 'drop-shadow(0 0 6px #9fc0ff)' }} />}
+            </g>;
+          }
           return <g key={'p' + i}>
             <line x1={b[0]} y1={b[1]} x2={k[0]} y2={k[1]} stroke="#b87a40" strokeWidth={14 * s} strokeLinecap="round" />
             <line x1={b[0]} y1={b[1]} x2={t[0]} y2={t[1]} stroke="#1a1410" strokeWidth={33 * s} strokeLinecap="round" />
