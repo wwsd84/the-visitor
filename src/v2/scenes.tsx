@@ -1,6 +1,6 @@
 import { ShotControlRoom } from './ControlRoom';
 import { ShotCutaway } from './Cutaway';
-import { ShotScale2D } from './ScaleChart';
+import { ShotScale2D, ShotPercentRocks } from './ScaleChart';
 import React from 'react';
 import { ShotBlink, ShotHeadOn, ShotStaticStrip, ShotBlinkMiss, ShotBookend } from './Survey';
 import { TwilightDome } from './Archive';
@@ -10,7 +10,7 @@ import { ShotConsoleBlink } from './BlinkMacro';
 import { ShotCityTimelapse } from './CityTimelapse';
 import { ShotAirburstCut } from './WindowLight';
 import { ShotBlastWave } from './BlastWave';
-import { DashcamReal, ShotDartFlight } from './Archive';
+import { DashcamReal, ShotDartFlight, ShotSurveyorIR, ShotIssTrack } from './Archive';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
 import * as I from './Impact';
@@ -20,7 +20,7 @@ import { ShotColdOpen, ShotColdOpenP } from './ColdOpen';
 import * as PS from './PlateShots';
 import { ShotTitleFx } from './Title';
 import { ShotRelayGlobe, ShotCorridorGlobe, ShotImpactGlobe, ShotAtlasGlobe } from './Globe';
-import { ShotHeadOn3D, ShotBlindSun3D, ShotEarthMoon3D, ShotLineup, ShotSurveyor3D, ShotProbability3D, ShotTrajectory3D, ShotPercent3D, ShotRockFromSun } from './Space3D';
+import { ShotHeadOn3D, ShotBlindSun3D, ShotEarthMoon3D, ShotLineup, ShotSurveyor3D, ShotTargetPlot, ShotTrajectory3D, ShotRockFromSun } from './Space3D';
 import * as DS from './DataShots';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
@@ -30,7 +30,7 @@ export const SCENES: Record<string, SceneFC> = {
   roomReturn: ({ dur }) => <ShotColdOpenP dur={dur} mode="return" />,
   dashcam: ({ dur }) => <DashcamReal dur={dur} />,
   blink: ({ dur }) => <ShotBlink dur={dur} />,
-  trajectory: ({ dur }) => <ShotTrajectory3D dur={dur} />,
+  trajectory: ({ dur }) => <ShotIssTrack dur={dur} />,
   headOn: ({ dur }) => <ShotHeadOn3D dur={dur} />,
   staticDot: ({ dur }) => <ShotStaticStrip dur={dur} />,
   blink2: ({ dur }) => <ShotBlink dur={dur} twilight />,
@@ -49,12 +49,12 @@ export const SCENES: Record<string, SceneFC> = {
   size60: ({ dur }) => <ShotScale2D dur={dur} big />,
   sunApproach: ({ dur }) => <ShotRockFromSun dur={dur} />,
   neocp: ({ dur }) => <ShotControlRoom dur={dur} mode="list" />,  // round 29c: the list on the control-room monitor (the flat table scored 4)
-  probability: ({ dur }) => <ShotProbability3D dur={dur} />,
+  probability: ({ dur }) => <ShotTargetPlot dur={dur} />,  // round 29c: target plot (the orbit fan scored 5)
   corridor: ({ dur }) => <ShotCorridorGlobe dur={dur} />,
   dartCompare: ({ dur }) => <ShotDartFlight dur={dur} c3={cueIn('dartCompare', 'With three hours', 261)} tenAt={cueIn('dartCompare', 'The last time', 24) + 150} />,  // round 29c: real DART footage (the bar zoom scored 4)
-  phoneAlert: ({ dur }) => <ShotColdOpenP dur={dur} alert />,
+  phoneAlert: ({ dur }) => <ShotCutaway dur={dur} before />,  // round 29c: the instruction followed (the phone on the rug scored 5); pays off in 28
   atlas: ({ dur }) => <ShotAtlasGlobe dur={dur} />,
-  percent: ({ dur }) => <ShotPercent3D dur={dur} />,
+  percent: ({ dur }) => <ShotPercentRocks dur={dur} />,  // round 29c: unit chart (the dot spray scored 5)
   credits: ({ dur }) => <D.ShotCredits dur={dur} />,
   dawnDomes: ({ dur }) => <TwilightDome dur={dur} />,  // round 29b: a real survey telescope (it was Paranal's VLT)
   domesClose: ({ dur }) => <ShotDomes dur={dur} mode="close" />,
@@ -69,6 +69,6 @@ export const SCENES: Record<string, SceneFC> = {
   shockwave: ({ dur }) => <ShotBlastWave dur={dur} />,
   tunguska: ({ dur }) => <ShotTunguskaMap dur={dur} />,
   nightEarth: ({ dur }) => <ShotRelayGlobe dur={dur} />,
-  surveyor: ({ dur }) => <ShotSurveyor3D dur={dur} />,
+  surveyor: ({ dur }) => <ShotSurveyorIR dur={dur} heat={cueIn('surveyor', 'NASA is building', 18) + 206} glare={cueIn('surveyor', 'NASA is building', 18) + 272} />,  // round 29c (scored 5): illustration, real WISE infrared, Sun-angle dial
   dart: ({ dur }) => <ShotDart dur={dur} />,
 };

@@ -589,3 +589,54 @@ export const ShotHeadOn3D: React.FC<{ dur: number }> = ({ dur }) => {
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------- round 29c, 17: the target plot (the orbit fan scored 5)
+/**
+ * What the impact monitors actually compute: thousands of "virtual asteroids", each one orbit that fits the observations,
+ * placed where they would cross Earth's distance, seen down the line of approach. The impact probability is the share of
+ * them that land on the planet. Each new run (more observations) shrinks the cloud along its long axis, and more of it falls
+ * on Earth. The percentage shown is counted from the dots on screen.
+ */
+export const ShotTargetPlot: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady(); const mw = useTexFile('assets/milky_way.jpg');
+  const hit = cueIn('probability', 'might hit', dur - 60);
+  const R = 252, CX = 960, CY = 540; // Earth's disc on screen (radius 0.9 at 6 units, fov 36)
+  const ang = 0.34; const ux = Math.cos(ang), uy = Math.sin(ang); // the cloud's long axis (the line of variations)
+  const pts = useMemo(() => { const r = mulb32(17); const g = () => { let s = 0; for (let i = 0; i < 6; i++) s += r(); return (s - 3) / Math.sqrt(0.5); }; return Array.from({ length: 900 }, () => ({ a: g(), b: g(), tw: r() * 6.28 })); }, []);
+  // three runs: [frame, centre offset along the axis (px), half-length (px), width (px)]
+  const runs: [number, number, number, number][] = [[0, 900, 1250, 16], [70, 560, 760, 13], [hit - 26, 300, 430, 11]];
+  // each run eases from the previous cloud to the new one over 16 frames
+  const ri = runs.filter((r) => f >= r[0]).length - 1;
+  const mix = (k: number) => { const a = runs[Math.max(0, ri - 1)], b = runs[ri]; const s = ri === 0 ? 1 : ease(interpolate(f, [b[0], b[0] + 16], [0, 1], clamp)); return a[k] + (b[k] - a[k]) * s; };
+  const off = mix(1), half = mix(2), wid = mix(3);
+  const run = ri + 1;
+  const pos = pts.map((p) => { const along = off + (p.a / 2.6) * half; const x = CX + ux * along - uy * p.b * wid, y = CY + uy * along + ux * p.b * wid; return { x, y, on: (x - CX) ** 2 + (y - CY) ** 2 < R * R, tw: p.tw }; });
+  const pct = Math.round((100 * pos.filter((p) => p.on).length) / pos.length);
+  const flash = run > 1 ? Math.max(0, 1 - (f - runs[run - 1][0]) / 10) : 0;
+  const cam: Cam = { pos: [0, 0, 6], target: [0, 0, 0], fov: 36 };
+  const red = pct >= 30;
+  if (!ready || !mw) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={0.8} bloomThreshold={0.8} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={500} k={0.12} rotation={[0.1, 2.6, 0]} />
+        <PhotoEarth radius={0.9} spin={1.1 + f * 0.0015} tilt={0.41} sunDir={[0.35, 0.25, 1]} />
+        <ambientLight intensity={0.02} />
+      </Stage>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
+        <circle cx={CX} cy={CY} r={R + 3} fill="none" stroke="#ffffff" strokeOpacity={0.35} strokeWidth={2} strokeDasharray="6 8" />
+        {pos.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={p.on ? 4.2 : 3.2} fill={p.on ? RED : '#e8edf5'} opacity={p.on ? 0.95 : 0.55 + 0.2 * Math.sin(f * 0.2 + p.tw)} />)}
+      </svg>
+      <AbsoluteFill style={{ background: '#cfe0ff', opacity: flash * 0.05, mixBlendMode: 'screen' }} />
+      <div style={{ position: 'absolute', right: 110, top: 150, textAlign: 'right', textShadow: '0 2px 16px rgba(0,0,0,0.9)' }}>
+        <div style={{ fontFamily: OSW, fontSize: 34, letterSpacing: 6, color: '#aab3c2' }}>IMPACT PROBABILITY</div>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 170, letterSpacing: 2, color: red ? RED : WHITE, lineHeight: 1.05 }}>{pct}%</div>
+        <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 3, color: '#c9ced5' }}>RUN {run} · {[4, 9, 17][run - 1]} OBSERVATIONS</div>
+      </div>
+      <div style={{ position: 'absolute', left: 60, bottom: 130, fontFamily: MONO, fontSize: 34, lineHeight: 1.45, letterSpacing: 2, color: '#d5dae1', background: 'rgba(5,6,9,0.66)', padding: '8px 16px' }}>
+        EACH DOT: ONE ORBIT THAT FITS<br />THE SIGHTINGS · <span style={{ color: RED }}>RED: IT HITS EARTH</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+const mulb32 = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

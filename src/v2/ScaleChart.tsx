@@ -153,3 +153,46 @@ export const ShotScale2D: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
     </AbsoluteFill>
   );
 };
+
+/**
+ * Round 29c, 32 (the dot spray scored 5, "screensaver"): a unit chart. A hundred rocks, one per cent each, of the
+ * near-Earth asteroids big enough to destroy a city. Forty light up: the ones found. Sixty stay dark outlines.
+ */
+export const ShotPercentRocks: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const sm = (a: number, b: number) => ease(interpolate(f, [a, b], [0, 1], clamp));
+  const cells = useMemo(() => {
+    const R = mulberry32(40); const order = Array.from({ length: 100 }, (_, i) => i).sort(() => R() - 0.5);
+    const found = new Set(order.slice(0, 40)); const rank = new Map(order.slice(0, 40).map((v, k) => [v, k]));
+    return Array.from({ length: 100 }, (_, i) => ({ i, r: Math.floor(i / 10), c: i % 10, seed: 100 + i, found: found.has(i), k: rank.get(i) ?? 0, s: 0.8 + R() * 0.35 }));
+  }, []);
+  const X0 = 880, Y0 = 120, STEP = 86; const W = 54;
+  const lit = Math.round(40 * sm(50, 130));
+  return (
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 65% 50%, #161b23 0%, #07090c 75%)' }}>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
+        <defs>
+          <radialGradient id="pcLit" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stopColor="#efe3cc" /><stop offset="0.55" stopColor="#9c8b73" /><stop offset="1" stopColor="#3b342c" /></radialGradient>
+        </defs>
+        {cells.map((c) => {
+          const cx = X0 + c.c * STEP + STEP / 2, cy = Y0 + c.r * STEP + STEP / 2;
+          const appear = sm(c.r * 2 + c.c * 1.2, c.r * 2 + c.c * 1.2 + 10);
+          const on = c.found && c.k < lit;
+          const glow = on ? sm(50 + (c.k / 40) * 80, 58 + (c.k / 40) * 80) : 0;
+          const w = W * c.s; const pts = rockPath(c.seed, 1).map(([x, y]) => [cx + x * w, cy - (y - 0.36) * w] as [number, number]);
+          const d = 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join('L') + 'Z';
+          return <g key={c.i} opacity={appear}>
+            <path d={d} fill="#0e1116" stroke="#4a5260" strokeWidth={2} strokeDasharray="5 5" opacity={1 - glow} />
+            <path d={d} fill="url(#pcLit)" stroke="#f3d9a8" strokeWidth={1.5} opacity={glow} style={{ filter: glow > 0 ? `drop-shadow(0 0 ${8 * glow}px rgba(255,190,110,0.45))` : undefined }} />
+          </g>;
+        })}
+      </svg>
+      {/* the timeline's stat card (≈40%, sourced) sits on the left; under it, the legend */}
+      <div style={{ position: 'absolute', left: 110, top: 760, fontFamily: MONO, fontSize: 30, letterSpacing: 3, lineHeight: 1.7, color: '#c9ced6', opacity: sm(60, 76) }}>
+        <div><span style={{ display: 'inline-block', width: 26, height: 18, borderRadius: 9, background: 'radial-gradient(circle at 40% 35%, #efe3cc, #9c8b73)', marginRight: 16, boxShadow: '0 0 10px rgba(255,190,110,0.5)' }} />FOUND</div>
+        <div style={{ color: '#8b939e' }}><span style={{ display: 'inline-block', width: 26, height: 18, borderRadius: 9, border: '2px dashed #6a7280', marginRight: 16, verticalAlign: 'middle' }} />NOT FOUND YET</div>
+      </div>
+      <div style={{ position: 'absolute', right: 100, bottom: 52, fontFamily: MONO, fontSize: 24, letterSpacing: 3, color: '#8b939e' }}>EACH ROCK = 1% OF THEM · ESTIMATE: NASA</div>
+    </AbsoluteFill>
+  );
+};

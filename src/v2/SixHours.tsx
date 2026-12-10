@@ -17,7 +17,7 @@ const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCH
 // the made-up rock (shots that label their fiction themselves, the cold open and the phone alert, are left out)
 const DRAMA: Record<string, string> = {
   observerWatch: 'DRAMATIZATION',
-  neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
+  neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', phoneAlert: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
   tc3: 'RECONSTRUCTION', // the real 2008 event, drawn: not footage
   chelyabinsk: 'RECONSTRUCTION', window: 'RECONSTRUCTION', // playbook recut: the drawn 2013 fireball and room were untagged next to REAL PHOTOs
   // round 29b: two labels only, DRAMATIZATION (invented) and RECONSTRUCTION (a real event, drawn)

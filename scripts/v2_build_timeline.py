@@ -162,7 +162,7 @@ if WORDS:
     # playbook recut: the real Catalina dome opens chapter I, so "This isn't made up" lands on a real photograph, not the drawn desert
     # (which now arrives on "a boulder"); the VLT over the Hungarian discovery (wrong telescope, wrong country) is gone
     inserts.append({'from': S('tc3'), 'dur': W(3, 'boulder', lead=0.3) - S('tc3'), 'kind': 'catalina'})
-    inserts.append({'from': W(B(22), 'building', lead=0.3), 'dur': 80, 'kind': 'surveyorRender'})
+    # round 29c: the surveyor shot now opens on the NASA illustration itself (src/v2/Archive.tsx ShotSurveyorIR)
     # the real Chelyabinsk school windows belong here, under the injuries they caused (they sat under "the rooms are empty")
     inserts.append({'from': W(13, 'around', lead=0.3), 'dur': E('window') - W(13, 'around', lead=0.3), 'kind': 'chelSchool'})
     # real archive material replacing whole CG shots: Act IV opens on the ISS at sunrise, then Rubin's first image and its asteroid swarm;

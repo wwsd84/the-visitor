@@ -47,14 +47,17 @@ const walls: Rect[] = (() => {
 const windows = (() => { const o: { x0: number; x1: number }[] = []; for (let k = 0; k < 5; k++) { const a = k * 320; o.push({ x0: a + 50, x1: a + 140 }, { x0: a + 180, x1: a + 270 }); } return o; })();
 const windowsFar = (() => { const o: { x0: number; x1: number }[] = []; for (let k = 0; k < 5; k++) { const a = k * 320; o.push({ x0: a + 70, x1: a + 250 }); } return o; })();
 
-export const ShotCutaway: React.FC<{ dur: number }> = ({ dur }) => {
+export const ShotCutaway: React.FC<{ dur: number; before?: boolean }> = ({ dur, before = false }) => {
   const f = useCurrentFrame();
+  // before: the alert (shot 22): no wave, the windows still in; the people walk from their rooms into the corridor.
+  // The same floor is hit in shot 28, seen from the other side.
+  const HIT = before ? 1e9 : CUTAWAY_HIT;
   // camera: starts on the whole floor, pushes in on the corridor after the glass settles
-  const push = ramp(f, 70, dur);
-  const camX = interpolate(push, [0, 1], [800, 760]), camY = interpolate(push, [0, 1], [470, 450]);
-  const tilt = interpolate(push, [0, 1], [0.62, 0.78]); // radians from straight down
+  const push = before ? ramp(f, 0, dur) * 0.45 : ramp(f, 70, dur);
+  const camX = before ? 820 : interpolate(push, [0, 1], [800, 760]), camY = interpolate(push, [0, 1], [470, 450]);
+  const tilt = before ? 0.7 : interpolate(push, [0, 1], [0.62, 0.78]); // radians from straight down
   const D = interpolate(push, [0, 1], [2300, 1350]), F = 1500;
-  const rot = interpolate(f, [0, dur], [-0.09, -0.04]);
+  const rot = before ? interpolate(f, [0, dur], [0.13, 0.09]) : interpolate(f, [0, dur], [-0.09, -0.04]);
   const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
   const P = (x: number, y: number, z = 0): [number, number] => {
     const X0 = x - camX, Y0 = y - camY; const X = X0 * cr - Y0 * sr, Y = X0 * sr + Y0 * cr;
@@ -65,7 +68,7 @@ export const ShotCutaway: React.FC<{ dur: number }> = ({ dur }) => {
 
   // the wave front, in plan y: it comes in over the street from beyond the blast facade
   const waveY = interpolate(f, [0, CUTAWAY_HIT, 70], [-520, 0, Hh + 500], clamp);
-  const waveA = 1 - ramp(f, 60, 80);
+  const waveA = before ? 0 : 1 - ramp(f, 60, 80);
 
   // glass: shards from each blast-side window, thrown deep into the room (decelerating), then lying on the floor
   const shards = useMemo(() => {
@@ -73,7 +76,7 @@ export const ShotCutaway: React.FC<{ dur: number }> = ({ dur }) => {
     windows.forEach((w) => { for (let i = 0; i < 70; i++) { const a = (R() - 0.5) * 1.3; const dist = 30 + Math.pow(R(), 0.6) * 300; o.push({ x: w.x0 + R() * (w.x1 - w.x0), vx: Math.sin(a), dist, z0: 20 + R() * 50, len: 8 + R() * 16, ang: R() * 6.28, tw: R() * 6.28, sp: 0.7 + R() * 0.6 }); } });
     return o;
   }, []);
-  const gt = Math.max(0, f - CUTAWAY_HIT);
+  const gt = Math.max(0, f - HIT);
   const gU = 1 - Math.pow(1 - Math.min(1, gt / 16), 3); // ease-out: glass flies, then lands
 
   // furniture outlines (flat on the floor) so the rooms read as homes
@@ -96,11 +99,27 @@ export const ShotCutaway: React.FC<{ dur: number }> = ({ dur }) => {
     });
     return o;
   }, []);
+  // before: where each one starts (in their own flat, near the windows) and the route out through the flat's door
+  const routes = useMemo(() => { const R = mulberry32(31); return people.map((p, i) => {
+    const k = Math.max(0, Math.min(4, Math.floor(p.x / 320))); const top = p.y < (C_Y0 + C_Y1) / 2; const dx = k * 320 + 266;
+    const sx = k * 320 + 50 + R() * 170, sy = top ? 70 + R() * 200 : 600 + R() * 230;
+    const pts: [number, number][] = [[sx, sy], [dx, top ? C_Y0 - 40 : C_Y1 + 40], [dx, top ? C_Y0 + 30 : C_Y1 - 30], [p.x, p.y]];
+    const segs = pts.slice(1).map((q, j) => Math.hypot(q[0] - pts[j][0], q[1] - pts[j][1])); const L = segs.reduce((a, b) => a + b, 0);
+    return { pts, segs, L, t0: 30 + i * 6 + R() * 8 };
+  }); }, [people]);
+  const placed = people.map((p, i) => {
+    if (!before) return { ...p, h: p.h, walk: 0 };
+    const r = routes[i]; const u = ease(interpolate(f, [r.t0, r.t0 + 26 + r.L / 7], [0, 1], clamp)); let d = u * r.L, j = 0;
+    while (j < r.segs.length - 1 && d > r.segs[j]) { d -= r.segs[j]; j++; }
+    const a = r.pts[j], b = r.pts[j + 1], q = r.segs[j] ? Math.min(1, d / r.segs[j]) : 1;
+    const sit = ramp(f, r.t0 + 26 + r.L / 7, r.t0 + 40 + r.L / 7);
+    return { x: a[0] + (b[0] - a[0]) * q, y: a[1] + (b[1] - a[1]) * q, h: 52 + (p.h - 52) * sit, walk: u > 0 && u < 1 ? 1 : 0 };
+  });
 
   // painter's order: things further from the camera (smaller plan y) first
   const wallsSorted = [...walls].sort((a, b) => a.y1 - b.y1);
-  const flash = Math.max(0, 1 - Math.abs(f - CUTAWAY_HIT - 1) / 5);
-  const afterHit = ramp(f, CUTAWAY_HIT, CUTAWAY_HIT + 20);
+  const flash = before ? 0 : Math.max(0, 1 - Math.abs(f - CUTAWAY_HIT - 1) / 5);
+  const afterHit = before ? 0 : ramp(f, CUTAWAY_HIT, CUTAWAY_HIT + 20);
   const labEmpty = ramp(f, 46, 60), labCorr = ramp(f, 96, 112);
 
   const wallBox = (w: Rect, i: number) => {
@@ -149,7 +168,7 @@ export const ShotCutaway: React.FC<{ dur: number }> = ({ dur }) => {
           </g>;
         })}
         {/* the glass: shards travel from the window into the room and land; a few keep glinting */}
-        {f >= CUTAWAY_HIT && shards.map((s, i) => {
+        {f >= HIT && shards.map((s, i) => {
           const d = Math.min(s.dist * s.sp, C_Y0 - 30) * gU; const y = 4 + d; const x = s.x + s.vx * d; // the glass stops short of the corridor wall
           const z = s.z0 * (1 - gU) * (1 - gU);
           const a = P(x, y, z), b = P(x + Math.cos(s.ang + gt * 0.3 * (1 - gU)) * s.len, y + Math.sin(s.ang) * s.len * 0.5, z);
@@ -157,11 +176,13 @@ export const ShotCutaway: React.FC<{ dur: number }> = ({ dur }) => {
           return <line key={'s' + i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#e6f2ff" strokeWidth={2.6} opacity={glint} />;
         })}
         {/* the people: low figures (sitting, kneeling) with a warm pool of light round each group */}
-        {people.map((p, i) => { const c = P(p.x, p.y, 0); return <ellipse key={'pg' + i} cx={c[0]} cy={c[1]} rx={70 * F / D} ry={44 * F / D} fill="url(#cwWarm)" />; })}
+        {placed.map((p, i) => { const c = P(p.x, p.y, 0); return <ellipse key={'pg' + i} cx={c[0]} cy={c[1]} rx={70 * F / D} ry={44 * F / D} fill="url(#cwWarm)" />; })}
         {/* the walls (far to near) with the window glass still in until the hit */}
         {wallsSorted.filter((w) => w.y1 <= C_Y1 + 10).map(wallBox)}
-        {f < CUTAWAY_HIT && windows.map((w, i) => <polygon key={'g' + i} points={poly([P(w.x0, 0, 18), P(w.x1, 0, 18), P(w.x1, 0, 80), P(w.x0, 0, 80)])} fill="#7fa8d8" opacity={0.35} stroke="#bcd6f5" strokeWidth={1.5} />)}
-        {people.map((p, i) => {
+        {f < HIT && windows.map((w, i) => <polygon key={'g' + i} points={poly([P(w.x0, 0, 18), P(w.x1, 0, 18), P(w.x1, 0, 80), P(w.x0, 0, 80)])} fill="#7fa8d8" opacity={0.35} stroke="#bcd6f5" strokeWidth={1.5} />)}
+        {before && placed.map((p, i) => { const t = f - 6 - (i % 5) * 3; if (t < 0 || t > 40) return null; const c = P(p.x, p.y, 0); const r = (14 + t * 3.2) * F / D;
+          return <ellipse key={'ping' + i} cx={c[0]} cy={c[1]} rx={r} ry={r * Math.cos(tilt)} fill="none" stroke="#bcd6ff" strokeWidth={2.5} opacity={1 - t / 40} />; })}
+        {placed.map((p, i) => {
           const out = p.y < (C_Y0 + C_Y1) / 2 ? 1 : -1; // towards the middle of the corridor
           const b = P(p.x, p.y, 2), k = P(p.x, p.y + out * 30, 14), t = P(p.x, p.y - out * 6, p.h), hd = P(p.x, p.y - out * 8, p.h + 18); const s = F / D;
           return <g key={'p' + i}>
@@ -187,8 +208,10 @@ export const ShotCutaway: React.FC<{ dur: number }> = ({ dur }) => {
       <AbsoluteFill style={{ background: '#e8eefc', opacity: flash * 0.35, mixBlendMode: 'screen' }} />
       {/* labels: flat on screen, positioned on the projection */}
       {(() => { const a = P(800, waveY - 40, 180); const o = waveA * (1 - ramp(f, CUTAWAY_HIT + 10, CUTAWAY_HIT + 24)); return o > 0 && a[1] > 140 ? <Tag x={a[0]} y={a[1]} a={o} big="SHOCK WAVE" small="FROM THE BLAST" tone="#e8eefc" /> : null; })()}
-      {(() => { const a = P(1120, 40, WALL_H + 40); return <Tag x={a[0]} y={a[1]} a={labEmpty} big="ROOMS FACING THE BLAST" small="WINDOWS GONE · NOBODY INSIDE" tone="#e8eefc" />; })()}
-      {(() => { const a = P(1060, C_Y1 + 40, 0); return <Tag down x={a[0]} y={a[1]} a={labCorr} big="INNER CORRIDOR · NO WINDOWS" small="EVERYONE IS HERE" tone={AMBER} />; })()}
+      {!before && (() => { const a = P(1120, 40, WALL_H + 40); return <Tag x={a[0]} y={a[1]} a={labEmpty} big="ROOMS FACING THE BLAST" small="WINDOWS GONE · NOBODY INSIDE" tone="#e8eefc" />; })()}
+      {!before && (() => { const a = P(1060, C_Y1 + 40, 0); return <Tag down x={a[0]} y={a[1]} a={labCorr} big="INNER CORRIDOR · NO WINDOWS" small="EVERYONE IS HERE" tone={AMBER} />; })()}
+      {before && (() => { const a = P(640, 30, WALL_H + 40); return <Tag x={a[0]} y={a[1]} a={ramp(f, 10, 24) * (1 - ramp(f, 150, 166))} big="THE ALERT" small="EVERY PHONE IN THE CITY" tone="#bcd6ff" />; })()}
+      {before && (() => { const a = P(820, C_Y1 + 40, 0); return <Tag down x={a[0]} y={a[1]} a={ramp(f, 160, 176)} big="THE MIDDLE OF THE BUILDING" small="NO WINDOWS · STAY THERE" tone={AMBER} />; })()}
       <div style={{ position: 'absolute', right: 70, bottom: 64, fontFamily: MONO, fontSize: 24, letterSpacing: 3, color: '#8b939e', background: 'rgba(5,6,9,0.6)', padding: '6px 12px' }}>ILLUSTRATION · ONE FLOOR OF AN APARTMENT BLOCK</div>
     </AbsoluteFill>
   );

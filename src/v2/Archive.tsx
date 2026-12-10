@@ -184,3 +184,126 @@ export const ShotDartFlight: React.FC<{ dur: number; c3: number; tenAt: number }
     </AbsoluteFill>
   );
 };
+
+/**
+ * Round 29c, 31 (scored 5: it repeated shot 11's Sun-Earth layout, an ambiguous gold wedge, the telescope a speck).
+ * Three beats on the line: NASA's illustration of NEO Surveyor; "it sees heat": WISE's real infrared view of asteroid
+ * Euphrosyne (dark in visible light, a string of bright dots in heat); "much closer to the Sun's glare": a dial of angle
+ * from the Sun with the real Sun (SDO) at its end, Surveyor's reach (45°, NASA) against the night-time sky of the ground.
+ */
+export const ShotSurveyorIR: React.FC<{ dur: number; heat: number; glare: number }> = ({ dur, heat, glare }) => {
+  const f = useCurrentFrame();
+  const sm = (a: number, b: number) => { const x = interpolate(f, [a, b], [0, 1], clamp); return x * x * (3 - 2 * x); };
+  const toIR = sm(heat - 14, heat + 4), toDial = sm(glare - 10, glare + 8);
+  const ring = sm(heat + 12, heat + 26);
+  const P = (deg: number, r: number) => [960 + Math.cos(Math.PI - (deg * Math.PI) / 180) * r, 930 - Math.sin(Math.PI - (deg * Math.PI) / 180) * r] as const;
+  const arc = (a0: number, a1: number, r: number) => { const [x0, y0] = P(a0, r), [x1, y1] = P(a1, r); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
+  const wedge = (a0: number, a1: number, r0: number, r1: number) => { const [x0, y0] = P(a0, r1), [x1, y1] = P(a1, r1), [x2, y2] = P(a1, r0), [x3, y3] = P(a0, r0); return `M${x0},${y0} A${r1},${r1} 0 0 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 0 0 ${x3},${y3} Z`; };
+  const grow = sm(glare + 10, glare + 60), grow2 = sm(glare + 50, glare + 100);
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      {/* 1: the illustration */}
+      {toIR < 1 && <AbsoluteFill style={{ opacity: 1 - toIR }}>
+        <Img src={staticFile('assets/archive/use/neo_surveyor_artist_concept.jpg')} style={{ position: 'absolute', width: 1920, height: 1080, objectFit: 'cover', transform: `scale(${1.04 + 0.1 * (f / Math.max(1, heat))})`, transformOrigin: '55% 50%' }} />
+        <Finish /><TagC kind="NASA ILLUSTRATION · NEO SURVEYOR, LAUNCH ≈ 2027" credit={C.jpl} />
+      </AbsoluteFill>}
+      {/* 2: heat */}
+      {toIR > 0 && toDial < 1 && <AbsoluteFill style={{ opacity: toIR * (1 - toDial) }}>
+        <Img src={staticFile('assets/archive/use/wise_euphrosyne_ir.jpg')} style={{ position: 'absolute', width: 1920, height: 1080, objectFit: 'cover', transform: `scale(${1.0 + 0.16 * sm(heat - 14, glare + 8)})`, transformOrigin: '50.5% 50%' }} />
+        <Finish />
+        <div style={{ position: 'absolute', left: 960 - 260, top: 540 - 120, width: 520, height: 200, border: `3px solid rgba(255,190,110,${0.9 * ring})`, borderRadius: 100 }} />
+        <div style={{ position: 'absolute', left: 960, top: 540 + 120, transform: 'translateX(-50%)', textAlign: 'center', opacity: ring, background: 'rgba(5,6,9,0.7)', padding: '8px 18px', whiteSpace: 'nowrap' }}>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 3, color: '#ffc27a' }}>ONE ASTEROID, FOUR SIGHTINGS</div>
+          <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#d5dae1' }}>DARK IN VISIBLE LIGHT · BRIGHT IN HEAT</div>
+        </div>
+        <TagC kind="REAL IMAGE · INFRARED · NASA'S WISE, 2010" credit={C.jpl + ' / UCLA'} />
+      </AbsoluteFill>}
+      {/* 3: how close to the Sun each can look */}
+      {toDial > 0 && <AbsoluteFill style={{ opacity: toDial, background: 'radial-gradient(ellipse at 18% 86%, #2a1a08 0%, #0a0b0e 45%, #050608 100%)' }}>
+        <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
+          <defs><radialGradient id="svGlare" cx="0.13" cy="0.86" r="0.5"><stop offset="0" stopColor="#ffcf7a" stopOpacity="0.55" /><stop offset="1" stopColor="#ffcf7a" stopOpacity="0" /></radialGradient></defs>
+          <rect width={1920} height={1080} fill="url(#svGlare)" />
+          <path d={arc(0, 180, 700)} fill="none" stroke="#3a414d" strokeWidth={3} />
+          {[0, 30, 60, 90, 120, 150, 180].map((d) => { const [x0, y0] = P(d, 690), [x1, y1] = P(d, 720); return <line key={d} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#5a6270" strokeWidth={3} />; })}
+          {/* ground: only the dark sky, far from the Sun */}
+          {grow > 0.01 && <path d={wedge(180 - (180 - 75) * grow, 180, 470, 600)} fill="#5d9cff" opacity={0.55} />}
+          <line x1={1420} y1={352} x2={P(118, 600)[0]} y2={P(118, 600)[1]} stroke="#8fbaff" strokeWidth={2} opacity={grow} />
+          {/* Surveyor: from space, 45° from the Sun */}
+          {grow2 > 0.01 && <path d={wedge(45, 45 + (125 - 45) * grow2, 330, 450)} fill="#ffb24a" opacity={0.75} />}
+          <line x1={960} y1={930} x2={P(45, 700)[0]} y2={P(45, 700)[1]} stroke="#ffb24a" strokeWidth={3} strokeDasharray="10 8" opacity={grow2} />
+          <line x1={0} x2={1920} y1={930} y2={930} stroke="#2a2f38" strokeWidth={2} />
+        </svg>
+        <Img src={staticFile('assets/archive/use/sdo_aia171.jpg')} style={{ position: 'absolute', left: 260 - 95, top: 930 - 95, width: 190, height: 190, borderRadius: '50%', objectFit: 'cover', filter: 'saturate(1.2)', boxShadow: '0 0 80px 30px rgba(255,190,90,0.35)' }} />
+        <div style={{ position: 'absolute', left: 170, top: 1000, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#ffd59a' }}>THE SUN</div>
+        <div style={{ position: 'absolute', right: 150, top: 960, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#8b939e' }}>MIDNIGHT SKY</div>
+        <div style={{ position: 'absolute', left: 960, top: 70, transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontFamily: OSW, fontSize: 40, letterSpacing: 6, color: '#c9ced6' }}>HOW CLOSE TO THE SUN A TELESCOPE CAN LOOK</div>
+        <div style={{ position: 'absolute', left: 1430, top: 260, opacity: grow, fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 3, color: '#8fbaff', textAlign: 'left' }}>GROUND TELESCOPES<div style={{ fontFamily: MONO, fontWeight: 400, fontSize: 26, color: '#b8c6da' }}>THE DARK SKY ONLY</div></div>
+        <div style={{ position: 'absolute', left: P(62, 470)[0] - 40, top: P(62, 470)[1] - 120, opacity: grow2, fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 3, color: '#ffc27a', transform: 'translateX(-100%)', textAlign: 'right' }}>NEO SURVEYOR<div style={{ fontFamily: MONO, fontWeight: 400, fontSize: 26, color: '#ffe0b0' }}>FROM SPACE, TO 45°</div></div>
+        <div style={{ position: 'absolute', right: 70, bottom: 40, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#8b939e' }}>ANGLE FROM THE SUN · SURVEYOR: NASA/JPL · GROUND: TYPICAL</div>
+      </AbsoluteFill>}
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * Round 29c, 04 "This one doesn't." (scored 5: a stock CG globe with a plastic hotspot and a laser-straight line, "looks
+ * like a video game"). Rebuilt on real footage: the ISS crossing Europe at night (NASA, 2020), graded up from its dim
+ * original and pre-cut to iss_track_clip.mp4 (source 17.0–20.75 s, 2160×1440). A bright city is tracked through the
+ * clip (template matching, smoothed; TI/TX/TY below, in clip pixels), the camera pushes in on it while the ground slides
+ * under, and the predicted path comes down out of the black above the horizon and ends on it.
+ */
+const ISS_TI = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96, 102, 108, 111];
+const ISS_TX = [1180, 1164, 1147, 1128, 1109, 1088, 1066, 1043, 1020, 997, 971, 946, 915, 885, 854, 820, 786, 749, 710, 689];
+const ISS_TY = [598, 615, 633, 653, 675, 697, 721, 745, 770, 798, 828, 859, 892, 925, 963, 1002, 1044, 1089, 1138, 1163];
+export const ShotIssTrack: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const sm = (a: number, b: number) => ease(interpolate(f, [a, b], [0, 1], clamp));
+  const RATE = 111 / Math.max(1, dur - 1) / 0.999; // the whole clip across the shot
+  const idx = Math.min(111, f * RATE * 0.999);
+  const sx = interpolate(idx, ISS_TI, ISS_TX), sy = interpolate(idx, ISS_TI, ISS_TY);
+  const k = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const s = 1 + 0.32 * k; // clip pixels → frame pixels
+  const Tx = 1060 - 230 * k, Ty = 520 + 220 * k; // where the city sits on screen
+  const ox = Tx - s * sx, oy = Ty - s * sy;
+  // the predicted path, fixed to the ground: in from the black above the horizon, curving down onto the city
+  const P0 = [Tx + 1150, Ty - 860], P1 = [Tx + 330, Ty - 640], P2 = [Tx, Ty];
+  const p = sm(10, 86);
+  const bz = (t: number) => [(1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1]];
+  const d = `M${P0[0]},${P0[1]} Q${P1[0]},${P1[1]} ${P2[0]},${P2[1]}`;
+  const [hx, hy] = bz(Math.max(0.001, p));
+  const hit = sm(84, 96), pulse = interpolate((f - 86) % 36, [0, 36], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 2160, height: 1440, transformOrigin: '0 0', transform: `translate(${ox}px, ${oy}px) scale(${s})` }}>
+        <OffthreadVideo src={staticFile('assets/archive/use/iss_track_clip.mp4')} playbackRate={RATE} muted style={{ width: 2160, height: 1440, filter: 'brightness(1.08) contrast(1.06)' }} />
+      </div>
+      <Finish />
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
+        <defs><filter id="issGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" /></filter></defs>
+        {/* the spread of possible paths, then the path itself */}
+        <path d={d} fill="none" stroke="#ff3b2a" strokeOpacity={0.16} strokeWidth={46} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 2`} />
+        <path d={d} fill="none" stroke="#ff4a36" strokeWidth={12} filter="url(#issGlow)" pathLength={1} strokeDasharray={`${p} 2`} />
+        <path d={d} fill="none" stroke="#ffb08a" strokeWidth={4.5} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 2`} />
+        {p < 0.995 && p > 0.01 && <><circle cx={hx} cy={hy} r={16} fill="#ffcf9a" filter="url(#issGlow)" /><circle cx={hx} cy={hy} r={7} fill="#fff4e6" /></>}
+        {hit > 0 && <g opacity={hit}>
+          <circle cx={Tx} cy={Ty} r={62} fill="none" stroke="#ff4a36" strokeWidth={4} />
+          <circle cx={Tx} cy={Ty} r={62 + 70 * pulse} fill="none" stroke="#ff4a36" strokeWidth={3} opacity={(1 - pulse) * 0.8} />
+          {[0, 90, 180, 270].map((a) => { const c = Math.cos((a * Math.PI) / 180), si = Math.sin((a * Math.PI) / 180); return <line key={a} x1={Tx + c * 74} y1={Ty + si * 74} x2={Tx + c * 100} y2={Ty + si * 100} stroke="#ff4a36" strokeWidth={4} />; })}
+        </g>}
+      </svg>
+      {p > 0.02 && p < 0.97 && <div style={{ position: 'absolute', left: hx + 30, top: hy - 58, fontFamily: MONO, fontSize: 30, letterSpacing: 3, color: '#ffc68a', textShadow: '0 2px 10px #000', whiteSpace: 'nowrap', opacity: sm(10, 22) * (1 - sm(76, 86)) }}>P21kR1x</div>}
+      <div style={{ position: 'absolute', left: Tx + 120, top: Ty - 58, opacity: hit, whiteSpace: 'nowrap', textShadow: '0 2px 14px #000, 0 0 4px #000' }}>
+        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: '#e4e7ec' }}>ORBIT RUN FORWARD</div>
+        <div style={{ fontFamily: OSW, fontWeight: 700, fontSize: 64, lineHeight: 1.05, letterSpacing: 3, color: '#ff5a44' }}>ENDS HERE</div>
+      </div>
+      {/* the footage tag sits bottom right: bottom left carries the DRAMATIZATION tag for the path */}
+      {!React.useContext(CleanCtx) && <>
+        <div style={{ position: 'absolute', right: 0, bottom: 0, width: 1300, height: 240, background: 'radial-gradient(ellipse 100% 100% at 100% 100%, rgba(0,0,0,0.62), rgba(0,0,0,0.38) 45%, rgba(0,0,0,0) 100%)' }} />
+        <div style={{ position: 'absolute', right: 70, bottom: 56, textAlign: 'right', fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
+          <div style={{ fontSize: 28, fontWeight: 600, color: 'rgba(255,214,150,0.97)' }}>● REAL FOOTAGE · EUROPE AT NIGHT FROM THE ISS, 2020</div>
+          <div style={{ fontSize: 26, color: 'rgba(240,240,236,0.9)', marginTop: 4 }}>NASA JOHNSON SPACE CENTER</div>
+        </div>
+      </>}
+    </AbsoluteFill>
+  );
+};
