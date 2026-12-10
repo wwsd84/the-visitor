@@ -15,9 +15,9 @@ import { vignette } from '../ui/DocOverlay';
 const CITY_N = 150;
 const pad = (n: number) => String(n).padStart(3, '0');
 
-export const ShotCityTimelapse: React.FC<{ dur: number }> = ({ dur }) => {
+export const ShotCityTimelapse: React.FC<{ dur: number; start?: number }> = ({ dur, start = 0 }) => {
   const f = useCurrentFrame();
-  const i = Math.min(CITY_N - 1, Math.round((f * (CITY_N - 1)) / Math.max(1, dur - 1)));
+  const i = Math.min(CITY_N - 1, start + Math.round((f * (CITY_N - 1 - start)) / Math.max(1, dur - 1)));
   return (
     <AbsoluteFill style={{ background: '#05070c' }}>
       <Img src={staticFile(`assets/ph/city_tl/c_${pad(i)}.webp`)} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover' }} />

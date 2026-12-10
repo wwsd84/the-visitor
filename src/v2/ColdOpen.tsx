@@ -182,7 +182,7 @@ const Lines: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
  * Cut B: the same room's window behind sheer curtains; the fireball crosses behind the fabric as a moving, swelling glow
  * that lights the room, until the white-out. `alert`: the 05:52 variant mid-film, cut A only, at night.
  */
-const CUT = 50;
+const CUT = 74; // round 30: the alert holds 2.5 s (was 1.7: "on screen ~1.5 s"); the fireball, burst and black keep their frames
 /** A phone body: a rounded slab (extruded rounded rectangle) with a satin metal rim, lying flat. */
 const usePhoneGeo = () => useMemo(() => {
   const w = 0.075, h = 0.158, r = 0.011, sh = new THREE.Shape();

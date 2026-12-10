@@ -28,7 +28,8 @@ SHOTS = [
   # round 29f: the dead zone after "This one doesn't." (8 s without a voice) is cut to the title's trail pass: shorter tail,
   # shorter title, the voice back half a second into chapter I
   ('trajectory',   [2],            0.8, 0.6, 5,   None),
-  ('title',        [],             0,   0,   3.2, ('', '', None)),
+  # round 30: 2.6 s (with the chapter card gone, the voice is back sooner)
+  ('title',        [],             0,   0,   2.6, ('', '', None)),
   # round 29c: chapter I runs tight (the auditor's first exit sat in its pauses): shorter tails and leads between shots
   ('tc3',          [3, 4, 5],      0.5, 0.6, 0,   None),
   ('impactMap',    [6, 7],         0.4, 0.6, 0,   None),
@@ -117,25 +118,25 @@ cards = [
   # read as three hours. The telescope is three time zones east of the city: say so
   # round 29c: no second clock (three times on screen at once was a puzzle): the card states the stakes instead
   # round 29d: the −6:00 slam says it (four "six hours" in seven seconds were too many)
-  {'type': 'chapter', 'from': S('tc3') + 6, 'to': S('tc3') + 72, 'num': 'I', 'title': 'CAUGHT IN TIME'},
+  # round 30: no chapter card here (title card, chapter card, still photo: the auditor's first skip point); chapters renumbered
   # off before the photograph of the real fragment, which gets the frame to itself; the 19 hours are the pop's to say
   {'type': 'file', 'from': L(4)['from'], 'to': E('tc3') - 6, 'title': '2008 TC3', 'ref': '[1]',
    'rows': ['FIRST ASTEROID SPOTTED {BEFORE IMPACT}', 'SIZE ≈ {4} METRES', 'FELL: NUBIAN DESERT, SUDAN', 'METEORITES: {RECOVERED}'],
    'source': 'Source: Jenniskens et al., Nature, 2009'},
   {'type': 'stat', 'from': L(6)['from'], 'to': L(6)['to'] + 20, 'value': '13', 'text': 'Asteroids spotted before impact, 2008 to today', 'ref': '[2]'},
-  {'type': 'chapter', 'from': S('chelyabinsk') + 6, 'to': S('chelyabinsk') + 72, 'num': 'II', 'title': 'THE BLIND SPOT'},
+  {'type': 'chapter', 'from': S('chelyabinsk') + 6, 'to': S('chelyabinsk') + 72, 'num': 'I', 'title': 'THE BLIND SPOT'},
   {'type': 'file', 'from': L(11)['from'], 'to': E('chelyabinsk') - 6, 'title': 'CHELYABINSK, RUSSIA', 'ref': '[3]',
    'rows': ['15 FEBRUARY {2013}', 'SIZE ≈ {18} METRES', 'SPEED ≈ {19} KM PER SECOND', 'ENERGY ≈ {500} KILOTONS', 'SEEN BEFORE IMPACT: {NO}'],
    'source': 'Source: Popova et al., Science, 2013'},
-  {'type': 'chapter', 'from': S('size60') + 6, 'to': S('size60') + 72, 'num': 'III', 'title': 'SIX HOURS'},
+  {'type': 'chapter', 'from': S('size60') + 6, 'to': S('size60') + 72, 'num': 'II', 'title': 'SIX HOURS'},
   # round 29f: the card only once the pull-out has settled (it faded in over the rock mid-zoom)
   {'type': 'measure', 'from': L(B(1))['from'] + 92, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['≈ {3} × WIDER THAN CHELYABINSK', 'MOST ROCKS THIS SIZE: {NEVER SEEN}']},
   # (round 29b: the DAWN TWILIGHT label is drawn by the shot itself, top right: bottom left it sat on the photo credit)
   {'type': 'file', 'from': L(B(16))['from'] + 30, 'to': E('tunguska') - 6, 'title': 'TUNGUSKA, SIBERIA', 'ref': '[4]',
    'rows': ['30 JUNE {1908}', 'SIZE ≈ {50–100} METRES', 'FOREST FLATTENED ≈ {2,150} KM²', 'TREES DOWN ≈ {80 MILLION}', 'CRATER: {NONE}'],
    'source': 'Source: Encyclopaedia Britannica'},
-  {'type': 'chapter', 'from': S('rubin') + 6, 'to': S('rubin') + 72, 'num': 'IV', 'title': 'CLOSING THE GAP'},
-  {'type': 'stat', 'from': L(B(23))['from'], 'to': E('percent') - 4, 'value': '≈ 40%', 'text': 'Of asteroids over 140 m found so far. Rocks like ours (60 m): most still unfound', 'ref': '[5]'},
+  {'type': 'chapter', 'from': S('rubin') + 6, 'to': S('rubin') + 72, 'num': 'III', 'title': 'CLOSING THE GAP'},
+  {'type': 'stat', 'from': L(B(23))['from'], 'to': E('percent') - 4, 'value': '≈ 40%', 'text': 'Of the asteroids big enough to destroy a city (140 m and up) found so far. Rocks like ours (60 m): most still unfound', 'ref': '[5]'},
   {'type': 'file', 'from': L(B(24))['from'] + 20, 'to': L(B(25))['from'] - 4, 'title': 'DART', 'ref': '[6]',
    'rows': ['IMPACT: 26 SEPTEMBER {2022}', 'TARGET: DIMORPHOS, {160} M', 'ORBIT CHANGED BY {33} MINUTES'],
    'source': 'Source: Thomas et al., Nature, 2023'},
@@ -162,7 +163,7 @@ if WORDS:
       pop(10, 'nineteen', value='19 KM/S', label='≈ 68,000 KM/H', side='right'),
       pop(11, 'hiroshima', value='×30', label='HIROSHIMA BOMBS', icons=30, side='right'),
       pop(13, 'fifteen', value='≈ 1,500', label='PEOPLE HURT', sub='MOSTLY BY FLYING GLASS', side='left'),
-      pop(B(15), 'thousand', dur=110, value='×1,000', label='HIROSHIMA BOMBS', tone='warn', side='left', back=True),  # round 29f: on a backing (the wall fills the frame)
+      # round 30: the ×1,000 is drawn by the altitude chart itself (src/v2/R30.tsx)
       pop(B(16), 'eighty', dur=84, value='≈ 80 MILLION', label='TREES FLATTENED', sub='TUNGUSKA, 1908', side='right', back=True),
       pop(B(20), 'two', value='2,000+', label='NEW ASTEROIDS', sub='IN RUBIN\'S FIRST WEEKS', side='right'),
       # round 29f: the illustration's hold gets its fact (the static render sat 8 s with nothing new)
@@ -199,7 +200,10 @@ if WORDS:
                 {'from': W(5, 'sand'), 'dur': E('tc3') - W(5, 'sand'), 'kind': 'tc3Fragment'},
                 # round 29f: the real 2023 CX1 fireball over northern France, from "a Hungarian astronomer" until Berlin
                 {'from': W(7, 'hungarian', lead=0.3), 'dur': W(7, '2024', lead=0.3) - W(7, 'hungarian', lead=0.3), 'kind': 'cx1Sky'},
-                {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'}]
+                {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'},
+                # round 30: "somebody points a telescope at the brightest, hardest part of the sky": a real telescope at
+                # twilight (the survey field sat empty for 6 s under it); back to the field for "and looks for the one that isn't"
+                {'from': W(49, 'somebody', lead=0.3), 'dur': W(50, 'and', lead=0.25) - W(49, 'somebody', lead=0.3), 'kind': 'telescopeUT'}]
 # the Tunguska file card leaves as Kulik's photograph arrives (its 80 million is the pop that follows)
 for c in cards:
     if c.get('title') == 'TUNGUSKA, SIBERIA': c['to'] = W(B(16), 'siberia') + 10; c['fast'] = True  # a short-lived card: its rows type fast enough to finish

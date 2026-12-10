@@ -294,7 +294,7 @@ const FollowUps: React.FC<{ f: number }> = ({ f }) => {
 
 // ------------------------------------------------------------------ 28: the desk in the morning, minutes to impact
 const WATCH_FROM = TL.SHOTS.find((s) => s.id === 'observerWatch')?.from ?? 0;
-export const ShotDeskDay: React.FC<{ dur: number }> = ({ dur }) => {
+export const ShotDeskDay: React.FC<{ dur: number; close?: boolean }> = ({ dur, close = false }) => {
   const f = useCurrentFrame(); const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
   const m = countdownAt(TL.CLOCK, WATCH_FROM + f) ?? 10;
   const pulse = 0.5 + 0.5 * Math.sin(f * 0.25);
@@ -314,7 +314,8 @@ export const ShotDeskDay: React.FC<{ dur: number }> = ({ dur }) => {
   };
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <Plate s={1 + 0.09 * t} ox={2350} oy={720}>
+      {/* round 30 (close): on the countdown screen itself (the wide's empty chair read as "nobody there" under "the person who found it": 5) */}
+      <Plate s={close ? 2.15 + 0.4 * t : 1 + 0.09 * t} ox={close ? 2849 : 2350} oy={close ? 505 : 720}>
         <Img src={staticFile('assets/archive/use/cr_desk_day.jpg')} style={{ position: 'absolute', width: 3840, height: 2160 }} />
         <Monitor p={DESK.L} w={1000} h={620} f={f} draw={(g, w, h) => drawCorridor(g, w, h, f + 200)}
           style={{ filter: 'brightness(1.05) contrast(0.92)' }} />

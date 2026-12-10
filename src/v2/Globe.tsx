@@ -98,6 +98,19 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
           labelA={i < sites.length - 1 ? 1 - interpolate(f, [sites[i + 1].at - 12, sites[i + 1].at], [0, 1], clamp) : 1} />)}
       </Stage>
       <div style={{ position: 'absolute', left: 110, bottom: 150, textAlign: 'left', fontFamily: MONO, fontSize: 40, lineHeight: 1.4, letterSpacing: 3, color: '#cfe0ff', textShadow: '0 2px 10px #000', background: 'rgba(5,6,9,0.62)', padding: '10px 18px' }}>WEST OF IT, TELESCOPES<br />STILL IN THE DARK</div>
+      {/* round 30 (scored 6: "slow globe of pins, small labels"): every site's measurement moves one big number (the odds the
+          probability plot left at 39 %), so each ping visibly does something */}
+      {(() => {
+        const n = sites.filter((s) => f >= s.at + 10).length; const odds = [39, 39, 58, 81, 96, 99][n];
+        const pop = sites.reduce((a, s) => Math.max(a, interpolate(f, [s.at + 10, s.at + 16, s.at + 30], [0, 1, 0], clamp)), 0);
+        return (
+          <div style={{ position: 'absolute', right: 90, top: 600, textAlign: 'right', background: 'rgba(5,6,9,0.72)', padding: '14px 26px 18px', borderRight: `5px solid ${RED}` }}>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: '#e9e4da' }}>CHANCE IT HITS</div>
+            <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, lineHeight: 1, color: '#ff6a52', transform: `scale(${1 + 0.08 * pop})`, transformOrigin: 'right center' }}>{odds}%</div>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 2, color: '#9aa5b8', marginTop: 4 }}>{Math.max(1, n)} {Math.max(1, n) === 1 ? 'OBSERVATORY' : 'OBSERVATORIES'} · FICTION</div>
+          </div>
+        );
+      })()}
     </AbsoluteFill>
   );
 };

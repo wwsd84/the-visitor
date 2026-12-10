@@ -32,58 +32,49 @@ const TW = 2375, TH = 670, THEAD = { x: 2357, y: 644 }, TS = (LEN * 1.05) / TW, 
 
 const BOXH = 600; // the reveal box around the path (the matte overhangs a thin box)
 
+/**
+ * Round 30: light only (the auditor scored the pasted trail 4: "a photo with a pasted, semi-transparent trail card"). A rock
+ * heading straight for you barely moves in the sky: it is a point in the dawn glare that grows. So the plate stays locked off
+ * and nothing is pasted on it: a second light in the glow over the ridge, brightening on a cubic, throwing hard white light
+ * on the facades that face it; then the sky clips to white from that side, the facades overexpose, white, and a hard cut to
+ * black. The flash peak stays on F1 (the mix's boom).
+ */
+const SKY = 'linear-gradient(180deg, #000 0%, #000 42.5%, rgba(0,0,0,0.25) 45.5%, rgba(0,0,0,0) 48%)';
+const P0 = { x: 318, y: 446 }, P1 = { x: 372, y: 392 };   // in the glow just over the ridge; a slight climb as it comes
 const Exterior: React.FC = () => {
   const f = useCurrentFrame();
-  const head = scr(meteorHead(FROM, TO, f, F0, F1, 0));
-  const u = interpolate(f, [F0, F1], [0, 1], clamp); // how far along
-  const along = Math.hypot(head.x - HEAD0.x, head.y - HEAD0.y);
-  const flash = interpolate(f, [F1 - 4, F1 + 2, F1 + 12], [0, 1, 1.4], clamp);
-  const white = interpolate(f, [F1 + 6, F1 + 24], [0, 1], { ...clamp, easing: ease });
-  const near = Math.max(0, u) * (f <= F1 ? 1 : 0);
-  const sh = shake(f, f > F1 ? 10 * Math.min(1, (f - F1) / 6) : near * 1.5, 7);
-  const push = 1.04 + 0.05 * ease(interpolate(f, [0, CLIMAX_EXT], [0, 1], clamp)) + (Math.abs(sh.o[0]) + Math.abs(sh.o[1])) / 520;
+  const u = interpolate(f, [F0, F1], [0, 1], clamp);
+  const b = u * u * u;                                     // brightness: a point that grows, then fills the sky
+  const p = { x: P0.x + (P1.x - P0.x) * u, y: P0.y + (P1.y - P0.y) * u };
+  const flash = interpolate(f, [F1 - 3, F1 + 2, F1 + 10], [0, 1, 1.5], clamp);
+  const white = interpolate(f, [F1 + 4, F1 + 18], [0, 1], { ...clamp, easing: ease });
+  const sh = shake(f, f > F1 ? 9 * Math.min(1, (f - F1) / 5) : 0, 7);
   const sunUp = interpolate(f, [0, 40], [0.75, 1], clamp);
-  const grade = `brightness(${0.78 + 0.5 * flash}) saturate(${0.9 - 0.4 * flash}) contrast(${1.05 - 0.15 * flash})`;
+  const lit = Math.min(1, b * 1.6 + flash);              // the light it throws
+  const grade = `brightness(${0.8 + 0.35 * lit + 0.6 * flash}) saturate(${0.92 - 0.5 * lit}) contrast(${1.06 - 0.12 * flash})`;
+  const core = 3 + 30 * b + 220 * flash;                   // the point's radius
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) scale(${push})`, transformOrigin: '55% 45%' }}>
-        {/* the plate */}
+      <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) scale(1.04)`, transformOrigin: '50% 50%' }}>
         <Img src={staticFile(PLATE)} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, filter: grade }} />
-        {/* the Sun, just up over the ridge: the glare the rock comes out of */}
+        {/* the glare lives in the sky: masked off below the ridge (screened over the dark hillside it read as a brown matte) */}
+        <AbsoluteFill style={{ WebkitMaskImage: SKY, maskImage: SKY }}>
+        {/* the Sun, just up over the ridge: the glare it comes out of */}
         <AbsoluteFill style={{ mixBlendMode: 'screen', background: `radial-gradient(circle at ${SUN.x}px ${SUN.y}px, rgba(255,250,236,${0.95 * sunUp}) 0px, rgba(255,226,170,${0.85 * sunUp}) 22px, rgba(255,170,110,${0.45 * sunUp}) 90px, rgba(255,140,90,${0.16 * sunUp}) 330px, rgba(0,0,0,0) 760px)` }} />
         <div style={{ position: 'absolute', left: SUN.x - 520, top: SUN.y - 3, width: 1040, height: 6, opacity: 0.35 * sunUp, background: 'linear-gradient(90deg, rgba(255,210,160,0), rgba(255,230,200,0.9), rgba(255,210,160,0))', filter: 'blur(2px)', mixBlendMode: 'screen' }} />
-        {/* the real trail, revealed behind the head along the path */}
-        {f >= F0 && (
-          <div style={{ position: 'absolute', left: BURST.x, top: BURST.y, width: 0, height: 0, transform: `rotate(${ANG}deg)` }}>
-            <div style={{ position: 'absolute', left: -LEN * 1.05, top: -BOXH / 2, width: LEN * 1.05, height: BOXH,
-              WebkitMaskImage: `linear-gradient(90deg, rgba(0,0,0,0) ${Math.max(0, LEN * 1.05 - LEN - 40)}px, #000 ${LEN * 1.05 - LEN + 60}px, #000 ${LEN * 1.05 - LEN + along - 60}px, rgba(0,0,0,0) ${LEN * 1.05 - LEN + along + 10}px)`,
-              maskImage: `linear-gradient(90deg, rgba(0,0,0,0) ${Math.max(0, LEN * 1.05 - LEN - 40)}px, #000 ${LEN * 1.05 - LEN + 60}px, #000 ${LEN * 1.05 - LEN + along - 60}px, rgba(0,0,0,0) ${LEN * 1.05 - LEN + along + 10}px)`,
-              opacity: 0.9 * (1 - white) }}>
-              <Img src={staticFile('assets/archive/use/chelyabinsk_trail_matte.png')} style={{ position: 'absolute', left: LEN * 1.05 - THEAD.x * TS, top: BOXH / 2 - THEAD.y * TS, width: TW * TS, height: TH * TS, transformOrigin: `${THEAD.x * TS}px ${THEAD.y * TS}px`, transform: `rotate(${TTILT}deg) scaleY(0.42) scale(${1 + Math.max(0, f - F0) * 0.0012})`, filter: 'brightness(1.1) sepia(0.3)' }} />
-            </div>
-          </div>
-        )}
-        {/* the fireball itself (rendered on black, screened onto the sky) */}
-        <AbsoluteFill style={{ mixBlendMode: 'screen' }}>
-          <Stage cam={{ pos: [0, 0, 10], target: [0, 0, -40], fov: 40 }} bloom={1.8} bloomThreshold={0.45} background="#000000">
-            <Meteor from={FROM} to={TO} f={f} f0={F0} f1={F1} size={1.2 + 4.2 * u * u} smoke={0.01} power={1.4 + 3.5 * u} burst={false} seed={29} wind={[0.3, 0.1, 0]} smokeLit={[0.5, 0.42, 0.36]} smokeDark={[0.05, 0.05, 0.06]} sparks={160} puffs={1} sag={0} />
-          </Stage>
+        {/* the second light: a cold white point in the warm glare, growing */}
+        <AbsoluteFill style={{ mixBlendMode: 'screen', background: `radial-gradient(circle at ${p.x}px ${p.y}px, rgba(255,255,255,${Math.min(1, 0.4 + 2 * u)}) 0px, rgba(250,252,255,${Math.min(1, 0.3 + 1.5 * u)}) ${core}px, rgba(215,230,255,${0.5 * b + 0.1 * u}) ${core * 3 + 30}px, rgba(200,215,255,${0.2 * b}) ${core * 9 + 120}px, rgba(0,0,0,0) ${core * 20 + 500}px)` }} />
         </AbsoluteFill>
-        {/* the warm light it throws as it comes */}
-        <AbsoluteFill style={{ mixBlendMode: 'screen', background: `radial-gradient(circle at ${head.x}px ${head.y}px, rgba(255,214,160,${0.5 * near * near}) 0px, rgba(255,170,100,${0.18 * near * near}) 260px, rgba(0,0,0,0) 900px)` }} />
-        {/* the burst: a white point that blooms over the whole sky */}
-        <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: Math.min(1, flash), background: `radial-gradient(circle at ${BURST.x}px ${BURST.y}px, rgba(255,255,255,1) 0px, rgba(255,250,235,0.95) ${60 + 400 * flash}px, rgba(255,220,170,0.6) ${300 + 900 * flash}px, rgba(255,200,150,0.25) ${900 + 900 * flash}px)` }} />
-        {/* the towers in front of it all (their mask), lit from the burst once it goes */}
+        {/* the sky clips to white from that side */}
+        <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: Math.min(1, flash), background: `radial-gradient(circle at ${p.x}px ${p.y}px, rgba(255,255,255,1) 0px, rgba(255,253,246,0.97) ${120 + 700 * flash}px, rgba(240,240,255,0.6) ${500 + 1200 * flash}px, rgba(220,225,255,0.3) ${1400 + 900 * flash}px)` }} />
+        {/* the towers: re-laid through their mask, taking the light from the left */}
         <AbsoluteFill style={{ WebkitMaskImage: `url(${staticFile(TOWERS)})`, maskImage: `url(${staticFile(TOWERS)})`, WebkitMaskSize: '1920px 1080px', maskSize: '1920px 1080px' }}>
-          <Img src={staticFile(PLATE)} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, filter: `brightness(${0.78 + 1.2 * flash}) saturate(${0.9 - 0.5 * flash}) contrast(${1.05 + 0.1 * flash})` }} />
-          {/* the facades take the burst from above right: hard light, the lit side blooming */}
-          <AbsoluteFill style={{ opacity: Math.min(1, flash), mixBlendMode: 'screen', background: 'linear-gradient(225deg, rgba(255,246,228,0.95) 0%, rgba(255,226,190,0.5) 35%, rgba(255,200,150,0.08) 70%)' }} />
-          {/* before the burst, the fireball's moving light on the walls facing it */}
-          <AbsoluteFill style={{ mixBlendMode: 'screen', background: `linear-gradient(${90 + ANG}deg, rgba(255,190,130,${0.22 * near * near}) 0%, rgba(0,0,0,0) 60%)` }} />
+          <Img src={staticFile(PLATE)} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, filter: `brightness(${0.8 + 0.9 * lit + 1.4 * flash}) saturate(${0.92 - 0.45 * lit}) contrast(${1.06 + 0.35 * lit})` }} />
+          <AbsoluteFill style={{ mixBlendMode: 'screen', background: `linear-gradient(90deg, rgba(235,242,255,${0.3 * lit}) 0%, rgba(225,235,255,${0.14 * lit}) 40%, rgba(210,220,255,${0.04 * lit}) 75%, rgba(0,0,0,0) 100%)` }} />
         </AbsoluteFill>
-        <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)', opacity: 1 - flash }} />
+        <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)', opacity: 1 - lit }} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: '#fffaf0', opacity: white }} />
+      <AbsoluteFill style={{ background: '#fffdf8', opacity: white }} />
       <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 34, letterSpacing: 4, color: 'rgba(244,240,232,0.95)', background: 'rgba(5,6,9,0.72)', padding: '6px 14px', opacity: 1 - Math.min(1, flash * 1.5) }}>DRAMATIZATION · 07:52 · THE CITY</div>
     </AbsoluteFill>
   );

@@ -15,37 +15,40 @@ W, H = 2560, 1440
 D = 'story/video2-six-hours/'
 
 # round 29d: short 3 opens on DART's real still (Dimorphos, then Didymos and OURS · 3 HOURS); short 2 drops 04:52
+# round 30: retimed (-0.6 s after the title); short 1 ends on the real SOHO footage; short 3 sets DART's and our numbers as
+# cards (the film's own collided with the captions) and its second segment is now the city.
 # round 29f: retimed to the round-29f timeline; short 1 opens on the trail photo and the real dashcam, short 3 ends on the new climax
 # (was: round 29c: retimed to the round-29c timeline (chapter I is 3.6 s shorter); short 3 opens on the real DART footage
 SHORTS = [
   dict(name='short1_nobody_saw_it', title='THE ONE NOBODY SAW', segs=[
-      (90.40, 94.27, 'full', 0.52, 0.60, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (94.27, 102.47, 'full', 0.42, 0.46, 'REAL FOOTAGE · CHELYABINSK, 2013'),
-      (102.47, 108.77, 'full', 0.40, 0.50, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (108.80, 112.23, 'full', 0.62, 0.60, 'RECONSTRUCTION'),
-      (112.23, 123.03, 'full', 0.30, 0.36, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (123.03, 137.76, 'full', 0.10, 0.80, 'DIAGRAM · NOT TO SCALE'),
-    ], texts=[(134.16, 137.76, 'IT CAME OUT OF THE SUN.', 'card')]),
+      (89.80, 93.67, 'full', 0.52, 0.60, 'REAL PHOTO · CHELYABINSK, 2013'),
+      (93.67, 101.87, 'full', 0.42, 0.46, 'REAL FOOTAGE · CHELYABINSK, 2013'),
+      (101.87, 108.17, 'full', 0.40, 0.50, 'REAL PHOTO · CHELYABINSK, 2013'),
+      (108.20, 111.63, 'full', 0.62, 0.60, 'RECONSTRUCTION'),
+      (111.63, 122.43, 'full', 0.30, 0.36, 'REAL PHOTO · CHELYABINSK, 2013'),
+      (122.43, 131.77, 'full', 0.10, 0.70, 'DIAGRAM · NOT TO SCALE'),
+      (131.77, 137.16, 'full', 0.50, 0.50, 'REAL FOOTAGE · SOHO (ESA & NASA), 2011'),
+    ], texts=[(125.9, 128.6, 'IT CAME OUT OF THE SUN.', 'card'), (133.3, 137.16, 'A COMET SHOWS UP.\\NA DARK ROCK\\NWOULD NOT.', 'card')]),
   dict(name='short2_if_your_phone_said_this', title='IF YOUR PHONE SAID THIS', segs=[
       (4.0, 5.67, 'full', 0.50, 0.50, 'DRAMATIZATION'),
       (5.67, 10.0, 'full', 0.40, 0.74, 'DRAMATIZATION'),
       (10.0, 14.0, 'full', 0.50, 0.50, None),
       (14.0, 20.4, 'full', 0.50, 0.50, 'DRAMATIZATION'),
       (0.0, 3.5, 'full', 0.33, 0.36, 'REAL FOOTAGE · CHELYABINSK, 2013'),
-      (33.0, 36.2, 'fit', 0, 0, None),
+      (33.0, 35.6, 'fit', 0, 0, None),  # round 30: the title is 2.6 s
     ], texts=[(10.13, 11.53, 'THE NEXT ONE, WE SAW\\NIT SIX HOURS AWAY.', 'card'), (11.6, 12.87, 'WE STILL\\NCOULDN’T STOP IT.', 'cardRed'),
               (12.93, 14.0, '◀◀ 6 HOURS EARLIER', 'cardAmber'), (14.27, 17.4, 'SIX HOURS\\NBEFORE IMPACT', 'note'),
               (0.6, 3.5, 'THIS ONE WAS REAL.\\NNOBODY SAW IT COMING.', 'card')]),
   dict(name='short3_nothing_to_send', title='NOTHING TO SEND', segs=[
-      (209.20, 217.90, 'full', 0.17, 0.19, 'REAL IMAGE · DART, 2022'),
-      (217.90, 223.00, 'full', 0.60, 0.66, 'REAL IMAGE · DART, 2022'),
-      (223.90, 228.90, 'full', 0.45, 0.68, 'DRAMATIZATION'),
-      (228.90, 237.96, 'full', 0.50, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
-      (238.00, 243.63, 'full', 0.52, 0.58, 'DRAMATIZATION'),
-      (244.10, 251.70, 'full', 0.50, 0.50, 'DRAMATIZATION'),
-    ], texts=[(213.00, 217.90, '10 MONTHS\\NJUST TO GET THERE', 'cardAmber'),
-              (224.06, 228.90, 'IMPACT IN 2½ HOURS', 'note'), (238.13, 243.63, 'IMPACT IN 10 MINUTES', 'note'),
-              (250.50, 251.70, 'THE FULL STORY:\\NSIX HOURS', 'card')]),
+      (208.60, 217.30, 'full', 0.17, 0.19, 'REAL IMAGE · DART, 2022'),
+      (217.30, 222.40, 'full', 0.60, 0.66, 'DRAMATIZATION'),
+      (223.30, 228.30, 'full', 0.45, 0.68, 'DRAMATIZATION'),
+      (228.30, 237.36, 'full', 0.50, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
+      (237.40, 243.03, 'full', 0.52, 0.58, 'DRAMATIZATION'),
+      (243.50, 251.10, 'full', 0.50, 0.50, 'DRAMATIZATION'),
+    ], texts=[(212.40, 217.30, 'DART’S FLIGHT:\\N10 MONTHS', 'cardAmber'), (217.50, 222.40, 'CERTAIN TO IMPACT:\\N3 HOURS', 'cardRed'),
+              (223.46, 228.30, 'IMPACT IN 2½ HOURS', 'note'), (237.53, 243.03, 'IMPACT IN 10 MINUTES', 'note'),
+              (249.90, 251.10, 'THE FULL STORY:\\NSIX HOURS', 'card')]),
 ]
 
 

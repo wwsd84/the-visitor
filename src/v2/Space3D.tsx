@@ -31,8 +31,8 @@ const Label: React.FC<{ cam: Cam; at: V3; text: string; sub?: string; color?: st
   const tx = align === 'center' ? '-50%' : align === 'right' ? '-100%' : '0';
   return (
     <div style={{ position: 'absolute', left: s.x + dx, top: s.y + dy, transform: `translate(${tx}, -50%)`, textAlign: align, opacity: o, whiteSpace: 'nowrap', textShadow: '0 2px 12px rgba(0,0,0,0.95)', background: 'rgba(4,6,10,0.62)', padding: '6px 14px 8px' }}>
-      <div style={{ fontFamily: OSW, fontSize: 26, letterSpacing: 5, color }}>{text}</div>
-      {sub && <div style={{ fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: '#aeb6c2', marginTop: 4 }}>{sub}</div>}
+      <div style={{ fontFamily: OSW, fontSize: 34, letterSpacing: 5, color }}>{text}</div>
+      {sub && <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 2, color: '#aeb6c2', marginTop: 4 }}>{sub}</div>}
     </div>
   );
 };
@@ -643,3 +643,51 @@ export const ShotTargetPlot: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 const mulb32 = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+/**
+ * Round 30 (30 atlas, 31 surveyor): chapter III closes the blind spot ON the diagram that opened it (11). The auditor: the
+ * thesis was drawn once and the payoff switched to unrelated dashboards (the Mollweide map 5, the gauge 6). Same Sun, same
+ * Earth, same two cones. 'atlas': the night cone is swept, every night (a beam rocking through it); the red cone stays,
+ * labelled STILL BLIND. 'surveyor': a craft appears sunward of Earth, and the red cone shrinks on "closer to the Sun's glare".
+ */
+export const ShotGap3D: React.FC<{ dur: number; mode: 'atlas' | 'surveyor'; shrink?: number; craft?: number }> = ({ dur, mode, shrink = 9999, craft = 0 }) => {
+  const f = useCurrentFrame(); const ready = useAssetsReady();
+  const mw = useTexFile('assets/milky_way.jpg'); const sdo = useTexFile('assets/archive/use/sdo_aia171.jpg');
+  const SUN: V3 = [-14, 0, 0], EARTH: V3 = [3.8, 0, 0];
+  const cam: Cam = { pos: [interpolate(f, [0, dur], [0.4, 1.2]), 3.8, interpolate(f, [0, dur], [14.6, 13.6])], target: [-1.6, -0.3, 0], fov: 42 };
+  const sh = ramp(f, shrink, shrink + 40);
+  const redAng = 0.26 - 0.14 * sh;
+  const sweepA = mode === 'atlas' ? Math.sin(f / 16) * 0.55 : 0;
+  const sweepO = mode === 'atlas' ? ramp(f, 20, 40) : 0;
+  const cr = mode === 'surveyor' ? ramp(f, craft, craft + 20) : 0;
+  const CRAFT: V3 = [1.5, 0.0, 0];
+  if (!ready || !mw || !sdo) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Stage cam={cam} bloom={1.3} bloomThreshold={0.7} background="#000" far={100000}>
+        <SkyPhoto tex={mw} radius={500} k={0.18} rotation={[0.3, 0.8, 0]} />
+        <SunBody at={SUN} r={2.2} f={f} photo={sdo} />
+        <group position={EARTH}><PhotoEarth radius={0.7} spin={f * 0.002} tilt={0.41} sunDir={[-1, 0, 0]} /></group>
+        <Cone apex={EARTH} dir={[1, 0, 0]} len={6} angle={0.75} color="#5d8cff" o={0.75 + (mode === 'atlas' ? 0.35 * ramp(f, 10, 40) : 0)} />
+        {sweepO > 0 && <Cone apex={EARTH} dir={[Math.cos(sweepA), Math.sin(sweepA), 0]} len={6.4} angle={0.12} color="#dbe8ff" o={4 * sweepO} />}
+        <Cone apex={EARTH} dir={[-1, 0, 0]} len={17} angle={redAng} color="#ff5a3c" o={1} />
+        {cr > 0 && (
+          <group position={CRAFT} scale={2.6 * cr} rotation={[0.3, f * 0.01, 0.2]}>
+            <mesh><boxGeometry args={[0.16, 0.1, 0.1]} /><meshStandardMaterial color="#d8dde6" emissive="#ffb24a" emissiveIntensity={0.6} /></mesh>
+            <mesh position={[0, 0.13, 0]}><boxGeometry args={[0.3, 0.02, 0.12]} /><meshStandardMaterial color="#3a4a7a" emissive="#22305a" emissiveIntensity={0.5} /></mesh>
+          </group>
+        )}
+        <ambientLight intensity={0.05} />
+        <directionalLight position={[-20, 0, 0]} intensity={3.2} color="#fff1dc" />
+      </Stage>
+      <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        <Label cam={cam} at={[SUN[0] + 4.2, SUN[1] - 2.9, 0]} text="THE SUN" color="#ffe2a8" />
+        <Label cam={cam} at={[EARTH[0] + 0.2, EARTH[1] - 1.3, 0]} text="EARTH" />
+        {mode === 'atlas' && <Label cam={cam} at={[EARTH[0] + 0.4, 2.15, 0]} text="ATLAS · THE WHOLE DARK SKY" sub="EVERY NIGHT" color={BLUE} o={ramp(f, 14, 34)} />}
+        <Label cam={cam} at={[-4, -1.7 + 0.5 * sh, 0]} text={mode === 'surveyor' && sh > 0.5 ? 'THE BLIND SPOT, SMALLER' : "STILL BLIND · TOWARD THE SUN"} color={RED} o={mode === 'atlas' ? ramp(f, 40, 60) : 1} />
+        {mode === 'surveyor' && <Label cam={cam} at={[CRAFT[0], 1.05, 0]} text="NEO SURVEYOR" sub="FROM SPACE · IN INFRARED" color={AMBER} o={cr} />}
+        <div style={{ position: 'absolute', right: 110, bottom: 90, fontFamily: MONO, fontSize: 22, letterSpacing: 3, color: '#6f7784' }}>NOT TO SCALE</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};

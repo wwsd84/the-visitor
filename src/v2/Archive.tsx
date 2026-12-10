@@ -16,10 +16,11 @@ type KB = { x: number; y: number; s: number; s0?: number }; // pan centre (0..1)
 // snow, sky) without a hard box
 export const Tag: React.FC<{ kind: string; credit: string }> = ({ kind, credit }) => (
   <>
-    <div style={{ position: 'absolute', left: 0, bottom: 0, width: 1500, height: 260, background: 'radial-gradient(ellipse 100% 100% at 0% 100%, rgba(0,0,0,0.62), rgba(0,0,0,0.38) 45%, rgba(0,0,0,0) 100%)' }} />
-    <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
-      <div style={{ fontSize: 28, fontWeight: 600, color: 'rgba(255,214,150,0.97)' }}>● {kind}</div>
-      <div style={{ fontSize: 26, color: 'rgba(240,240,236,0.9)', marginTop: 4 }}>{credit}</div>
+    <div style={{ position: 'absolute', left: 0, bottom: 0, width: 1500, height: 260, background: 'radial-gradient(ellipse 100% 100% at 0% 100%, rgba(0,0,0,0.55), rgba(0,0,0,0.3) 45%, rgba(0,0,0,0) 100%)' }} />
+    {/* round 30: boxed lower-third (the old two-line caption was unreadable at phone size) */}
+    <div style={{ position: 'absolute', left: 70, bottom: 52, fontFamily: MONO, letterSpacing: 2.5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+      <div style={{ fontSize: 36, fontWeight: 700, color: 'rgba(255,214,150,1)', background: 'rgba(8,9,11,0.82)', borderLeft: '6px solid rgba(255,190,90,1)', padding: '6px 16px 5px 14px' }}>{kind}</div>
+      <div style={{ fontSize: 28, fontWeight: 600, color: 'rgba(244,244,240,0.95)', background: 'rgba(8,9,11,0.66)', padding: '4px 16px 4px 20px' }}>{credit}</div>
     </div>
   </>
 );
@@ -53,7 +54,7 @@ export const ArchiveVideo: React.FC<{ src: string; startSec: number; rate?: numb
 };
 
 // ---------------------------------------------------------------- the inserts used in the film
-const C = {
+export const C = {
   rubin: 'NSF–DOE VERA C. RUBIN OBSERVATORY · CC BY 4.0',
   esoSacchetti: 'ENRICO SACCHETTI / ESO · CC BY 4.0', esoClaro: 'ESO / M. CLARO · CC BY 4.0', esoLecleire: 'JEAN-MARC LECLEIRE / PNA / ESO · CC BY 4.0', oberhaus: 'DANIEL OBERHAUS · CC BY-SA 4.0',
   uragan: 'URAGAN. TT · CC BY-SA 3.0 (CROPPED)', plekhanov: 'NIKITA PLEKHANOV · CC BY-SA 3.0 (CROPPED)', kulik: 'LEONID KULIK, 1929 · PUBLIC DOMAIN', jenniskens: 'NASA / SETI INSTITUTE / P. JENNISKENS',
@@ -121,7 +122,7 @@ export const DashcamReal: React.FC<{ dur: number }> = () => {
 };
 
 /** The archive tag, left out of the clean picture the Shorts are cut from (they set their own). */
-const TagC: React.FC<{ kind: string; credit: string }> = (p) => React.useContext(CleanCtx) ? null : <Tag {...p} />;
+export const TagC: React.FC<{ kind: string; credit: string }> = (p) => React.useContext(CleanCtx) ? null : <Tag {...p} />;
 
 /** Round 29b, "the few minutes before sunrise": a real survey telescope (Catalina Sky Survey, Mount Lemmon) as the sky
  *  goes from night to twilight. The photograph is graded from deep blue night up to its own dusk colour while the glow
@@ -193,11 +194,12 @@ export const ShotDartFlight: React.FC<{ dur: number; c3: number; tenAt: number }
 /** Round 29d, 20 (the tracked footage scored 5: a jump at 4.4 s, soft and small in a black frame). One sharp real image
  * instead: DART's view of Didymos with Dimorphos, its target, beside it (DRACO, north up), filling the frame and pushing
  * in slowly. Under it the two numbers side by side: DART's 306 days, then ours, 3 hours, as the image goes cold. */
-export const ShotDartStill: React.FC<{ dur: number; c3: number; tenAt: number }> = ({ dur, c3, tenAt }) => {
+export const ShotDartStill: React.FC<{ dur: number; c3: number; tenAt: number; city?: boolean }> = ({ dur, c3, tenAt, city = false }) => {
   const f = useCurrentFrame();
   const sm = (a: number, b: number) => { const x = interpolate(f, [a, b], [0, 1], clamp); return x * x * (3 - 2 * x); };
   const days = Math.max(1, Math.round(306 * sm(tenAt - 30, tenAt + 70)));
   const cold = sm(c3 - 4, c3 + 10), slam = sm(c3 + 4, c3 + 12);
+  const clean = React.useContext(CleanCtx); // the Shorts set these numbers as their own cards (they collided with the captions)
   const on = sm(tenAt - 34, tenAt - 22), lab = sm(8, 26);
   const W = 1700, H = W * 1629 / 2438, ox = 60, oy = -140;
   const k = 1 + 0.06 * (f / Math.max(1, dur - 1));
@@ -212,15 +214,19 @@ export const ShotDartStill: React.FC<{ dur: number; c3: number; tenAt: number }>
           <div style={{ fontSize: 22, letterSpacing: 2, color: '#c9ced6' }}>160 M · DART'S TARGET</div>
         </div>
       </AbsoluteFill>
+      {/* round 30: "you can only move people": the real city time-lapse that 21 continues (its first 50 frames) */}
+      {city && cold > 0 && <AbsoluteFill style={{ opacity: cold }}>
+        <Img src={staticFile(`assets/ph/city_tl/c_${String(Math.min(49, Math.max(0, Math.round(((f - c3) * 49) / Math.max(1, dur - c3 - 1))))).padStart(3, '0')}.webp`)} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+      </AbsoluteFill>}
       <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0) 58%, rgba(0,0,0,0.8) 74%)' }} />
-      <Finish /><TagC kind="REAL IMAGE · DART'S CAMERA, 26 SEPTEMBER 2022 · DIDYMOS AND DIMORPHOS" credit={C.apl} />
-      <div style={{ position: 'absolute', left: 120, top: 700, opacity: on * (1 - 0.45 * cold) }}>
+      <Finish />{(!city || cold < 0.5) && <TagC kind="REAL IMAGE · DART'S CAMERA, 26 SEPTEMBER 2022 · DIDYMOS AND DIMORPHOS" credit={C.apl} />}
+      <div style={{ position: 'absolute', left: 120, top: 700, opacity: clean ? 0 : on * (1 - 0.45 * cold) }}>
         <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: '#c9ced6' }}>DART'S FLIGHT</div>
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, lineHeight: 1, color: '#f2f2f0' }}>{days}<span style={{ fontSize: 62, marginLeft: 14, letterSpacing: 4 }}>{days === 1 ? 'DAY' : 'DAYS'}</span></div>
         <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: '#9aa3af', marginTop: 6, opacity: sm(tenAt, tenAt + 14) }}>NOV 2021 → SEP 2022</div>
       </div>
-      <div style={{ position: 'absolute', left: 1180, top: 700, opacity: slam, transform: `scale(${1.25 - 0.25 * slam})`, transformOrigin: 'left center' }}>
-        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: '#ff6a50' }}>OURS</div>
+      <div style={{ position: 'absolute', left: 1180, top: 700, opacity: clean ? 0 : slam, transform: `scale(${1.25 - 0.25 * slam})`, transformOrigin: 'left center' }}>
+        <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 4, color: '#ff6a50' }}>{city ? 'OURS · FROM CERTAIN TO IMPACT' : 'OURS'}</div>
         <div style={{ fontFamily: OSW, fontWeight: 700, fontSize: 150, lineHeight: 1, color: '#ff4a36', textShadow: '0 0 40px rgba(255,74,54,0.4)' }}>3<span style={{ fontSize: 62, marginLeft: 14, letterSpacing: 4 }}>HOURS</span></div>
       </div>
     </AbsoluteFill>

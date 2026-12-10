@@ -60,7 +60,7 @@ else:
     short('short3_sky_bends', st('skyBends'), en('rooftops'), 'THE SKY ITSELF BENDS', 'FULL FILM ON THE CHANNEL')
 
 # Teaser: six beats, hard cuts, ending on the title.
-beats = ([('coldOpen', 0.1, 2.4), ('coldOpen', 3.6, 2.2), ('dashcam', 1.2, 2.6), ('airburst', 0.4, 2.8), ('shockwave', 5.0, 2.4), ('tunguska', 6.3, 2.6), ('title', 0.2, 4.5)] if VIDEO == 'v2'
+beats = ([('coldOpen', 0.1, 2.4), ('coldOpen', 3.6, 2.2), ('dashcam', 1.2, 2.6), ('airburst', 0.4, 2.8), ('shockwave', 5.0, 2.4), ('tunguska', 6.3, 2.6), ('title', 0.2, 2.4)] if VIDEO == 'v2'
          else [('flash', 0.0, 3.0), ('eyeRing', 3.0, 3.0), ('reveal', 1.5, 3.0), ('city', 2.0, 3.0), ('skyBends', 4.0, 4.0), ('title', 0.5, 4.0)])
 parts, inputs = [], []
 for k, (sid, off, d) in enumerate(beats):

@@ -440,13 +440,15 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
     <div style={{ width: 760 }}>
       <div style={{ fontFamily: OSW, fontSize: 60, letterSpacing: 12, color: c }}>{title}</div>
       <div style={{ width: 56, height: 3, background: c, margin: '16px 0 34px' }} />
-      {rows.map((r) => <div key={r} style={{ fontFamily: MONO, fontSize: 30, color: '#d3d8df', marginBottom: 22, lineHeight: 1.35 }}>{r}</div>)}
+      {rows.map((r, i) => <div key={r} style={{ fontFamily: MONO, fontSize: 30, color: '#d3d8df', marginBottom: 22, lineHeight: 1.35, opacity: interpolate(f, [140 + i * 12 + (c === AMBER ? 0 : 30), 154 + i * 12 + (c === AMBER ? 0 : 30)], [0, 1], clamp) }}>{r}</div>)}
     </div>
   );
   const head = (t: string) => <div style={{ fontFamily: OSW, fontSize: 28, letterSpacing: 6, color: '#eef0f3', marginTop: 30, marginBottom: 8 }}>{t}</div>;
   const line = (t: string) => <div style={{ fontFamily: MONO, fontSize: 27, color: '#b3bac5', lineHeight: 1.45, marginBottom: 6 }}>{t}</div>;
   return (
     <AbsoluteFill style={{ background: '#000' }}>
+      {/* round 30 (21 s static, scored 6): the sky drifts behind the end card, the rows arrive one by one */}
+      <Img src={staticFile('assets/milky_way.jpg')} style={{ position: 'absolute', left: -120, top: -80, width: 2160, height: 1240, objectFit: 'cover', opacity: 0.16 * a, transform: `translate(${-f * 0.12}px, ${f * 0.03}px) scale(${1.05 + f * 0.0001})` }} />
       <AbsoluteFill style={{ opacity: a, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 110, boxSizing: 'border-box', gap: 90 }}>
         {col('REAL', ['13 asteroids spotted before impact', 'Chelyabinsk, 2013: unseen, from the Sun', 'Its shock wave hurt about 1,500 people', 'DART moved an asteroid in 2022'], AMBER)}
         {col('FICTION', ['A 60-metre rock out of the Sun', 'The six-hour countdown', 'The observer, the city, the alert, the rooms'], '#e9ecf1')}
@@ -454,6 +456,7 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
       {/* round 29b: room for YouTube's end-screen elements (The Visitor) under a plain heading, the lower half kept clear */}
       <AbsoluteFill style={{ opacity: a, top: 640, alignItems: 'center' }}>
         <div style={{ fontFamily: OSW, fontSize: 40, letterSpacing: 14, color: '#9aa3b0' }}>WATCH NEXT · THE VISITOR</div>
+        <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#c9ced6', marginTop: 6 }}>AN OBJECT FROM ANOTHER STAR</div>
         {/* round 29c: the slot had nothing in it ("floats over nothing"); The Visitor's own thumbnail sits where YouTube's video element goes */}
         <div style={{ marginTop: 20, width: 496, height: 279, boxShadow: '0 0 0 2px rgba(231,211,176,0.55), 0 18px 60px rgba(0,0,0,0.7)', overflow: 'hidden' }}>
           <Img src={staticFile('assets/v2/visitor_endcard.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -473,7 +476,7 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: b2, padding: '0 220px', boxSizing: 'border-box', justifyContent: 'center' }}>
         {head('ARCHIVE IMAGERY AND FOOTAGE')}
-        {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · NEO Surveyor: NASA/JPL-Caltech')}
+        {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · NEO Surveyor: NASA/JPL-Caltech · Comet Lovejoy, 2011: courtesy of SOHO/LASCO consortium; SOHO is an ESA–NASA project')}
         {line('Earth, Moon and Milky Way maps: Solar System Scope (CC BY 4.0), based on NASA imagery · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0) · Tunguska from orbit: EOX Sentinel-2 cloudless 2016, contains modified Copernicus Sentinel data (CC BY 4.0)')}
         {line('Control room: ESO/M. Zamani, E. Facon/ESO, ESO (CC BY 4.0; photo relit, screens replaced) · Inner corridor and rooms: Poly Haven panoramas (CC0)')}
         {line('Catalina Sky Survey: Daniel Oberhaus (CC BY-SA 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik · Shock wave arriving, Kalachevo, 2013: Христофор Балько / Wikimedia Commons (CC BY 3.0, excerpted and enlarged) · City time-lapse: “Sunset on Avenue Marie-José, Woluwe-Saint-Lambert”, Trougnouf / Wikimedia Commons (CC BY 4.0), played in reverse and graded')}

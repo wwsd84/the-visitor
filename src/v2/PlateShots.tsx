@@ -4,6 +4,7 @@ import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'rem
 import { mulberry32 } from '../lib/random';
 import { OSW, MONO, AMBER as AMBER_, vignette } from '../ui/DocOverlay';
 import { cueIn } from './Diagrams';
+import * as TL from './timeline';
 import { Meteor, meteorHead, Plume, ShockShell, Billboards, Puff, softTex, smokeTex, shake, Env, V3 } from './Fx';
 import { usePHHdri, useTexFile, usePHModel, fitBase } from '../lib/ph';
 import { MocapCharacter } from '../scenes/Mocap';
@@ -241,7 +242,12 @@ export const ShotDesertTrailP: React.FC<{ dur: number }> = ({ dur }) => {
   // and the 19 hours between discovery and impact run down on a clock in the corner, reaching zero at the burst
   const pred = interpolate(f, [226, 340], [0, 1], clamp), predO = interpolate(f, [206, 222, FB - 30, FB - 6], [0, 1, 1, 0], clamp);
   const lab = interpolate(f, [332, 346], [0, 1], clamp);
-  const cdO = interpolate(f, [214, 230, FB + 30, FB + 44], [0, 1, 1, 0], clamp);
+  const cdO0 = interpolate(f, [214, 230, FB + 30, FB + 44], [0, 1, 1, 0], clamp);
+  // round 30: the counter steps aside while the "19 HOURS OF WARNING" pop is up (two clocks at once read as a contradiction)
+  const pop19 = TL.CARDS.find((c) => c.type === 'pop' && (c as { value?: string }).value === '19 HOURS');
+  const sh0 = TL.SHOTS.find((x) => x.id === 'tc3')?.from ?? 0;
+  const popO = pop19 ? interpolate(f, [pop19.from - sh0 - 8, pop19.from - sh0 + 4, pop19.to - sh0 - 4, pop19.to - sh0 + 10], [0, 1, 1, 0], clamp) : 0;
+  const cdO = cdO0 * (1 - popO);
   const left = Math.max(0, 19 * 3600 * (1 - interpolate(f, [236, FB], [0, 1], clamp)));
   const hms = [Math.floor(left / 3600), Math.floor(left / 60) % 60, Math.floor(left) % 60].map((v) => String(v).padStart(2, '0')).join(':');
   const pe = { x: P0.x + dx * pred, y: P0.y + dy * pred };

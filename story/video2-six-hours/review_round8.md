@@ -508,3 +508,29 @@ Every shot under 7 got a new source, composition or technique.
 | 29 rubin (6) | logo and white tiles in the swarm | Starts after the logo and white tiles; only the dense real asteroid mosaic. |
 
 Auditor and cold-viewer fixes: the opening clock is −6:00 UNTIL IMPACT (no more 04:52 vs six vs three hours) and the hook card is gone; the bookend ends on a push-in to the ringed moving object labelled MOVING OBJECT; the end card (REAL/FICTION and WATCH NEXT) now holds the last 12 s, after the credits; shot 13's FICTION label is on a dark box at twice the size; on shot 18 Antalya's label runs west, so it no longer covers the discovery site. The climax replay of the cold open stays on purpose: the film tells the viewer it will come back to it.
+
+## Round 30 (after the round-29g playbook review: cold viewer 7/10, auditor RECUT with 15 shots under 7)
+
+Reports: a simulated first watch (title and thumbnail B, frames every 2 s, captions, loudness) and the hard auditor (brief, per-shot scores, growth audit), run independently. Every shot under 7 got a new source, composition or technique; where a concept had already failed twice, it was replaced.
+
+| Shot (29g score) | Main complaint | Round 30 change |
+|---|---|---|
+| 24 roomReturn (4) | the pasted, semi-transparent trail and a flat brown matte, at the climax | Light only, on the untouched real plate: a second, colder sun grows in the dawn glare over the ridge (a rock coming straight at you barely moves), the facades facing it catch its light, the sky clips to white from that side, white, hard cut to black. The hillside is a silhouette (the glare is masked to the sky). |
+| 25 airburst (6; the tile wall was 5.5) | "30×" and "×1,000" at once; the climax handed back to the 2013 archive; "how far from the city?" | A true-scale altitude chart: kilometres up the side, Everest (8.8 km) and Chelyabinsk's real burst (30 km, with a thumbnail of the real flash) for scale; ours goes off at 8 km, ×1,000 Hiroshima; the shock front sets off for the city, ≈35 km downrange. |
+| 22 phoneAlert (5) / 28 emptyRoom (5) | capsule pawns: a game look (and two earlier concepts failed) | A flat architectural cross-section with standing silhouettes. 22: people at the windows; on "don't go to the window" the window zones flag red; on "go to the middle" they walk into the corridor; STAY THERE. 28: the shock front crosses, the windows burst into the outer rooms; the rooms are empty, everyone is in the corridor. |
+| 23 observerWatch (5) | an empty chair under "the person who found it" | A close-up on the countdown screen itself; the chair is out of frame. |
+| 30 atlas (5) | a dashboard sky map | The blind-spot diagram of shot 11 returns: ATLAS sweeps the night cone (a beam rocking through it); the red cone toward the Sun stays, STILL BLIND. |
+| 31 surveyor (6) | static render plus a gauge | NASA's illustration (≈2027), then the same diagram: the craft appears sunward of Earth and the red blind spot shrinks on "much closer to the Sun's glare" (THE BLIND SPOT, SMALLER). The thesis drawn at 2:03 is visibly closed. |
+| 32 percent (5) | an icon grid; card said "over 140 m", narration "city" | Rubin's real Virgo Cluster image, where every tri-coloured dash is an asteroid; found ones ringed one by one. The card now reads "big enough to destroy a city (140 m and up)". |
+| 15 blink2 (6) | repeated the 0:14 survey layout | Into 14's real twilight photograph, pushed up into the dawn sky as through an eyepiece; a faint point steps between exposures and is ringed, MOVING OBJECT, 04:52. |
+| 18 nightEarth (6) | a slow globe of pins, small labels | Each follow-up site's ping now moves one big number: CHANCE IT HITS 39 % → 58 → 81 → 96 → 99 %. |
+| 20 dartCompare (6) | one still held 13 s; "OURS: 3 HOURS" confused against the title | On "With three hours" the still gives way to the real city time-lapse (which 21 continues): you can only move people. The label reads OURS · FROM CERTAIN TO IMPACT. |
+| 34 bookend (6) | near-empty frames under "somebody points a telescope" | A real photograph of a telescope at dawn (ESO, Paranal) under that line; back to the field for "the one that isn't". |
+| 05/06 opening (first skip point) | title card, chapter card, still photo | The chapter I card is gone (chapters renumbered I–III); the title runs 2.6 s, not 3.2. |
+| 11 blindSun (5) | "PowerPoint diagram, 14 s, carrying the central idea" (the cold viewer's clearest aha) | The diagram keeps "came from the direction of the Sun … can't look there"; on "Anything coming at us out of the daytime sky" it dissolves into real SOHO coronagraph footage: the Sun hidden behind a disc as Comet Lovejoy dives past it (Dec 2011). Only a comet's blazing tail shows up there; a dark rock would not. |
+| 01 coldOpen (7) | the alert on screen ~1.5 s | The phone holds 2.5 s before the cut to the curtain; the fireball, burst and black keep their frames (the mix is unchanged). |
+| all archive tags | two label systems; only the boxed one survives 540p | One boxed lower-third everywhere: the REAL/ARCHIVE line 36 px in a dark box with an amber edge, the credit 28 px on a dark backing. Grey footers on the new diagrams 20 → 26 px. |
+| 06 tc3 | "hide the counter under 19 HOURS" | The TIME TO IMPACT counter steps aside while the 19 HOURS pop is up. |
+| Shorts | captions collided with "7 DAYS"/"3 HOURS" in short 3 | Retimed to the round-30 timeline; short 1 ends on the SOHO footage; short 3 sets the two durations as its own cards (the film's numbers are hidden in the clean render) and its second segment is the city. Teaser's title beat 4.5 → 2.4 s (the title is 2.6 s). |
+
+Upload chapters: 0:35 / 1:24 / 2:17 / 4:43 / 5:54 / 6:16; end screen from 6:21.
