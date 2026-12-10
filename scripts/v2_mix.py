@@ -109,7 +109,7 @@ def sfx():
     place(out, c + 50 * F, clip('rumble', 3.0, (172 - 50) * F + 0.3, fin=0.5), -10, swell=(0.15, 1.0))
     place(out, c + 172 * F - 0.25 - 2.76, clip('pass', 0.0, 2.76 + 0.25, fin=0.3), -11)  # the fireball's roar peaks just before the burst
     place(out, c + 120 * F, clip('rattle', 17.21 - 1.0, (172 - 120) * F, fin=0.4), -14, swell=(0.3, 1.0))
-    place(out, c + 172 * F, clip('boom', 0.0, 3.0), -3.5)  # round 29f: 2.5 dB under the teaser's old level, so the climax (roomReturn) is the film's loudest hit
+    place(out, c + 172 * F, clip('boom', 0.0, 3.0), -7)  # round 29f: 6 dB under the teaser's old level, so the climax (roomReturn) is the film's loudest hit
     # hard cut to silence at black, then the text beats and the rewind
     i0, i1 = int((c + 180 * F) * SR), int((c + 184 * F) * SR); out[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 3
     out[i1:int(S['blink'] * SR)] = 0
