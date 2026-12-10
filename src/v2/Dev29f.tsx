@@ -1,9 +1,16 @@
 import React, { useMemo } from 'react';
 import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Sequence, useCurrentFrame } from 'remotion';
 import * as THREE from 'three';
 import { ShotClimax } from './Climax';
+import { ShotScale2D } from './ScaleChart';
+import { ShotAirburstCut } from './WindowLight';
+import * as TL from './timeline';
+import { ShotImpactGlobe } from './Globe';
+import { ShotTargetPlot } from './Space3D';
+import { ShotSurveyorIR } from './Archive';
+import { ShotCredits } from './Diagrams';
 import { usePHModel, fitBase } from '../lib/ph';
 
 /** Round 29f previews: new shots rendered on their own while the delivery render still bundles the live film. */
@@ -51,3 +58,10 @@ const SpriteScene: React.FC<{ k: number }> = ({ k }) => {
   );
 };
 export const DevSprites: React.FC = () => { const f = useCurrentFrame(); return <AbsoluteFill><SpriteScene k={Math.min(SPRITES.length - 1, f)} /></AbsoluteFill>; };
+
+const durOf = (id: string) => TL.SHOTS.find((s) => s.id === id)!.dur;
+export const DevScale: React.FC = () => <ShotScale2D dur={150} />;
+export const DevSize60: React.FC = () => <ShotScale2D dur={durOf('size60')} big />;
+export const DevGrid: React.FC = () => <ShotAirburstCut dur={durOf('airburst')} />;
+export const DevGlobes: React.FC = () => { const f = useCurrentFrame(); return f < 300 ? <ShotImpactGlobe dur={durOf('impactMap')} /> : <Sequence from={300}><ShotTargetPlot dur={durOf('probability')} /></Sequence>; };
+export const DevMisc: React.FC = () => { const f = useCurrentFrame(); return f < 420 ? <ShotSurveyorIR dur={420} heat={206} glare={272} /> : <Sequence from={420}><ShotCredits dur={600} /></Sequence>; };

@@ -162,7 +162,7 @@ if WORDS:
       pop(10, 'nineteen', value='19 KM/S', label='≈ 68,000 KM/H', side='right'),
       pop(11, 'hiroshima', value='×30', label='HIROSHIMA BOMBS', icons=30, side='right'),
       pop(13, 'fifteen', value='≈ 1,500', label='PEOPLE HURT', sub='MOSTLY BY FLYING GLASS', side='left'),
-      pop(B(15), 'thousand', dur=110, value='×1,000', label='HIROSHIMA BOMBS', tone='warn', side='left'),
+      pop(B(15), 'thousand', dur=110, value='×1,000', label='HIROSHIMA BOMBS', tone='warn', side='left', back=True),  # round 29f: on a backing (the wall fills the frame)
       pop(B(16), 'eighty', dur=84, value='≈ 80 MILLION', label='TREES FLATTENED', sub='TUNGUSKA, 1908', side='right', back=True),
       pop(B(20), 'two', value='2,000+', label='NEW ASTEROIDS', sub='IN RUBIN\'S FIRST WEEKS', side='right'),
       # round 29f: the illustration's hold gets its fact (the static render sat 8 s with nothing new)

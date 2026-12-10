@@ -28,7 +28,7 @@ import * as DS from './DataShots';
 export type SceneFC = React.FC<{ dur: number }>;
 export const SCENES: Record<string, SceneFC> = {
   coldOpen: ({ dur }) => <ShotColdOpenP dur={dur} />,
-  roomReturn: ({ dur }) => <ShotColdOpenP dur={dur} mode="return" />,
+  roomReturn: ({ dur }) => <ShotClimax dur={dur} />,  // round 29f: the curtain tag, then the burst over the city (it replayed the cold open)
   dashcam: ({ dur }) => <DashcamReal dur={dur} />,
   blink: ({ dur }) => <ShotBlink dur={dur} />,
   trajectory: ({ dur }) => <ShotIssTrack dur={dur} />,

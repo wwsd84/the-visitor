@@ -123,16 +123,16 @@ const Readout: React.FC<{ x: number; y: number; on: number; lines: string[] }> =
 const Hud: React.FC<{ k: number; n: number; time: string; label?: string }> = ({ k, n, time, label }) => (
   <>
     <Ccd />
-    <div style={{ position: 'absolute', top: 120, right: 70, fontFamily: MONO, fontSize: 23, color: 'rgba(236,236,232,0.88)', textAlign: 'right', lineHeight: 1.6, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
+    <div style={{ position: 'absolute', top: 120, right: 70, fontFamily: MONO, fontSize: 30, color: 'rgba(236,236,232,0.92)', background: 'rgba(5,6,9,0.5)', padding: '6px 12px', textAlign: 'right', lineHeight: 1.6, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
       <div>EXPOSURE {k + 1} / {n}</div><div>{time}</div>
     </div>
-    {label && <div style={{ position: 'absolute', bottom: 84, left: 58, padding: '6px 12px', background: 'rgba(5,6,9,0.6)', fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: 'rgba(236,236,232,0.85)', textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>{label}</div>}
+    {label && <div style={{ position: 'absolute', bottom: 84, left: 58, padding: '6px 12px', background: 'rgba(5,6,9,0.6)', fontFamily: MONO, fontSize: 28, letterSpacing: 2, color: 'rgba(236,236,232,0.85)', textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>{label}</div>}
   </>
 );
 const times = (base: [number, number, number], k: number) => {
   const s = base[0] * 3600 + base[1] * 60 + base[2] + k * 196;
   const p = (v: number) => String(v).padStart(2, '0');
-  return `${p(Math.floor(s / 3600) % 24)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)} LOCAL`;
+  return `${p(Math.floor(s / 3600) % 24)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)} LOCAL · E. TURKEY`;
 };
 
 /** A ring that draws itself around a flagged object, with a label. */

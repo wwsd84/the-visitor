@@ -276,37 +276,47 @@ export const ShotAirburstCut: React.FC<{ dur: number }> = ({ dur }) => {
  * beside it: 30 x Chelyabinsk (0.5 Mt each) = 15 Mt, the rock's energy, the ×1,000 Hiroshima of the stat (which takes the
  * left; the grid sits right). Each tile plays the fireball (t_050..t_100, 320 px) back and forth from its own offset.
  */
-const GC = 6, GR = 5, CW = 172, CH = 97, GAP = 8, GX = 800, GY = 330;
-const cell = (i: number) => [GX + (i % GC) * (CW + GAP), GY + Math.floor(i / GC) * (CH + GAP)];
+// round 29f (scored 5.5: tiles too small to read as fireballs, the layout jumping, the source's black matte showing as it
+// shrank): the wall fills the frame, 6 x 5 tiles edge to edge, each one the real fireball cropped inside its own tile;
+// the first shrinks into the top-left corner, the rest arrive faster and faster, and at the end all thirty flash together
+const GC = 6, GR = 5, GAP = 4, CW = (1920 - GAP * (GC + 1)) / GC, CH = (1080 - GAP * (GR + 1)) / GR;
+const cell = (i: number) => [GAP + (i % GC) * (CW + GAP), GAP + Math.floor(i / GC) * (CH + GAP)];
 const pingK = (t: number, off: number) => { const p = (t + off) % 100; return 50 + Math.round(p < 50 ? p : 100 - p); };
+/** One tile: the frame cropped inside its box (the source's ragged black matte stays outside it). */
+const Tile: React.FC<{ src: string; x: number; y: number; w: number; h: number; a: number; b: number }> = ({ src, x, y, w, h, a, b }) => (
+  <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, overflow: 'hidden', opacity: a, background: '#000' }}>
+    <Img src={staticFile(src)} style={{ position: 'absolute', left: -w * 0.06, top: -h * 0.06, width: w * 1.12, height: h * 1.12, objectFit: 'cover', filter: `brightness(${b})` }} />
+  </div>
+);
 const ShotThirtyTimes: React.FC<{ f: number; n: number }> = ({ f, n }) => {
   // shrink: full frame -> cell 0, over 10..38
   const sh = ease(interpolate(f, [10, 38], [0, 1], clamp));
   const [c0x, c0y] = cell(0);
   const w = 1920 + (CW - 1920) * sh, h = 1080 + (CH - 1080) * sh, x = c0x * sh, y = c0y * sh;
   const k0 = Math.max(55, Math.min(100, 62 + f));
-  const order = Array.from({ length: GC * GR }, (_, i) => i);
   // the cascade: accelerating, cells 1..29 from f 40 to ~92
   const appear = (i: number) => (i === 0 ? 0 : 40 + 52 * Math.sqrt((i - 1) / 28));
-  const nOn = order.filter((i) => f >= appear(i)).length;
+  const nOn = Array.from({ length: GC * GR }, (_, i) => i).filter((i) => f >= appear(i)).length;
   const lab = interpolate(f, [44, 54], [0, 1], clamp);
+  // all thirty at once: a flash together 26 frames before the end
+  const FT = n - 30; const all = f < FT ? 0 : Math.exp(-(f - FT) / 9);
   const fade = interpolate(f, [n - 8, n], [1, 0.85], clamp);
+  const kAll = (i: number) => (f >= FT ? Math.min(100, 92 + Math.round((f - FT) * 0.4)) : pingK(f, i * 13));
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      {order.slice(1).map((i) => {
+      {Array.from({ length: GC * GR - 1 }, (_, j) => j + 1).map((i) => {
         const a = interpolate(f, [appear(i), appear(i) + 5], [0, 1], clamp);
         if (a <= 0) return null;
         const [cx, cy] = cell(i);
-        const k = pingK(f, i * 13);
-        return <Img key={i} src={staticFile(`assets/ph/chel/t_${String(k).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: cx, top: cy, width: CW, height: CH, opacity: a * fade, transform: `scale(${0.8 + 0.2 * a})`, filter: 'brightness(1.3) contrast(1.05)', outline: '1px solid rgba(255,255,255,0.18)' }} />;
+        return <Tile key={i} src={`assets/ph/chel/t_${String(kAll(i)).padStart(3, '0')}.jpg`} x={cx} y={cy} w={CW} h={CH} a={a * fade} b={1.05 + 1.6 * all} />;
       })}
-      <Img src={staticFile(sh < 0.6 ? `assets/ph/chel/c_${String(k0).padStart(3, '0')}.jpg` : `assets/ph/chel/t_${String(pingK(f, 0)).padStart(3, '0')}.jpg`)}
-        style={{ position: 'absolute', left: x, top: y, width: w, height: h, opacity: fade, outline: sh > 0.95 ? '2px solid #e8b04a' : 'none' }} />
-      <div style={{ position: 'absolute', left: GX, top: GY - 112, opacity: lab }}>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 54, letterSpacing: 3, color: '#f4f2ec' }}>{nOn} × CHELYABINSK</div>
+      <Tile src={sh < 0.6 ? `assets/ph/chel/c_${String(k0).padStart(3, '0')}.jpg` : `assets/ph/chel/t_${String(kAll(0)).padStart(3, '0')}.jpg`} x={x} y={y} w={w} h={h} a={fade} b={1 + 1.6 * all} />
+      {sh > 0.95 && <div style={{ position: 'absolute', left: c0x, top: c0y, width: CW, height: CH, boxSizing: 'border-box', border: '3px solid #e8b04a' }} />}
+      <AbsoluteFill style={{ background: '#fff6e6', opacity: 0.35 * all, mixBlendMode: 'screen' }} />
+      <div style={{ position: 'absolute', left: '50%', top: 96, transform: 'translateX(-50%)', opacity: lab, textAlign: 'center', background: 'rgba(5,6,9,0.82)', padding: '14px 34px', borderLeft: '4px solid #ffb24a' }}>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 60, letterSpacing: 3, color: '#f4f2ec' }}>{nOn} × CHELYABINSK</div>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 2, color: '#ffd77a', marginTop: 4 }}>EACH TILE: THE REAL 2013 FIREBALL</div>
       </div>
-      <AbsoluteFill style={{ background: vignette(0.3) }} />
     </AbsoluteFill>
   );
 };

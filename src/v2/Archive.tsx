@@ -136,7 +136,7 @@ export const TwilightDome: React.FC<{ dur: number }> = ({ dur }) => {
       {/* the dawn glow rising along the horizon behind the domes */}
       <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: 0.2 + 0.6 * t, background: `radial-gradient(ellipse 80% ${22 + 18 * t}% at 40% 66%, rgba(255,186,130,0.6) 0%, rgba(240,150,110,0.25) 45%, rgba(0,0,0,0) 100%)` }} />
       <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(4,8,26,${0.55 * night}) 0%, rgba(4,8,26,${0.2 * night}) 60%, rgba(0,0,0,0) 100%)` }} />
-      <Finish /><TagC kind="REAL PHOTO · TELESCOPES AT TWILIGHT · PARANAL, CHILE" credit={C.esoSacchetti} />
+      <Finish /><TagC kind="REAL PHOTO · TELESCOPES AT TWILIGHT (PARANAL, CHILE) · ILLUSTRATIVE" credit={C.esoSacchetti} />
       {!React.useContext(CleanCtx) && <div style={{ position: 'absolute', right: 70, top: 64, textAlign: 'right', opacity: interpolate(f, [10, 22], [0, 1], clamp), textShadow: '0 2px 12px rgba(0,0,0,0.9)' }}>
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 64, letterSpacing: 8, color: '#ffb24a' }}>DAWN TWILIGHT</div>
         <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 3, color: '#f4f1ea', marginTop: 4 }}>THE ONLY TIME A TELESCOPE<br />CAN LOOK NEAR THE SUN</div>
@@ -237,7 +237,7 @@ export const ShotSurveyorIR: React.FC<{ dur: number; heat: number; glare: number
   const sm = (a: number, b: number) => { const x = interpolate(f, [a, b], [0, 1], clamp); return x * x * (3 - 2 * x); };
   const toIR = sm(heat - 14, heat + 4), toDial = sm(glare - 10, glare + 8);
   const ring = sm(heat + 12, heat + 26);
-  const P = (deg: number, r: number) => [960 + Math.cos(Math.PI - (deg * Math.PI) / 180) * r, 930 - Math.sin(Math.PI - (deg * Math.PI) / 180) * r] as const;
+  const P = (deg: number, r: number) => [960 + Math.cos(Math.PI - (deg * Math.PI) / 180) * r, 840 - Math.sin(Math.PI - (deg * Math.PI) / 180) * r] as const;
   const arc = (a0: number, a1: number, r: number) => { const [x0, y0] = P(a0, r), [x1, y1] = P(a1, r); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
   const wedge = (a0: number, a1: number, r0: number, r1: number) => { const [x0, y0] = P(a0, r1), [x1, y1] = P(a1, r1), [x2, y2] = P(a1, r0), [x3, y3] = P(a0, r0); return `M${x0},${y0} A${r1},${r1} 0 0 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 0 0 ${x3},${y3} Z`; };
   const grow = sm(glare + 10, glare + 60), grow2 = sm(glare + 50, glare + 100);
@@ -255,14 +255,14 @@ export const ShotSurveyorIR: React.FC<{ dur: number; heat: number; glare: number
         <div style={{ position: 'absolute', left: 960 - 260, top: 540 - 120, width: 520, height: 200, border: `3px solid rgba(255,190,110,${0.9 * ring})`, borderRadius: 100 }} />
         <div style={{ position: 'absolute', left: 960, top: 540 + 120, transform: 'translateX(-50%)', textAlign: 'center', opacity: ring, background: 'rgba(5,6,9,0.7)', padding: '8px 18px', whiteSpace: 'nowrap' }}>
           <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 3, color: '#ffc27a' }}>ONE ASTEROID, FOUR SIGHTINGS</div>
-          <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#d5dae1' }}>DARK IN VISIBLE LIGHT · BRIGHT IN HEAT</div>
+          <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#d5dae1' }}>DARK IN VISIBLE LIGHT · BRIGHT IN INFRARED</div>
         </div>
         <TagC kind="REAL IMAGE · INFRARED · NASA'S WISE, 2010" credit={C.jpl + ' / UCLA'} />
       </AbsoluteFill>}
       {/* 3: how close to the Sun each can look */}
-      {toDial > 0 && <AbsoluteFill style={{ opacity: toDial, background: 'radial-gradient(ellipse at 18% 86%, #2a1a08 0%, #0a0b0e 45%, #050608 100%)' }}>
+      {toDial > 0 && <AbsoluteFill style={{ opacity: toDial, background: 'radial-gradient(ellipse at 18% 78%, #2a1a08 0%, #0a0b0e 45%, #050608 100%)' }}>
         <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
-          <defs><radialGradient id="svGlare" cx="0.13" cy="0.86" r="0.5"><stop offset="0" stopColor="#ffcf7a" stopOpacity="0.55" /><stop offset="1" stopColor="#ffcf7a" stopOpacity="0" /></radialGradient></defs>
+          <defs><radialGradient id="svGlare" cx="0.13" cy="0.78" r="0.5"><stop offset="0" stopColor="#ffcf7a" stopOpacity="0.55" /><stop offset="1" stopColor="#ffcf7a" stopOpacity="0" /></radialGradient></defs>
           <rect width={1920} height={1080} fill="url(#svGlare)" />
           <path d={arc(0, 180, 700)} fill="none" stroke="#3a414d" strokeWidth={3} />
           {[0, 30, 60, 90, 120, 150, 180].map((d) => { const [x0, y0] = P(d, 690), [x1, y1] = P(d, 720); return <line key={d} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#5a6270" strokeWidth={3} />; })}
@@ -271,12 +271,12 @@ export const ShotSurveyorIR: React.FC<{ dur: number; heat: number; glare: number
           <line x1={1420} y1={352} x2={P(118, 600)[0]} y2={P(118, 600)[1]} stroke="#8fbaff" strokeWidth={2} opacity={grow} />
           {/* Surveyor: from space, 45° from the Sun */}
           {grow2 > 0.01 && <path d={wedge(45, 45 + (125 - 45) * grow2, 330, 450)} fill="#ffb24a" opacity={0.75} />}
-          <line x1={960} y1={930} x2={P(45, 700)[0]} y2={P(45, 700)[1]} stroke="#ffb24a" strokeWidth={3} strokeDasharray="10 8" opacity={grow2} />
-          <line x1={0} x2={1920} y1={930} y2={930} stroke="#2a2f38" strokeWidth={2} />
+          <line x1={960} y1={840} x2={P(45, 700)[0]} y2={P(45, 700)[1]} stroke="#ffb24a" strokeWidth={3} strokeDasharray="10 8" opacity={grow2} />
+          <line x1={0} x2={1920} y1={840} y2={840} stroke="#2a2f38" strokeWidth={2} />
         </svg>
-        <Img src={staticFile('assets/archive/use/sdo_aia171.jpg')} style={{ position: 'absolute', left: 260 - 95, top: 930 - 95, width: 190, height: 190, borderRadius: '50%', objectFit: 'cover', filter: 'saturate(1.2)', boxShadow: '0 0 80px 30px rgba(255,190,90,0.35)' }} />
-        <div style={{ position: 'absolute', left: 170, top: 1000, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#ffd59a' }}>THE SUN</div>
-        <div style={{ position: 'absolute', right: 150, top: 960, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#8b939e' }}>MIDNIGHT SKY</div>
+        <Img src={staticFile('assets/archive/use/sdo_aia171.jpg')} style={{ position: 'absolute', left: 260 - 95, top: 840 - 95, width: 190, height: 190, borderRadius: '50%', objectFit: 'cover', filter: 'saturate(1.2)', boxShadow: '0 0 80px 30px rgba(255,190,90,0.35)' }} />
+        <div style={{ position: 'absolute', left: 170, top: 950, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#ffd59a' }}>THE SUN</div>
+        <div style={{ position: 'absolute', right: 150, top: 870, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: '#8b939e' }}>MIDNIGHT SKY</div>
         <div style={{ position: 'absolute', left: 960, top: 70, transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontFamily: OSW, fontSize: 40, letterSpacing: 6, color: '#c9ced6' }}>HOW CLOSE TO THE SUN A TELESCOPE CAN LOOK</div>
         <div style={{ position: 'absolute', left: 1430, top: 260, opacity: grow, fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 3, color: '#8fbaff', textAlign: 'left' }}>GROUND TELESCOPES<div style={{ fontFamily: MONO, fontWeight: 400, fontSize: 26, color: '#b8c6da' }}>THE DARK SKY ONLY</div></div>
         <div style={{ position: 'absolute', left: P(62, 470)[0] - 70, top: P(62, 470)[1] - 150, opacity: grow2, fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 3, color: '#ffc27a', transform: 'translateX(-100%)', textAlign: 'right' }}>NEO SURVEYOR<div style={{ fontFamily: MONO, fontWeight: 400, fontSize: 26, color: '#ffe0b0' }}>FROM SPACE, TO 45°</div></div>

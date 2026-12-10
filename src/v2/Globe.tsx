@@ -97,7 +97,7 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         {sites.map((s, i) => <Site key={i} {...s} t={f - s.at} scale={1.4}
           labelA={i < sites.length - 1 ? 1 - interpolate(f, [sites[i + 1].at - 12, sites[i + 1].at], [0, 1], clamp) : 1} />)}
       </Stage>
-      <div style={{ position: 'absolute', left: 110, bottom: 150, textAlign: 'left', fontFamily: MONO, fontSize: 40, lineHeight: 1.4, letterSpacing: 3, color: '#cfe0ff', textShadow: '0 2px 10px #000', background: 'rgba(5,6,9,0.62)', padding: '10px 18px' }}>WEST OF IT, TELESCOPES<br />TAKE THEIR TURN AT DAWN</div>
+      <div style={{ position: 'absolute', left: 110, bottom: 150, textAlign: 'left', fontFamily: MONO, fontSize: 40, lineHeight: 1.4, letterSpacing: 3, color: '#cfe0ff', textShadow: '0 2px 10px #000', background: 'rgba(5,6,9,0.62)', padding: '10px 18px' }}>WEST OF IT, TELESCOPES<br />STILL IN THE DARK</div>
     </AbsoluteFill>
   );
 };
@@ -198,7 +198,8 @@ export const ShotImpactGlobe: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={{ pos: cam, target: v3(ll(lat, lon, 0.35)), fov: 34 }} bloom={0.9} bloomThreshold={0.75} background="#000">
         <Starfield radius={60} time={f / 30} />
-        <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(10, 8)} />
+        {/* round 29f: night side (all three fell at night: 02:46, 02:59 and 00:32 UTC; the day-lit disc read as a screensaver) */}
+        <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(128, 8)} />
         <Site lat={20.8} lon={32.2} label="NUBIAN DESERT, SUDAN" sub="2008 · 19 HOURS WARNING" color={AMBER} t={f - 10} scale={0.9} />
         <Site lat={49.9} lon={1.0} label="NORMANDY, FRANCE" sub="2023 · ABOUT 7 HOURS" color={AMBER} t={f - nIn - 60} scale={0.8} left />
         <Site lat={52.6} lon={12.7} label="NEAR BERLIN" sub="2024 · 3 HOURS" color={AMBER} t={f - nIn - 190} scale={0.8} />

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
-import { DevClimax, DevSprites } from './v2/Dev29f';
+import { DevClimax, DevSprites, DevScale, DevSize60, DevGrid, DevGlobes, DevMisc } from './v2/Dev29f';
 import '@fontsource/inter/700.css';
 import '@fontsource/cinzel/700.css';
 import '@fontsource/oswald/500.css';
@@ -43,6 +43,11 @@ export const Root: React.FC = () => (
     <Composition id="SixHours" component={SixHours} durationInFrames={V2.DURATION} fps={V2.FPS} width={1920} height={1080} />
     <Composition id="DevClimax" component={DevClimax} durationInFrames={228} fps={30} width={1920} height={1080} />
       <Composition id="DevSprites" component={DevSprites} durationInFrames={6} fps={30} width={1600} height={1600} />
+      <Composition id="DevScale" component={DevScale} durationInFrames={150} fps={30} width={1920} height={1080} />
+      <Composition id="DevSize60" component={DevSize60} durationInFrames={450} fps={30} width={1920} height={1080} />
+      <Composition id="DevGrid" component={DevGrid} durationInFrames={400} fps={30} width={1920} height={1080} />
+      <Composition id="DevGlobes" component={DevGlobes} durationInFrames={700} fps={30} width={1920} height={1080} />
+      <Composition id="DevMisc" component={DevMisc} durationInFrames={1020} fps={30} width={1920} height={1080} />
     <Composition id="SixHoursClean" component={SixHours} durationInFrames={V2.DURATION} fps={V2.FPS} width={1920} height={1080} defaultProps={{ clean: true }} />
     <Composition id="SceneTest" component={SceneTest} durationInFrames={600} fps={FPS} width={1920} height={1080} defaultProps={{ scene: 'galaxy' }} />
     <Composition id="ShotTest" component={ShotTest} durationInFrames={240} fps={FPS} width={1920} height={1080} defaultProps={{ shot: 'lookup' }} />
