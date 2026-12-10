@@ -106,8 +106,9 @@ export const DashcamReal: React.FC<{ dur: number }> = () => {
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: React.useContext(CleanCtx) ? 0 : caption }}>
         {/* no box: a soft dark pool under the words, as if the frame itself dimmed round them */}
         <div style={{ textAlign: 'center', padding: '60px 140px', background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,0.6), rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 100%)' }}>
-          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 104, letterSpacing: 6, color: '#f4f1ea', textShadow: '0 2px 18px rgba(0,0,0,0.8)' }}>THIS ONE WAS REAL.</div>
-          <div style={{ fontFamily: MONO, fontSize: 32, letterSpacing: 8, color: '#ffb24a', marginTop: 10, textShadow: '0 1px 10px rgba(0,0,0,0.9)' }}>NOBODY SAW IT COMING</div>
+          {/* round 29b: the film's first words. The premise (the Sun) up front, on the real thing */}
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 104, letterSpacing: 6, color: '#f4f1ea', textShadow: '0 2px 18px rgba(0,0,0,0.8)' }}>NOBODY SAW IT COMING.</div>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 72, letterSpacing: 6, color: '#ffb24a', marginTop: 6, textShadow: '0 1px 14px rgba(0,0,0,0.9)', opacity: interpolate(f, [DASH_FLASH + 22, DASH_FLASH + 28], [0, 1], clamp) }}>IT CAME OUT OF THE SUN.</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -116,3 +117,25 @@ export const DashcamReal: React.FC<{ dur: number }> = () => {
 
 /** The archive tag, left out of the clean picture the Shorts are cut from (they set their own). */
 const TagC: React.FC<{ kind: string; credit: string }> = (p) => React.useContext(CleanCtx) ? null : <Tag {...p} />;
+
+/** Round 29b, "the few minutes before sunrise": a real survey telescope (Catalina Sky Survey, Mount Lemmon) as the sky
+ *  goes from night to twilight. The photograph is graded from deep blue night up to its own dusk colour while the glow
+ *  climbs on the horizon behind it, and a slow push in toward the dome. */
+export const TwilightDome: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame(); const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const night = 1 - t;
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <Img src={staticFile('assets/archive/use/catalina_sky_survey_dusk.jpg')} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '62% 58%', transform: `scale(${1.02 + 0.12 * t})`,
+        filter: `brightness(${0.42 + 0.58 * t}) saturate(${0.55 + 0.45 * t}) hue-rotate(${-14 * night}deg)` }} />
+      {/* the dawn glow rising along the horizon, behind the trees and the dome */}
+      <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: 0.25 + 0.75 * t, background: `radial-gradient(ellipse 70% ${30 + 25 * t}% at 28% 82%, rgba(255,196,140,0.75) 0%, rgba(240,150,110,0.35) 45%, rgba(0,0,0,0) 100%)` }} />
+      <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(4,8,26,${0.55 * night}) 0%, rgba(4,8,26,${0.2 * night}) 60%, rgba(0,0,0,0) 100%)` }} />
+      <Finish /><TagC kind="REAL PHOTO · CATALINA SKY SURVEY, ARIZONA" credit={C.oberhaus} />
+      {!React.useContext(CleanCtx) && <div style={{ position: 'absolute', right: 70, top: 64, textAlign: 'right', opacity: interpolate(f, [10, 22], [0, 1], clamp), textShadow: '0 2px 12px rgba(0,0,0,0.9)' }}>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 64, letterSpacing: 8, color: '#ffb24a' }}>DAWN TWILIGHT</div>
+        <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: 3, color: '#f4f1ea', marginTop: 4 }}>THE ONLY TIME A TELESCOPE<br />CAN LOOK NEAR THE SUN</div>
+      </div>}
+    </AbsoluteFill>
+  );
+};

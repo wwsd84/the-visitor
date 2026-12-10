@@ -109,7 +109,9 @@ export const ShotChelyabinskP: React.FC<{ dur: number }> = ({ dur }) => {
   const P: PlateName = 'chel';
   const plate = usePlate(P), env = usePHHdri('passendorf_snow');
   const boom = cueIn('chelyabinsk', 'It exploded', Math.round(dur * 0.55));
-  const A = useMemo(() => onPlate(P, -1.4, 0.78, 5200), []), B = useMemo(() => onPlate(P, 0.18, 0.3, 4300), []);
+  // round 29b: mirrored. It flew left to right, toward the Sun's side of the frame, while the film says it came out of the
+  // Sun: now it enters from the bright upper right and runs down-left, away from the glare
+  const A = useMemo(() => onPlate(P, 1.4, 0.78, 5200), []), B = useMemo(() => onPlate(P, -0.18, 0.3, 4300), []);
   const FL = 230; // the flight: a point high in the east just after the chapter card, swelling to the burst
   const k = Math.pow(interpolate(f, [boom - FL, boom], [0, 1], clamp), 1.6);
   const peak = interpolate(f, [boom - 12, boom, boom + 30], [0, 1, 0], clamp);
@@ -659,7 +661,8 @@ export const ShotLineupP: React.FC<{ dur: number; big?: boolean }> = ({ dur, big
   const pop = (a: number) => ease(interpolate(f, [a, a + 18], [0, 1], clamp));
   const a = { tc3: pop(20), cx1: pop(50), bx1: pop(70), rock60: pop(10), chel: pop(30) };
   const L: Record<'rock60' | 'chel' | 'car' | 'person' | 'tc3' | 'cx1' | 'bx1', V3> = big
-    ? { rock60: G(8, 98), chel: G(52, 92), car: G(11, 65), person: G(-1, 66), tc3: G(0, 0), cx1: G(0, 0), bx1: G(0, 0) }
+    ? { rock60: G(8, 98), chel: G(48, 98), car: G(11, 65), person: G(-1, 66),  // round 29b: chel on the same ground line as the 60 m rock (it stood nearer and read ~half its height)
+       tc3: G(0, 0), cx1: G(0, 0), bx1: G(0, 0) }
     : { person: G(-4.6, 15), tc3: G(-1.4, 15), cx1: G(2.0, 15.4), bx1: G(3.5, 15.2), car: G(6.6, 16.5), rock60: G(0, 0), chel: G(0, 0) };
   const label = (p: V3, h: number) => toPx(P, [p[0], p[1] + h, p[2]]);
   const push = 1 + 0.05 * ease(interpolate(f, [0, dur], [0, 1], clamp));

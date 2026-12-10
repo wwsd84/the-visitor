@@ -16,11 +16,12 @@ const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCH
 // every fictional shot says so on screen, in the cold open's style: the scenes of the made-up night, and the diagrams of
 // the made-up rock (shots that label their fiction themselves, the cold open and the phone alert, are left out)
 const DRAMA: Record<string, string> = {
-  controlRoom: 'DRAMATIZATION', controlRoom2: 'DRAMATIZATION', observerWatch: 'DRAMATIZATION',
+  observerWatch: 'DRAMATIZATION',
   neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
   tc3: 'RECONSTRUCTION', // the real 2008 event, drawn: not footage
   chelyabinsk: 'RECONSTRUCTION', window: 'RECONSTRUCTION', // playbook recut: the drawn 2013 fireball and room were untagged next to REAL PHOTOs
-  trajectory: 'FICTIONAL SCENARIO', probability: 'FICTIONAL SCENARIO', nightEarth: 'FICTIONAL SCENARIO', corridor: 'FICTIONAL SCENARIO',
+  // round 29b: two labels only, DRAMATIZATION (invented) and RECONSTRUCTION (a real event, drawn)
+  trajectory: 'DRAMATIZATION', probability: 'DRAMATIZATION', nightEarth: 'DRAMATIZATION', corridor: 'DRAMATIZATION',
 };
 // real footage opening a dramatized shot (29 opens on the Chelyabinsk dashcam, labelled ARCHIVE): no dramatization tag over it
 // (round 25) and 32 opens on a real photograph of a window blown in at Chelyabinsk, labelled ARCHIVE

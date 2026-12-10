@@ -369,7 +369,7 @@ export const ShotProbability3D: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ fontFamily: OSW, fontSize: 30, letterSpacing: 6, color: '#8a93a3' }}>IMPACT PROBABILITY</div>
           <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, letterSpacing: 2, color: v >= 38 ? RED : WHITE, lineHeight: 1.1 }}>{v}%</div>
         </div>
-        <div style={{ position: 'absolute', left: 130, bottom: 120, fontFamily: MONO, fontSize: 23, letterSpacing: 2, color: '#6f7784' }}>EACH LINE: ONE POSSIBLE ORBIT · RED: IT HITS</div>
+        <div style={{ position: 'absolute', left: 130, bottom: 120, fontFamily: MONO, fontSize: 40, letterSpacing: 2, color: '#c9ced5', background: 'rgba(5,6,9,0.6)', padding: '6px 14px' }}>EACH LINE: ONE POSSIBLE ORBIT · <span style={{ color: '#ff5a3c' }}>RED: IT HITS</span></div>
       </AbsoluteFill>
     </AbsoluteFill>
   );

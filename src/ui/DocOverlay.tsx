@@ -110,7 +110,7 @@ const Stat: React.FC<{ c: Extract<Card, { type: 'stat' }>; f: number }> = ({ c, 
       <Panel>
         {c.ref && <div style={{ position: 'absolute', right: 18, top: 12, fontFamily: MONO, fontSize: 23, color: AMBER }}>{c.ref}</div>}
         <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 92, letterSpacing: 6, color: '#f6f5f1', lineHeight: 1 }}>{c.value}</div>
-        <Typed text={c.text} start={c.from + 10} f={f} style={{ fontFamily: MONO, fontSize: 20, letterSpacing: 2, color: '#c9ced5', marginTop: 16, textTransform: 'uppercase' }} />
+        <Typed text={c.text} start={c.from + 10} f={f} style={{ fontFamily: MONO, fontSize: 32, lineHeight: 1.35, letterSpacing: 2, color: '#e2e5ea', marginTop: 16, textTransform: 'uppercase', maxWidth: 600 }} />
       </Panel>
     </div>
   );

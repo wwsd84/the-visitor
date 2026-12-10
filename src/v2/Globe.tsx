@@ -92,7 +92,7 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <PhotoEarth radius={1} spin={0} tilt={0} sunDir={sunAt(24 + 92)} />
         {sites.map((s, i) => <Site key={i} {...s} t={f - s.at} scale={1.4} />)}
       </Stage>
-      <div style={{ position: 'absolute', left: 110, bottom: 150, textAlign: 'left', fontFamily: MONO, fontSize: 22, lineHeight: 1.5, letterSpacing: 3, color: '#9fb8e8', textShadow: '0 2px 10px #000' }}>TELESCOPES STILL IN DARKNESS<br />TAKE THEIR TURN</div>
+      <div style={{ position: 'absolute', left: 110, bottom: 150, textAlign: 'left', fontFamily: MONO, fontSize: 40, lineHeight: 1.4, letterSpacing: 3, color: '#cfe0ff', textShadow: '0 2px 10px #000' }}>TELESCOPES STILL IN DARKNESS<br />TAKE THEIR TURN</div>
     </AbsoluteFill>
   );
 };

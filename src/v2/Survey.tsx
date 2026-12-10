@@ -293,3 +293,86 @@ export const ShotStaticStrip: React.FC<{ dur: number }> = ({ dur }) => {
     </AbsoluteFill>
   );
 };
+
+// ---------------------------------------------------------------- round 29b: the dots that miss, and the bookend
+/** A grey MISS tag on a dot: a ring that draws, a short leader and a two-line label, then it fades back. */
+const MissTag: React.FC<{ x: number; y: number; on: number; out: number; text: string; sub: string; color?: string; big?: boolean }> = ({ x, y, on, out, text, sub, color = '#b4bcc8', big = false }) => {
+  if (on <= 0 || out >= 1) return null;
+  const r = big ? 40 : 30, c = 2 * Math.PI * r, o = 1 - out;
+  const lab = interpolate(on, [0.35, 0.8], [0, 1], clamp) * o;
+  return (
+    <>
+      <svg style={{ position: 'absolute', inset: 0, opacity: o }} width={1920} height={1080} viewBox="0 0 1920 1080">
+        <circle cx={x} cy={y} r={r} fill="none" stroke={color} strokeWidth={big ? 4 : 3} strokeDasharray={`${c * Math.min(1, on * 1.6)} ${c}`} transform={`rotate(-90 ${x} ${y})`} />
+        <line x1={x + r * 0.72} y1={y + r * 0.72} x2={x + r * 0.72 + 30} y2={y + r * 0.72 + 30} stroke={color} strokeWidth={2} opacity={lab} />
+      </svg>
+      <div style={{ position: 'absolute', left: x + r * 0.72 + 34, top: y + r * 0.72 + 22, opacity: lab, background: 'rgba(6,7,9,0.72)', padding: '4px 12px 6px', whiteSpace: 'nowrap' }}>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: big ? 40 : 34, letterSpacing: 4, color, lineHeight: 1.1 }}>{text}</div>
+        <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: 'rgba(236,238,240,0.9)' }}>{sub}</div>
+      </div>
+    </>
+  );
+};
+const MISSES: (Mover & { at: number; text: string; sub: string })[] = [
+  { x: 0.22, y: 0.30, dx: 0.010, dy: 0.004, mag: 0.62, at: 18, text: 'MISS', sub: '4.1 MILLION KM' },
+  { x: 0.80, y: 0.22, dx: -0.008, dy: 0.006, mag: 0.55, at: 40, text: 'MISS', sub: '12 MILLION KM' },
+  { x: 0.30, y: 0.70, dx: 0.012, dy: -0.002, mag: 0.6, at: 60, text: 'MISS', sub: '2.7 MILLION KM' },
+  { x: 0.74, y: 0.66, dx: -0.006, dy: -0.008, mag: 0.5, at: 78, text: 'MISS', sub: '31 MILLION KM' },
+  { x: 0.46, y: 0.18, dx: 0.009, dy: 0.003, mag: 0.48, at: 96, text: 'MISS', sub: '7.8 MILLION KM' },
+  { x: 0.12, y: 0.52, dx: 0.007, dy: 0.006, mag: 0.5, at: 112, text: 'MISS', sub: '19 MILLION KM' },
+];
+/** "Every night, telescopes find dots like this. Almost all of them miss us…": the cold open's field continues; the
+ *  dot found at 04:52 stays ringed in amber while dot after dot around it is flagged, measured and tagged MISS. */
+export const ShotBlinkMiss: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const k = Math.floor(f / BLINK) % 4;
+  const mover: Mover = { x: 0.56, y: 0.47, dx: 0.016, dy: -0.006, mag: 0.85 };
+  const zoom = interpolate(f, [0, dur], [1.18, 1.3]);
+  const pos = (x: number, y: number) => [((x - 0.5) * zoom + 0.5) * 1920, ((y - 0.5) * zoom + 0.5) * 1080];
+  const [mx, my] = pos(mover.x + mover.dx * k, mover.y + mover.dy * k);
+  return (
+    <AbsoluteFill style={{ background: '#111' }}>
+      <PhotoField src="field_a" k={k} zoom={zoom} />
+      <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 7, k, t: f, movers: [mover, ...MISSES], zoom, photo: true })} />
+      <Hud k={k} n={4} time={times([4, 42, 12], k + 4)} label="SURVEY FIELD 2207 · DRAMATIZATION" />
+      {MISSES.map((m, i) => { const [x, y] = pos(m.x + m.dx * k, m.y + m.dy * k);
+        return <MissTag key={i} x={x} y={y} on={interpolate(f, [m.at, m.at + 22], [0, 1], clamp)} out={interpolate(f, [m.at + 70, m.at + 90], [0, 0.78], clamp)} text={m.text} sub={m.sub} />; })}
+      <Flag x={mx} y={my} on={1} text="MOVING OBJECT" r={34} />
+    </AbsoluteFill>
+  );
+};
+
+/** The closing bookend (TODAY): the same kind of field the film began on, low in the dawn sky. The harmless ones blink
+ *  and are tagged MISS; on "every night, before sunrise" the frame brightens toward the glare; on "…the one that isn't"
+ *  one dot moves across the exposures and an orange ring starts to draw round it; cut to black before it closes. */
+export const BOOKEND_BLACK = 74; // frames after "…and looks for" starts: cut to black (the clock leaves with it)
+export const ShotBookend: React.FC<{ dur: number; cue: (t: string, d: number) => number }> = ({ dur, cue }) => {
+  const f = useCurrentFrame();
+  const k = Math.floor(f / BLINK) % 4;
+  const cEvery = cue('every night, before sunrise', Math.round(dur * 0.55)), cLooks = cue('and looks for', Math.round(dur * 0.8));
+  const blackAt = Math.min(dur - 20, cLooks + BOOKEND_BLACK);
+  const zoom = interpolate(f, [0, dur], [1.04, 1.22]);
+  const pos = (x: number, y: number) => [((x - 0.5) * zoom + 0.5) * 1920, ((y - 0.5) * zoom + 0.5) * 1080];
+  const glare = interpolate(f, [cEvery, cLooks + 20], [0, 1], { ...clamp, easing: ease });
+  const harmless = MISSES.slice(0, 5).map((m, i) => ({ ...m, at: 24 + i * 34 }));
+  const one: Mover = { x: 0.58, y: 0.56, dx: 0.018, dy: -0.009, mag: 1 };
+  const oneOn = f >= cLooks - 6;
+  const [ox, oy] = pos(one.x + one.dx * k, one.y + one.dy * k);
+  const ring = interpolate(f, [cLooks + 18, blackAt + 30], [0, 0.55], clamp); // never closes: the cut comes first
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      {f < blackAt && <>
+        <PhotoField src="field_c" k={k} zoom={zoom} twilight={1} />
+        <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: 19, k, t: f, movers: [...harmless, ...(oneOn ? [one] : [])], zoom, photo: true })} />
+        {/* the brightest, hardest part of the sky: the glare climbs from the bottom edge and washes the faint stars out */}
+        <AbsoluteFill style={{ mixBlendMode: 'screen', opacity: glare, background: 'radial-gradient(ellipse 140% 90% at 50% 125%, rgba(255,226,190,0.95) 0%, rgba(214,196,176,0.55) 38%, rgba(120,120,128,0.18) 70%, rgba(0,0,0,0) 100%)' }} />
+        <Hud k={k} n={4} time={times([5, 51, 40], k)} label="TWILIGHT SWEEP · 8° FROM THE SUN · DRAMATIZATION" />
+        {harmless.map((m, i) => { const [x, y] = pos(m.x + m.dx * k, m.y + m.dy * k);
+          return <MissTag key={i} x={x} y={y} on={interpolate(f, [m.at, m.at + 22], [0, 1], clamp)} out={Math.max(interpolate(f, [m.at + 120, m.at + 150], [0, 0.5], clamp), interpolate(f, [cEvery, cEvery + 30], [0, 1], clamp))} text="MISS" sub="HARMLESS" />; })}
+        {oneOn && <svg style={{ position: 'absolute', inset: 0 }} width={1920} height={1080}>
+          <circle cx={ox} cy={oy} r={58} fill="none" stroke="#ff7a2e" strokeWidth={6} strokeDasharray={`${2 * Math.PI * 58 * ring} ${2 * Math.PI * 58}`} transform={`rotate(-90 ${ox} ${oy})`} />
+        </svg>}
+      </>}
+    </AbsoluteFill>
+  );
+};

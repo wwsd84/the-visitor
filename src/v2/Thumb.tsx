@@ -54,7 +54,8 @@ export const SixThumb: React.FC<{ variant: 'A' | 'B' | 'C' | 'D' }> = ({ variant
     <AbsoluteFill style={{ background: '#000' }}>
       <Sequence from={-(cueIn('chelyabinsk', 'It exploded', 330) - 28)}><ShotChelyabinskP dur={585} /></Sequence>
       <AbsoluteFill style={{ background: 'linear-gradient(0deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.35) 38%, rgba(0,0,0,0) 60%)' }} />
-      <Caption big="6 HOURS" small="WE'D SEE IT TOO LATE" color="#ffb24a" x={90} y={600} />
+      {/* round 29b: the fireball now comes out of the Sun's side (upper right); "too late" undercut the film's own answer */}
+      <Caption big="6 HOURS" small="IT CAME OUT OF THE SUN" color="#ffb24a" x={90} y={640} />
     </AbsoluteFill>
   );
 };

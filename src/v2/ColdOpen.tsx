@@ -40,9 +40,10 @@ const phoneTex = (() => {
     g.fillStyle = '#6b6f78'; g.font = '400 20px "IBM Plex Mono", monospace'; g.textAlign = 'right'; const ago = alert ? (+clock.slice(0, 2)) * 60 + (+clock.slice(3)) - (5 * 60 + 52) : 120;
     g.fillText(ago < 1 ? 'now' : ago < 60 ? `${ago}m ago` : `${Math.floor(ago / 60)}h ago`, x + w - 26, y + 52); g.textAlign = 'left';
     g.fillStyle = '#111'; g.font = '700 38px Inter, sans-serif';
-    (alert ? ['Extreme threat.', 'Stay indoors.'] : ['Asteroid impact', 'expected 07:52.']).forEach((l, i) => g.fillText(l, x + 26, y + 112 + i * 46));
+    // round 29b: one message on every phone in the film (the auditor saw two different alerts for the same event)
+    ['Asteroid impact', 'at 07:52.'].forEach((l, i) => g.fillText(l, x + 26, y + 112 + i * 46));
     g.font = '400 30px Inter, sans-serif';
-    (alert ? ['Move to an inner room,', 'away from windows.'] : ['Go to an inner room.', 'Stay away from windows.']).forEach((l, i) => g.fillText(l, x + 26, y + 222 + i * 40));
+    ['Extreme threat. Stay inside,', 'away from windows.'].forEach((l, i) => g.fillText(l, x + 26, y + 222 + i * 40));
     if (cache[key]) { cache[key].needsUpdate = true; return cache[key]; }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cache[key] = t; return t;
   };
@@ -161,7 +162,11 @@ const Lines: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
   const o1 = show(T.line1, T.line2 - 2), o2 = show(T.line2, T.rewind - 2), o3 = interpolate(f, [T.rewind, T.rewind + 4, dur - 4, dur], [0, 1, 1, 0], clamp);
   return (
     <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ ...big, position: 'absolute', opacity: o1, transform: `scale(${1 + (f - T.line1) * 0.0012})` }}>WE SAW IT SIX HOURS AWAY.</div>
+      {/* round 29b: the film now opens on the real one nobody saw; this one is the next one */}
+      <div style={{ position: 'absolute', opacity: o1, textAlign: 'center', transform: `scale(${1 + (f - T.line1) * 0.0012})` }}>
+        <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 56, letterSpacing: 10, color: '#c9c4ba', marginBottom: 6 }}>THE NEXT ONE,</div>
+        <div style={big}>WE SAW SIX HOURS AWAY.</div>
+      </div>
       <div style={{ ...big, position: 'absolute', opacity: o2, color: '#ff5a3c', transform: `scale(${1 + (f - T.line2) * 0.0012})` }}>WE STILL COULDN'T STOP IT.</div>
       <div style={{ position: 'absolute', opacity: o3, textAlign: 'center' }}>
         <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 64, letterSpacing: 12, color: '#ffb24a' }}>◀◀ 6 HOURS EARLIER</div>
@@ -222,7 +227,8 @@ const RoomHook: React.FC<{ dur: number; alert: boolean; mode: 'hook' | 'return' 
   const lockClock = `${String(Math.floor(lockM / 60)).padStart(2, '0')}:${String(lockM % 60).padStart(2, '0')}`;
   const wake = alert ? interpolate(f, [4, 12], [0.55, 1], clamp) : 1; // the screen lights up as the alert lands
   // playbook recut: frame one starts tighter on the phone (it filled ~17% of the width and the rug out-shouted it)
-  const pushA = (alert ? 1 : 1.5) + (alert ? 0.14 : 0.08) * ease(interpolate(f, [0, alert ? dur : CUT], [0, 1], clamp));
+  // round 29b: tighter still, so the alert's headline reads on a phone (it was ~2% of the frame height)
+  const pushA = (alert ? 1 : 2.3) + (alert ? 0.14 : 0.1) * ease(interpolate(f, [0, alert ? dur : CUT], [0, 1], clamp));
   // the fireball behind the curtain: from high on the left of the window to low right, swelling as it comes
   const fx = interpolate(k, [0, 1], [0.32, 0.86]) * 1920, fy = interpolate(k, [0, 1], [0.08, 0.5]) * 1080 + Math.sin(k * Math.PI) * 40;
   const fr = 60 + k * k * 520;

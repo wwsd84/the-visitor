@@ -1,5 +1,8 @@
 import React from 'react';
-import { ShotBlink, ShotHeadOn, ShotStaticStrip } from './Survey';
+import { ShotBlink, ShotHeadOn, ShotStaticStrip, ShotBlinkMiss, ShotBookend } from './Survey';
+import { ShotShelter } from './Shelter';
+import { TwilightDome } from './Archive';
+import { cueIn } from './Diagrams';
 import * as RR from './RealRoom';
 import { ShotConsoleBlink } from './BlinkMacro';
 import { ShotCityTimelapse } from './CityTimelapse';
@@ -29,6 +32,8 @@ export const SCENES: Record<string, SceneFC> = {
   headOn: ({ dur }) => <ShotHeadOn3D dur={dur} />,
   staticDot: ({ dur }) => <ShotStaticStrip dur={dur} />,
   blink2: ({ dur }) => <ShotBlink dur={dur} twilight />,
+  blinkMiss: ({ dur }) => <ShotBlinkMiss dur={dur} />,
+  bookend: ({ dur }) => <ShotBookend dur={dur} cue={(t, d) => cueIn('bookend', t, d)} />,
   controlRoom: ({ dur }) => <RR.ShotControlExterior dur={dur} />,
   controlRoom2: ({ dur }) => <ShotConsoleBlink dur={dur} />,
   observerWatch: ({ dur }) => <RR.ShotDeskDay dur={dur} />,
@@ -49,14 +54,14 @@ export const SCENES: Record<string, SceneFC> = {
   atlas: ({ dur }) => <ShotAtlasGlobe dur={dur} />,
   percent: ({ dur }) => <ShotPercent3D dur={dur} />,
   credits: ({ dur }) => <D.ShotCredits dur={dur} />,
-  dawnDomes: ({ dur }) => <ShotDomes dur={dur} mode="open" />,
+  dawnDomes: ({ dur }) => <TwilightDome dur={dur} />,  // round 29b: a real survey telescope (it was Paranal's VLT)
   domesClose: ({ dur }) => <ShotDomes dur={dur} mode="close" />,
   rubin: ({ dur }) => <ShotRubin dur={dur} />,
   cityPhones: ({ dur }) => <ShotCityTimelapse dur={dur} />,
   tc3: ({ dur }) => <PS.ShotDesertTrailP dur={dur} />,
   chelyabinsk: ({ dur }) => <PS.ShotChelyabinskP dur={dur} />,
   window: ({ dur }) => <PS.ShotWindowP dur={dur} />,
-  emptyRoom: ({ dur }) => <ShotColdOpenP dur={dur} mode="after" />,  // playbook recut: the cold open's room, empty
+  emptyRoom: ({ dur }) => <ShotShelter dur={dur} />,  // round 29b: the empty room, then the people, safe in the corridor
   airburst: ({ dur }) => <ShotAirburstCut dur={dur} />,
   shockwave: ({ dur }) => <ShotBlastWave dur={dur} />,
   tunguska: ({ dur }) => <ShotTunguskaMap dur={dur} />,

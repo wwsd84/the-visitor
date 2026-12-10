@@ -35,6 +35,8 @@ PLATES = {
     'hotelBed':  ('hotel_room', 152, -42, 46, -1.0, 'none'),
     'hotelWin':  ('hotel_room', 112, 2, 74, -1.4, 'none'),
     'hotelPhone': ('hotel_room', 150, -52, 26, -1.0, 'none'),
+    # round 29b: the inner corridor where the building's people sheltered (Poly Haven debris_basement_corridor, CC0)
+    'corrA':     ('debris_basement_corridor', 12, -5, 74, -1.4, 'none'),
 }
 
 

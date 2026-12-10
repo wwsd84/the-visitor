@@ -13,11 +13,14 @@ B = lambda k: 21 + k  # second narration half starts at line 21
 
 # (shot id, narration lines, lead s, tail s, min s, clock (value, sub, tone) or None)
 SHOTS = [
+  # round 29b ("real first"): the film opens on the real Chelyabinsk dashcam, NOBODY SAW IT COMING / IT CAME OUT OF THE
+  # SUN, then the fictional phone: the premise (the Sun) is on screen in the first three seconds
+  ('dashcam',      [],             0,   0,   4.0, ('', '', None)),
   ('coldOpen',     [],             0,   0,   10,  None),  # VFX flash-forward: the fictional rock over the city, no narration
   ('blink',        [0],            1.2, 1.0, 0,   ('04:52', 'AT THE TELESCOPE', 'rewind')),  # the city is 3 h behind: 01:52 there
-  ('controlRoom',  [1],            0.8, 0.8, 0,   None),
-  ('trajectory',   [2],            1.0, 2.2, 6,   None),
-  ('dashcam',      [],             0,   0,   3.5, ('', '', None)),  # real-event jolt: Chelyabinsk dashcam reconstruction
+  # round 29b: the same survey field, not a parked-truck still: dot after dot is flagged and tagged MISS
+  ('blinkMiss',    [1],            0.6, 0.6, 0,   None),
+  ('trajectory',   [2],            0.8, 1.6, 5,   None),
   ('title',        [],             0,   0,   4.5, ('', '', None)),
   ('tc3',          [3, 4, 5],      1.2, 1.5, 0,   None),
   ('impactMap',    [6, 7],         0.8, 1.5, 0,   None),
@@ -27,11 +30,12 @@ SHOTS = [
   ('blindSun',     [14, 15],       0.8, 1.5, 0,   None),
   # playbook recut: the 2019 OK "second blind spot" (lines 16-20) is cut. It was never paid off (the fictional rock is caught
   # because it moves), and "imagine one that's bigger" then introduced a 60 m rock straight after a 100 m one
-  ('controlRoom2', [B(0)],         1.2, 0.8, 0,   ('−6:00', 'UNTIL IMPACT', 'warn')),
-  ('size60',       [B(1)],         0.6, 1.2, 0,   None),
-  ('sunApproach',  [B(2)],         0.6, 1.0, 0,   None),
-  ('dawnDomes',    [B(3)],         0.8, 0.8, 0,   None),
-  ('blink2',       [B(4)],         0.6, 1.2, 0,   None),
+  # round 29b: no countdown before there is anything to count from. Chapter III opens on the size comparison itself (the
+  # console still with its early detection inset is gone); the −6:00 slams in on the discovery, "At four fifty-two… one does"
+  ('size60',       [B(0), B(1)],   1.4, 0.8, 0,   None),
+  ('sunApproach',  [B(2)],         0.4, 0.6, 0,   None),
+  ('dawnDomes',    [B(3)],         0.5, 0.4, 0,   None),
+  ('blink2',       [B(4)],         0.6, 1.2, 0,   ('−6:00', 'UNTIL IMPACT', 'warn')),
   ('neocp',        [B(5)],         0.6, 0.6, 0,   ('−5:40', 'UNTIL IMPACT', 'warn')),
   ('probability',  [B(6), B(7)],   0.6, 1.8, 0,   None),
   ('nightEarth',   [B(8)],         0.8, 1.2, 0,   ('−4:30', 'UNTIL IMPACT', 'warn')),
@@ -45,14 +49,15 @@ SHOTS = [
   ('airburst',     [B(15)],        2.0, 2.0, 0,   ('0', 'IMPACT', 'warn')),
   ('tunguska',     [B(16)],        0.8, 1.2, 0,   ('', '', None)),  # real event: no countdown
   ('shockwave',    [B(17)],        0.8, 0.6, 0,   ('+2 MIN', 'AFTER IMPACT', 'warn')),  # "a couple of minutes later"
-  ('emptyRoom',    [B(18)],        0.4, 3.0, 0,   ('+3 MIN', 'AFTER IMPACT', 'warn')),
+  ('emptyRoom',    [B(18)],        0.4, 4.2, 7.5,   ('+3 MIN', 'AFTER IMPACT', 'warn')),
   ('rubin',        [B(19), B(20)], 1.2, 1.2, 0,   ('', '', None)),
   ('atlas',        [B(21)],        0.6, 1.0, 0,   None),
   ('surveyor',     [B(22)],        0.6, 1.0, 0,   None),
   ('percent',      [B(23)],        0.6, 1.0, 0,   None),
   ('dart',         [B(24), B(25)], 0.8, 2.5, 0,   None),
-  ('dawnNormal',   [B(26), B(27)], 1.5, 1.0, 0,   ('TODAY', '', 'rewind')),
-  ('domesClose',   [B(28), B(29)], 0.8, 5.0, 0,   None),
+  # round 29b: the ending goes back to where the film began, a survey field before dawn (it closed on two VLT stills, a
+  # telescope that doesn't hunt asteroids): dots blink and miss; the field brightens toward the glare; one dot moves
+  ('bookend',      [B(26), B(27), B(28), B(29)], 1.2, 2.6, 0, ('TODAY', '', 'rewind')),
   ('credits',      [],             0,   0,   20,  ('', '', None)),
 ]
 used = [i for s in SHOTS for i in s[1]]
@@ -83,10 +88,14 @@ for sid, ls, lead, tail, mn, ck in SHOTS:
         # the same centre card turned into a template by the third; the other values arrive in the running corner clock
     t = end
 total = round(t * FPS)
-_e = next(x for x in shots if x['id'] == 'blink2'); _e = _e['from'] + _e['dur']
-# (a −6:00 key one frame before neocp's −5:40: the clock holds −6:00 from chapter III's slam until the dot is flagged at 04:52)
-clock.insert(next(k for k, c in enumerate(clock) if c['from'] >= _e), {'from': _e - 1, 'value': '−6:00', 'sub': 'UNTIL IMPACT', 'tone': 'warn'})
 shot = {s['id']: s for s in shots}
+# round 29b: the last ten minutes run (the clock sat frozen on −0:10): a −0:01 key at the end of the watch
+_w = shot['observerWatch']; _w = _w['from'] + _w['dur'] - 10
+clock.insert(next(k for k, c in enumerate(clock) if c['from'] > _w), {'from': _w, 'value': '−0:01', 'sub': 'UNTIL IMPACT', 'tone': 'warn'})
+# and the TODAY clock leaves with the bookend's picture (cut to black on "…and looks for the one that isn't")
+_BB = int(re.search(r'BOOKEND_BLACK = (\d+)', open('src/v2/Survey.tsx').read()).group(1))
+_lk = next(l['from'] for l, p in zip(lines, place) if p['line'] == B(29))
+clock.insert(next(k for k, c in enumerate(clock) if c['from'] > _lk), {'from': _lk + _BB, 'value': '', 'sub': ''})
 S = lambda i: shot[i]['from']
 E = lambda i: shot[i]['from'] + shot[i]['dur']
 def L(i):  # frames of narration line i
@@ -106,16 +115,16 @@ cards = [
   {'type': 'file', 'from': L(11)['from'], 'to': E('chelyabinsk') - 6, 'title': 'CHELYABINSK, RUSSIA', 'ref': '[3]',
    'rows': ['15 FEBRUARY {2013}', 'SIZE ≈ {18} METRES', 'SPEED ≈ {19} KM PER SECOND', 'ENERGY ≈ {500} KILOTONS', 'SEEN BEFORE IMPACT: {NO}'],
    'source': 'Source: Popova et al., Science, 2013'},
-  {'type': 'chapter', 'from': S('controlRoom2') + 34, 'to': S('controlRoom2') + 100, 'num': 'III', 'title': 'SIX HOURS'},
-  {'type': 'measure', 'from': L(B(1))['from'] + 30, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['ENERGY ≈ {15} MEGATONS', '≈ {1,000} × HIROSHIMA']},
-  {'type': 'label', 'from': S('dawnDomes') + 12, 'to': E('dawnDomes') - 8, 'text': 'DAWN TWILIGHT', 'sub': 'THE ONLY TIME A TELESCOPE CAN LOOK NEAR THE SUN'},
+  {'type': 'chapter', 'from': S('size60') + 6, 'to': S('size60') + 72, 'num': 'III', 'title': 'SIX HOURS'},
+  {'type': 'measure', 'from': L(B(1))['from'] + 30, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['≈ {3} × WIDER THAN CHELYABINSK', 'MOST ROCKS THIS SIZE: {NEVER SEEN}']},
+  # (round 29b: the DAWN TWILIGHT label is drawn by the shot itself, top right: bottom left it sat on the photo credit)
   {'type': 'file', 'from': L(B(16))['from'] + 30, 'to': E('tunguska') - 6, 'title': 'TUNGUSKA, SIBERIA', 'ref': '[4]',
    'rows': ['30 JUNE {1908}', 'SIZE ≈ {50–100} METRES', 'FOREST FLATTENED ≈ {2,150} KM²', 'TREES DOWN ≈ {80 MILLION}', 'CRATER: {NONE}'],
    'source': 'Source: Encyclopaedia Britannica'},
   {'type': 'chapter', 'from': S('rubin') + 6, 'to': S('rubin') + 72, 'num': 'IV', 'title': 'CLOSING THE GAP'},
-  {'type': 'stat', 'from': L(B(23))['from'], 'to': E('percent') - 4, 'value': '≈ 40%', 'text': 'Near-Earth asteroids over 140 m found so far', 'ref': '[5]'},
+  {'type': 'stat', 'from': L(B(23))['from'], 'to': E('percent') - 4, 'value': '≈ 40%', 'text': 'Of asteroids over 140 m found so far. Rocks like ours (60 m): most still unfound', 'ref': '[5]'},
   {'type': 'file', 'from': L(B(24))['from'] + 20, 'to': L(B(25))['from'] - 4, 'title': 'DART', 'ref': '[6]',
-   'rows': ['IMPACT: 26 SEPTEMBER {2022}', 'TARGET: DIMORPHOS, {160} M', 'FLIGHT TIME ≈ {10} MONTHS', 'ORBIT CHANGED BY {33} MINUTES'],
+   'rows': ['IMPACT: 26 SEPTEMBER {2022}', 'TARGET: DIMORPHOS, {160} M', 'ORBIT CHANGED BY {33} MINUTES'],
    'source': 'Source: Thomas et al., Nature, 2023'},
 ]
 
@@ -139,9 +148,9 @@ if WORDS:
       pop(5, 'nineteen', value='19 HOURS', label='OF WARNING', sub='2008 TC3', side='left', back=True),  # left, under the fireball's path (round 12: on a backing)
       pop(10, 'nineteen', value='19 KM/S', label='≈ 68,000 KM/H', side='right'),
       pop(11, 'hiroshima', value='×30', label='HIROSHIMA BOMBS', icons=30, side='right'),
-      pop(13, 'fifteen', value='1,500', count=1500, label='PEOPLE HURT', sub='MOSTLY BY FLYING GLASS', side='left'),
+      pop(13, 'fifteen', value='≈ 1,500', label='PEOPLE HURT', sub='MOSTLY BY FLYING GLASS', side='left'),
       pop(B(15), 'thousand', dur=110, value='×1,000', label='HIROSHIMA BOMBS', tone='warn', side='left'),
-      pop(B(16), 'eighty', dur=84, value='80,000,000', count=80000000, label='TREES FLATTENED', sub='TUNGUSKA, 1908', side='right', back=True),
+      pop(B(16), 'eighty', dur=84, value='≈ 80 MILLION', label='TREES FLATTENED', sub='TUNGUSKA, 1908', side='right', back=True),
       pop(B(20), 'two', value='2,000+', label='NEW ASTEROIDS', sub='IN RUBIN\'S FIRST WEEKS', side='right'),
     ]
 
@@ -158,10 +167,10 @@ if WORDS:
     # the twilight survey and the closing shot are ESO photographs of Paranal
     sw, two = W(B(20), 'switched', lead=0.2), W(B(20), 'two', lead=0.2)
     # playbook recut: the ISS aurora (no asteroid in it) is gone: chapter IV opens on Rubin's own shot
-    inserts += [{'from': sw, 'dur': two - sw, 'kind': 'rubinFirst'},
+    # round 29b: and from the chapter card on (it opened on a drawn, generic dome)
+    inserts += [{'from': S('rubin'), 'dur': two - S('rubin'), 'kind': 'rubinFirst'},
                 {'from': two, 'dur': E('rubin') - two, 'kind': 'rubinSwarm'},
-                {'from': S('dawnDomes'), 'dur': E('dawnDomes') - S('dawnDomes'), 'kind': 'domesTwilight'},
-                {'from': S('domesClose'), 'dur': E('domesClose') - S('domesClose'), 'kind': 'domesClosing'}]
+]
     # the real thing, right after each reconstruction: Chelyabinsk's trail over the city, a TC3 fragment where it fell, Tunguska in 1929
     ex = L(11)['from'] + 40; hp = W(11, 'hiroshima')
     inserts += [{'from': ex, 'dur': hp - ex, 'kind': 'chelTrail1'}, {'from': hp, 'dur': E('chelyabinsk') - hp, 'kind': 'chelTrail2'},
@@ -171,7 +180,7 @@ if WORDS:
 for c in cards:
     if c.get('title') == 'TUNGUSKA, SIBERIA': c['to'] = W(B(16), 'siberia') + 10; c['fast'] = True  # a short-lived card: its rows type fast enough to finish
 # light-based transitions at chosen cuts: white (fireball into the window), dust (shock front into the room), glow (monitor light), dip (chapter breaks; dipIn: black only after the cut, so 32 keeps its picture to its last frame)
-trans = [{'at': S('window'), 'kind': 'white'}, {'at': S('roomReturn'), 'kind': 'glow'}, {'at': S('controlRoom'), 'kind': 'glow'}, {'at': S('controlRoom2'), 'kind': 'glow'},
+trans = [{'at': S('window'), 'kind': 'white'}, {'at': S('roomReturn'), 'kind': 'glow'},
          {'at': S('chelyabinsk'), 'kind': 'dip'}, {'at': S('rubin'), 'kind': 'dipIn'}, {'at': S('tc3'), 'kind': 'dip'}]
 
 ts_out = f"""// Generated by scripts/v2_build_timeline.py. Do not edit by hand.
@@ -206,5 +215,5 @@ for l in lines:
         a = l['from'] + round(span * acc / tot); acc += len(c); b = l['from'] + round(span * acc / tot)
         n += 1; srt.append(f'{n}\n{tc(a)} --> {tc(b)}\n{c}\n')
 open(D + 'Six_Hours.en.srt', 'w').write('\n'.join(srt))
-print(f'{len(shots)} shots, {total} frames = {total / FPS / 60:.0f}:{total / FPS % 60:04.1f}')
+print(f'{len(shots)} shots, {total} frames = {int(total / FPS // 60)}:{total / FPS % 60:04.1f}')
 for s in shots: print(f"  {s['id']:14s} {s['from'] / FPS:6.1f}s  {s['dur'] / FPS:5.1f}s")

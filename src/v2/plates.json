@@ -76,5 +76,11 @@
   "yaw": 150,
   "pitch": -52,
   "hfov": 26
+ },
+ "corrA": {
+  "hdri": "debris_basement_corridor",
+  "yaw": 12,
+  "pitch": -5,
+  "hfov": 74
  }
 }

@@ -12,6 +12,7 @@ SHOTS = json.loads(re.search(r'SHOTS = (\[.*?\]);', t).group(1))
 S = {s['id']: s['from'] / FPS for s in SHOTS}
 DURS = {s['id']: s['dur'] / FPS for s in SHOTS}
 AB_BURST = int(re.search(r'export const AB_BURST = (\d+);', open('src/v2/Airburst.tsx').read()).group(1))  # the burst frame in shot 29
+SHELTER_CUT = int(re.search(r'export const SHELTER_CUT = (\d+);', open('src/v2/Shelter.tsx').read()).group(1))
 BW_OURS = int(re.search(r'export const BW_OURS = (\d+);', open('src/v2/BlastWave.tsx').read()).group(1))  # shot 31: the wave reaches our roof
 LINES = json.loads(re.search(r'LINES: .*?= (\[.*?\]);', t).group(1))
 cue = lambda text: next(l['from'] for l in LINES if text in l['text']) / FPS
@@ -115,7 +116,8 @@ def sfx():
     place(out, c + 266 * F - 0.15, clip('rewind', 0.0, 1.2), -9)
     # ---- the real Chelyabinsk dashcam (Magnitogorsk): the car's road noise under it; the flash is silent (the sound took
     # minutes to arrive). Then the title hit, peaking as the meteor passes the words.
-    place(out, S['dashcam'], clip('road', 10.0, S['title'] - S['dashcam'], fin=0.15, fout=0.25), -16)
+    # round 29b: the dashcam opens the film; its road noise runs under it alone
+    place(out, S['dashcam'], clip('road', 10.0, DURS['dashcam'], fin=0.15, fout=0.25), -16)
     place(out, S['title'] + 1.0 - 0.93, clip('impact15'), -3)
     # ---- countdown slams: a glitch and a trailer hit on each jump
     for ck in json.loads(re.search(r'CLOCK: Clock\[\] = (\[.*?\]);', t).group(1)):
@@ -144,8 +146,9 @@ def sfx():
     place(out, sw, clip('wind', 55.86 - fpass, fpass + 0.6, fin=0.5, fout=0.3), -24)
     place(out, sw + fpass - 0.03, clip('boom', 0.0, 2.5), -3); place(out, sw + fpass, clip('debris', 16.3, 3.0), -3)
     place(out, sw + fpass + 0.08, clip('glass_large'), -7)
-    # playbook recut: 32 is the cold open's room after: no new breakage, only the draft through the broken window
-    place(out, S['emptyRoom'], clip('wind', 10.0, DURS['emptyRoom'], fin=0.6, fout=0.5), -21)
+    # round 29b: 32 is the empty room (the draft through the broken window), then the corridor: quieter, only a faint wind
+    place(out, S['emptyRoom'], clip('wind', 10.0, SHELTER_CUT / FPS + 0.3, fin=0.6, fout=0.3), -21)
+    place(out, S['emptyRoom'] + SHELTER_CUT / FPS, clip('wind', 20.0, DURS['emptyRoom'] - SHELTER_CUT / FPS, fin=0.05, fout=0.6), -30)
     # ---- playbook recut: the climax returns to the cold open's room: the same sounds on the same frames, the biggest boom
     # of the film on the white-out, then a hard second of silence before the archive (the real flash)
     r = S['roomReturn']
@@ -170,7 +173,7 @@ for p in json.load(open(D + 'placement.json')):
 
 # music arc: discovery → countdown → closing the gap, with crossfades
 bed = np.zeros((N, 2), np.float32)
-parts = [(music[0], S['blink'], S['controlRoom2'] + 1.5, 0.0), (music[1], S['controlRoom2'] - 1.5, S['rubin'] + 1.5, 0.0), (music[2], S['rubin'] - 1.5, DUR, 60.0)]  # act IV: the build peaks on DART, the outro sits under the credits
+parts = [(music[0], S['blink'], S['size60'] + 1.5, 0.0), (music[1], S['size60'] - 1.5, S['emptyRoom'] + 1.5, 0.0), (music[2], S['emptyRoom'] + SHELTER_CUT / FPS - 3.0, DUR, 54.0)]  # round 29b: act IV's music rises under the people in the corridor, so the chapter break no longer sounds like an ending  # act IV: the build peaks on DART, the outro sits under the credits
 for path, a, b, off in parts:
     m = load(path); n = int((b - a) * SR); i = int(off * SR)
     seg = m[i:i + n]
@@ -189,9 +192,12 @@ for c0, c1, g0, g1 in ((S['airburst'] + 0.1, ab - 0.1, 1.0, 0.06), (ab - 0.1, ab
 # return and its black, so the climax has room
 i0, i1 = int(S['cityPhones'] * SR), int((S['roomReturn'] - 1.5) * SR); bed[i0:i1] *= 0.71
 i2 = int(S['roomReturn'] * SR); bed[i1:i2] *= np.linspace(0.71, 0, i2 - i1)[:, None]; bed[i2:int((ab + 0.6) * SR)] = 0  # (the airburst beat's own ramp brings it back from ab + 0.6)
-# the dashcam jolt plays without music (the real flash was silent); the music comes back on the title
-i0, i1, i2 = int((S['dashcam'] - 0.25) * SR), int(S['dashcam'] * SR), int(S['title'] * SR)
-bed[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None]; bed[i1:i2] = 0
+# (round 29b: the dashcam opens the film, before the music starts on the survey field)
+# round 29b (auditor: a flat 3.6 LU mix): the bed steps back 4 dB under chapters I–II, so the countdown has somewhere to
+# build to; through chapter III it climbs back from −3 dB to +2 dB up to the phones
+def ramp(a, b, g0, g1):
+    i0, i1 = int(a * SR), int(b * SR); bed[i0:i1] *= np.linspace(g0, g1, i1 - i0)[:, None]
+ramp(S['title'] + 4.0, S['size60'], 0.63, 0.63); ramp(S['size60'], S['blink2'], 0.63, 0.7); ramp(S['blink2'], S['cityPhones'], 0.7, 1.26)
 # duck under the voice (smoothed envelope)
 env = np.abs(voice).max(axis=1); win = int(0.25 * SR)
 env = np.convolve(env, np.ones(win) / win, mode='same'); duck = 1 - 0.55 * np.clip(env / (env.max() * 0.15 + 1e-6), 0, 1)
