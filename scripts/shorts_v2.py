@@ -14,6 +14,7 @@ SCALE = 4 / 3  # the clean render's scale: 2560x1440, the film's delivery size
 W, H = 2560, 1440
 D = 'story/video2-six-hours/'
 
+# round 29d: short 3 opens on DART's real still (Dimorphos, then Didymos and OURS · 3 HOURS); short 2 drops 04:52
 # round 29c: retimed to the round-29c timeline (chapter I is 3.6 s shorter); short 3 opens on the real DART footage
 SHORTS = [
   dict(name='short1_nobody_saw_it', title='THE ONE NOBODY SAW', segs=[
@@ -32,11 +33,11 @@ SHORTS = [
       (0.0, 3.5, 'full', 0.33, 0.36, 'REAL FOOTAGE · CHELYABINSK, 2013'),
       (33.0, 37.5, 'fit', 0, 0, None),
     ], texts=[(10.13, 11.53, 'THE NEXT ONE, WE SAW\\NIT SIX HOURS AWAY.', 'card'), (11.6, 12.87, 'WE STILL\\NCOULDN’T STOP IT.', 'cardRed'),
-              (12.93, 14.0, '◀◀ 6 HOURS EARLIER', 'cardAmber'), (14.27, 17.4, '04:52 AT THE TELESCOPE\\NSIX HOURS BEFORE IMPACT', 'note'),
+              (12.93, 14.0, '◀◀ 6 HOURS EARLIER', 'cardAmber'), (14.27, 17.4, 'SIX HOURS\\NBEFORE IMPACT', 'note'),
               (0.6, 3.5, 'THIS ONE WAS REAL.\\NNOBODY SAW IT COMING.', 'card')]),
   dict(name='short3_nothing_to_send', title='NOTHING TO SEND', segs=[
-      (216.57, 225.27, 'full', 0.36, 0.52, 'REAL FOOTAGE · DART, 2022'),
-      (225.27, 230.37, 'full', 0.86, 0.50, 'REAL FOOTAGE · DART, 2022'),
+      (216.57, 225.27, 'full', 0.17, 0.19, 'REAL IMAGE · DART, 2022'),
+      (225.27, 230.37, 'full', 0.60, 0.66, 'REAL IMAGE · DART, 2022'),
       (231.27, 236.27, 'full', 0.45, 0.68, 'DRAMATIZATION'),
       (236.27, 245.33, 'full', 0.50, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
       (245.37, 250.97, 'full', 0.52, 0.58, 'DRAMATIZATION'),

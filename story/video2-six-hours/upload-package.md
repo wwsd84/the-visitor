@@ -17,7 +17,7 @@
 3. **Thumbnail:** under Thumbnail, choose **Test & compare** and add the options.
 4. **Description:** paste the text below.
 5. **Subtitles:** in Subtitles, choose Add language and upload `Six_Hours.en.srt`.
-6. **End screen:** the last 20 s (the REAL / FICTION card) keep the lower half clear under a "WATCH NEXT" heading: put The Visitor there as the video element, and add this video to The Visitor's end screen.
+6. **End screen:** the last 12 s (the REAL / FICTION card, from 6:34) keep the lower half clear under a "WATCH NEXT" heading: put The Visitor there as the video element, and add this video to The Visitor's end screen.
 7. **Visibility:** Public. Pick a release time when your audience is usually online.
 
 ## Description
@@ -28,13 +28,13 @@ So what if a bigger one did the same, and we only spotted it six hours out? One 
 
 Chapters
 0:00 Nobody saw it coming
-0:14 04:52
+0:14 Six hours out
 0:37 Caught in time
 1:36 The blind spot
 2:25 Six hours
 4:54 Closing the gap
 6:04 Today
-6:26 Real vs fiction, sources and credits
+6:26 Credits, then real vs fiction
 
 Sources
 [1] Jenniskens, P. et al. (2009). The impact and recovery of asteroid 2008 TC3. Nature 458, 485.
