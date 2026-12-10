@@ -410,3 +410,28 @@ Round 28 changes: 16 visible point with a ring on each new exposure, the field k
 | 32 emptyRoom | 6 | 6.5 |
 
 All rebuilt shots now score at or above the shots that passed in round 1, judged by the same blind reviewers (the bar the user chose after the calibration). Last fix: 16's loupe close-in capped so all four exposure positions stay in the panel. Delivered and uploaded after this round.
+
+## Round 29: cold-audience playbook (film and Shorts)
+
+Four independent passes on the round-28 export, saved before any notes were exchanged (`playbook_review/`). They were labelled as simulated first watches, from contact sheets every 2 s, the opening at 0.5 s steps and the loudness log:
+- a cold viewer and a briefed auditor for the film;
+- the same pair for the four Shorts.
+
+Film verdict was RECUT. The payoff FAILED: the climax never returned to the cold open's room. Scroll, legibility, craft and story were borderline. Shorts: 1, 3 and 4 needed recuts; short 2 (2019 OK) needed a rebuild and was not to be published.
+
+What changed (drastic, not tuned):
+
+| Finding | Change |
+|---|---|
+| Clock read 04:52 at the telescope but 07:52 on screen | One clock throughout: 04:52 at the telescope, 01:52 in the city; impact 07:52 city time |
+| Payoff: the opening room never comes back | The cold-open room replays at the climax (same SFX, glow, white-out, then silence). An aftermath of the same room in grey daylight replaces the archive window |
+| Too slow to the scenario | 2019 OK section cut (4 lines, 4 shots). The scenario starts 38 s sooner; film is now 6:54 |
+| Reconstructions read as footage | Chelyabinsk and window shots tagged RECONSTRUCTION; the window photo is labelled only with what its source says |
+| Rock on the Sun read as a black disc | A thick amber ring with "IT'S HERE · YOU CAN'T SEE IT" |
+| Filler (ISS aurora, the VLT shown as the Hungarian telescope) | Removed; the real Catalina dome opens chapter I |
+| Hairline trajectory, small "60 M" | Path redrawn as a thick tube; size set as a 132 px number |
+| Faces at the end of the control-room pan | Pan played at half speed and cropped; no faces in frame |
+| Loudness flat, window louder than the climax | Window glass −9 dB, music out under the room return, hard silence after the white-out |
+| Shorts: letterbox, unreadable text, no captions, CTA in the UI zone | New builder on a clean render: 9:16 crops that pan with the subject, word-timed captions, phone-size numbers and tags, title and "FULL FILM · SIX HOURS" at the top. Short 2 dropped; three Shorts |
+
+Next: a fresh cold viewer on the revised export, with none of these findings shared.
