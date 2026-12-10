@@ -162,16 +162,16 @@ const Measure: React.FC<{ c: Extract<Card, { type: 'measure' }>; f: number }> = 
     <div style={{ position: 'absolute', left: 110, top: '50%', transform: 'translateY(-50%)', opacity: o, width: 660 }}>
       <Panel>
         <Plate size={28}>{c.title}</Plate>
-        <svg width={480} height={70} style={{ display: 'block', marginTop: 26 }}>
-          <g stroke="#ecebe6" strokeWidth={2} fill="none">
-            <line x1={240 - 220 * w} y1={35} x2={240 + 220 * w} y2={35} />
-            <line x1={240 - 220 * w} y1={18} x2={240 - 220 * w} y2={52} />
-            <line x1={240 + 220 * w} y1={18} x2={240 + 220 * w} y2={52} />
+        {/* playbook review: the size is the point of the card, so it is set as a big number, the ruler under it */}
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 132, lineHeight: 1, letterSpacing: 2, color: AMBER, marginTop: 22, opacity: w, textShadow: '0 4px 18px rgba(0,0,0,0.6)' }}>{c.value}</div>
+        <svg width={480} height={44} style={{ display: 'block', marginTop: 10 }}>
+          <g stroke="#ecebe6" strokeWidth={4} fill="none">
+            <line x1={240 - 220 * w} y1={22} x2={240 + 220 * w} y2={22} />
+            <line x1={240 - 220 * w} y1={6} x2={240 - 220 * w} y2={38} />
+            <line x1={240 + 220 * w} y1={6} x2={240 + 220 * w} y2={38} />
           </g>
-          <rect x={160} y={20} width={160} height={30} fill="#060709" />
-          <text x={240} y={44} textAnchor="middle" fill={AMBER} fontFamily={MONO} fontSize={24} opacity={w}>{c.value}</text>
         </svg>
-        {c.rows.map((r, i) => <Typed key={i} text={r} start={c.from + 26 + i * 14} f={f} style={{ fontFamily: MONO, fontSize: 21, lineHeight: 1.75, color: '#dfe3e8', marginTop: i === 0 ? 14 : 0 }} />)}
+        {c.rows.map((r, i) => <Typed key={i} text={r} start={c.from + 26 + i * 14} f={f} style={{ fontFamily: MONO, fontSize: 28, lineHeight: 1.6, color: '#dfe3e8', marginTop: i === 0 ? 14 : 0 }} />)}
       </Panel>
     </div>
   );

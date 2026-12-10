@@ -8,6 +8,7 @@ import { SCENES } from './scenes';
 import { ARCH32 } from './EmptyRoom';
 import { BROLL } from './Broll';
 import { ARCHIVE } from './Archive';
+import { CleanCtx } from './clean';
 const CUTS = new Set(TL.SHOTS.flatMap((s) => [s.from, s.from + s.dur]));
 const INS_STARTS = new Set(TL.INSERTS.map((b) => b.from)), INS_ENDS = new Set(TL.INSERTS.map((b) => b.from + b.dur));
 const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCHIVE };
@@ -18,6 +19,7 @@ const DRAMA: Record<string, string> = {
   controlRoom: 'DRAMATIZATION', controlRoom2: 'DRAMATIZATION', observerWatch: 'DRAMATIZATION',
   neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
   tc3: 'RECONSTRUCTION', // the real 2008 event, drawn: not footage
+  chelyabinsk: 'RECONSTRUCTION', window: 'RECONSTRUCTION', // playbook recut: the drawn 2013 fireball and room were untagged next to REAL PHOTOs
   trajectory: 'FICTIONAL SCENARIO', probability: 'FICTIONAL SCENARIO', nightEarth: 'FICTIONAL SCENARIO', corridor: 'FICTIONAL SCENARIO',
 };
 // real footage opening a dramatized shot (29 opens on the Chelyabinsk dashcam, labelled ARCHIVE): no dramatization tag over it
@@ -104,10 +106,11 @@ const EndFade: React.FC<{ dur: number }> = ({ dur }) => { const f = useCurrentFr
 // round 25: and while 29's real Chelyabinsk footage is on screen (our countdown over it would claim it as ours)
 const HIDE_CLOCK: [number, number][] = [...ARCHIVE_IN_SHOTS.map((b) => [b.from, b.from + b.dur] as [number, number]), ...TL.CARDS.filter((c) => c.type === 'chapter' && TL.SHOTS.some((s) => s.id === 'controlRoom2' && c.from >= s.from && c.from < s.from + s.dur)).map((c) => [c.from - 4, c.to + 2] as [number, number])];
 
-export const SixHours: React.FC = () => {
+export const SixHours: React.FC<{ clean?: boolean }> = ({ clean = false }) => {
   const ready = useAssetsReady();
   if (!ready) return null;
   return (
+    <CleanCtx.Provider value={clean}>
     <AbsoluteFill style={{ backgroundColor: '#000' }}>
       {TL.SHOTS.map((s, i) => {
         const Scene = SCENES[s.id];
@@ -129,14 +132,15 @@ export const SixHours: React.FC = () => {
         return (
         <Sequence key={`b${i}`} from={b.from} durationInFrames={b.dur} name={`broll:${b.kind}`}><Fade dur={b.dur} inF={inF} outF={outF}><B dur={b.dur} /></Fade></Sequence>
       ); })}
-      {DRAMA_RUNS.map((r, i) => <Sequence key={`d${i}`} from={r.from} durationInFrames={r.to - r.from} name={`tag:${r.text}`}><DramaTag dur={r.to - r.from} text={r.text} solid={TL.SHOTS.some((s) => s.id === 'controlRoom2' && r.from < s.from + s.dur && r.to > s.from)} /></Sequence>)}
+      {!clean && DRAMA_RUNS.map((r, i) => <Sequence key={`d${i}`} from={r.from} durationInFrames={r.to - r.from} name={`tag:${r.text}`}><DramaTag dur={r.to - r.from} text={r.text} solid={TL.SHOTS.some((s) => s.id === 'controlRoom2' && r.from < s.from + s.dur && r.to > s.from)} /></Sequence>)}
       <Transitions />
-      <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} hideClock={HIDE_CLOCK} clockScrim={TL.SHOTS.filter((x) => ['observerWatch', 'controlRoom2', 'airburst', 'shockwave', 'emptyRoom'].includes(x.id)).map((x) => [x.from, x.from + x.dur] as [number, number])} />
+      {!clean && <DocOverlay CLOCK={TL.CLOCK} CARDS={TL.CARDS} vignetteOff={[[166, 180]]} hideClock={HIDE_CLOCK} clockScrim={TL.SHOTS.filter((x) => ['observerWatch', 'controlRoom2', 'airburst', 'shockwave', 'emptyRoom'].includes(x.id)).map((x) => [x.from, x.from + x.dur] as [number, number])} />}
       {/* 32 dips toward black before the last chapter: the clock and the tag go with the picture, not after it */}
       {TL.SHOTS.filter((x) => x.id === 'emptyRoom').map((x) => (
         <Sequence key="erFade" from={x.from + x.dur - 16} durationInFrames={16} name="fade:emptyRoom"><EndFade dur={16} /></Sequence>
       ))}
       {has('six_hours_mix.m4a') && <Audio src={staticFile('six_hours_mix.m4a')} />}
     </AbsoluteFill>
+    </CleanCtx.Provider>
   );
 };

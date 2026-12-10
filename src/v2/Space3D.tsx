@@ -388,9 +388,8 @@ export const ShotTrajectory3D: React.FC<{ dur: number }> = ({ dur }) => {
   const grow = ease(interpolate(f, [8, dur - 40], [0, 1], clamp));
   const pts = useMemo(() => curve.getPoints(200), [curve]);
   const n = Math.max(2, Math.floor(grow * 200));
-  const line = useMemo(() => new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: '#ffb24a', dashSize: 0.12, gapSize: 0.08, transparent: true, toneMapped: false })), []);
-  // a fixed-size buffer (setFromPoints never grows one): the drawn part ends at n, the rest sits on the end point
-  line.geometry.setFromPoints(pts.map((p, i) => (i < n ? p : pts[n - 1]))); line.computeLineDistances();
+  // playbook review: a 1-px GL line vanished at phone size; the path is a tube a few pixels wide, grown with the line
+  const tube = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.slice(0, n)), Math.max(2, n), 0.016, 8, false), [pts, n]);
   const rockP = curve.getPoint(0.04 + 0.02 * (f / dur));
   const hitOn = ramp(f, dur - 46, dur - 26);
   const pulse = 0.5 + 0.5 * Math.sin(f * 0.25);
@@ -402,7 +401,7 @@ export const ShotTrajectory3D: React.FC<{ dur: number }> = ({ dur }) => {
       <Stage cam={cam} bloom={1.1} bloomThreshold={0.7} background="#000" far={100000}>
         <SkyPhoto tex={mw} radius={500} k={2.2} rotation={[0, 1.57, 0.45]} />
         <PhotoEarth radius={1} spin={0.9 + f * 0.002} tilt={0.41} sunDir={[-0.7, 0.3, 0.6]} />
-        <primitive object={line} />
+        <mesh geometry={tube}><meshBasicMaterial color="#ffb24a" toneMapped={false} /></mesh>
         <primitive object={rock} position={rockP} rotation={[f * 0.03, f * 0.02, 0]} />
         <Billboards puffs={[{ p: H.clone().multiplyScalar(1.01), size: 0.25 + 0.15 * pulse, c: [3, 0.6, 0.3], a: hitOn }]} max={1} map={softTex()} additive toneMapped={false} />
         <ambientLight intensity={0.03} />
@@ -495,12 +494,21 @@ export const ShotRockFromSun: React.FC<{ dur: number }> = ({ dur }) => {
         <SkyPhoto tex={mw} radius={800} k={0.04} rotation={[0.2, 2.0, 0]} />
         <sprite position={SUN} scale={[SUNW, SUNW, 1]}><spriteMaterial map={sdo} alphaMap={coronaMask()} transparent color={new THREE.Color(1.25, 1.15, 1.05)} toneMapped={false} depthWrite={false} rotation={f * 0.0004} /></sprite>
         <Billboards puffs={[{ p: new THREE.Vector3(...SUN), size: SUNW * 1.9, c: [0.9, 0.6, 0.25], a: 0.16 }]} max={1} map={softTex()} additive toneMapped={false} />
-        <primitive object={rock} position={[rx, ry, -24]} scale={0.3} rotation={[0.4 + f * 0.004, f * 0.006, 0.2]} />
+        {/* playbook recut: no rock is drawn. A black disc on the Sun read as a sunspot or a transit; the point is that it can't
+            be seen there. An empty ring marks where it is, lost in the glare */}
         {/* lit from behind: the face toward us is dark; a hair of sunlight catches the upper limb */}
         <directionalLight position={[-2, 30, -220]} intensity={6} color="#ffe6c4" />
         <ambientLight intensity={0.03} color="#8aa0c8" />
       </Stage>
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
+        {(() => {
+          const hh = 33 * Math.tan(THREE.MathUtils.degToRad((10.5 - z * 0.8) / 2));
+          const x = 960 + (rx / hh) * 540, y = 540 - ((ry - 0.6) / hh) * 540, ring = ramp(f, 8, 26), r = 46 + 6 * Math.sin(f * 0.12);
+          return <>
+            <div style={{ position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', border: `5px solid ${AMBER}`, opacity: ring, boxShadow: '0 0 0 3px rgba(0,0,0,0.75), inset 0 0 0 3px rgba(0,0,0,0.6)' }} />
+            <div style={{ position: 'absolute', left: x + r + 18, top: y - 22, opacity: ring, fontFamily: OSW, fontSize: 40, letterSpacing: 5, color: AMBER, textShadow: '0 2px 14px rgba(0,0,0,0.95), 0 0 4px #000', whiteSpace: 'nowrap' }}>IT'S HERE · YOU CAN'T SEE IT</div>
+          </>;
+        })()}
         {/* a scrim under the caption: it sits over the bright disc */}
         <div style={{ position: 'absolute', left: 0, bottom: 0, width: 1300, height: 420, opacity: label, background: 'radial-gradient(ellipse at 0% 100%, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 72%)' }} />
         <div style={{ position: 'absolute', left: 130, bottom: 150, opacity: label, textShadow: '0 2px 18px rgba(0,0,0,0.9)' }}>

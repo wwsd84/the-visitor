@@ -3,6 +3,7 @@
 Shorts: the 16:9 frame sits in the middle over a blurred, enlarged copy of itself, with a hook title on top
 and a call to the full film at the bottom. Usage: make_shorts.py film.mp4 mix.m4a outdir"""
 import json, os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 film, mix, outdir = sys.argv[1:4]
 os.makedirs(outdir, exist_ok=True)
 FPS = 30
@@ -49,12 +50,10 @@ def short(name, a, b, title, sub, fit=False):
     print('short', name, round(d, 1), 's')
 
 if VIDEO == 'v2':
-    # every v2 Short shows the whole width: the film's captions, file cards and labels sit near the frame edges, and a centre
-    # crop cut them ("306 DAYS" read "6 DAYS")
-    short('short1_nobody_saw_it', st('chelyabinsk'), en('blindSun'), 'THE ONE NOBODY SAW', 'FULL FILM ON THE CHANNEL', fit=True)
-    short('short2_looked_like_a_star', st('headOn'), en('okMiss'), 'IT LOOKED LIKE A STAR', 'FULL FILM ON THE CHANNEL', fit=True)
-    short('short3_nothing_to_send', st('dartCompare'), en('phoneAlert'), 'NOTHING TO SEND', 'FULL FILM ON THE CHANNEL', fit=True)
-    short('short4_if_your_phone_said_this', st('coldOpen'), en('dashcam'), 'IF YOUR PHONE SAID THIS', 'FULL FILM ON THE CHANNEL', fit=True)
+    # playbook review: the letterboxed 16:9 strip (a third of the phone screen, every label unreadable, no spoken captions,
+    # the call to action under the Shorts buttons) is gone. Each Short is now cut vertically from a clean render of the film
+    # (scripts/shorts_v2.py)
+    import shorts_v2; shorts_v2.build(film, mix, outdir, S, GRAIN, norm)
 else:
     short('short1_star_that_moved', st('eyeMoved'), st('title'), 'THIS STAR MOVED', 'FULL FILM ON THE CHANNEL')
     short('short2_spaghettification', st('spaghetti'), en('spaghetti'), 'STRETCHED APART', 'FULL FILM ON THE CHANNEL')

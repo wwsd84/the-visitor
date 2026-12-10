@@ -171,7 +171,7 @@ export const ShotBlink: React.FC<{ dur: number; twilight?: boolean }> = ({ dur, 
     <AbsoluteFill style={{ background: '#111' }}>
       <PhotoField src={twilight ? 'field_c' : 'field_a'} k={k} zoom={zoom} cx={cx} cy={cy} twilight={twilight ? 1 : 0} />
       <Canvas draw={(g, w, h) => drawField(g, w, h, { seed: twilight ? 19 : 7, k, t: f, movers: [mover], twilight: 0, zoom, cx, cy, photo: true })} />
-      <Hud k={k} n={4} time={times([4, 41 + (twilight ? 0 : 0), 12], k)} label={twilight ? 'TWILIGHT SWEEP · 12° ABOVE THE HORIZON · DRAMATIZATION' : 'SURVEY FIELD 2207 · 4 EXPOSURES · DRAMATIZATION'} />
+      <Hud k={k} n={4} time={times([4, 42, 12], k)} label={twilight ? 'TWILIGHT SWEEP · 12° ABOVE THE HORIZON · DRAMATIZATION' : 'SURVEY FIELD 2207 · 4 EXPOSURES · DRAMATIZATION'} />
       {detail > 0 && (
         <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: detail }}>
           {/* a reticle on the dot while we are close: it jumps with each exposure, the stars around it stay put */}

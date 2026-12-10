@@ -31,7 +31,8 @@ const STEP: [number, number] = [30, -12];
 const P0: [number, number] = [3046, 699];
 const DOT = [0, 1, 2, 3].map((e) => [P0[0] + STEP[0] * e, P0[1] + STEP[1] * e] as [number, number]);
 const MID: [number, number] = [P0[0] + STEP[0] * 1.5, P0[1] + STEP[1] * 1.5];
-const STAMP = ['04:41:12', '04:44:12', '04:47:12', '04:50:12'];
+// playbook recut: the same exposures, at the same times, as the cold open's field (04:52 = flagged); local, not UT
+const STAMP = ['04:42:12', '04:45:28', '04:48:44', '04:52:00'];
 const AMBER = '#ffb21e';
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -92,7 +93,7 @@ export const ShotConsoleBlink: React.FC<{ dur: number }> = () => {
             </svg>
           )}
           <div style={{ ...hud, left: 0, top: 0, right: 0, fontSize: 30, background: 'rgba(0,0,0,0.78)', padding: '8px 14px' }}>
-            {blinking ? `EXP ${k + 1}/4 · ${STAMP[k]} UT` : 'SURVEY · DIFFERENCE VIEW'}
+            {blinking ? `EXP ${k + 1}/4 · ${STAMP[k]} LOCAL` : 'SURVEY · DIFFERENCE VIEW'}
           </div>
         </div>
       )}

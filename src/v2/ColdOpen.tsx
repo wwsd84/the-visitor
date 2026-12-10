@@ -10,6 +10,7 @@ import { Sky } from './Places';
 import { Meteor, meteorHead, shake, V3, SkyPhoto, Env } from './Fx';
 import { usePHHdri, usePHTex, usePHModel, tiled, fitBase, PBR, useTexFile } from '../lib/ph';
 import { PlateStage, PlateName, plateInfo, toPx } from './Plates';
+import { CleanCtx } from './clean';
 
 /**
  * The hook (fiction, flash-forward): a phone glows on a nightstand with the alert; the camera rises to the window as the
@@ -191,8 +192,19 @@ const onSurface = (name: PlateName, x: number, y: number, planeY: number): V3 =>
   const I = plateInfo(name); const d = I.f.clone().addScaledVector(I.r, x * I.tx).addScaledVector(I.u, y * I.ty).normalize();
   const t = planeY / d.y; return [d.x * t, planeY, d.z * t];
 };
-export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur, alert = false }) => {
-  const f = useCurrentFrame();
+/**
+ * Playbook recut. `mode`:
+ *  - 'hook': the cold open (alert, curtains, white-out, the two lines, the rewind)
+ *  - 'return': the climax goes back to the same room at 07:51 (cut A, cut B, white-out), then plain black (no lines)
+ *  - 'after': "the rooms behind them are empty": the same room in the grey light after, seen wider (hotelBed); the phone
+ *    still on the bed with its alert, glass across the covers, dust in the air, nobody there
+ */
+export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean; mode?: 'hook' | 'return' | 'after' }> = ({ dur, alert = false, mode = 'hook' }) => {
+  if (mode === 'after') return <RoomAfter dur={dur} />;
+  return <RoomHook dur={dur} alert={alert} mode={mode} />;
+};
+const RoomHook: React.FC<{ dur: number; alert: boolean; mode: 'hook' | 'return' | 'after' }> = ({ dur, alert, mode }) => {
+  const f = useCurrentFrame(); const clean = React.useContext(CleanCtx);
   const bed = useTexFile('assets/ph/plates/hotelPhone.jpg'), env = usePHHdri('hotel_room');
   const win = staticFile('assets/ph/plates/hotelWin.jpg'), mask = staticFile('assets/ph/plates/hotelWin_win.png');
   const isB = !alert && f >= CUT;
@@ -209,7 +221,8 @@ export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur,
   const lockM = 7 * 60 + 52 - (countdownAt(TL.CLOCK, (TL.SHOTS.find((s) => s.id === 'phoneAlert')?.from ?? 0) + f) ?? 120);
   const lockClock = `${String(Math.floor(lockM / 60)).padStart(2, '0')}:${String(lockM % 60).padStart(2, '0')}`;
   const wake = alert ? interpolate(f, [4, 12], [0.55, 1], clamp) : 1; // the screen lights up as the alert lands
-  const pushA = 1 + (alert ? 0.14 : 0.06) * ease(interpolate(f, [0, alert ? dur : CUT], [0, 1], clamp));
+  // playbook recut: frame one starts tighter on the phone (it filled ~17% of the width and the rug out-shouted it)
+  const pushA = (alert ? 1 : 1.5) + (alert ? 0.14 : 0.08) * ease(interpolate(f, [0, alert ? dur : CUT], [0, 1], clamp));
   // the fireball behind the curtain: from high on the left of the window to low right, swelling as it comes
   const fx = interpolate(k, [0, 1], [0.32, 0.86]) * 1920, fy = interpolate(k, [0, 1], [0.08, 0.5]) * 1080 + Math.sin(k * Math.PI) * 40;
   const fr = 60 + k * k * 520;
@@ -236,6 +249,7 @@ export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur,
       )}
       {/* the screen's light on the bedding */}
       {!isB && !isBlack && !alert && <AbsoluteFill style={{ background: `radial-gradient(circle at ${phonePx.x}px ${phonePx.y}px, rgba(190,210,255,0.16) 0px, rgba(190,210,255,0) 620px)`, mixBlendMode: 'screen' }} />}
+      {!isB && !isBlack && !alert && <AbsoluteFill style={{ background: `radial-gradient(ellipse 620px 520px at 960px ${phonePx.y}px, rgba(0,0,0,0) 40%, rgba(2,2,4,0.72) 100%)` }} />}
       {/* at night the screen is the only light: a cool pool on the sheets around it, the rest of the bed falling away to black */}
       {!isB && alert && <>
         <AbsoluteFill style={{ background: `radial-gradient(ellipse 420px 360px at ${phonePx.x}px ${phonePx.y}px, rgba(150,180,255,${0.2 * wake}) 0px, rgba(120,150,230,${0.06 * wake}) 55%, rgba(0,0,0,0) 100%)`, mixBlendMode: 'screen' }} />
@@ -255,8 +269,66 @@ export const ShotColdOpenP: React.FC<{ dur: number; alert?: boolean }> = ({ dur,
         </AbsoluteFill>
       )}
       <AbsoluteFill style={{ background: '#fffaf0', opacity: isBlack ? 0 : white }} />
-      {!isBlack && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: 'rgba(244,240,232,0.85)', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: 1 - white }}>{alert ? 'DRAMATIZATION · NOT A REAL ALERT' : 'DRAMATIZATION'}</div>}
-      {isBlack && <Lines f={f} dur={dur} />}
+      {!isBlack && !clean && <div style={{ position: 'absolute', left: 70, bottom: 56, fontFamily: MONO, fontSize: 24, letterSpacing: 4, color: 'rgba(244,240,232,0.85)', textShadow: '0 1px 8px rgba(0,0,0,0.85)', opacity: 1 - white }}>{alert ? 'DRAMATIZATION · NOT A REAL ALERT' : 'DRAMATIZATION'}</div>}
+      {isBlack && mode === 'hook' && !clean && <Lines f={f} dur={dur} />}
+    </AbsoluteFill>
+  );
+};
+
+/** 32, after: frame one again (the same plate, the same phone), in the flat grey daylight after: the alert still on the
+ * screen, fine glass glinting across the cover, dust in the air, nobody there. A slow pull back. */
+const RoomAfter: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const bed = useTexFile('assets/ph/plates/hotelPhone.jpg'), env = usePHHdri('hotel_room');
+  const phoneGeo = usePhoneGeo();
+  const phoneAt = useMemo(() => onSurface('hotelPhone', 0.02, -0.08, BED_Y), []);
+  const phonePx = toPx('hotelPhone', phoneAt);
+  // fine glass: small thin splinters lying on the cover, a few larger pieces; mostly seen as glints
+  const shards = useMemo(() => {
+    const R = mulberry32(32); const out: { at: V3; ry: number; tilt: number; geo: THREE.ShapeGeometry }[] = [];
+    for (let i = 0; i < 55; i++) {
+      const x = -0.95 + 1.9 * R(), y = -0.9 + 1.8 * R();
+      if (Math.abs(x - 0.02) < 0.2 && Math.abs(y + 0.08) < 0.42) continue; // not on the phone
+      const at = onSurface('hotelPhone', x, y, BED_Y + 0.0015);
+      const sz = 0.002 + 0.011 * Math.pow(R(), 2.6), n = 3 + Math.floor(R() * 2), sh = new THREE.Shape();
+      for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + R() * 0.8, r = sz * (0.4 + R()); const px = Math.cos(a) * r, py = Math.sin(a) * r * (0.25 + 0.6 * R()); if (k === 0) sh.moveTo(px, py); else sh.lineTo(px, py); }
+      out.push({ at, ry: R() * Math.PI * 2, tilt: (R() - 0.5) * 0.5, geo: new THREE.ShapeGeometry(sh) });
+    }
+    return out;
+  }, []);
+  const motes = useMemo(() => { const R = mulberry32(7); return Array.from({ length: 50 }, () => ({ x: R() * 1920, y: R() * 1080, r: 0.8 + R() * 2.2, v: 0.12 + R() * 0.3, ph: R() * 6.28 })); }, []);
+  const u = ease(Math.min(1, f / Math.max(1, dur - 1)));
+  const push = 1.62 - 0.12 * u; // from frame one's framing, pulling slowly back
+  const fade = interpolate(f, [0, 8], [0, 1], clamp);
+  if (!bed || !env) return null;
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${phonePx.x / 19.2}% ${phonePx.y / 10.8}%`, opacity: fade, filter: 'brightness(0.9) saturate(0.5) contrast(1.04) hue-rotate(-8deg)' }}>
+        <PlateStage name="hotelPhone" plate={bed} k={0.95} bloom={1.1} bloomThreshold={0.86} far={50}>
+          <Env tex={env} k={0.9} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, BED_Y + 0.001, 0]} receiveShadow><planeGeometry args={[20, 20]} /><shadowMaterial opacity={0.3} /></mesh>
+          <group position={[phoneAt[0], phoneAt[1] + 0.005, phoneAt[2]]} rotation={[0, 0.5 + Math.PI, 0]}>
+            <mesh castShadow geometry={phoneGeo}>
+              <meshStandardMaterial attach="material-0" color="#08090b" roughness={0.18} metalness={0.2} />
+              <meshStandardMaterial attach="material-1" color="#5a5d63" roughness={0.32} metalness={0.9} />
+            </mesh>
+            <mesh position={[0, 0.0052, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.067, 0.146]} /><meshBasicMaterial map={phoneTex(true, '07:55')} toneMapped={false} color={new THREE.Color(1.0, 1.0, 1.0)} /></mesh>
+            {/* a crack across the glass of the phone itself, from a piece that hit it */}
+            <mesh position={[0.012, 0.0056, -0.03]} rotation={[-Math.PI / 2, 0, 0.7]}><planeGeometry args={[0.07, 0.0009]} /><meshBasicMaterial color="#cfd6de" transparent opacity={0.55} toneMapped={false} /></mesh>
+          </group>
+          {shards.map((s, i) => (
+            <mesh key={i} geometry={s.geo} position={s.at} rotation={[-Math.PI / 2 + s.tilt, 0, s.ry]} castShadow>
+              <meshStandardMaterial color="#f4f8fb" roughness={0.02} metalness={0.7} transparent opacity={0.16} side={THREE.DoubleSide} envMapIntensity={3} />
+            </mesh>
+          ))}
+          <directionalLight position={[-3, 2.5, -1]} intensity={1.1} color="#e8eef6" castShadow shadow-mapSize={[1024, 1024]} />
+        </PlateStage>
+      </AbsoluteFill>
+      {/* grey daylight from the broken window (screen left), dust hanging in it */}
+      <AbsoluteFill style={{ opacity: fade }}>
+        <AbsoluteFill style={{ background: 'linear-gradient(105deg, rgba(220,226,235,0.2) 0%, rgba(220,226,235,0) 50%)', mixBlendMode: 'screen' }} />
+        {motes.map((m, i) => <div key={i} style={{ position: 'absolute', left: m.x + Math.sin(f * 0.02 + m.ph) * 14, top: (m.y - f * m.v + 1080) % 1080, width: m.r * 2, height: m.r * 2, borderRadius: '50%', background: 'rgba(235,232,225,0.28)', filter: 'blur(1px)' }} />)}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

@@ -131,7 +131,7 @@ def sfx():
     # 2008 TC3 over the desert (06): a distant, muffled boom on the flash (TC3_FB = 580 in PlateShots.tsx)
     tb = clip('boom', 0.0, 3.5, fin=0.03, fout=1.4); tb = np.stack([lpf(tb[:, 0], 320), lpf(tb[:, 1], 320)], 1)
     place(out, S['tc3'] + 580 / FPS, tb / max(1e-6, np.abs(tb).max()), -19)
-    place(out, cue('Around fifteen') - 18 / FPS, clip('glass_large'), -5)
+    place(out, cue('Around fifteen') - 18 / FPS, clip('glass_large'), -14)  # playbook recut: under the fictional climax, which is now the loudest
     # ---- the fiction's airburst: a felt rumble under the white-out; the front's wind building; the hit as it reaches us
     place(out, S['airburst'] + (AB_BURST - 2) / FPS, clip('rumble', 3.0, 6.0, fin=0.2, fout=1.5), -6)  # on the burst (frame AB_BURST of the shot)
     # Tunguska's map: a distant, quieter rumble as the drawn blast front runs out from the epicentre (frames 16-96 of TunguskaMap)
@@ -144,8 +144,19 @@ def sfx():
     place(out, sw, clip('wind', 55.86 - fpass, fpass + 0.6, fin=0.5, fout=0.3), -24)
     place(out, sw + fpass - 0.03, clip('boom', 0.0, 2.5), -3); place(out, sw + fpass, clip('debris', 16.3, 3.0), -3)
     place(out, sw + fpass + 0.08, clip('glass_large'), -7)
-    place(out, S['emptyRoom'] + 26 / FPS, clip('glass', 0.0, 4.5), -6)
-    place(out, S['emptyRoom'], clip('wind', 10.0, DURS['emptyRoom'], fin=0.6, fout=0.5), -20)  # the draft through the empty frame
+    # playbook recut: 32 is the cold open's room after: no new breakage, only the draft through the broken window
+    place(out, S['emptyRoom'], clip('wind', 10.0, DURS['emptyRoom'], fin=0.6, fout=0.5), -21)
+    # ---- playbook recut: the climax returns to the cold open's room: the same sounds on the same frames, the biggest boom
+    # of the film on the white-out, then a hard second of silence before the archive (the real flash)
+    r = S['roomReturn']
+    place(out, r - 0.36, clip('buzz', 0.0, 1.75), -30)
+    place(out, r + 50 * F, clip('rumble', 3.0, (172 - 50) * F + 0.3, fin=0.5), -4, swell=(0.15, 1.0))
+    place(out, r + 172 * F - 0.25 - 2.76, clip('pass', 0.0, 2.76 + 0.25, fin=0.3), -4)
+    place(out, r + 120 * F, clip('rattle', 17.21 - 1.0, (172 - 120) * F, fin=0.4), -12, swell=(0.3, 1.0))
+    place(out, r + 172 * F, clip('boom', 0.0, 3.0), 0)
+    place(out, r + 172 * F + 0.05, clip('glass_large'), -6)
+    i0, i1 = int((r + 180 * F) * SR), int((r + 186 * F) * SR); out[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 3
+    out[i1:int((S['airburst'] + 0.25) * SR)] = 0
     # ---- the −2:00 bedroom: the alert buzzes three times (frames match the alert variant)
     place(out, S['phoneAlert'] - 0.36, clip('buzz', 0.0, 2.6), -30)
     return out
@@ -174,6 +185,10 @@ for path, a, b, off in parts:
 ab = S['airburst'] + AB_BURST / FPS
 for c0, c1, g0, g1 in ((S['airburst'] + 0.1, ab - 0.1, 1.0, 0.06), (ab - 0.1, ab + 0.6, 0.06, 0.06), (ab + 0.6, ab + 3.2, 0.06, 1.0)):
     i0, i1 = int(c0 * SR), int(c1 * SR); bed[i0:i1] *= np.linspace(np.sqrt(g0), np.sqrt(g1), i1 - i0)[:, None] ** 2
+# playbook recut: the music steps back 3 dB under the last minutes (the phones, the watch) and is gone through the room's
+# return and its black, so the climax has room
+i0, i1 = int(S['cityPhones'] * SR), int((S['roomReturn'] - 1.5) * SR); bed[i0:i1] *= 0.71
+i2 = int(S['roomReturn'] * SR); bed[i1:i2] *= np.linspace(0.71, 0, i2 - i1)[:, None]; bed[i2:int((ab + 0.6) * SR)] = 0  # (the airburst beat's own ramp brings it back from ab + 0.6)
 # the dashcam jolt plays without music (the real flash was silent); the music comes back on the title
 i0, i1, i2 = int((S['dashcam'] - 0.25) * SR), int(S['dashcam'] * SR), int(S['title'] * SR)
 bed[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None]; bed[i1:i2] = 0

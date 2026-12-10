@@ -18,6 +18,7 @@ git checkout -q -B film origin/film
 git lfs install --local >/dev/null
 mkdir -p six-hours/shorts
 cp "$OLDPWD/$D/Six_Hours_1440p.mp4" six-hours/
+rm -f six-hours/shorts/*.mp4  # drop Shorts that are no longer in the delivery
 cp "$OLDPWD"/$D/shorts/*.mp4 six-hours/shorts/
 cp "$OLDPWD/$S/Six_Hours.en.srt" "$OLDPWD/$S/upload-package.md" six-hours/
 cp "$OLDPWD"/$S/thumbnail_*.jpg six-hours/

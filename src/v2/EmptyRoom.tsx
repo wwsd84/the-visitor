@@ -3,6 +3,7 @@ import { AbsoluteFill, Img, continueRender, delayRender, interpolate, staticFile
 import { MONO, OSW, vignette } from '../ui/DocOverlay';
 import GLINTS from './room_glints.json';
 import SHARDS from './room_shards.json';
+import { CleanCtx } from './clean';
 
 /**
  * 32, rebuilt (round 12): the same room as 29, seconds after the shock wave. "But the rooms behind them are empty."
@@ -338,7 +339,8 @@ const PhoneInsert: React.FC<{ k: number; n: number }> = ({ k, n }) => {
  *   loggia, dust sheets streaming past), the curtains streaming into the room in gusts, glass across the floor (a real
  *   photograph's glints), haze rolling in. Nobody. Nearly locked off.
  */
-export const ARCH32 = 999;   // round 26: the whole shot is the archive (the CG room is gone); SixHours clamps the range to the shot
+export const ARCH32 = 0;  // playbook recut: 32 is the cold open's room again; the archive photo moved to 'window' (chelSchool insert)
+export const ARCH32_OLD = 999;   // round 26: the whole shot is the archive (the CG room is gone); SixHours clamps the range to the shot
 export const ShotEmptyRoom: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   return <ChelWindowArchive f={f} n={dur} />;
@@ -354,7 +356,7 @@ const ACUT = 9999;   // round 26b: one framing only (the medium crop read as a j
 const FR = [
   [{ cx: 652, cy: 352, w: 1236 }, { cx: 600, cy: 372, w: 1010 }],     // one slow push on the wide toward the blown-in frame; ~1.9x at most
 ];
-const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) => {
+export const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) => {
   const B = 0;
   const t = f / Math.max(1, n);
   const e = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, t * 0.85 + 0.05));
@@ -362,7 +364,7 @@ const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) => {
   const w = a.w * Math.pow(b.w / a.w, e);
   const cx = a.cx + (b.cx - a.cx) * e, cy = a.cy + (b.cy - a.cy) * e;
   const s = 1920 / w;
-  const lab = interpolate(f, [6, 14, 80, 90], [0, 1, 1, 0], clamp);
+  const lab = React.useContext(CleanCtx) ? 0 : interpolate(f, [6, 14, 80, 90], [0, 1, 1, 0], clamp);
   const fade = interpolate(f, [n - 28, n], [1, 0.0], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
@@ -370,7 +372,7 @@ const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) => {
       <AbsoluteFill style={{ background: vignette(B ? 0.5 : 0.38) }} />
       <div style={{ position: 'absolute', left: 64, bottom: 64, opacity: lab, background: 'rgba(8,8,10,0.84)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>A SCHOOL · WINDOWS BLOWN IN BY THE SHOCK WAVE</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>15 FEB 2013 · A WINDOW BLOWN IN BY THE SHOCK WAVE</div>
       </div>
     </AbsoluteFill>
   );

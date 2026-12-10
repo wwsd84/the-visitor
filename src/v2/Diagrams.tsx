@@ -444,15 +444,15 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <AbsoluteFill style={{ opacity: a, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 390, boxSizing: 'border-box', gap: 90 }}>
-        {col('REAL', ['13 asteroids spotted before impact', 'Chelyabinsk, 2013: unseen, from the Sun', '2019 OK passed inside the Moon\'s orbit', 'DART moved an asteroid in 2022'], AMBER)}
-        {col('FICTION', ['A 60-metre rock out of the Sun', 'The six-hour countdown', 'The observer, the city, the alert'], '#e9ecf1')}
+        {col('REAL', ['13 asteroids spotted before impact', 'Chelyabinsk, 2013: unseen, from the Sun', 'Its shock wave hurt about 1,500 people', 'DART moved an asteroid in 2022'], AMBER)}
+        {col('FICTION', ['A 60-metre rock out of the Sun', 'The six-hour countdown', 'The observer, the city, the alert, the room'], '#e9ecf1')}
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: b, padding: '0 220px', boxSizing: 'border-box', justifyContent: 'center' }}>
         <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 64, letterSpacing: 16, color: '#f0e6d2', marginBottom: 6 }}>SIX HOURS</div>
         {head('SOURCES')}
         {line('[1] Jenniskens et al. (2009), Nature 458, 485 · [2] ESA NEO Coordination Centre, past impactors')}
-        {line('[3] Popova et al. (2013), Science 342, 1069 · [4] ESA Planetary Defence Office (2019)')}
-        {line('[5] Encyclopaedia Britannica, Tunguska event · [6] NASA / JPL CNEOS · [7] Thomas et al. (2023), Nature 616, 448')}
+        {line('[3] Popova et al. (2013), Science 342, 1069 · [4] Encyclopaedia Britannica, Tunguska event')}
+        {line('[5] NASA / JPL CNEOS · [6] Thomas et al. (2023), Nature 616, 448')}
         {head('MUSIC AND SOUND')}
         {line('Epidemic Sound · "Question Mark", Dream Cave · "Mystical Tension", Dream Cave · "Never the End", Stefan Ekström · Sound effects: Epidemic Sound')}
         {head('3D')}
@@ -461,9 +461,9 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: b2, padding: '0 220px', boxSizing: 'border-box', justifyContent: 'center' }}>
         {head('ARCHIVE IMAGERY AND FOOTAGE')}
-        {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · ISS: NASA JSC Earth Science and Remote Sensing Unit · NEO Surveyor: NASA/JPL-Caltech')}
+        {line('DART/DRACO: NASA/Johns Hopkins APL · Sun: NASA/SDO and the AIA, EVE and HMI science teams · NEO Surveyor: NASA/JPL-Caltech')}
         {line('Earth, Moon and Milky Way maps: Solar System Scope (CC BY 4.0), based on NASA imagery · Rubin First Look: NSF–DOE Vera C. Rubin Observatory (CC BY 4.0) · Tunguska from orbit: EOX Sentinel-2 cloudless 2016, contains modified Copernicus Sentinel data (CC BY 4.0)')}
-        {line('Paranal: Enrico Sacchetti/ESO, ESO/M. Claro, Jean-Marc Lecleire/PNA/ESO · Control rooms: ESO/M. Zamani, E. Facon/ESO, ESO (all CC BY 4.0; panoramas reprojected, photos relit, screens replaced)')}
+        {line('Paranal: Enrico Sacchetti/ESO, ESO/M. Claro · Control rooms: ESO/M. Zamani, E. Facon/ESO, ESO (all CC BY 4.0; panoramas reprojected, photos relit, screens replaced)')}
         {line('Catalina Sky Survey: Daniel Oberhaus (CC BY-SA 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik · Shock wave arriving, Kalachevo, 2013: Христофор Балько / Wikimedia Commons (CC BY 3.0, excerpted and enlarged) · Airburst smoke: NASA launch footage, Kennedy Space Center (public domain), keyed and recoloured · City time-lapse: “Sunset on Avenue Marie-José, Woluwe-Saint-Lambert”, Trougnouf / Wikimedia Commons (CC BY 4.0), played in reverse and graded')}
         {line('Chelyabinsk fireball dashcam, Magnitogorsk: Noo4891 / Wikimedia Commons (public domain) · Chelyabinsk fireball dashcam, 15 Feb 2013: Aleksandr Ivanov / Wikimedia Commons (CC BY 3.0, text removed) · Chelyabinsk trail: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped, mirrored and composited) · City towers: Mostafa Meraji (CC0) · Window blown in: “Broken window in Chelyabinsk”, Miass / Wikimedia Commons (CC BY-SA 3.0, cropped)')}
         {line('Rubin video re-encoded, images cropped and graded; survey fields cut from Rubin’s Virgo cluster image')}

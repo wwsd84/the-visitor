@@ -5,7 +5,6 @@ import { ShotConsoleBlink } from './BlinkMacro';
 import { ShotCityTimelapse } from './CityTimelapse';
 import { ShotAirburstCut } from './WindowLight';
 import { ShotBlastWave } from './BlastWave';
-import { ShotEmptyRoom } from './EmptyRoom';
 import { DashcamReal } from './Archive';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
@@ -23,6 +22,7 @@ import * as DS from './DataShots';
 export type SceneFC = React.FC<{ dur: number }>;
 export const SCENES: Record<string, SceneFC> = {
   coldOpen: ({ dur }) => <ShotColdOpenP dur={dur} />,
+  roomReturn: ({ dur }) => <ShotColdOpenP dur={dur} mode="return" />,
   dashcam: ({ dur }) => <DashcamReal dur={dur} />,
   blink: ({ dur }) => <ShotBlink dur={dur} />,
   trajectory: ({ dur }) => <ShotTrajectory3D dur={dur} />,
@@ -56,7 +56,7 @@ export const SCENES: Record<string, SceneFC> = {
   tc3: ({ dur }) => <PS.ShotDesertTrailP dur={dur} />,
   chelyabinsk: ({ dur }) => <PS.ShotChelyabinskP dur={dur} />,
   window: ({ dur }) => <PS.ShotWindowP dur={dur} />,
-  emptyRoom: ({ dur }) => <ShotEmptyRoom dur={dur} />,
+  emptyRoom: ({ dur }) => <ShotColdOpenP dur={dur} mode="after" />,  // playbook recut: the cold open's room, empty
   airburst: ({ dur }) => <ShotAirburstCut dur={dur} />,
   shockwave: ({ dur }) => <ShotBlastWave dur={dur} />,
   tunguska: ({ dur }) => <ShotTunguskaMap dur={dur} />,

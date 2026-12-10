@@ -295,7 +295,10 @@ export const ShotDeskDay: React.FC<{ dur: number }> = ({ dur }) => {
 // ------------------------------------------------------------------ 38: today, the real room
 export const ShotRoomToday: React.FC<{ dur: number }> = () => (
   <AbsoluteFill style={{ background: '#000' }}>
-    <OffthreadVideo src={staticFile('assets/archive/use/cr_room.mp4')} muted style={{ position: 'absolute', width: '100%', height: '100%' }} />
+    {/* playbook review: the pan's last third reached two operators whose faces read in profile; it now plays at half speed
+        (the shot ends mid-room) and is cropped in from the left, so nobody's face comes into the frame */}
+    <OffthreadVideo src={staticFile('assets/archive/use/cr_room.mp4')} muted playbackRate={0.5}
+      style={{ position: 'absolute', width: '100%', height: '100%', transform: 'scale(1.2)', transformOrigin: '0% 52%' }} />
     <Finish />
     <Tag kind="REAL PHOTO · THE VLT CONTROL ROOM, PARANAL" credit="ESO · CC BY 4.0" />
   </AbsoluteFill>

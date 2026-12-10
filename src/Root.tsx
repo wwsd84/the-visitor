@@ -40,6 +40,7 @@ export const Root: React.FC = () => (
     <Composition id="FullFilm" component={FullFilm} durationInFrames={FULL.DURATION} fps={FULL.FPS} width={1920} height={1080} />
     <Composition id="SixThumb" component={SixThumb} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ variant: "A" as const }} />
     <Composition id="SixHours" component={SixHours} durationInFrames={V2.DURATION} fps={V2.FPS} width={1920} height={1080} />
+    <Composition id="SixHoursClean" component={SixHours} durationInFrames={V2.DURATION} fps={V2.FPS} width={1920} height={1080} defaultProps={{ clean: true }} />
     <Composition id="SceneTest" component={SceneTest} durationInFrames={600} fps={FPS} width={1920} height={1080} defaultProps={{ scene: 'galaxy' }} />
     <Composition id="ShotTest" component={ShotTest} durationInFrames={240} fps={FPS} width={1920} height={1080} defaultProps={{ shot: 'lookup' }} />
     <Composition id="Shot01" component={Shot01} durationInFrames={180} fps={FPS} width={1920} height={1080} />

@@ -14,7 +14,7 @@ B = lambda k: 21 + k  # second narration half starts at line 21
 # (shot id, narration lines, lead s, tail s, min s, clock (value, sub, tone) or None)
 SHOTS = [
   ('coldOpen',     [],             0,   0,   10,  None),  # VFX flash-forward: the fictional rock over the city, no narration
-  ('blink',        [0],            1.2, 1.0, 0,   ('04:52', 'LOCAL TIME', 'rewind')),
+  ('blink',        [0],            1.2, 1.0, 0,   ('04:52', 'AT THE TELESCOPE', 'rewind')),  # the city is 3 h behind: 01:52 there
   ('controlRoom',  [1],            0.8, 0.8, 0,   None),
   ('trajectory',   [2],            1.0, 2.2, 6,   None),
   ('dashcam',      [],             0,   0,   3.5, ('', '', None)),  # real-event jolt: Chelyabinsk dashcam reconstruction
@@ -25,10 +25,8 @@ SHOTS = [
   ('chelyabinsk',  [10, 11],       1.2, 1.5, 0,   None),
   ('window',       [12, 13],       0.8, 2.0, 0,   None),
   ('blindSun',     [14, 15],       0.8, 1.5, 0,   None),
-  ('headOn',       [16],           0.6, 0.8, 0,   None),
-  ('ok2019',       [17, 18],       0.8, 1.0, 0,   None),
-  ('staticDot',    [19],           0.6, 1.0, 0,   None),
-  ('okMiss',       [20],           0.8, 2.5, 0,   None),
+  # playbook recut: the 2019 OK "second blind spot" (lines 16-20) is cut. It was never paid off (the fictional rock is caught
+  # because it moves), and "imagine one that's bigger" then introduced a 60 m rock straight after a 100 m one
   ('controlRoom2', [B(0)],         1.2, 0.8, 0,   ('−6:00', 'UNTIL IMPACT', 'warn')),
   ('size60',       [B(1)],         0.6, 1.2, 0,   None),
   ('sunApproach',  [B(2)],         0.6, 1.0, 0,   None),
@@ -42,6 +40,8 @@ SHOTS = [
   ('cityPhones',   [B(12)],        0.8, 1.0, 0,   ('−2:30', 'UNTIL IMPACT', 'warn')),
   ('phoneAlert',   [B(13)],        0.6, 1.0, 0,   None),
   ('observerWatch',[B(14)],        1.0, 2.5, 0,   ('−0:10', 'UNTIL IMPACT', 'warn')),
+  # playbook recut: back in the cold open's room at 07:51 (the same lens, the same light), white-out, a second of black
+  ('roomReturn',   [],             0,   0,   7.0, ('', '', None)),
   ('airburst',     [B(15)],        2.0, 2.0, 0,   ('0', 'IMPACT', 'warn')),
   ('tunguska',     [B(16)],        0.8, 1.2, 0,   ('', '', None)),  # real event: no countdown
   ('shockwave',    [B(17)],        0.8, 0.6, 0,   ('+2 MIN', 'AFTER IMPACT', 'warn')),  # "a couple of minutes later"
@@ -56,7 +56,8 @@ SHOTS = [
   ('credits',      [],             0,   0,   20,  ('', '', None)),
 ]
 used = [i for s in SHOTS for i in s[1]]
-assert used == list(range(51)), 'every line exactly once, in order'
+CUT_LINES = [16, 17, 18, 19, 20]  # the 2019 OK passage (see SHOTS)
+assert used == [i for i in range(51) if i not in CUT_LINES], 'every kept line exactly once, in order'
 
 GAP_MIN = 0.7
 t = 0.0
@@ -82,6 +83,9 @@ for sid, ls, lead, tail, mn, ck in SHOTS:
         # the same centre card turned into a template by the third; the other values arrive in the running corner clock
     t = end
 total = round(t * FPS)
+_e = next(x for x in shots if x['id'] == 'blink2'); _e = _e['from'] + _e['dur']
+# (a −6:00 key one frame before neocp's −5:40: the clock holds −6:00 from chapter III's slam until the dot is flagged at 04:52)
+clock.insert(next(k for k, c in enumerate(clock) if c['from'] >= _e), {'from': _e - 1, 'value': '−6:00', 'sub': 'UNTIL IMPACT', 'tone': 'warn'})
 shot = {s['id']: s for s in shots}
 S = lambda i: shot[i]['from']
 E = lambda i: shot[i]['from'] + shot[i]['dur']
@@ -89,29 +93,28 @@ def L(i):  # frames of narration line i
     return next(l for l, p in zip(lines, place) if p['line'] == i)
 
 cards = [
-  {'type': 'hook', 'from': S('blink') + 8, 'to': S('blink') + 92, 'text': 'WOULD WE EVEN SEE IT COMING?'},
+  # playbook recut: "WOULD WE EVEN SEE IT COMING?" contradicted "WE SAW IT SIX HOURS AWAY"; and 04:52 against the alert's 07:52
+  # read as three hours. The telescope is three time zones east of the city: say so
+  {'type': 'hook', 'from': S('blink') + 8, 'to': S('blink') + 92, 'text': 'IN THE CITY, IT’S 01:52'},
   {'type': 'chapter', 'from': S('tc3') + 6, 'to': S('tc3') + 72, 'num': 'I', 'title': 'CAUGHT IN TIME'},
   # off before the photograph of the real fragment, which gets the frame to itself; the 19 hours are the pop's to say
   {'type': 'file', 'from': L(4)['from'], 'to': E('tc3') - 6, 'title': '2008 TC3', 'ref': '[1]',
    'rows': ['FIRST ASTEROID SPOTTED {BEFORE IMPACT}', 'SIZE ≈ {4} METRES', 'FELL: NUBIAN DESERT, SUDAN', 'METEORITES: {RECOVERED}'],
    'source': 'Source: Jenniskens et al., Nature, 2009'},
   {'type': 'stat', 'from': L(6)['from'], 'to': L(6)['to'] + 20, 'value': '13', 'text': 'Asteroids spotted before impact, 2008 to today', 'ref': '[2]'},
-  {'type': 'chapter', 'from': S('chelyabinsk') + 6, 'to': S('chelyabinsk') + 72, 'num': 'II', 'title': 'THE BLIND SPOTS'},
+  {'type': 'chapter', 'from': S('chelyabinsk') + 6, 'to': S('chelyabinsk') + 72, 'num': 'II', 'title': 'THE BLIND SPOT'},
   {'type': 'file', 'from': L(11)['from'], 'to': E('chelyabinsk') - 6, 'title': 'CHELYABINSK, RUSSIA', 'ref': '[3]',
    'rows': ['15 FEBRUARY {2013}', 'SIZE ≈ {18} METRES', 'SPEED ≈ {19} KM PER SECOND', 'ENERGY ≈ {500} KILOTONS', 'SEEN BEFORE IMPACT: {NO}'],
    'source': 'Source: Popova et al., Science, 2013'},
-  {'type': 'file', 'from': L(18)['from'], 'to': E('ok2019') - 6, 'title': '2019 OK', 'ref': '[4]',
-   'rows': ['SIZE ≈ {57–130} METRES', 'FOUND ≈ {1 DAY} BEFORE ITS PASS', 'CLOSEST ≈ {70,000} KM', '{1/5} OF THE WAY TO THE MOON'],
-   'source': 'Source: ESA Planetary Defence Office, 2019'},
   {'type': 'chapter', 'from': S('controlRoom2') + 34, 'to': S('controlRoom2') + 100, 'num': 'III', 'title': 'SIX HOURS'},
   {'type': 'measure', 'from': L(B(1))['from'] + 30, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['ENERGY ≈ {15} MEGATONS', '≈ {1,000} × HIROSHIMA']},
-  {'type': 'label', 'from': S('dawnDomes') + 12, 'to': E('dawnDomes') - 8, 'text': 'TWILIGHT SURVEY', 'sub': 'LOOKING LOW, TOWARD THE SUN'},
-  {'type': 'file', 'from': L(B(16))['from'] + 30, 'to': E('tunguska') - 6, 'title': 'TUNGUSKA, SIBERIA', 'ref': '[5]',
+  {'type': 'label', 'from': S('dawnDomes') + 12, 'to': E('dawnDomes') - 8, 'text': 'DAWN TWILIGHT', 'sub': 'THE ONLY TIME A TELESCOPE CAN LOOK NEAR THE SUN'},
+  {'type': 'file', 'from': L(B(16))['from'] + 30, 'to': E('tunguska') - 6, 'title': 'TUNGUSKA, SIBERIA', 'ref': '[4]',
    'rows': ['30 JUNE {1908}', 'SIZE ≈ {50–100} METRES', 'FOREST FLATTENED ≈ {2,150} KM²', 'TREES DOWN ≈ {80 MILLION}', 'CRATER: {NONE}'],
    'source': 'Source: Encyclopaedia Britannica'},
   {'type': 'chapter', 'from': S('rubin') + 6, 'to': S('rubin') + 72, 'num': 'IV', 'title': 'CLOSING THE GAP'},
-  {'type': 'stat', 'from': L(B(23))['from'], 'to': E('percent') - 4, 'value': '≈ 40%', 'text': 'Near-Earth asteroids over 140 m found so far', 'ref': '[6]'},
-  {'type': 'file', 'from': L(B(24))['from'] + 20, 'to': L(B(25))['from'] - 4, 'title': 'DART', 'ref': '[7]',
+  {'type': 'stat', 'from': L(B(23))['from'], 'to': E('percent') - 4, 'value': '≈ 40%', 'text': 'Near-Earth asteroids over 140 m found so far', 'ref': '[5]'},
+  {'type': 'file', 'from': L(B(24))['from'] + 20, 'to': L(B(25))['from'] - 4, 'title': 'DART', 'ref': '[6]',
    'rows': ['IMPACT: 26 SEPTEMBER {2022}', 'TARGET: DIMORPHOS, {160} M', 'FLIGHT TIME ≈ {10} MONTHS', 'ORBIT CHANGED BY {33} MINUTES'],
    'source': 'Source: Thomas et al., Nature, 2023'},
 ]
@@ -145,12 +148,17 @@ if WORDS:
 # B-roll cutaways over long diagram stretches, each on its word
 inserts = []
 if WORDS:
-    for i, word, kind, d in ((3, 'telescope', 'catalina', 150), (7, 'hungarian', 'telescopeUT', 60), (B(22), 'building', 'surveyorRender', 80)):
-        inserts.append({'from': W(i, word, lead=0.3), 'dur': d, 'kind': kind})
+    # playbook recut: the real Catalina dome opens chapter I, so "This isn't made up" lands on a real photograph, not the drawn desert
+    # (which now arrives on "a boulder"); the VLT over the Hungarian discovery (wrong telescope, wrong country) is gone
+    inserts.append({'from': S('tc3'), 'dur': W(3, 'boulder', lead=0.3) - S('tc3'), 'kind': 'catalina'})
+    inserts.append({'from': W(B(22), 'building', lead=0.3), 'dur': 80, 'kind': 'surveyorRender'})
+    # the real Chelyabinsk school windows belong here, under the injuries they caused (they sat under "the rooms are empty")
+    inserts.append({'from': W(13, 'around', lead=0.3), 'dur': E('window') - W(13, 'around', lead=0.3), 'kind': 'chelSchool'})
     # real archive material replacing whole CG shots: Act IV opens on the ISS at sunrise, then Rubin's first image and its asteroid swarm;
     # the twilight survey and the closing shot are ESO photographs of Paranal
     sw, two = W(B(20), 'switched', lead=0.2), W(B(20), 'two', lead=0.2)
-    inserts += [{'from': S('rubin'), 'dur': sw - S('rubin'), 'kind': 'issSunrise'}, {'from': sw, 'dur': two - sw, 'kind': 'rubinFirst'},
+    # playbook recut: the ISS aurora (no asteroid in it) is gone: chapter IV opens on Rubin's own shot
+    inserts += [{'from': sw, 'dur': two - sw, 'kind': 'rubinFirst'},
                 {'from': two, 'dur': E('rubin') - two, 'kind': 'rubinSwarm'},
                 {'from': S('dawnDomes'), 'dur': E('dawnDomes') - S('dawnDomes'), 'kind': 'domesTwilight'},
                 {'from': S('domesClose'), 'dur': E('domesClose') - S('domesClose'), 'kind': 'domesClosing'}]
@@ -163,7 +171,7 @@ if WORDS:
 for c in cards:
     if c.get('title') == 'TUNGUSKA, SIBERIA': c['to'] = W(B(16), 'siberia') + 10; c['fast'] = True  # a short-lived card: its rows type fast enough to finish
 # light-based transitions at chosen cuts: white (fireball into the window), dust (shock front into the room), glow (monitor light), dip (chapter breaks; dipIn: black only after the cut, so 32 keeps its picture to its last frame)
-trans = [{'at': S('window'), 'kind': 'white'}, {'at': S('controlRoom'), 'kind': 'glow'}, {'at': S('controlRoom2'), 'kind': 'glow'},
+trans = [{'at': S('window'), 'kind': 'white'}, {'at': S('roomReturn'), 'kind': 'glow'}, {'at': S('controlRoom'), 'kind': 'glow'}, {'at': S('controlRoom2'), 'kind': 'glow'},
          {'at': S('chelyabinsk'), 'kind': 'dip'}, {'at': S('rubin'), 'kind': 'dipIn'}, {'at': S('tc3'), 'kind': 'dip'}]
 
 ts_out = f"""// Generated by scripts/v2_build_timeline.py. Do not edit by hand.

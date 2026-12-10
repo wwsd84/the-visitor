@@ -1,6 +1,8 @@
 import React from 'react';
 import { AbsoluteFill, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { MONO, OSW, vignette } from '../ui/DocOverlay';
+import { ChelWindowArchive } from './EmptyRoom';
+import { CleanCtx } from './clean';
 
 /**
  * Real archive material (public domain / CC BY; see story/video2-six-hours/archive_manifest.json):
@@ -29,7 +31,7 @@ export const ArchiveStill: React.FC<{ dur: number; src: string; from: KB; to: KB
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <Img src={staticFile(`assets/archive/use/${src}`)} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: `${x * 100}% ${y * 100}%`, transform: `scale(${s})`, filter: grade }} />
-      <Finish /><Tag kind={kind} credit={credit} />
+      <Finish /><TagC kind={kind} credit={credit} />
     </AbsoluteFill>
   );
 };
@@ -45,7 +47,7 @@ export const ArchiveVideo: React.FC<{ src: string; startSec: number; rate?: numb
       {square && <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(0,0,0,0.55) 100%)' }} />}
       <OffthreadVideo src={staticFile(`assets/archive/use/${src}`)} startFrom={Math.round(startSec * 30)} playbackRate={rate} muted
         style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: zoom ? `${zoom.x * 100}% ${zoom.y * 100}%` : '50% 50%', transform: `scale(${s})`, filter: grade, clipPath: square ? 'inset(2.3% 23.4% 2.3% 23.4%)' : undefined, boxShadow: undefined }} />
-      <Finish /><Tag kind={kind} credit={credit} />
+      <Finish /><TagC kind={kind} credit={credit} />
     </AbsoluteFill>
   );
 };
@@ -58,6 +60,8 @@ const C = {
   iss: 'NASA JOHNSON SPACE CENTER · EARTH SCIENCE AND REMOTE SENSING UNIT', jpl: 'NASA / JPL-CALTECH', apl: 'NASA / JOHNS HOPKINS APL',
 };
 export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
+  // playbook recut: the real school windows, under the injuries they caused (2:09), not under "the rooms are empty"
+  chelSchool: ({ dur }) => { const f = useCurrentFrame(); return <ChelWindowArchive f={f} n={dur} />; },
   chelTrail1: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_over_city.jpg" from={{ x: 0.45, y: 0.45, s: 1.05 }} to={{ x: 0.55, y: 0.4, s: 1.22 }} credit={C.uragan} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
   chelTrail2: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_from_drama_theatre.jpg" from={{ x: 0.3, y: 0.45, s: 1.12 }} to={{ x: 0.7, y: 0.5, s: 1.12 }} credit={C.plekhanov} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
   tunguskaKulik: ({ dur }) => <ArchiveStill dur={dur} src="tunguska_kulik_1929_flattened_forest.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.4, y: 0.6, s: 1.25 }} credit={C.kulik} kind="REAL PHOTO · TUNGUSKA, 21 YEARS AFTER" grade="contrast(1.08)" />,
@@ -95,11 +99,11 @@ export const DashcamReal: React.FC<{ dur: number }> = () => {
       <Finish />
       <AbsoluteFill style={{ background: '#000', opacity: scrim }} />
       <div style={{ position: 'absolute', left: 0, top: 0, width: 1400, height: 220, background: 'radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,0,0,0.6), rgba(0,0,0,0.3) 45%, rgba(0,0,0,0) 100%)' }} />
-      <div style={{ position: 'absolute', left: 70, top: 50, fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)' }}>
+      <div style={{ position: 'absolute', left: 70, top: 50, fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)', opacity: React.useContext(CleanCtx) ? 0 : 1 }}>
         <div style={{ fontSize: 23, color: 'rgba(255,214,150,0.95)' }}>● REAL FOOTAGE · DASHCAM, MAGNITOGORSK, RUSSIA</div>
         <div style={{ fontSize: 22, color: 'rgba(235,235,230,0.85)', marginTop: 4 }}>15 FEBRUARY 2013 · PUBLIC DOMAIN (WIKIMEDIA COMMONS)</div>
       </div>
-      <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: caption }}>
+      <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: React.useContext(CleanCtx) ? 0 : caption }}>
         {/* no box: a soft dark pool under the words, as if the frame itself dimmed round them */}
         <div style={{ textAlign: 'center', padding: '60px 140px', background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,0.6), rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 100%)' }}>
           <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 104, letterSpacing: 6, color: '#f4f1ea', textShadow: '0 2px 18px rgba(0,0,0,0.8)' }}>THIS ONE WAS REAL.</div>
@@ -109,3 +113,6 @@ export const DashcamReal: React.FC<{ dur: number }> = () => {
     </AbsoluteFill>
   );
 };
+
+/** The archive tag, left out of the clean picture the Shorts are cut from (they set their own). */
+const TagC: React.FC<{ kind: string; credit: string }> = (p) => React.useContext(CleanCtx) ? null : <Tag {...p} />;
