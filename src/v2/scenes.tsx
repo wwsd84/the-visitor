@@ -10,7 +10,7 @@ import { ShotConsoleBlink } from './BlinkMacro';
 import { ShotCityTimelapse } from './CityTimelapse';
 import { ShotAirburstCut } from './WindowLight';
 import { ShotBlastWave } from './BlastWave';
-import { DashcamReal, ShotDartFlight, ShotSurveyorIR, ShotIssTrack } from './Archive';
+import { DashcamReal, ShotDartFlight, ShotSurveyorIR, ShotIssTrack, ShotDartReal } from './Archive';
 import * as D from './Diagrams';
 import { ShotDomes, ShotRubin } from './Places';
 import * as I from './Impact';
@@ -70,5 +70,5 @@ export const SCENES: Record<string, SceneFC> = {
   tunguska: ({ dur }) => <ShotTunguskaMap dur={dur} />,
   nightEarth: ({ dur }) => <ShotRelayGlobe dur={dur} />,
   surveyor: ({ dur }) => <ShotSurveyorIR dur={dur} heat={cueIn('surveyor', 'NASA is building', 18) + 206} glare={cueIn('surveyor', 'NASA is building', 18) + 272} />,  // round 29c (scored 5): illustration, real WISE infrared, Sun-angle dial
-  dart: ({ dur }) => <ShotDart dur={dur} />,
+  dart: ({ dur }) => <ShotDartReal dur={dur} hit={cueIn('dart', 'In 2022', 24) + 226} years={cueIn('dart', 'Years of warning', 406)} six={cueIn('dart', 'Years of warning', 406) + 88 /* "Six hours" (words.json) */} />,
 };

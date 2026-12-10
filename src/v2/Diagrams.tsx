@@ -449,7 +449,11 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
       </AbsoluteFill>
       {/* round 29b: room for YouTube's end-screen elements (The Visitor) under a plain heading, the lower half kept clear */}
       <AbsoluteFill style={{ opacity: a, top: 640, alignItems: 'center' }}>
-        <div style={{ fontFamily: OSW, fontSize: 40, letterSpacing: 14, color: '#9aa3b0' }}>WATCH NEXT</div>
+        <div style={{ fontFamily: OSW, fontSize: 40, letterSpacing: 14, color: '#9aa3b0' }}>WATCH NEXT · THE VISITOR</div>
+        {/* round 29c: the slot had nothing in it ("floats over nothing"); The Visitor's own thumbnail sits where YouTube's video element goes */}
+        <div style={{ marginTop: 20, width: 496, height: 279, boxShadow: '0 0 0 2px rgba(231,211,176,0.55), 0 18px 60px rgba(0,0,0,0.7)', overflow: 'hidden' }}>
+          <Img src={staticFile('assets/v2/visitor_thumb.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: b, padding: '0 220px', boxSizing: 'border-box', justifyContent: 'center' }}>
         <div style={{ fontFamily: "'Cinzel', serif", fontWeight: 700, fontSize: 64, letterSpacing: 16, color: '#f0e6d2', marginBottom: 6 }}>SIX HOURS</div>
@@ -470,6 +474,7 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
         {line('Control room: ESO/M. Zamani, E. Facon/ESO, ESO (CC BY 4.0; photo relit, screens replaced) · Inner corridor and rooms: Poly Haven panoramas (CC0)')}
         {line('Catalina Sky Survey: Daniel Oberhaus (CC BY-SA 4.0) · 2008 TC3: NASA/SETI Institute/P. Jenniskens · Tunguska, 1929: Leonid Kulik · Shock wave arriving, Kalachevo, 2013: Христофор Балько / Wikimedia Commons (CC BY 3.0, excerpted and enlarged) · Airburst smoke: NASA launch footage, Kennedy Space Center (public domain), keyed and recoloured · City time-lapse: “Sunset on Avenue Marie-José, Woluwe-Saint-Lambert”, Trougnouf / Wikimedia Commons (CC BY 4.0), played in reverse and graded')}
         {line('Chelyabinsk fireball dashcam, Magnitogorsk: Noo4891 / Wikimedia Commons (public domain) · Chelyabinsk fireball dashcam, 15 Feb 2013: Aleksandr Ivanov / Wikimedia Commons (CC BY 3.0, text removed) · Chelyabinsk trail: Uragan. TT; Nikita Plekhanov (CC BY-SA 3.0, cropped, mirrored and composited) · City towers: Mostafa Meraji (CC0) · Window blown in: “Broken window in Chelyabinsk”, Miass / Wikimedia Commons (CC BY-SA 3.0, cropped)')}
+        {line('Europe at night from the ISS: NASA Johnson Space Center, Earth Science and Remote Sensing Unit · Infrared asteroid: NASA/JPL-Caltech/UCLA (WISE) · DART debris tail: NASA, ESA, J.-Y. Li (PSI), J. DePasquale (STScI) · Dimorphos boulders: NASA, ESA, D. Jewitt (UCLA)')}
         {line('Rubin video re-encoded, images cropped and graded; survey fields cut from Rubin’s Virgo cluster image')}
       </AbsoluteFill>
     </AbsoluteFill>

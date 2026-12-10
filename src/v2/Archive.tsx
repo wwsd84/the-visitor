@@ -307,3 +307,66 @@ export const ShotIssTrack: React.FC<{ dur: number }> = ({ dur }) => {
     </AbsoluteFill>
   );
 };
+
+/**
+ * Round 29c, 33 DART (scored 6: the CG Didymos was a blocky heightmap with pixel shadows, the square footage sat in a
+ * hard-edged pillarbox). All real now: DART's own last minute (soft-edged, pushed in, right of the file card), a white
+ * cut on the impact, then Hubble's image of the debris tail two weeks later with the orbit change drawn around that
+ * single point of light, then Hubble's boulders knocked off Dimorphos on "you can move a rock".
+ * Images: ESA/Hubble opo22056a (NASA, ESA, J.-Y. Li (PSI), J. DePasquale (STScI)); heic2307a (NASA, ESA, D. Jewitt (UCLA)).
+ */
+export const ShotDartReal: React.FC<{ dur: number; hit: number; years: number; six: number }> = ({ dur, hit, years, six }) => {
+  const f = useCurrentFrame();
+  const sm = (a: number, b: number) => ease(interpolate(f, [a, b], [0, 1], clamp));
+  const flash = interpolate(f, [hit - 2, hit, hit + 14], [0, 1, 0], clamp);
+  const toB = sm(years - 12, years + 6);
+  // tail image: the system's point of light sits at (0.325, 0.60) of the 1860x1257 frame; held at screen (980, 560)
+  const sA = 1.65 + 0.15 * sm(hit, years);
+  const SPA = [980, 560];
+  // orbit, drawn around the point: before (dashed) and after (amber, 33 min shorter: a slightly tighter orbit)
+  const orb = sm(hit + 70, hit + 100), after = sm(hit + 110, hit + 150), lab = sm(hit + 100, hit + 130);
+  const ang = f * 0.05; const R0 = 170, k = 1 - 0.07 * after;
+  const mx = SPA[0] + Math.cos(ang) * R0 * k, my = SPA[1] + Math.sin(ang) * R0 * 0.36 * k;
+  // boulders image: Dimorphos at (0.262, 0.607) of 1505x1338, held at screen (560, 620)
+  const sB = 1.33 + 0.22 * sm(years, dur);
+  const dim = sm(six, dur - 10) * 0.45;
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      {f < hit && <>
+        <AbsoluteFill style={{ transform: `translateX(170px) scale(${1.22 + 0.12 * sm(0, hit)})` }}>
+          <OffthreadVideo src={staticFile('assets/archive/use/dart_draco_final_approach.mp4')} startFrom={Math.round((35.1 - (hit / 30) * 1.25) * 30)} playbackRate={1.25} muted
+            style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', ...SQMASK }} />
+        </AbsoluteFill>
+        <TagC kind="REAL FOOTAGE · DART'S CAMERA, 26 SEPTEMBER 2022" credit={C.apl} />
+        {/* the real last frame: the image stops arriving part-way down (red = no data) */}
+        <div style={{ position: 'absolute', left: 1130, top: 520, transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontFamily: OSW, fontWeight: 700, fontSize: 64, letterSpacing: 6, color: '#fff', textShadow: '0 2px 18px rgba(0,0,0,0.8)', opacity: interpolate(f, [hit - 15, hit - 12], [0, 1], clamp) }}>SIGNAL LOST<div style={{ fontFamily: MONO, fontWeight: 400, fontSize: 28, letterSpacing: 3, textAlign: 'center' }}>THE LAST IMAGE · IMPACT</div></div>
+      </>}
+      {f >= hit && toB < 1 && <AbsoluteFill style={{ opacity: 1 - toB }}>
+        <Img src={staticFile('assets/archive/use/hubble_dart_twin_tail.jpg')} style={{ position: 'absolute', left: SPA[0] - 0.325 * 1860 * sA, top: SPA[1] - 0.6 * 1257 * sA, width: 1860 * sA, height: 1257 * sA }} />
+        <Finish />
+        <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
+          <ellipse cx={SPA[0]} cy={SPA[1]} rx={R0} ry={R0 * 0.36} fill="none" stroke="#dfe4ea" strokeWidth={3} strokeDasharray="14 12" opacity={orb * (1 - 0.4 * after)} />
+          <ellipse cx={SPA[0]} cy={SPA[1]} rx={R0 * 0.93} ry={R0 * 0.36 * 0.93} fill="none" stroke={'#ffb347'} strokeWidth={4} opacity={after} />
+          <circle cx={mx} cy={my} r={9} fill="#fff1dc" opacity={orb} />
+        </svg>
+        <div style={{ position: 'absolute', left: SPA[0] - 170, top: SPA[1] + 90, whiteSpace: 'nowrap', textAlign: 'left', fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: '#d6dde6', textShadow: '0 2px 8px #000', opacity: orb }}>TO HUBBLE, BOTH ROCKS ARE ONE DOT<br />ORBIT DRAWN, NOT TO SCALE</div>
+        <div style={{ position: 'absolute', right: 120, bottom: 170, textAlign: 'right', opacity: lab, textShadow: '0 2px 10px #000' }}>
+          <div style={{ fontFamily: OSW, fontSize: 40, letterSpacing: 6, color: '#f2f2f0' }}>DIMORPHOS'S ORBIT</div>
+          <div style={{ fontFamily: MONO, fontSize: 36, color: '#c3c9d2', marginTop: 12 }}>BEFORE · 11 H 55 MIN</div>
+          <div style={{ fontFamily: MONO, fontSize: 36, color: '#ffb347', marginTop: 6 }}>AFTER · 11 H 22 MIN</div>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 64, color: '#ffb347', marginTop: 6 }}>−33 MIN</div>
+        </div>
+        <TagC kind="REAL IMAGE · HUBBLE, 8 OCTOBER 2022 · THE DEBRIS TAIL" credit="NASA, ESA, J.-Y. LI (PSI), J. DEPASQUALE (STSCI)" />
+      </AbsoluteFill>}
+      {toB > 0 && <AbsoluteFill style={{ opacity: toB }}>
+        <Img src={staticFile('assets/archive/use/hubble_dimorphos_boulders.jpg')} style={{ position: 'absolute', left: 560 - 0.262 * 1505 * sB, top: 620 - 0.607 * 1338 * sB, width: 1505 * sB, height: 1338 * sB }} />
+        <Finish />
+        <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}><circle cx={560} cy={620} r={58} fill="none" stroke="#ffd59a" strokeWidth={3} opacity={sm(years + 38, years + 52) * 0.9} /></svg>
+        <div style={{ position: 'absolute', left: 640, top: 660, fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 3, color: '#ffd59a', textShadow: '0 2px 10px #000', opacity: sm(years + 42, years + 58), whiteSpace: 'nowrap' }}>DIMORPHOS, THREE MONTHS LATER<div style={{ fontFamily: MONO, fontWeight: 400, fontSize: 26, color: '#dfe4ea' }}>THE DOTS: BOULDERS KNOCKED OFF IT</div></div>
+        <AbsoluteFill style={{ background: '#000', opacity: dim }} />
+        <TagC kind="REAL IMAGE · HUBBLE, 19 DECEMBER 2022" credit="NASA, ESA, D. JEWITT (UCLA)" />
+      </AbsoluteFill>}
+      <AbsoluteFill style={{ background: '#fff', opacity: flash }} />
+    </AbsoluteFill>
+  );
+};
