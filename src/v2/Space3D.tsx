@@ -620,7 +620,7 @@ export const ShotTargetPlot: React.FC<{ dur: number }> = ({ dur }) => {
     <AbsoluteFill style={{ background: '#000' }}>
       <Stage cam={cam} bloom={0.8} bloomThreshold={0.8} background="#000" far={100000}>
         <SkyPhoto tex={mw} radius={500} k={0.12} rotation={[0.1, 2.6, 0]} />
-        <PhotoEarth radius={0.9} spin={1.1 + f * 0.0015} tilt={0.41} sunDir={[0.35, 0.25, 1]} />
+        <PhotoEarth radius={0.9} spin={-1.5 + f * 0.0004} tilt={0.41} sunDir={[0.35, 0.25, 1]} />
         <ambientLight intensity={0.02} />
       </Stage>
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', inset: 0 }}>
