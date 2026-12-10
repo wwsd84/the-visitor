@@ -19,6 +19,7 @@ import { ShotDart } from './Dart';
 import { ShotColdOpen, ShotColdOpenP } from './ColdOpen';
 import * as PS from './PlateShots';
 import { ShotTitleFx } from './Title';
+import { ShotClimax } from './Climax';
 import { ShotRelayGlobe, ShotCorridorGlobe, ShotImpactGlobe, ShotAtlasGlobe } from './Globe';
 import { ShotHeadOn3D, ShotBlindSun3D, ShotEarthMoon3D, ShotLineup, ShotSurveyor3D, ShotTargetPlot, ShotTrajectory3D, ShotRockFromSun } from './Space3D';
 import * as DS from './DataShots';

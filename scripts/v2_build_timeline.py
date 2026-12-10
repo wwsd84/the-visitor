@@ -47,7 +47,8 @@ SHOTS = [
   ('phoneAlert',   [B(13)],        0.6, 1.0, 0,   None),
   ('observerWatch',[B(14)],        1.0, 2.5, 0,   ('−0:10', 'UNTIL IMPACT', 'warn')),
   # playbook recut: back in the cold open's room at 07:51 (the same lens, the same light), white-out, a second of black
-  ('roomReturn',   [],             0,   0,   7.0, ('', '', None)),
+  # round 29f: the exterior (the burst over the city, 4.4 s), then the curtain tag, white, black
+  ('roomReturn',   [],             0,   0,   7.6, ('', '', None)),
   ('airburst',     [B(15)],        2.0, 2.0, 0,   ('0', 'IMPACT', 'warn')),
   ('tunguska',     [B(16)],        0.8, 1.2, 0,   ('', '', None)),  # real event: no countdown
   ('shockwave',    [B(17)],        0.8, 0.6, 0,   ('+2 MIN', 'AFTER IMPACT', 'warn')),  # "a couple of minutes later"
