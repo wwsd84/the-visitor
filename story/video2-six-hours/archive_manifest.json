@@ -19,6 +19,54 @@
    "license": "CC BY 3.0",
    "credit": "“Взрыв метеорита в челябинске”, Христофор Балько / Wikimedia Commons, CC BY 3.0",
    "use": "the shock wave arriving (31), the whole shot, labelled ARCHIVE: 114.0–117.7 s (tilt from the trail to the village roofs) and 162.8–166.3 s (the street; the boom at 165.67 s placed on BW_OURS), denoised, enlarged, graded; ends before anyone walks into view"
+  },
+  {
+   "file": "wise_euphrosyne_ir.jpg",
+   "subject": "Asteroid 31 Euphrosyne seen in infrared by NASA's WISE (four exposures, a string of dots), PIA19645",
+   "kind": "image",
+   "width": 2560,
+   "height": 1440,
+   "source_url": "https://images.nasa.gov/details/PIA19645",
+   "license": "Public domain (NASA)",
+   "credit": "NASA/JPL-Caltech/UCLA",
+   "bytes": 977071,
+   "notes": "Cropped from the 2916x2284 original to 16:9."
+  },
+  {
+   "file": "iss_track_clip.mp4",
+   "subject": "Derived from iss_night_pass_europe_city_lights.mp4 (17.0-20.75 s): graded up, denoised, upscaled 2x for shot 04",
+   "kind": "video",
+   "width": 2160,
+   "height": 1440,
+   "source_url": "https://eol.jsc.nasa.gov/BeyondThePhotography/CrewEarthObservationsVideos/#Europe-at-Night_ISS061_2020-01",
+   "license": "Public domain (NASA)",
+   "credit": "Video courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center",
+   "bytes": 9488182,
+   "notes": "Made by scripts/make_iss_track_clip.sh."
+  },
+  {
+   "file": "hubble_dart_twin_tail.jpg",
+   "subject": "Hubble image of the Didymos-Dimorphos debris twin tail after DART, 8 October 2022 (ESA/Hubble opo22056a)",
+   "kind": "image",
+   "width": 1860,
+   "height": 1257,
+   "source_url": "https://esahubble.org/images/opo22056a/",
+   "license": "CC BY 4.0 (ESA/Hubble usage terms)",
+   "credit": "NASA, ESA, Jian-Yang Li (PSI), Joe DePasquale (STScI)",
+   "bytes": 706146,
+   "notes": "Unmodified."
+  },
+  {
+   "file": "hubble_dimorphos_boulders.jpg",
+   "subject": "Hubble image of boulders knocked off Dimorphos by DART, 19 December 2022 (ESA/Hubble heic2307a)",
+   "kind": "image",
+   "width": 1505,
+   "height": 1338,
+   "source_url": "https://esahubble.org/images/heic2307a/",
+   "license": "CC BY 4.0 (ESA/Hubble usage terms)",
+   "credit": "NASA, ESA, D. Jewitt (UCLA)",
+   "bytes": 534475,
+   "notes": "Unmodified."
   }
  ],
  "skipped": [
