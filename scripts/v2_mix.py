@@ -217,8 +217,17 @@ def encode(g):
     return float(np.abs(np.frombuffer(dec, np.float32)).max())
 # the AAC encoder now and then throws a one-sample spike (seen: +0.2 dBFS out of a -12 dBFS passage), and whether it
 # does depends on the exact input; the limiter caps at -4.4 dBFS, so check the decoded file and nudge the gain if needed
-for dg in (0.0, -0.013, 0.011, -0.027, 0.023):
-    pk = encode(gain + dg)
-    if pk < 0.89: break
+def loudness():
+    e = subprocess.run(['ffmpeg', '-nostats', '-i', 'public/six_hours_mix.m4a', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return float(re.findall(r'I:\s+(-?[0-9.]+) LUFS', e)[-1])
+# the limiter's loss depends on the mix, so measure the encoded file and correct the gain (one or two passes)
+for _ in range(3):
+    for dg in (0.0, -0.013, 0.011, -0.027, 0.023):
+        pk = encode(gain + dg)
+        if pk < 0.89: break
+    lu = loudness()
+    print('integrated', lu, 'LUFS')
+    if abs(lu + 14.0) <= 0.15: break
+    gain += -14.0 - lu
 print('decoded peak', round(20 * np.log10(pk), 2), 'dBFS')
 print('wrote public/six_hours_mix.m4a', round(DUR, 2), 's')
