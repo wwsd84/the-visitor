@@ -263,7 +263,7 @@ const RoomHook: React.FC<{ dur: number; alert: boolean; mode: 'hook' | 'return' 
         <AbsoluteFill style={{ background: `radial-gradient(ellipse 760px 560px at ${phonePx.x}px ${phonePx.y}px, rgba(0,0,0,0) 35%, rgba(2,3,6,0.6) 100%)` }} />
       </>}
       {isB && !isBlack && (
-        <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 18}deg) scale(${1.03 + (f - CUT) * 0.0004})` }}>
+        <AbsoluteFill style={{ transform: `translate(${sh.o[0]}px, ${sh.o[1]}px) rotate(${sh.roll * 18}deg) scale(${1.03 + (f - CUT) * 0.0004 + Math.abs(sh.roll * 18) * 0.0311 + (Math.abs(sh.o[0]) + Math.abs(sh.o[1])) / 520})` }}>{/* round 29f: overscan follows the shake (its roll showed the frame edge at the burst) */}
           <Img src={win} style={{ position: 'absolute', width: 1920, height: 1080, filter: `brightness(${0.42 + glow * 0.32}) saturate(${0.8 + glow * 0.1}) sepia(${Math.min(0.35, glow * 0.12)})` }} />
           {/* light through the sheer curtains: the fireball as a moving glow behind the fabric, a smear along its path */}
           <AbsoluteFill style={{ WebkitMaskImage: `url(${mask})`, maskImage: `url(${mask})`, WebkitMaskSize: '1920px 1080px', maskSize: '1920px 1080px', mixBlendMode: 'screen' }}>
