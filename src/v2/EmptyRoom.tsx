@@ -372,7 +372,7 @@ export const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) 
       <AbsoluteFill style={{ background: vignette(B ? 0.5 : 0.38) }} />
       <div style={{ position: 'absolute', left: 64, bottom: 64, opacity: lab, background: 'rgba(8,8,10,0.84)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>15 FEB 2013 · A WINDOW BLOWN IN BY THE SHOCK WAVE</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>WINDOWS BLOWN IN BY THE SHOCK WAVE</div>
       </div>
     </AbsoluteFill>
   );
