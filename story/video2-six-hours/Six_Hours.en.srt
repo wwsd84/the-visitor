@@ -15,253 +15,249 @@ Almost all of them miss us by millions of kilometres.
 This one doesn't.
 
 5
-00:00:38,700 --> 00:00:40,133
+00:00:36,700 --> 00:00:38,133
 This isn't made up.
 
 6
-00:00:40,133 --> 00:00:48,267
+00:00:38,133 --> 00:00:46,267
 In October 2008, a telescope in Arizona spotted a boulder about four metres across, heading straight for us.
 
 7
-00:00:48,733 --> 00:00:54,533
+00:00:46,733 --> 00:00:52,533
 For the first time in history, we knew exactly where an asteroid would hit before it hit.
 
 8
-00:00:55,267 --> 00:00:59,700
+00:00:53,267 --> 00:00:57,700
 Nineteen hours later, it exploded over the desert of northern Sudan.
 
 9
-00:00:59,700 --> 00:01:03,933
+00:00:57,700 --> 00:01:01,933
 Students and scientists walked the sand and picked up its pieces.
 
 10
-00:01:04,600 --> 00:01:09,633
+00:01:02,600 --> 00:01:07,633
 Since then, the count of asteroids caught before they hit has reached thirteen.
 
 11
-00:01:10,367 --> 00:01:17,833
+00:01:08,367 --> 00:01:15,833
 In 2023, a Hungarian astronomer found one seven hours before it lit up the sky over Normandy.
 
 12
-00:01:17,833 --> 00:01:21,833
+00:01:15,833 --> 00:01:19,833
 In 2024, another gave Berlin three hours' warning.
 
 13
-00:01:22,467 --> 00:01:26,167
+00:01:20,467 --> 00:01:24,567
 Every one of them was tiny. A few metres across at most.
 
 14
-00:01:26,167 --> 00:01:31,733
-They burn up high in the sky and leave a few small rocks on the ground, if anything.
-
-15
-00:01:32,300 --> 00:01:36,000
+00:01:25,667 --> 00:01:29,367
 But the one that hurt people, we never saw at all.
 
-16
-00:01:37,833 --> 00:01:40,567
+15
+00:01:30,500 --> 00:01:33,233
 February 2013. Chelyabinsk, Russia.
 
-17
-00:01:40,567 --> 00:01:49,067
+16
+00:01:33,233 --> 00:01:41,700
 Just after sunrise, a rock about eighteen metres across hit the atmosphere at nineteen kilometres per second.
 
-18
-00:01:49,567 --> 00:01:54,967
+17
+00:01:42,233 --> 00:01:47,633
 It exploded thirty kilometres up, with the energy of about thirty Hiroshima bombs.
 
-19
-00:01:56,933 --> 00:01:59,967
+18
+00:01:49,567 --> 00:01:52,600
 People went to their windows to look at the light.
 
-20
-00:01:59,967 --> 00:02:02,933
+19
+00:01:52,600 --> 00:01:55,600
 One to two minutes later, the shock wave arrived.
 
-21
-00:02:03,700 --> 00:02:08,733
+20
+00:01:56,367 --> 00:02:01,400
 Around fifteen hundred people were hurt, almost all by flying glass.
 
-22
-00:02:11,167 --> 00:02:15,433
+21
+00:02:03,833 --> 00:02:08,100
 Nobody saw it coming, because it came from the direction of the Sun.
 
-23
-00:02:16,467 --> 00:02:19,767
+22
+00:02:09,133 --> 00:02:12,433
 Telescopes can't look there. The sky is too bright.
 
-24
-00:02:19,767 --> 00:02:24,567
+23
+00:02:12,433 --> 00:02:17,233
 Anything coming at us out of the daytime sky is invisible until it's here.
 
-25
-00:02:27,133 --> 00:02:29,633
+24
+00:02:19,767 --> 00:02:22,300
 So imagine one that's bigger.
 
-26
-00:02:30,867 --> 00:02:34,533
+25
+00:02:23,533 --> 00:02:27,200
 Sixty metres across. Not a planet killer. Not even rare:
 
-27
-00:02:34,533 --> 00:02:43,033
+26
+00:02:27,200 --> 00:02:35,700
 there are thought to be more than a million rocks near Earth smaller than a hundred metres, and most of them have never been seen.
 
-28
-00:02:43,867 --> 00:02:47,333
+27
+00:02:36,533 --> 00:02:40,000
 And like Chelyabinsk, it comes from out of the Sun.
 
-29
-00:02:48,967 --> 00:02:51,100
+28
+00:02:41,633 --> 00:02:43,767
 There is one chance to catch it:
 
-30
-00:02:51,100 --> 00:02:57,633
+29
+00:02:43,767 --> 00:02:50,300
 the few minutes before sunrise, when a telescope can look low into the twilight, close to the Sun.
 
-31
-00:02:58,267 --> 00:03:01,167
+30
+00:02:50,933 --> 00:02:53,833
 At four fifty-two in the morning, one does.
 
-32
-00:03:03,267 --> 00:03:07,367
+31
+00:02:55,933 --> 00:03:00,033
 The dot goes on a public list that observatories everywhere watch.
 
-33
-00:03:08,267 --> 00:03:13,200
+32
+00:03:00,933 --> 00:03:05,867
 Within minutes, automatic systems at NASA and in Europe run the numbers.
 
-34
-00:03:13,200 --> 00:03:15,933
+33
+00:03:05,867 --> 00:03:08,600
 The answer comes back that nobody wants:
 
-35
-00:03:16,667 --> 00:03:18,400
+34
+00:03:09,333 --> 00:03:11,033
 it might hit us.
 
-36
-00:03:20,633 --> 00:03:24,533
+35
+00:03:13,300 --> 00:03:17,200
 Telescopes further west, still in darkness, take their turn.
 
-37
-00:03:24,533 --> 00:03:27,533
+36
+00:03:17,200 --> 00:03:20,200
 Every new measurement shrinks the uncertainty.
 
-38
-00:03:29,167 --> 00:03:35,700
+37
+00:03:21,833 --> 00:03:28,367
 Three hours out, there's no doubt left. It will hit. The only question is where.
 
-39
-00:03:37,367 --> 00:03:38,967
+38
+00:03:30,033 --> 00:03:31,633
 There is nothing to send.
 
-40
-00:03:38,967 --> 00:03:44,667
+39
+00:03:31,633 --> 00:03:37,333
 The last time we flew a spacecraft into an asteroid, it took ten months just to get there.
 
-41
-00:03:45,267 --> 00:03:50,133
+40
+00:03:37,933 --> 00:03:42,800
 With three hours, you can't move a rock. You can only move people.
 
-42
-00:03:52,067 --> 00:03:55,500
+41
+00:03:44,733 --> 00:03:48,167
 The corridor ends near a city of a million people.
 
-43
-00:03:56,867 --> 00:04:01,333
+42
+00:03:49,533 --> 00:03:54,000
 The message is the lesson of Chelyabinsk: don't go to the window.
 
-44
-00:04:01,333 --> 00:04:04,700
+43
+00:03:54,000 --> 00:03:57,367
 Go to the middle of the building, and stay there.
 
-45
-00:04:06,367 --> 00:04:10,567
+44
+00:03:59,033 --> 00:04:03,233
 For the person who found it, there's nothing left to do but watch.
 
-46
-00:04:21,733 --> 00:04:26,967
+45
+00:04:13,667 --> 00:04:18,933
 It explodes eight kilometres up, with the energy of a thousand Hiroshima bombs.
 
-47
-00:04:29,433 --> 00:04:31,600
+46
+00:04:21,367 --> 00:04:23,533
 That has happened before, too.
 
-48
-00:04:31,600 --> 00:04:38,067
+47
+00:04:23,533 --> 00:04:30,000
 In 1908, a rock about this size exploded over Siberia and flattened eighty million trees.
 
-49
-00:04:39,700 --> 00:04:43,633
+48
+00:04:31,667 --> 00:04:35,600
 The shock wave reaches the city a couple of minutes later.
 
-50
-00:04:43,633 --> 00:04:46,167
+49
+00:04:35,600 --> 00:04:38,133
 Windows break for tens of kilometres.
 
-51
-00:04:46,833 --> 00:04:49,200
+50
+00:04:38,800 --> 00:04:41,167
 But the rooms behind them are empty.
 
-52
-00:04:55,133 --> 00:04:57,533
+51
+00:04:45,600 --> 00:04:48,000
 We're getting better at this, fast.
 
-53
-00:04:58,567 --> 00:05:03,467
+52
+00:04:49,000 --> 00:04:53,933
 In 2025, a new telescope in Chile, the Rubin Observatory, switched on.
 
-54
-00:05:03,467 --> 00:05:08,033
+53
+00:04:53,933 --> 00:04:58,500
 In its first weeks it found more than two thousand new asteroids.
 
-55
-00:05:08,033 --> 00:05:11,067
+54
+00:04:58,500 --> 00:05:01,533
 Soon it'll find that many every few nights.
 
-56
-00:05:12,500 --> 00:05:19,867
+55
+00:05:02,967 --> 00:05:10,333
 A system called Atlas sweeps the whole dark sky every night, built to give days, or weeks, of warning.
 
-57
-00:05:21,133 --> 00:05:27,300
+56
+00:05:11,600 --> 00:05:17,767
 And NASA is building a space telescope, the Near-Earth Object Surveyor, to launch around 2027.
 
-58
-00:05:27,300 --> 00:05:35,267
+57
+00:05:17,767 --> 00:05:25,733
 It sees heat instead of light, and from space it can look much closer to the Sun's glare than any telescope on the ground.
 
-59
-00:05:36,500 --> 00:05:42,733
+58
+00:05:26,967 --> 00:05:33,167
 Today, we've found only about forty percent of the near-Earth asteroids big enough to destroy a city.
 
-60
-00:05:44,167 --> 00:05:48,533
+59
+00:05:34,633 --> 00:05:38,967
 But if we find them years ahead, we know we can do something.
 
-61
-00:05:48,533 --> 00:05:56,533
+60
+00:05:38,967 --> 00:05:46,967
 In 2022, NASA flew a spacecraft into an asteroid called Dimorphos and changed its orbit by thirty-three minutes.
 
-62
-00:05:56,900 --> 00:06:02,533
+61
+00:05:47,367 --> 00:05:53,000
 Years of warning, and you can move a rock. Six hours, and you can only move people.
 
-63
-00:06:05,900 --> 00:06:07,400
+62
+00:05:56,367 --> 00:05:57,867
 None of this has happened.
 
-64
-00:06:07,400 --> 00:06:11,267
+63
+00:05:57,867 --> 00:06:01,733
 The thirteen asteroids we've caught before impact were all harmless.
 
-65
-00:06:11,633 --> 00:06:14,367
+64
+00:06:02,100 --> 00:06:04,833
 The next one will probably be harmless too.
 
-66
-00:06:14,733 --> 00:06:21,633
+65
+00:06:05,200 --> 00:06:12,100
 But every night, before sunrise, somebody points a telescope at the brightest, hardest part of the sky…
 
-67
-00:06:21,967 --> 00:06:24,300
+66
+00:06:12,433 --> 00:06:14,767
 …and looks for the one that isn't.
