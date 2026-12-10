@@ -63,6 +63,9 @@ export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
   // playbook recut: the real school windows, under the injuries they caused (2:09), not under "the rooms are empty"
   chelSchool: ({ dur }) => { const f = useCurrentFrame(); return <ChelWindowArchive f={f} n={dur} />; },
   chelTrail1: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_over_city.jpg" pos="50% 92%" from={{ x: 0.5, y: 0.9, s: 1.0 }} to={{ x: 0.64, y: 0.3, s: 1.24 }} credit={C.uragan} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
+  // round 29f: the 17 s still is split: the real dashcam for "hit the atmosphere at nineteen kilometres per second", the
+  // flash landing on "exploded" (the cut to Plekhanov's trail is on it)
+  chelDash: ({ dur }) => <ArchiveVideo dur={dur} src="chelyabinsk_dashcam_magnitogorsk.mp4" startSec={0.6} rate={0.85} zoom={{ x: 0.38, y: 0.62, s: 1.12 }} grade="contrast(1.06)" credit="PUBLIC DOMAIN (WIKIMEDIA COMMONS)" kind="REAL FOOTAGE · THE CHELYABINSK FIREBALL, FILMED ABOUT 200 KM AWAY" />,
   chelTrail2: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_from_drama_theatre.jpg" from={{ x: 0.3, y: 0.45, s: 1.12 }} to={{ x: 0.7, y: 0.5, s: 1.12 }} credit={C.plekhanov} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
   tunguskaKulik: ({ dur }) => <ArchiveStill dur={dur} src="tunguska_kulik_1929_flattened_forest.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.4, y: 0.6, s: 1.25 }} credit={C.kulik} kind="REAL PHOTO · TUNGUSKA, 21 YEARS AFTER" grade="contrast(1.08)" />,
   tc3Fragment: ({ dur }) => <ArchiveStill dur={dur} src="almahata_sitta_fragment_in_desert.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.5, y: 0.45, s: 1.18 }} credit={C.jenniskens} kind="REAL PHOTO · A PIECE OF 2008 TC3, NUBIAN DESERT" />,
@@ -101,8 +104,8 @@ export const DashcamReal: React.FC<{ dur: number }> = () => {
       <AbsoluteFill style={{ background: '#000', opacity: scrim }} />
       <div style={{ position: 'absolute', left: 0, top: 0, width: 1400, height: 220, background: 'radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,0,0,0.6), rgba(0,0,0,0.3) 45%, rgba(0,0,0,0) 100%)' }} />
       <div style={{ position: 'absolute', left: 70, top: 50, fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)', opacity: React.useContext(CleanCtx) ? 0 : 1 }}>
-        <div style={{ fontSize: 23, color: 'rgba(255,214,150,0.95)' }}>● REAL FOOTAGE · DASHCAM, MAGNITOGORSK, RUSSIA</div>
-        <div style={{ fontSize: 22, color: 'rgba(235,235,230,0.85)', marginTop: 4 }}>15 FEBRUARY 2013 · PUBLIC DOMAIN (WIKIMEDIA COMMONS)</div>
+        <div style={{ fontSize: 23, color: 'rgba(255,214,150,0.95)' }}>● REAL FOOTAGE · THE CHELYABINSK FIREBALL, 2013</div>
+        <div style={{ fontSize: 22, color: 'rgba(235,235,230,0.85)', marginTop: 4 }}>DASHCAM, MAGNITOGORSK, ABOUT 200 KM AWAY · PUBLIC DOMAIN</div>
       </div>
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: React.useContext(CleanCtx) ? 0 : caption }}>
         {/* no box: a soft dark pool under the words, as if the frame itself dimmed round them */}
@@ -242,7 +245,7 @@ export const ShotSurveyorIR: React.FC<{ dur: number; heat: number; glare: number
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       {/* 1: the illustration */}
       {toIR < 1 && <AbsoluteFill style={{ opacity: 1 - toIR }}>
-        <Img src={staticFile('assets/archive/use/neo_surveyor_artist_concept.jpg')} style={{ position: 'absolute', width: 1920, height: 1080, objectFit: 'cover', transform: `scale(${1.04 + 0.1 * (f / Math.max(1, heat))})`, transformOrigin: '55% 50%' }} />
+        <Img src={staticFile('assets/archive/use/neo_surveyor_artist_concept.jpg')} style={{ position: 'absolute', width: 1920, height: 1080, objectFit: 'cover', transform: `scale(${1.04 + 0.2 * (f / Math.max(1, heat))})`, transformOrigin: '55% 50%' }} />
         <Finish /><TagC kind="NASA ILLUSTRATION · NEO SURVEYOR, LAUNCH ≈ 2027" credit={C.jpl} />
       </AbsoluteFill>}
       {/* 2: heat */}

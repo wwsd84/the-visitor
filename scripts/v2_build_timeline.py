@@ -9,6 +9,10 @@ CUTS = {'0', '+3 MIN'}  # values that swap instantly on the picture cut (no roll
 D = 'story/video2-six-hours/'
 seg = json.load(open(D + 'segments_a.json')) + json.load(open(D + 'segments_b.json'))
 assert len(seg) == 51, len(seg)
+# round 29f: line 8 stops at "at most." (its last sentence, "They burn up high in the sky...", is cut; the scale chart shows it)
+_w8 = {w['line']: w['words'] for w in json.load(open(D + 'words.json'))}[8]
+_m = next(b for w, a, b in _w8 if w == 'most.')
+seg[8] = {**seg[8], 't1': round(seg[8]['t0'] + _m + 0.12, 3), 'text': 'Every one of them was tiny. A few metres across at most.'}
 B = lambda k: 21 + k  # second narration half starts at line 21
 
 # (shot id, narration lines, lead s, tail s, min s, clock (value, sub, tone) or None)
@@ -21,13 +25,17 @@ SHOTS = [
   ('blink',        [0],            1.2, 1.0, 0,   ('−6:00', 'UNTIL IMPACT', 'warn')),
   # round 29b: the same survey field, not a parked-truck still: dot after dot is flagged and tagged MISS
   ('blinkMiss',    [1],            0.6, 0.6, 0,   None),
-  ('trajectory',   [2],            0.8, 1.6, 5,   None),
-  ('title',        [],             0,   0,   4.5, ('', '', None)),
+  # round 29f: the dead zone after "This one doesn't." (8 s without a voice) is cut to the title's trail pass: shorter tail,
+  # shorter title, the voice back half a second into chapter I
+  ('trajectory',   [2],            0.8, 0.6, 5,   None),
+  ('title',        [],             0,   0,   3.2, ('', '', None)),
   # round 29c: chapter I runs tight (the auditor's first exit sat in its pauses): shorter tails and leads between shots
-  ('tc3',          [3, 4, 5],      1.2, 0.6, 0,   None),
+  ('tc3',          [3, 4, 5],      0.5, 0.6, 0,   None),
   ('impactMap',    [6, 7],         0.4, 0.6, 0,   None),
-  ('scale',        [8, 9],         0.4, 1.0, 0,   None),
-  ('chelyabinsk',  [10, 11],       1.2, 1.5, 0,   None),
+  # round 29f: line 8 ends at "at most." ("They burn up high..." cut: the chart says it); "But the one that hurt people"
+  # opens chapter II on the real trail photograph
+  ('scale',        [8],            0.4, 0.6, 0,   None),
+  ('chelyabinsk',  [9, 10, 11],    0.6, 1.5, 0,   None),
   ('window',       [12, 13],       0.8, 2.0, 0,   None),
   ('blindSun',     [14, 15],       0.8, 1.5, 0,   None),
   # playbook recut: the 2019 OK "second blind spot" (lines 16-20) is cut. It was never paid off (the fictional rock is caught
@@ -45,14 +53,14 @@ SHOTS = [
   ('dartCompare',  [B(10), B(11)], 0.8, 1.5, 0,   None),
   ('cityPhones',   [B(12)],        0.8, 1.0, 0,   ('−2:30', 'UNTIL IMPACT', 'warn')),
   ('phoneAlert',   [B(13)],        0.6, 1.0, 0,   None),
-  ('observerWatch',[B(14)],        1.0, 2.5, 0,   ('−0:10', 'UNTIL IMPACT', 'warn')),
+  ('observerWatch',[B(14)],        1.0, 1.2, 0,   ('−0:10', 'UNTIL IMPACT', 'warn')),
   # playbook recut: back in the cold open's room at 07:51 (the same lens, the same light), white-out, a second of black
   # round 29f: the exterior (the burst over the city, 4.4 s), then the curtain tag, white, black
   ('roomReturn',   [],             0,   0,   7.6, ('', '', None)),
   ('airburst',     [B(15)],        2.0, 2.0, 0,   ('0', 'IMPACT', 'warn')),
   ('tunguska',     [B(16)],        0.8, 1.2, 0,   ('', '', None)),  # real event: no countdown
   ('shockwave',    [B(17)],        0.8, 0.6, 0,   ('+2 MIN', 'AFTER IMPACT', 'warn')),  # "a couple of minutes later"
-  ('emptyRoom',    [B(18)],        0.4, 4.2, 7.5,   ('+3 MIN', 'AFTER IMPACT', 'warn')),
+  ('emptyRoom',    [B(18)],        0.4, 2.8, 6.0,   ('+3 MIN', 'AFTER IMPACT', 'warn')),
   ('rubin',        [B(19), B(20)], 1.2, 1.2, 0,   ('', '', None)),
   ('atlas',        [B(21)],        0.6, 1.0, 0,   None),
   ('surveyor',     [B(22)],        0.6, 1.0, 0,   None),
@@ -120,7 +128,8 @@ cards = [
    'rows': ['15 FEBRUARY {2013}', 'SIZE ≈ {18} METRES', 'SPEED ≈ {19} KM PER SECOND', 'ENERGY ≈ {500} KILOTONS', 'SEEN BEFORE IMPACT: {NO}'],
    'source': 'Source: Popova et al., Science, 2013'},
   {'type': 'chapter', 'from': S('size60') + 6, 'to': S('size60') + 72, 'num': 'III', 'title': 'SIX HOURS'},
-  {'type': 'measure', 'from': L(B(1))['from'] + 30, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['≈ {3} × WIDER THAN CHELYABINSK', 'MOST ROCKS THIS SIZE: {NEVER SEEN}']},
+  # round 29f: the card only once the pull-out has settled (it faded in over the rock mid-zoom)
+  {'type': 'measure', 'from': L(B(1))['from'] + 92, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['≈ {3} × WIDER THAN CHELYABINSK', 'MOST ROCKS THIS SIZE: {NEVER SEEN}']},
   # (round 29b: the DAWN TWILIGHT label is drawn by the shot itself, top right: bottom left it sat on the photo credit)
   {'type': 'file', 'from': L(B(16))['from'] + 30, 'to': E('tunguska') - 6, 'title': 'TUNGUSKA, SIBERIA', 'ref': '[4]',
    'rows': ['30 JUNE {1908}', 'SIZE ≈ {50–100} METRES', 'FOREST FLATTENED ≈ {2,150} KM²', 'TREES DOWN ≈ {80 MILLION}', 'CRATER: {NONE}'],
@@ -156,6 +165,8 @@ if WORDS:
       pop(B(15), 'thousand', dur=110, value='×1,000', label='HIROSHIMA BOMBS', tone='warn', side='left'),
       pop(B(16), 'eighty', dur=84, value='≈ 80 MILLION', label='TREES FLATTENED', sub='TUNGUSKA, 1908', side='right', back=True),
       pop(B(20), 'two', value='2,000+', label='NEW ASTEROIDS', sub='IN RUBIN\'S FIRST WEEKS', side='right'),
+      # round 29f: the illustration's hold gets its fact (the static render sat 8 s with nothing new)
+      pop(B(22), 'launch', value='≈ 2027', label='LAUNCH', sub='NASA NEO SURVEYOR', side='right', back=True),
     ]
 
 # B-roll cutaways over long diagram stretches, each on its word
@@ -166,21 +177,25 @@ if WORDS:
     inserts.append({'from': S('tc3'), 'dur': W(3, 'boulder', lead=0.3) - S('tc3'), 'kind': 'catalina'})
     # round 29c: the surveyor shot now opens on the NASA illustration itself (src/v2/Archive.tsx ShotSurveyorIR)
     # the real Chelyabinsk school windows belong here, under the injuries they caused (they sat under "the rooms are empty")
-    inserts.append({'from': W(13, 'around', lead=0.3), 'dur': E('window') - W(13, 'around', lead=0.3), 'kind': 'chelSchool'})
+    # round 29f: from "One to two minutes later": the reconstructed room is held 3.5 s, not 7
+    inserts.append({'from': W(12, 'one', lead=0.3), 'dur': E('window') - W(12, 'one', lead=0.3), 'kind': 'chelSchool'})
     # real archive material replacing whole CG shots: Act IV opens on the ISS at sunrise, then Rubin's first image and its asteroid swarm;
     # the twilight survey and the closing shot are ESO photographs of Paranal
     sw, two = W(B(20), 'switched', lead=0.2), W(B(20), 'two', lead=0.2)
     # playbook recut: the ISS aurora (no asteroid in it) is gone: chapter IV opens on Rubin's own shot
     # round 29b: and from the chapter card on (it opened on a drawn, generic dome)
     # round 29c: the chapter opens on asteroids, Rubin's real detections (12 s of nebula read as filler); the nebula only for "switched on"
-    inserts += [{'from': S('rubin'), 'dur': sw - S('rubin'), 'kind': 'rubinSwarmOpen'},
-                {'from': sw, 'dur': two - sw, 'kind': 'rubinFirst'},
+    # round 29f: and the nebula is gone (decorative, nothing to do with asteroids): the detections throughout
+    inserts += [{'from': S('rubin'), 'dur': two - S('rubin'), 'kind': 'rubinSwarmOpen'},
                 {'from': two, 'dur': E('rubin') - two, 'kind': 'rubinSwarm'},
 ]
     # the real thing, right after each reconstruction: Chelyabinsk's trail over the city, a TC3 fragment where it fell, Tunguska in 1929
     # round 29d: the real photograph of the trail over the city from the first frame of the chapter (the pasted snowfield composite scored 6)
-    ex = S('chelyabinsk'); hp = W(11, 'hiroshima')
-    inserts += [{'from': ex, 'dur': hp - ex, 'kind': 'chelTrail1'}, {'from': hp, 'dur': E('chelyabinsk') - hp, 'kind': 'chelTrail2'},
+    # round 29f: the one still held 17 s is split: Uragan's trail, the real dashcam from "Just after sunrise" (its flash on
+    # "exploded"), Plekhanov's trail from the flash on
+    ex = S('chelyabinsk'); js = W(10, 'just', lead=0.2); hp = W(11, 'exploded', lead=0) + 4
+    inserts += [{'from': ex, 'dur': js - ex, 'kind': 'chelTrail1'}, {'from': js, 'dur': hp - js, 'kind': 'chelDash'},
+                {'from': hp, 'dur': E('chelyabinsk') - hp, 'kind': 'chelTrail2'},
                 {'from': W(5, 'sand'), 'dur': E('tc3') - W(5, 'sand'), 'kind': 'tc3Fragment'},
                 {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'}]
 # the Tunguska file card leaves as Kulik's photograph arrives (its 80 million is the pop that follows)

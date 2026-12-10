@@ -1,6 +1,6 @@
 import React from 'react';
 import { Composition } from 'remotion';
-import { DevClimax } from './v2/Dev29f';
+import { DevClimax, DevSprites } from './v2/Dev29f';
 import '@fontsource/inter/700.css';
 import '@fontsource/cinzel/700.css';
 import '@fontsource/oswald/500.css';
@@ -42,6 +42,7 @@ export const Root: React.FC = () => (
     <Composition id="SixThumb" component={SixThumb} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ variant: "A" as const }} />
     <Composition id="SixHours" component={SixHours} durationInFrames={V2.DURATION} fps={V2.FPS} width={1920} height={1080} />
     <Composition id="DevClimax" component={DevClimax} durationInFrames={228} fps={30} width={1920} height={1080} />
+      <Composition id="DevSprites" component={DevSprites} durationInFrames={6} fps={30} width={1600} height={1600} />
     <Composition id="SixHoursClean" component={SixHours} durationInFrames={V2.DURATION} fps={V2.FPS} width={1920} height={1080} defaultProps={{ clean: true }} />
     <Composition id="SceneTest" component={SceneTest} durationInFrames={600} fps={FPS} width={1920} height={1080} defaultProps={{ scene: 'galaxy' }} />
     <Composition id="ShotTest" component={ShotTest} durationInFrames={240} fps={FPS} width={1920} height={1080} defaultProps={{ shot: 'lookup' }} />

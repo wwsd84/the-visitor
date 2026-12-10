@@ -152,16 +152,17 @@ def sfx():
     place(out, S['emptyRoom'] + SHELTER_CUT / FPS, clip('wind', 20.0, DURS['emptyRoom'] - SHELTER_CUT / FPS, fin=0.05, fout=0.6), -30)
     # round 29c: the cutaway: the blast-side windows go as the wave front reaches the facade
     place(out, S['emptyRoom'] + CUTAWAY_HIT / FPS - 0.02, clip('glass_large'), -15)
-    # ---- playbook recut: the climax returns to the cold open's room: the same sounds on the same frames, the biggest boom
-    # of the film on the white-out, then a hard second of silence before the archive (the real flash)
-    r = S['roomReturn']
-    place(out, r - 0.36, clip('buzz', 0.0, 1.75), -30)
-    place(out, r + 50 * F, clip('rumble', 3.0, (172 - 50) * F + 0.3, fin=0.5), -4, swell=(0.15, 1.0))
-    place(out, r + 172 * F - 0.25 - 2.76, clip('pass', 0.0, 2.76 + 0.25, fin=0.3), -4)
-    place(out, r + 120 * F, clip('rattle', 17.21 - 1.0, (172 - 120) * F, fin=0.4), -12, swell=(0.3, 1.0))
-    place(out, r + 172 * F, clip('boom', 0.0, 3.0), 0)
-    place(out, r + 172 * F + 0.05, clip('glass_large'), -6)
-    i0, i1 = int((r + 180 * F) * SR), int((r + 186 * F) * SR); out[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 3
+    # ---- round 29f: the climax (src/v2/Climax.tsx): the curtain's glow building (frames 0-60), then outside, the head
+    # climbing out of the sunrise (74-158), the burst on 158 (TAG + F1), white-out, black on 192; then a hard silence until
+    # the archive. The burst is the loudest moment of the film (at least 2 LU over the cold open's)
+    r = S['roomReturn']; CB, CK = 158, 192
+    place(out, r - 0.6, clip('rumble', 3.0, CB * F + 0.6 + 0.3, fin=0.8), -4, swell=(0.12, 1.0))
+    place(out, r + CB * F - 0.25 - 2.76, clip('pass', 0.0, 2.76 + 0.25, fin=0.3), -3)
+    place(out, r + 100 * F, clip('rattle', 17.21 - 1.0, (CB - 100) * F, fin=0.4), -12, swell=(0.3, 1.0))
+    place(out, r + CB * F, clip('boom', 0.0, 3.0), 2)
+    place(out, r + CB * F - 0.02, clip('impact15'), -2)
+    place(out, r + CB * F + 0.05, clip('glass_large'), -6)
+    i0, i1 = int((r + (CK - 6) * F) * SR), int((r + CK * F) * SR); out[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 3
     out[i1:int((S['airburst'] + 0.25) * SR)] = 0
     # ---- the −2:00 bedroom: the alert buzzes three times (frames match the alert variant)
     place(out, S['phoneAlert'] - 0.36, clip('buzz', 0.0, 2.6), -30)
