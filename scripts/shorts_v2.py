@@ -45,7 +45,7 @@ SHORTS = [
       (223.30, 228.30, 'full', 0.45, 0.68, 'DRAMATIZATION · REAL TIME-LAPSE STANDS IN'),
       (228.30, 233.30, 'full', 0.30, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
       (233.30, 237.36, 'full', 0.50, 0.50, 'REAL PHOTO · AN INNER CORRIDOR'),  # round 33: 22's second half
-      (237.40, 243.03, 'full', 0.46, 0.55, 'DRAMATIZATION · REAL SUNRISE, ESO'),  # round 33: 23 is the real sunrise
+      (237.40, 243.03, 'full', 0.46, 0.55, 'DRAMATIZATION · THE PREDICTION'),  # round 34: 23 is the corridor countdown
       (243.50, 251.10, 'full', 0.50, 0.50, 'DRAMATIZATION · REAL 2013 FOOTAGE STANDS IN'),
     ], texts=[(212.40, 217.30, 'DART’S FLIGHT:\\N10 MONTHS', 'cardAmber'), (217.50, 222.40, 'CERTAIN TO IMPACT:\\N3 HOURS', 'cardRed'),
               (223.46, 228.30, 'IMPACT IN 2½ HOURS', 'note'), (237.53, 243.03, 'IMPACT IN 10 MINUTES', 'note'),

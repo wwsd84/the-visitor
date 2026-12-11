@@ -5,6 +5,8 @@ import { CleanCtx } from './clean';
 import { ShotGap3D } from './Space3D';
 import { TagC } from './Archive';
 import { ROOM_SPLIT } from './R31';
+import { ShotCorridorGlobe } from './Globe';
+import { ChelWindowArchive } from './EmptyRoom';
 import { ShotSection } from './R30';
 import { ShotAftermath, TILES } from './R31';
 
@@ -88,7 +90,7 @@ export const ShotSurveyorDiagram: React.FC<{ dur: number; craft: number; heat: n
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <ShotGap3D dur={dur} mode="surveyor" craft={craft} shrink={shrink} />
-      {!clean && <div style={{ position: 'absolute', left: 70, top: 64, opacity: ramp(f, craft + 6, craft + 20) * (1 - inset), background: 'rgba(5,6,9,0.8)', borderLeft: `6px solid ${AMBER}`, padding: '8px 18px' }}>
+      {!clean && <div style={{ position: 'absolute', right: 70, top: 64, opacity: ramp(f, craft + 6, craft + 20) * (1 - inset), background: 'rgba(5,6,9,0.8)', borderLeft: `6px solid ${AMBER}`, padding: '8px 18px' }}>
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 52, letterSpacing: 3, color: '#f4f1ea', lineHeight: 1.05 }}>NEO SURVEYOR</div>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 28, letterSpacing: 3, color: AMBER, marginTop: 4 }}>NASA · LAUNCH ≈ 2027</div>
       </div>}
@@ -227,6 +229,43 @@ export const ShotWindowPOV: React.FC<{ dur: number; after?: boolean }> = ({ dur,
     </AbsoluteFill>
   );
 };
+/**
+ * 28 (round 34): the drawn window, blown in, was a muddy blur (6). Now the real thing: the Chelyabinsk window photograph
+ * from 1:56, called back ("+3 MIN" after ours), then the cross-section with the rooms behind the glass empty.
+ */
+export const ShotRoomAfter3: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      {f < ROOM_SPLIT ? <ChelWindowArchive f={f} n={ROOM_SPLIT} /> : <Sequence from={ROOM_SPLIT}><ShotSection dur={dur - ROOM_SPLIT} after /></Sequence>}
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * 23 (round 34): "For the person who found it, there's nothing left to do but watch." The sunrise (5) contradicted the
+ * clock, and "watch" had no object. Now the object: the prediction itself, the corridor ending on the city, and the
+ * countdown running out from ten minutes, on the screen the finder is watching.
+ */
+export const ShotWatchCountdown: React.FC<{ dur: number; corridorDur: number }> = ({ dur, corridorDur }) => {
+  const f = useCurrentFrame();
+  const clean = React.useContext(CleanCtx);
+  const secs = Math.max(1, Math.round(600 * Math.pow(1 - interpolate(f, [0, dur - 8], [0, 1], clamp), 1.6)));
+  const mm = Math.floor(secs / 60), ss = secs % 60;
+  const a = ramp(f, 4, 16);
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <Sequence from={-(corridorDur - 10)}><ShotCorridorGlobe dur={corridorDur} /></Sequence>
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 90% 85% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.7) 100%)' }} />
+      {!clean && <div style={{ position: 'absolute', left: 90, bottom: 190, opacity: a, background: 'rgba(5,6,9,0.84)', borderLeft: '6px solid #ff5a44', padding: '12px 26px 16px' }}>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: '#c9ced6' }}>THE FINDER CAN ONLY WATCH</div>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, lineHeight: 1.0, color: '#ff5a44', letterSpacing: 4, fontVariantNumeric: 'tabular-nums' }}>−{mm}:{String(ss).padStart(2, '0')}</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: '#f1ede4' }}>UNTIL IMPACT</div>
+      </div>}
+    </AbsoluteFill>
+  );
+};
+
 export const ShotRoomAfter2: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   return (
@@ -303,7 +342,7 @@ export const ShotBookendReal: React.FC<{ dur: number; cue: (t: string, d: number
           film showed, each stamped as it is said: harmless */}
       {A && <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, #10141c 0%, #040507 75%)' }}>
         {!clean && <div style={{ position: 'absolute', left: 0, right: 0, top: 170, textAlign: 'center', opacity: ramp(f, 4, 18) }}>
-          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 6, color: '#c9ced6' }}>OUR SIX HOURS · DRAMATIZATION</div>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 6, color: '#c9ced6' }}>WHAT REALLY HAPPENED · 2008–2026</div>
         </div>}
         <div style={{ position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', gap: 28 }}>
           {TILES.map((t, i) => {
@@ -519,7 +558,7 @@ export const ShotTowerScale: React.FC<{ dur: number; sixty: number; rare: number
         <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
           <circle cx={960} cy={540} r={70 - 20 * ramp(f, rare + 10, rare + 40)} fill="none" stroke={AMBER} strokeWidth={5} opacity={ramp(f, rare + 10, rare + 22)} />
         </svg>
-        {!clean && <div style={{ position: 'absolute', left: 1010, top: 450, opacity: ramp(f, rare + 22, rare + 34), fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 2, color: '#fff', textShadow: '0 2px 10px rgba(0,0,0,0.95)' }}>THE DOT IS THE ROCK<br /><span style={{ color: '#c9ced6', fontSize: 24 }}>THE STREAKS ARE STARS</span></div>}
+        {!clean && <div style={{ position: 'absolute', left: 1050, top: 420, opacity: ramp(f, rare + 22, rare + 34), background: 'rgba(5,6,9,0.86)', borderLeft: `6px solid ${AMBER}`, padding: '10px 18px', fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 2, color: '#fff' }}>THE DOT IS THE ROCK<br /><span style={{ color: '#e3e6ea', fontSize: 30 }}>THE STREAKS ARE STARS</span></div>}
       </AbsoluteFill>}
       {!clean && <div style={{ position: 'absolute', right: 56, bottom: 170, opacity: yr4, background: 'rgba(8,9,12,0.86)', padding: '14px 22px', borderLeft: `6px solid ${AMBER}`, whiteSpace: 'nowrap' }}>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: '#b9c0ca' }}>A REAL ONE THIS SIZE</div>

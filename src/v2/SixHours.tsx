@@ -6,6 +6,7 @@ import { DocOverlay, MONO, OSW } from '../ui/DocOverlay';
 import { useAssetsReady } from '../lib/assets';
 import { SCENES } from './scenes';
 import { ARCH32 } from './EmptyRoom';
+import { ROOM_SPLIT } from './R31';
 import { BROLL } from './Broll';
 import { ARCHIVE } from './Archive';
 import { CleanCtx } from './clean';
@@ -19,7 +20,7 @@ const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCH
 const DRAMA: Record<string, string> = {
   // observerWatch: round 32, a real room; its own tag carries DRAMATIZATION
   blink: 'DRAMATIZATION', blink2: 'DRAMATIZATION',  // round 32: the story's own discovery frames
-  phoneAlert: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
+  phoneAlert: 'DRAMATIZATION', observerWatch: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
   // round 31: tc3 is all real evidence now (Meteosat-8, the search expedition's photographs): no tag
   chelyabinsk: 'RECONSTRUCTION', // round 32: window is a real photo (its own tag)  // playbook recut: the drawn 2013 fireball and room were untagged next to REAL PHOTOs
   // round 29b: two labels only, DRAMATIZATION (invented) and RECONSTRUCTION (a real event, drawn)
@@ -32,7 +33,7 @@ const ARCHIVE_IN_SHOTS = [...TL.SHOTS.filter((s) => s.id === 'airburst').map((s)
   ...TL.SHOTS.filter((s) => s.id === 'shockwave').map((s) => ({ from: s.from, dur: s.dur })),
   // round 32: the phone alert's second half is a real corridor photo with its own REAL PHOTO tag
   ...TL.SHOTS.filter((s) => s.id === 'phoneAlert').map((s) => { const g = cueIn('phoneAlert', 'The message', 18) + 146; return { from: s.from + g, dur: s.dur - g }; }),
-  ...TL.SHOTS.filter((s) => s.id === 'emptyRoom').map((s) => ({ from: s.from, dur: Math.min(ARCH32, s.dur) }))];
+  ...TL.SHOTS.filter((s) => s.id === 'emptyRoom').map((s) => ({ from: s.from, dur: Math.min(ARCH32 + ROOM_SPLIT, s.dur) }))];
 // contiguous runs with the same text, so the tag holds across a cut instead of blinking
 const DRAMA_RUNS = TL.SHOTS.reduce<{ from: number; to: number; text: string }[]>((acc, s) => {
   const t = DRAMA[s.id]; if (!t) return acc;

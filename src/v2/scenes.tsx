@@ -53,7 +53,8 @@ export const SCENES: Record<string, SceneFC> = {
   bookendR31: ({ dur }) => <ShotBookend dur={dur} cue={(t, d) => cueIn('bookend', t, d)} />,
   controlRoom: ({ dur }) => <RR.ShotControlExterior dur={dur} />,
   controlRoom2: ({ dur }) => <ShotConsoleBlink dur={dur} />,
-  observerWatch: ({ dur }) => <R32.ShotSunUp dur={dur} />,  // round 33: the real sunrise, the counter running out (a still room scored 6)
+  observerWatch: ({ dur }) => <R32.ShotWatchCountdown dur={dur} corridorDur={TL.SHOTS.find((s) => s.id === 'corridor')?.dur ?? 246} />,  // round 34: the corridor and the countdown (the sunrise contradicted the clock, 5)
+  observerWatchR33: ({ dur }) => <R32.ShotSunUp dur={dur} />,  // round 33: the real sunrise, the counter running out (a still room scored 6)
   observerWatchR32: ({ dur }) => <R32.ShotWatchReal dur={dur} credit={R32.ESO32.lasilla} />,  // round 32: a real control room, one operator from behind (the rigged figure scored 6)
   observerWatchR31: ({ dur }) => <R31.ShotWatcher dur={dur} />,  // round 31: the observer in frame (an empty desk scored 6)
   dawnNormal: ({ dur }) => <RR.ShotRoomToday dur={dur} />,
@@ -96,7 +97,8 @@ export const SCENES: Record<string, SceneFC> = {
   chelyabinsk: ({ dur }) => <PS.ShotChelyabinskP dur={dur} />,
   window: ({ dur }) => <R32.ShotWindowPOV dur={dur} />,  // round 32: real dawn photo past a backlit window (the mannequin scored 6)
   windowR31: ({ dur }) => <PS.ShotWindowP dur={dur} />,
-  emptyRoom: ({ dur }) => <R32.ShotRoomAfter2 dur={dur} />,  // round 32: shot 10's window again, blown in (6.5)
+  emptyRoom: ({ dur }) => <R32.ShotRoomAfter3 dur={dur} />,  // round 34: the real blown-in window, then the cross-section (the drawn window, 6)
+  emptyRoomR33: ({ dur }) => <R32.ShotRoomAfter2 dur={dur} />,  // round 32: shot 10's window again, blown in (6.5)
   emptyRoomR31: ({ dur }) => <R31.ShotRoomAfter dur={dur} />,  // round 31: shot 10's room, after (the cross-section alone scored 6.5)
   emptyRoomR30: ({ dur }) => <R30.ShotSection dur={dur} after />,  // round 30 (the cutaway scored 5)
   emptyRoomOld: ({ dur }) => <ShotCutaway dur={dur} />,  // round 29c: the cutaway (the corridor plate scored 3)

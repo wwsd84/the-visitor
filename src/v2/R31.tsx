@@ -105,7 +105,7 @@ export const ShotAftermath: React.FC<{ dur: number; say?: number; energy?: numbe
           <div style={was}>CHELYABINSK: ×30</div>
         </div>
       </div>}
-      <div style={{ opacity: tag * up }}><TagC kind="STAND-IN · REAL FOOTAGE OF THE 2013 FIREBALL, 30× SMALLER THAN OURS" credit={IVANOV} /></div>
+      <div style={{ opacity: tag * up }}><TagC kind="STAND-IN · REAL FOOTAGE OF THE 2013 FIREBALL, ≈30× LESS ENERGY THAN OURS" credit={IVANOV} /></div>
     </AbsoluteFill>
   );
 };
