@@ -583,3 +583,14 @@ Round 32 cold scores: 8 for 00, 06, 22, 26, 33; 7 for 02, 03, 07, 08, 11, 13, 17
 | 30 atlas (6) | 2024 YR4 invisible at 540p | A big ring follows it and its path is drawn through the earlier sightings |
 | 34 bookend (6) | Domes a third time, 22 s, header collision | The five real catches as tiles, each stamped HARMLESS on the word; the third domes insert removed; header shortened |
 | 35 credits | Silhouette credited but not in the film | Credit removed (the film has no 3D figure now) |
+
+### Round 33 cold review (master33): RECUT (light)
+Scores: 8 = 00 02 05 11 15 17 19 20 24 26 27 33 · 7 = 01 03 04 06 07 08 09 10 13 14 16 18 21 22 25 29 30 32 35 · 6 = 12 28 31 34 · 5 = 23.
+Film: hook 8, clarity 7, pacing 6.5, trust 8, sound 8 (−14.2 LUFS, −2.4 dBTP).
+Under 7 → round 34 drastic fixes:
+- 12: YR4 label pair illegible in glare → solid plate, lower-left.
+- 23: "SUNRISE" contradicts the clock (window closed at −5h58) → new concept.
+- 28: drawn window muddy → open on the real blown-in Chelyabinsk window (callback), then cross-section.
+- 31: "≈2027 LAUNCH" collides with the infrared label → move, trim.
+- 34: "OUR SIX HOURS · DRAMATIZATION" header over REAL tiles → "WHAT REALLY HAPPENED: 13 CAUGHT, ALL HARMLESS".
+Also: 25 "30× SMALLER" → "≈30× LESS ENERGY"; check Kulik photo date.
