@@ -61,7 +61,7 @@ export const ShotOurBlink: React.FC<{ dur: number; flagAt: number; variant: 'ope
         </div>}
       </AbsoluteFill>
       {!clean && <div style={{ position: 'absolute', left: 90, top: 270, width: 640, fontFamily: MONO, color: '#d6dae0' }}>
-        <div style={{ opacity: txt(0), fontSize: 28, letterSpacing: 4, color: AMBER, fontWeight: 700 }}>{open ? 'OUR STORY BEGINS HERE' : 'SIX HOURS BEFORE IMPACT'}</div>
+        <div style={{ opacity: txt(0), fontSize: 28, letterSpacing: 4, color: AMBER, fontWeight: 700 }}>{open ? 'OUR STORY BEGINS HERE' : 'THE FIND'}</div>
         <div style={{ opacity: txt(0), fontFamily: OSW, fontWeight: 600, fontSize: 132, lineHeight: 1.0, color: '#f4f1ea', marginTop: 8 }}>04:52</div>
         <div style={{ opacity: txt(1), fontSize: 26, letterSpacing: 3, color: '#aeb5bf', marginTop: 2 }}>EASTERN TURKEY · LOCAL TIME</div>
         {open

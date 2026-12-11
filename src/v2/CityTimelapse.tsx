@@ -31,7 +31,7 @@ export const ShotCityTimelapse: React.FC<{ dur: number; start?: number; tag?: bo
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 124, lineHeight: 1, color: '#f4f1ea', letterSpacing: 3, textShadow: '0 4px 26px rgba(0,0,0,0.9)' }}>1,000,000</div>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 32, letterSpacing: 4, color: '#ffc062', marginTop: 6, textShadow: '0 2px 10px rgba(0,0,0,0.95)' }}>PEOPLE, MOSTLY ASLEEP</div>
       </div>}
-      {tag && <TagC kind="DRAMATIZATION · REAL TIME-LAPSE, BRUSSELS, REVERSED · STANDS IN FOR OUR CITY" credit="TROUGNOUF / WIKIMEDIA COMMONS · CC BY 4.0" />}
+      {tag && <TagC kind="DRAMATIZATION · A REAL BRUSSELS TIME-LAPSE STANDS IN" credit="TROUGNOUF / WIKIMEDIA COMMONS · CC BY 4.0" />}
     </AbsoluteFill>
   );
 };

@@ -276,7 +276,7 @@ export const ShotConsoleNight: React.FC<{ dur: number; neocp?: boolean }> = ({ d
       <AbsoluteFill style={{ background: vignette(0.4) }} />
       {neocp && <FollowUps f={f} />}
       {/* round 33: the real room says so (it ran as an uncredited DRAMATIZATION) */}
-      {neocp && <TagC kind="DRAMATIZATION · A REAL CONTROL ROOM (ESO, PARANAL) STANDS IN · SCREENS REPLACED" credit="E. FACON / ESO · CC BY 4.0" />}
+      {neocp && <TagC kind="DRAMATIZATION · A REAL ESO CONTROL ROOM STANDS IN" credit="E. FACON / ESO · CC BY 4.0 · SCREENS REPLACED" />}
     </AbsoluteFill>
   );
 };
