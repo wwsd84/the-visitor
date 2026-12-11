@@ -24,7 +24,7 @@ SHORTS = [
       (89.80, 93.67, 'full', 0.52, 0.60, 'REAL PHOTO · CHELYABINSK, 2013'),
       (93.67, 101.87, 'full', 0.42, 0.46, 'REAL FOOTAGE · CHELYABINSK, 2013'),
       (101.87, 108.17, 'full', 0.40, 0.50, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (108.20, 111.63, 'full', 0.62, 0.60, 'REAL PHOTO · WINDOW FRAME ADDED'),  # round 32: shot 10 is Alishevskikh's dawn photo
+      (108.20, 111.63, 'full', 0.62, 0.60, 'RECONSTRUCTION · REAL PHOTO, WINDOW DRAWN'),  # round 32: shot 10 is Alishevskikh's dawn photo
       (111.63, 122.43, 'full', 0.30, 0.36, 'REAL PHOTO · CHELYABINSK, 2013'),
       (122.43, 131.77, 'full', 0.10, 0.70, 'DIAGRAM · NOT TO SCALE'),
       (131.77, 137.16, 'full', 0.50, 0.50, 'REAL FOOTAGE · SOHO (ESA & NASA), 2011'),
@@ -42,10 +42,11 @@ SHORTS = [
   dict(name='short3_nothing_to_send', title='NOTHING TO SEND', segs=[
       (208.60, 217.30, 'full', 0.78, 0.74, 'REAL IMAGE · DART, 2022'),  # round 31: shot 20 is the to-scale timeline; DART's image sits top right
       (217.30, 222.40, 'full', 0.85, 0.86, 'DRAMATIZATION'),  # the loupe on the 3-hour sliver
-      (223.30, 228.30, 'full', 0.45, 0.68, 'DRAMATIZATION'),
-      (228.30, 237.36, 'full', 0.50, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
-      (237.40, 243.03, 'full', 0.52, 0.58, 'DRAMATIZATION'),
-      (243.50, 251.10, 'full', 0.50, 0.50, 'DRAMATIZATION'),
+      (223.30, 228.30, 'full', 0.45, 0.68, 'DRAMATIZATION · REAL TIME-LAPSE STANDS IN'),
+      (228.30, 233.30, 'full', 0.30, 0.50, 'DRAMATIZATION · NOT A REAL ALERT'),
+      (233.30, 237.36, 'full', 0.50, 0.50, 'REAL PHOTO · AN INNER CORRIDOR'),  # round 33: 22's second half
+      (237.40, 243.03, 'full', 0.46, 0.55, 'DRAMATIZATION · REAL SUNRISE, ESO'),  # round 33: 23 is the real sunrise
+      (243.50, 251.10, 'full', 0.50, 0.50, 'DRAMATIZATION · REAL 2013 FOOTAGE STANDS IN'),
     ], texts=[(212.40, 217.30, 'DART’S FLIGHT:\\N10 MONTHS', 'cardAmber'), (217.50, 222.40, 'CERTAIN TO IMPACT:\\N3 HOURS', 'cardRed'),
               (223.46, 228.30, 'IMPACT IN 2½ HOURS', 'note'), (237.53, 243.03, 'IMPACT IN 10 MINUTES', 'note'),
               (249.90, 251.10, 'THE FULL STORY:\\NSIX HOURS', 'card')]),
