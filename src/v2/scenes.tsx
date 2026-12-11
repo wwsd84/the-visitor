@@ -64,7 +64,8 @@ export const SCENES: Record<string, SceneFC> = {
   blindSunOld: ({ dur }) => <ShotBlindSun3D dur={dur} />,
   ok2019: ({ dur }) => <ShotEarthMoon3D dur={dur} />,
   okMiss: ({ dur }) => <ShotEarthMoon3D dur={dur} miss />,
-  size60: ({ dur }) => <ShotScale2D dur={dur} big />,
+  size60: ({ dur }) => { const l = cueIn('size60', 'Sixty metres', 155); return <R32.ShotTowerScale dur={dur} sixty={l} rare={l + 109 /* "Not even rare" */} never={l + 325 /* "never been seen" */} credit={R32.TOWER_CREDIT} />; },  // round 32: a real tower block, the rock behind it to scale (the chart scored 6)
+  size60R31: ({ dur }) => <ShotScale2D dur={dur} big />,
   sunApproach: ({ dur }) => <ShotRockFromSun dur={dur} />,
   neocp: ({ dur }) => <RR.ShotConsoleNight dur={dur} neocp />,  // round 29d: the list on a real control room's monitor (the CG room scored 5)
   probability: ({ dur }) => <ShotTargetPlot dur={dur} />,  // round 29c: target plot (the orbit fan scored 5)

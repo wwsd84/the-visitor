@@ -132,7 +132,8 @@ cards = [
    'source': 'Source: Popova et al., Science, 2013'},
   {'type': 'chapter', 'from': S('size60') + 6, 'to': S('size60') + 72, 'num': 'II', 'title': 'SIX HOURS'},
   # round 29f: the card only once the pull-out has settled (it faded in over the rock mid-zoom)
-  {'type': 'measure', 'from': L(B(1))['from'] + 92, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['≈ {3} × WIDER THAN CHELYABINSK', 'MOST ROCKS THIS SIZE: {NEVER SEEN}']},
+  # round 32: shot 12 carries its own labels on the real tower photo
+  # {'type': 'measure', 'from': L(B(1))['from'] + 92, 'to': E('size60') - 6, 'title': 'The rock (fiction)', 'value': '60 M', 'rows': ['≈ {3} × WIDER THAN CHELYABINSK', 'MOST ROCKS THIS SIZE: {NEVER SEEN}']},
   # (round 29b: the DAWN TWILIGHT label is drawn by the shot itself, top right: bottom left it sat on the photo credit)
   {'type': 'file', 'from': L(B(16))['from'] + 30, 'to': E('tunguska') - 6, 'title': 'TUNGUSKA, SIBERIA', 'ref': '[4]',
    'rows': ['30 JUNE {1908}', 'SIZE ≈ {50–100} METRES', 'FOREST FLATTENED ≈ {2,150} KM²', 'TREES DOWN ≈ {80 MILLION}', 'CRATER: {NONE}'],

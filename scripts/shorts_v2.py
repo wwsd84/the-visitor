@@ -24,7 +24,7 @@ SHORTS = [
       (89.80, 93.67, 'full', 0.52, 0.60, 'REAL PHOTO · CHELYABINSK, 2013'),
       (93.67, 101.87, 'full', 0.42, 0.46, 'REAL FOOTAGE · CHELYABINSK, 2013'),
       (101.87, 108.17, 'full', 0.40, 0.50, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (108.20, 111.63, 'full', 0.62, 0.60, 'RECONSTRUCTION'),
+      (108.20, 111.63, 'full', 0.62, 0.60, 'REAL PHOTO · WINDOW FRAME ADDED'),  # round 32: shot 10 is Alishevskikh's dawn photo
       (111.63, 122.43, 'full', 0.30, 0.36, 'REAL PHOTO · CHELYABINSK, 2013'),
       (122.43, 131.77, 'full', 0.10, 0.70, 'DIAGRAM · NOT TO SCALE'),
       (131.77, 137.16, 'full', 0.50, 0.50, 'REAL FOOTAGE · SOHO (ESA & NASA), 2011'),

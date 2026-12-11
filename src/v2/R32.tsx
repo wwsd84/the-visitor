@@ -362,3 +362,123 @@ export const ShotAirburstBravo: React.FC<{ dur: number; say: number; cut: number
     </AbsoluteFill>
   );
 };
+
+// ------------------------------------------------------------------------------------------------ the message
+/**
+ * 22 (round 32): "The message is the lesson of Chelyabinsk: don't go to the window. Go to the middle of the building, and
+ * stay there." The building cross-section with pictogram people scored 6 (and returns in 28). Now: the alert itself, the
+ * same words every phone in the film shows, close enough to read; "away from windows" is struck on "Don't go to the
+ * window"; on "Go to the middle of the building" a real windowless corridor in a block of flats, and on "stay there" the
+ * instruction, plainly.
+ */
+export const ShotMessage: React.FC<{ dur: number; dont: number; go: number; stay: number; src: string; credit: string }> = ({ dur, dont, go, stay, src, credit }) => {
+  const f = useCurrentFrame();
+  const clean = React.useContext(CleanCtx);
+  if (f >= go) {
+    const g = f - go;
+    const t = ease(interpolate(g, [0, dur - go], [0, 1], clamp));
+    const a1 = ramp(g, 4, 18), a2 = ramp(f, stay, stay + 12);
+    return (
+      <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+        <Img src={staticFile(`assets/archive/use/r32/${src}`)} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '50% 52%', transform: `scale(${1.04 + 0.12 * t})`, filter: 'saturate(0.8) brightness(0.9) contrast(1.05)' }} />
+        <AbsoluteFill style={{ background: 'radial-gradient(ellipse 80% 75% at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.55) 100%)' }} />
+        {!clean && <div style={{ position: 'absolute', left: 0, right: 0, top: 110, textAlign: 'center', textShadow: '0 4px 24px rgba(0,0,0,0.95)' }}>
+          <div style={{ opacity: a1, display: 'inline-block', background: 'rgba(5,6,9,0.78)', padding: '14px 30px' }}>
+            <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 76, letterSpacing: 4, color: '#ffc062', lineHeight: 1.05 }}>THE MIDDLE OF THE BUILDING</div>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 4, color: '#f4f1ea', marginTop: 8 }}>NO WINDOWS · WALLS BETWEEN YOU AND THE GLASS<span style={{ opacity: a2 }}> · STAY THERE</span></div>
+          </div>
+        </div>}
+        <TagC kind="REAL PHOTO · AN INNER CORRIDOR IN A BLOCK OF FLATS" credit={credit} />
+      </AbsoluteFill>
+    );
+  }
+  // the phone, close: the alert fills the screen
+  const t = ease(interpolate(f, [0, go], [0, 1], clamp));
+  const strike = ease(interpolate(f, [dont + 8, dont + 22], [0, 1], clamp));
+  const lesson = ramp(f, 28, 44), no = ramp(f, dont, dont + 12);
+  const PW = 560, PH = 1080, PX = 330, PY = 120;
+  return (
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse 70% 80% at 30% 55%, #1a1e26 0%, #07080b 70%)', overflow: 'hidden' }}>
+      <AbsoluteFill style={{ transformOrigin: '30% 50%', transform: `scale(${1 + 0.06 * t}) rotate(${-2 + 1.5 * t}deg)` }}>
+        <div style={{ position: 'absolute', left: PX, top: PY, width: PW, height: PH, borderRadius: 64, background: '#0b0c0f', boxShadow: '0 40px 90px rgba(0,0,0,0.8), inset 0 0 0 3px #2c2f36' }} />
+        <div style={{ position: 'absolute', left: PX + 18, top: PY + 18, width: PW - 36, height: PH - 36, borderRadius: 50, overflow: 'hidden', background: 'linear-gradient(180deg, #1b2333, #07090e)' }}>
+          <div style={{ position: 'absolute', left: 26, right: 26, top: 120, borderRadius: 30, background: 'rgba(214,217,224,0.97)', padding: '30px 30px 34px', boxShadow: '0 10px 40px rgba(0,0,0,0.5)' }}>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 28, color: '#a3140c', letterSpacing: 1 }}>⚠ EMERGENCY ALERT</div>
+            <div style={{ fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: 46, lineHeight: 1.15, color: '#111', marginTop: 22 }}>Asteroid impact<br />at 08:52.</div>
+            <div style={{ fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: 38, lineHeight: 1.3, color: '#0a0a0a', marginTop: 20 }}>
+              Extreme threat.<br />Stay inside,{' '}
+              <span style={{ position: 'relative', whiteSpace: 'nowrap', background: `rgba(255,90,60,${0.25 * no})` }}>away<br />from windows.
+                <span style={{ position: 'absolute', left: 0, top: '72%', height: 5, width: `${strike * 100}%`, background: '#d81e10' }} />
+              </span>
+            </div>
+          </div>
+        </div>
+      </AbsoluteFill>
+      {!clean && <div style={{ position: 'absolute', left: 1060, top: 300, width: 780, textShadow: '0 2px 16px rgba(0,0,0,0.9)' }}>
+        <div style={{ opacity: lesson, fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 4, color: '#b9c0ca' }}>THE LESSON OF CHELYABINSK</div>
+        <div style={{ opacity: lesson, fontFamily: OSW, fontWeight: 600, fontSize: 64, lineHeight: 1.1, color: '#f4f1ea', marginTop: 10 }}>1,500 HURT,<br />ALMOST ALL BY GLASS</div>
+        <div style={{ opacity: no, fontFamily: OSW, fontWeight: 600, fontSize: 96, color: '#ff5a3c', marginTop: 40, letterSpacing: 3 }}>✕ NOT THE WINDOW</div>
+      </div>}
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ sixty metres
+/**
+ * 12 (round 32): "So imagine one that's bigger. Sixty metres across." The true-scale chart (scanned rocks on a drawn dusk
+ * horizon, a drawn tower) scored 6. Now a real tower block (Arlington House, Margate: 18 storeys) in a real street: the
+ * camera tilts up it on "imagine one that's bigger", pulls back on "Sixty metres across", and the rock is standing behind
+ * it at the same scale (the photograph's overcast sky cut away by scripts/r32_tower_matte.py so the rock sits between the
+ * sky and the block). Then the proof it is no invention: 2024 YR4, a real one this size, found in December 2024.
+ */
+export const TOWER_CREDIT = 'WIKIMEDIA COMMONS';
+const TOWER = { H: 950, IL: 1150, IT: 130, ROOF: 0.06, BASE: 0.79, M: 55 };
+export const ShotTowerScale: React.FC<{ dur: number; sixty: number; rare: number; never: number; credit: string }> = ({ dur, sixty, rare, never, credit }) => {
+  const f = useCurrentFrame();
+  const clean = React.useContext(CleanCtx);
+  const { H, IL, IT, ROOF, BASE, M } = TOWER;
+  const W = (H * 1920) / 2834;
+  const yg = IT + BASE * H, ppm = ((BASE - ROOF) * H) / M;
+  const RW = 60 * ppm, RH = (RW * 769) / 886, RX = 905 - RW / 2;  // its right edge passes behind the block
+  // camera: close on the block's foot, tilt up to its roof, then pull back to show the rock
+  const up = ease(interpolate(f, [8, sixty - 14], [0, 1], clamp));
+  const back = ease(interpolate(f, [sixty - 10, sixty + 50], [0, 1], clamp));
+  const s = 2.3 + (1 - 2.3) * back;
+  const ox = IL + W * 0.47, oy = yg - (yg - (IT + ROOF * H)) * up;
+  const oX = ox + (960 - ox) * back, oY = oy + (540 - oy) * back;
+  const rock = ramp(f, sixty - 4, sixty + 26);
+  const lab = ramp(f, sixty + 30, sixty + 46), yr4 = ramp(f, rare + 10, rare + 26), nev = ramp(f, never - 6, never + 8);
+  const strip = (dx: number, flip: boolean, key: string) => (
+    <Img key={key} src={staticFile('assets/archive/use/r32/arlington_house_cut.png')} style={{ position: 'absolute', left: IL + dx, top: IT, width: W, height: H, transform: flip ? 'scaleX(-1)' : undefined, clipPath: `inset(${BASE * 100 - 1.5}% 0 0 0)`, filter: 'brightness(0.92)' }} />
+  );
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <AbsoluteFill style={{ transformOrigin: `${oX}px ${oY}px`, transform: `scale(${s})` }}>
+        {/* the overcast sky, continued past the photograph's edges */}
+        <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgb(238,240,245) 0%, rgb(226,229,236) 55%, rgb(214,218,226) 100%)' }} />
+        {/* the rock, standing behind the block on the same ground, at the same scale; flat grey light to match the sky */}
+        <Img src={staticFile('assets/v2/sprites/rock60.png')} style={{ position: 'absolute', left: RX, top: yg - RH * 0.97, width: RW, height: RH, opacity: rock, transform: `translateY(${(1 - rock) * 30}px)`, filter: 'saturate(0.7) contrast(0.95) brightness(0.8)' }} />
+        <div style={{ position: 'absolute', left: RX, top: yg - RH, width: RW, height: RH, opacity: rock * 0.22, background: 'rgb(226,229,236)', WebkitMaskImage: `url(${staticFile('assets/v2/sprites/rock60.png')})`, maskImage: `url(${staticFile('assets/v2/sprites/rock60.png')})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }} />
+        {/* the street in front, continued to the left (mirrored copies of the photograph's own foreground) */}
+        {strip(-W, true, 'a')}{strip(-2 * W, false, 'b')}{strip(-3 * W, true, 'c')}{strip(W, true, 'd')}
+        <Img src={staticFile('assets/archive/use/r32/arlington_house_cut.png')} style={{ position: 'absolute', left: IL, top: IT, width: W, height: H }} />
+        {!clean && <>
+          <div style={{ position: 'absolute', left: RX + RW / 2, top: yg - RH - 30, transform: 'translate(-50%, -100%)', textAlign: 'center', opacity: lab, whiteSpace: 'nowrap', textShadow: '0 2px 12px rgba(255,255,255,0.6)' }}>
+            <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 92, lineHeight: 1, color: '#1a1d22' }}>60 M</div>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 28, letterSpacing: 3, color: '#2a2e35', marginTop: 4 }}>THE ROCK IN OUR STORY</div>
+          </div>
+          <div style={{ position: 'absolute', left: IL + W * 0.5, top: IT + ROOF * H - 26, transform: 'translate(-50%, -100%)', textAlign: 'center', opacity: lab, whiteSpace: 'nowrap' }}>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 28, letterSpacing: 3, color: '#2a2e35' }}>18 STOREYS · ≈ 55 M</div>
+          </div>
+        </>}
+      </AbsoluteFill>
+      {!clean && <div style={{ position: 'absolute', right: 56, bottom: 170, opacity: yr4, background: 'rgba(8,9,12,0.86)', padding: '14px 22px', borderLeft: `6px solid ${AMBER}`, whiteSpace: 'nowrap' }}>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: '#b9c0ca' }}>A REAL ONE THIS SIZE</div>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 56, lineHeight: 1.05, color: '#f4f1ea', marginTop: 4 }}>2024 YR4 · ≈ 60 M</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 2, color: '#e4e0d8', marginTop: 8 }}>FOUND 27 DEC 2024 · CHANCE OF HITTING<br />EARTH ROSE TO ≈ 3 %, THEN TO ZERO</div>
+        <div style={{ opacity: nev, fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 2, color: AMBER, marginTop: 10 }}>MOST ROCKS THIS SIZE: NEVER SEEN</div>
+      </div>}
+      <TagC kind="REAL PHOTO · ARLINGTON HOUSE, MARGATE · ROCK ADDED TO SCALE (ILLUSTRATION)" credit={credit} />
+    </AbsoluteFill>
+  );
+};
