@@ -22,7 +22,7 @@ D = 'story/video2-six-hours/'
 SHORTS = [
   dict(name='short1_nobody_saw_it', title='THE ONE NOBODY SAW', segs=[
       (89.80, 93.67, 'full', 0.52, 0.60, 'REAL PHOTO · CHELYABINSK, 2013'),
-      (93.67, 101.87, 'full', 0.42, 0.46, 'REAL FOOTAGE · CHELYABINSK, 2013'),
+      (93.67, 101.87, 'full', 0.36, 0.46, 'REAL FOOTAGE · YEKATERINBURG, 2013'),  # round 35: security camera
       (101.87, 108.17, 'full', 0.40, 0.50, 'REAL PHOTO · CHELYABINSK, 2013'),
       (108.20, 111.63, 'full', 0.62, 0.60, 'RECONSTRUCTION · REAL PHOTO, WINDOW DRAWN'),  # round 32: shot 10 is Alishevskikh's dawn photo
       (111.63, 122.43, 'full', 0.30, 0.36, 'REAL PHOTO · CHELYABINSK, 2013'),

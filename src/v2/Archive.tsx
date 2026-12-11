@@ -66,7 +66,10 @@ export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
   chelTrail1: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_over_city.jpg" pos="50% 92%" from={{ x: 0.5, y: 0.9, s: 1.0 }} to={{ x: 0.64, y: 0.3, s: 1.24 }} credit={C.uragan} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
   // round 29f: the 17 s still is split: the real dashcam for "hit the atmosphere at nineteen kilometres per second", the
   // flash landing on "exploded" (the cut to Plekhanov's trail is on it)
-  chelDash: ({ dur }) => <ArchiveVideo dur={dur} src="chelyabinsk_dashcam_magnitogorsk.mp4" startSec={0.6} rate={0.85} zoom={{ x: 0.38, y: 0.3, s0: 1.3, s: 1.42 }} grade="contrast(1.06)" credit="PUBLIC DOMAIN (WIKIMEDIA COMMONS)" kind="REAL FOOTAGE · THE CHELYABINSK FIREBALL, FILMED ABOUT 200 KM AWAY" />,
+  // round 34: the dashcam here repeated the film's opening (09 at 7, twice). Now a second, different witness: a fixed
+  // security camera in Yekaterinburg, 200 km away; the sky flares and its exposure collapses on "It exploded"
+  chelDash: ({ dur }) => <ArchiveVideo dur={dur} src="r34/yek_cctv.mp4" startSec={1.4} rate={1} zoom={{ x: 0.3, y: 0.0, s0: 1.0, s: 1.06 }} credit="AUTOMATIC CAMERA · PUBLIC DOMAIN IN RUSSIA (WIKIMEDIA COMMONS)" kind="REAL FOOTAGE · A SECURITY CAMERA IN YEKATERINBURG, 200 KM AWAY" />,
+  chelDashR33: ({ dur }) => <ArchiveVideo dur={dur} src="chelyabinsk_dashcam_magnitogorsk.mp4" startSec={0.6} rate={0.85} zoom={{ x: 0.38, y: 0.3, s0: 1.3, s: 1.42 }} grade="contrast(1.06)" credit="PUBLIC DOMAIN (WIKIMEDIA COMMONS)" kind="REAL FOOTAGE · THE CHELYABINSK FIREBALL, FILMED ABOUT 200 KM AWAY" />,
   // round 32: the photograph carries its warning, as Berlin does (it played untagged: the wall's CX1 tile drew over it)
   cx1Sky: ({ dur }) => { const f = useCurrentFrame(); const clean = React.useContext(CleanCtx); return (<AbsoluteFill>
     <ArchiveStill dur={dur} src="cx1_fireball_france_2023.jpg" from={{ x: 0.5, y: 0.42, s: 1.0 }} to={{ x: 0.52, y: 0.5, s: 1.14 }} credit="WOKEGE / WIKIMEDIA COMMONS · CC BY-SA 4.0" kind="REAL PHOTO · 2023 CX1 OVER NORTHERN FRANCE, 13 FEBRUARY 2023" />
