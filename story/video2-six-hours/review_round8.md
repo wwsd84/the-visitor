@@ -559,3 +559,27 @@ Every shot under 7 got a new source, composition or technique. The climax city c
 | 35 credits (7) | credited a figure not on screen; music hot | Credits name the silhouette's source; an ARCHIVE line; music 4 dB down. |
 | Shorts | short 3's DART crop | Crops follow the new shot 20 layout. |
 
+
+## Round 33 (after the round-32 cold review: RECUT, 17 shots under 7)
+
+Round 32 cold scores: 8 for 00, 06, 22, 26, 33; 7 for 02, 03, 07, 08, 11, 13, 17, 19, 20, 28, 29, 31, 32, 35; 6 for 05, 09, 10, 12, 14, 15, 16, 18, 23, 24, 27, 30, 34; 5 for 01, 04, 21, 25. Whole film: hook 7, clarity 5, pacing 6, trust 6, sound 7.
+
+| Shot (32 score) | Main complaint | Round 33 change |
+|---|---|---|
+| 01 cold open (5), 22 alert | "Impact at 08:52" against "04:52, six hours before" read as four hours | The alert carries no clock time: "Asteroid impact within 2 hours." |
+| 04 trajectory (5) | Orbit drawn onto night-side Europe from the ISS; REAL and DRAMATIZATION tags together; fades | New: the story's own last exposure, the four positions joined and run forward in red; "IT HITS EARTH" under the −6:00 slam |
+| 05 title (6) | Trail unlabelled until the last half second | The REAL PHOTO tag comes up with the trail |
+| 06 tc3 (8) | "Night of 7 October" | "Night of 6–7 October 2008" (impact 02:46 UT on the 7th) |
+| 09 chelyabinsk (6) | Opening dashcam repeats | Not changed: the one other real video on Commons (Yekaterinburg CCTV) could not be fetched (Commons rate limit) |
+| 10 window (6) | Drawn frame captioned REAL PHOTO | RECONSTRUCTION first: "real photo of the trail, window drawn" |
+| 12 size60 (6, second strike) | Pasted rock held 17 s | New concept: the scale only for "Sixty metres across" (ILLUSTRATION), then on "Not even rare" the real 2024 YR4 seen by Gemini South (the stars streak, the dot is the rock) |
+| 14 dawnDomes (6) | Generic Paranal time-lapse, wrong place | The footage gets the window drawn on it (the only place to look, low toward the coming Sun) and a bar that runs out; tagged STANDS IN FOR OUR TELESCOPE |
+| 15 blink2 (6) | 02 again; "six hours before" beside −5:5x | The dawn rises through the field, a SKY meter runs to TOO BRIGHT; labelled THE FIND |
+| 16 neocp (6) | Real room, no credit | DRAMATIZATION · A REAL ESO CONTROL ROOM STANDS IN, E. Facon/ESO |
+| 18 nightEarth (6) | Antalya "still dark" 1½ h after a dawn 11° east | The hand-off goes straight to La Palma (59° west, full night) |
+| 21 cityPhones (5) | Anonymous houses, no credit | "1,000,000 · PEOPLE, MOSTLY ASLEEP"; tagged and credited as a Brussels time-lapse standing in |
+| 23 observerWatch (6) | A still room stood in for 6 s | New: the real Sun clearing the horizon behind an ESO dome as the counter runs out: SUNRISE · NOTHING CAN LOOK THAT WAY NOW |
+| 24, 25, 27 climax (6, 5, 6) | Real 2013 footage playing our fiction | Every tag says STAND-IN; 25's "seconds after the flash" (wrong) is now "30× smaller than ours" |
+| 30 atlas (6) | 2024 YR4 invisible at 540p | A big ring follows it and its path is drawn through the earlier sightings |
+| 34 bookend (6) | Domes a third time, 22 s, header collision | The five real catches as tiles, each stamped HARMLESS on the word; the third domes insert removed; header shortened |
+| 35 credits | Silhouette credited but not in the film | Credit removed (the film has no 3D figure now) |
