@@ -6,6 +6,7 @@ import { ShotGap3D } from './Space3D';
 import { TagC } from './Archive';
 import { ROOM_SPLIT } from './R31';
 import { ShotSection } from './R30';
+import { ShotAftermath } from './R31';
 
 /** Round 32 shots (after the round-31 audit and cold watch). */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -233,6 +234,7 @@ export const ESO32 = {
   dawn: 'ESO · CC BY 4.0',
   night: 'ESO · CC BY 4.0',
   ut: 'ESO · CC BY 4.0',
+  lasilla: 'ESO · CC BY 4.0',
 };
 /**
  * 14 (round 32): "the few minutes before sunrise, when a telescope can look low into the twilight". The Catalina dome
@@ -297,6 +299,66 @@ export const ShotBookendReal: React.FC<{ dur: number; cue: (t: string, d: number
         </svg>
         {!clean && <div style={{ position: 'absolute', left: VX, top: VY - 40, width: VW, display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 2, color: '#aeb5bf', whiteSpace: 'nowrap' }}><span>SURVEY CAMERA · TONIGHT · DRAMATIZATION</span><span style={{ color: '#f1ede4' }}>EXPOSURE {k + 1}/4</span></div>}
       </AbsoluteFill>}
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ the one who found it
+/**
+ * 23 (round 32): "For the person who found it, there's nothing left to do but watch." A rigged figure at a drawn desk
+ * scored 6. Now a real observatory control room (ESO, La Silla), one operator seen from behind at the screens, and a
+ * slow push in until they fill the frame. The room is real; who they stand for is our story's, and the tag says so.
+ */
+export const ShotWatchReal: React.FC<{ dur: number; credit: string }> = ({ dur, credit }) => {
+  const f = useCurrentFrame();
+  const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const s = 1.18 + 0.5 * t;
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <Img src={staticFile('assets/archive/use/r32/eso_lasilla_control_room.jpg')} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '63% 46%', transform: `scale(${s})`, filter: 'saturate(0.72) contrast(1.06) brightness(0.86) sepia(0.08)' }} />
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 75% 70% at 60% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.6) 100%)' }} />
+      <TagC kind="DRAMATIZATION · A REAL CONTROL ROOM (ESO, LA SILLA) STANDS IN" credit={credit} />
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ a thousand Hiroshimas
+/**
+ * 25 (round 32): the numbers over Chelyabinsk's aftermath scored 6.5 (2013 footage under our 2030s numbers, the energy as
+ * text). Now the energy is shown: the dashcam carries "eight kilometres up"; on "with the energy" it cuts to the one real
+ * film of that much energy going off at once, Castle Bravo (1954, 15 megatons, about a thousand Hiroshimas), and the
+ * supers say what it is: a bomb, not a rock; the same energy.
+ */
+export const ShotAirburstBravo: React.FC<{ dur: number; say: number; cut: number; energy: number }> = ({ dur, say, cut, energy }) => {
+  const f = useCurrentFrame();
+  const clean = React.useContext(CleanCtx);
+  if (f < cut) return <ShotAftermath dur={dur} say={say} energy={dur + 100} />;
+  const g = f - cut;
+  const aE = ramp(f, energy, energy + 12), aS = ramp(f, energy + 22, energy + 36);
+  const push = 1.0 + 0.05 * ease(interpolate(g, [0, dur - cut], [0, 1], clamp));
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      {/* 4:3 film: the whole frame, the sides filled with a dark, blurred copy of itself */}
+      <OffthreadVideo src={staticFile('assets/archive/use/r32/castle_bravo_1954.mp4')} startFrom={15 * 30} playbackRate={1.6} muted
+        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.3)', filter: 'blur(30px) brightness(0.4) saturate(0.8)' }} />
+      <AbsoluteFill style={{ transformOrigin: '50% 55%', transform: `scale(${push})` }}>
+        <OffthreadVideo src={staticFile('assets/archive/use/r32/castle_bravo_1954.mp4')} startFrom={15 * 30} playbackRate={1.6} muted
+          style={{ position: 'absolute', left: 240, top: 0, width: 1440, height: 1080, objectFit: 'fill', filter: 'contrast(1.05)', maskImage: 'linear-gradient(90deg, transparent 0, #000 40px, #000 1400px, transparent 1440px)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0, #000 40px, #000 1400px, transparent 1440px)' }} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.5) 100%)' }} />
+      {/* the white flash of the cut */}
+      <AbsoluteFill style={{ background: '#fff', opacity: interpolate(g, [0, 2, 10], [0.9, 0.6, 0], clamp) }} />
+      {!clean && <div style={{ position: 'absolute', right: 80, top: 150, textAlign: 'right', textShadow: '0 4px 26px rgba(0,0,0,0.9)' }}>
+        <div style={{ opacity: aE, transform: `translateY(${(1 - aE) * 16}px)` }}>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 150, lineHeight: 1, letterSpacing: 3, color: '#ffc062' }}>×1,000</div>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 36, letterSpacing: 3, color: '#fbf8f2', marginTop: 8 }}>HIROSHIMA BOMBS · ≈ 15 MEGATONS</div>
+        </div>
+        <div style={{ opacity: aS, marginTop: 30, display: 'inline-block', background: 'rgba(5,6,9,0.8)', padding: '12px 20px' }}>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 3, color: '#fbf8f2' }}>THE SAME ENERGY: CASTLE BRAVO, 1954</div>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 28, letterSpacing: 3, color: '#b9c0ca', marginTop: 6 }}>A BOMB, NOT A ROCK · CHELYABINSK: ×30</div>
+        </div>
+      </div>}
+      <TagC kind="REAL FOOTAGE · CASTLE BRAVO NUCLEAR TEST, BIKINI ATOLL, 1 MARCH 1954" credit="U.S. DEPARTMENT OF ENERGY (FILM TF 0800013) · PUBLIC DOMAIN" />
     </AbsoluteFill>
   );
 };

@@ -16,7 +16,7 @@ const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCH
 // every fictional shot says so on screen, in the cold open's style: the scenes of the made-up night, and the diagrams of
 // the made-up rock (shots that label their fiction themselves, the cold open and the phone alert, are left out)
 const DRAMA: Record<string, string> = {
-  observerWatch: 'DRAMATIZATION',
+  // observerWatch: round 32, a real room; its own tag carries DRAMATIZATION
   blink: 'DRAMATIZATION', blink2: 'DRAMATIZATION',  // round 32: the story's own discovery frames
   neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', phoneAlert: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
   // round 31: tc3 is all real evidence now (Meteosat-8, the search expedition's photographs): no tag

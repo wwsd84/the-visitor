@@ -52,7 +52,8 @@ export const SCENES: Record<string, SceneFC> = {
   bookendR31: ({ dur }) => <ShotBookend dur={dur} cue={(t, d) => cueIn('bookend', t, d)} />,
   controlRoom: ({ dur }) => <RR.ShotControlExterior dur={dur} />,
   controlRoom2: ({ dur }) => <ShotConsoleBlink dur={dur} />,
-  observerWatch: ({ dur }) => <R31.ShotWatcher dur={dur} />,  // round 31: the observer in frame (an empty desk scored 6)
+  observerWatch: ({ dur }) => <R32.ShotWatchReal dur={dur} credit={R32.ESO32.lasilla} />,  // round 32: a real control room, one operator from behind (the rigged figure scored 6)
+  observerWatchR31: ({ dur }) => <R31.ShotWatcher dur={dur} />,  // round 31: the observer in frame (an empty desk scored 6)
   dawnNormal: ({ dur }) => <RR.ShotRoomToday dur={dur} />,
   title: ({ dur }) => <ShotTitleFx dur={dur} />,
   impactMap: ({ dur }) => { const s0 = TL.SHOTS.find((x) => x.id === 'impactMap')!.from; const c = TL.INSERTS.find((b) => b.kind === 'cx1Sky')!;
@@ -97,7 +98,8 @@ export const SCENES: Record<string, SceneFC> = {
   emptyRoomOld: ({ dur }) => <ShotCutaway dur={dur} />,  // round 29c: the cutaway (the corridor plate scored 3)
   // emptyRoomOld: ShotShelter (round 29b)  // round 29b: the empty room, then the people, safe in the corridor
   // round 30: the burst on a true-scale altitude chart (the 30× tile wall scored 5.5, then 6)
-  airburst: ({ dur }) => { const l = cueIn('airburst', 'It explodes', 60); return <R31.ShotAftermath dur={dur} say={l + 4} energy={l + 98} />; },  // round 31: the numbers on the real aftermath (the chart scored 6)
+  airburst: ({ dur }) => { const l = cueIn('airburst', 'It explodes', 60); return <R32.ShotAirburstBravo dur={dur} say={l + 4} cut={l + 68 /* "with", 2.34 s */} energy={l + 97 /* "thousand" */} />; },  // round 32: the same energy, filmed (6.5)
+  airburstR31: ({ dur }) => { const l = cueIn('airburst', 'It explodes', 60); return <R31.ShotAftermath dur={dur} say={l + 4} energy={l + 98} />; },  // round 31: the numbers on the real aftermath (the chart scored 6)
   airburstR30: ({ dur }) => { const l = cueIn('airburst', 'It explodes', 60); return <R30.ShotAltitude dur={dur} boom={l + 6} energy={l + 96} />; },
   airburstOld: ({ dur }) => <ShotAirburstCut dur={dur} />,
   shockwave: ({ dur }) => <ShotBlastWave dur={dur} />,
