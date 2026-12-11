@@ -61,10 +61,10 @@ export const ShotClimaxArchive: React.FC<{ dur: number }> = ({ dur }) => {
         <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.42) 100%)', opacity: 1 - flash }} />
         <AbsoluteFill style={{ background: '#fffdf8', opacity: white }} />
         {!clean && <div style={{ position: 'absolute', left: 70, top: 64, opacity: lab, background: 'rgba(6,7,10,0.8)', borderLeft: `6px solid ${AMBER}`, padding: '10px 22px 12px 18px' }}>
-          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 3, color: '#f4f2ec' }}>REAL FOOTAGE · CHELYABINSK, 2013</div>
-          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 62, letterSpacing: 4, color: '#ffd27a', marginTop: 2 }}>OURS: ABOUT 30× THE ENERGY</div>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 3, color: '#f4f2ec' }}>THE REAL ONE, 2013. OURS:</div>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 62, letterSpacing: 4, color: '#ffd27a', marginTop: 2 }}>ABOUT 30× THE ENERGY</div>
         </div>}
-        <div style={{ opacity: lab }}><TagC kind="ARCHIVE · CHELYABINSK, 15 FEBRUARY 2013 · DASHCAM" credit={IVANOV} /></div>
+        <div style={{ opacity: lab }}><TagC kind="REAL FOOTAGE · DASHCAM, CHELYABINSK, 15 FEBRUARY 2013" credit={IVANOV} /></div>
       </>}
     </AbsoluteFill>
   );
@@ -255,7 +255,7 @@ export const ShotDotField: React.FC<{ dur: number; second?: number }> = ({ dur, 
           <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 96, color: '#e9ecf1', lineHeight: 1 }}>MOSTLY UNSEEN</div>
           <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 28, letterSpacing: 3, color: '#e9ecf1', marginTop: 8 }}>ROCKS LIKE OURS · 60 M+</div>
         </div>
-        <div style={{ position: 'absolute', right: 70, top: 64, fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: '#a4abb6', textAlign: 'right', opacity: ramp(f, 20, 36) }}>
+        <div style={{ position: 'absolute', right: 70, top: 64, fontFamily: MONO, fontWeight: 700, fontSize: 36, letterSpacing: 3, color: '#d4d9e0', textAlign: 'right', opacity: ramp(f, 20, 36) }}>
           EACH DOT: 25 ASTEROIDS · LIT: FOUND<br />60 M+ FIELD: ILLUSTRATIVE
         </div>
       </>}
@@ -281,7 +281,7 @@ export const ShotRubinNights: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       {f < SWARM_SPLIT
-        ? <OffthreadVideo src={staticFile(SWARM)} startFrom={Math.round(28.4 * 30)} playbackRate={2.6} muted style={{ ...vid, transform: `scale(${1.02 + 0.04 * f / SWARM_SPLIT})` }} />
+        ? <OffthreadVideo src={staticFile(SWARM)} startFrom={Math.round(28.4 * 30)} playbackRate={2.6} muted style={{ ...vid, transform: `translateY(-52px) scale(${1.05 + 0.03 * f / SWARM_SPLIT})` /* round 32: Rubin's night counter clear of the frame's bottom bar */ }} />
         : <Sequence from={SWARM_SPLIT}><OffthreadVideo src={staticFile(SWARM)} startFrom={Math.round(45.0 * 30)} playbackRate={1.9} muted style={vid} /></Sequence>}
       <Finish />
       {!clean && g > 0 && <div style={{ position: 'absolute', right: 80, top: 70, textAlign: 'right', opacity: cap, textShadow: '0 2px 12px rgba(0,0,0,0.9)' }}>
@@ -348,7 +348,7 @@ export const ShotCaught: React.FC<{ dur: number; handoff: number; berlin: number
     );
   }
   return (
-    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, #111722 0%, #05070a 80%)', overflow: 'hidden' }}>
+    <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, #111722 0%, #05070a 80%)', overflow: 'hidden', isolation: 'isolate' /* round 32: the CX1 tile's zIndex sat over the cx1Sky insert and hid its tag */ }}>
       {!clean && <div style={{ position: 'absolute', left: X0, top: 96, opacity: head, display: 'flex', alignItems: 'flex-end', gap: 26 }}>
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 168, lineHeight: 0.86, color: '#ffc062' }}>13</div>
         <div style={{ paddingBottom: 6 }}>
@@ -430,8 +430,9 @@ export const ShotTC3Real: React.FC<{ dur: number }> = ({ dur }) => {
           <Img src={staticFile('assets/archive/use/r31/tc3_ir.jpg')} style={imgStyle('', reveal)} />
         </AbsoluteFill>
         {/* where we are: the border (22° N) and the Red Sea coast are in EUMETSAT's own rendering */}
-        {!clean && ([['EGYPT', 170, 215], ['SUDAN', 170, 318], ['RED SEA', 1004, 150]] as const).map(([t, X, Y]) => {
-          const px = sx - sx0 * z + X * k * z, py = sy - sy0 * z + Y * k * z;
+        {!clean && ([['EGYPT', 190, 150], ['SUDAN', 330, 470], ['RED SEA', 1004, 150]] as const).map(([t, X, Y]) => {
+          // round 32: SUDAN below the 2008 TC3 card (it sat under it), and no name pushed off the frame edge by the zoom
+          const px = Math.min(1720, Math.max(170, sx - sx0 * z + X * k * z)), py = sy - sy0 * z + Y * k * z;
           return <div key={t} style={{ position: 'absolute', left: px, top: py, transform: 'translate(-50%, -50%)', fontFamily: OSW, fontSize: 40, letterSpacing: 10, color: 'rgba(241,237,228,0.88)', textShadow: '0 2px 10px rgba(0,0,0,0.9)', opacity: ramp(f, T.truckEnd, T.truckEnd + 16) * (1 - ramp(f, T.hit + 20, T.hit + 34)), whiteSpace: 'nowrap' }}>{t}</div>;
         })}
         {bloom > 0.01 && <div style={{ position: 'absolute', left: sx - 260, top: sy - 260, width: 520, height: 520, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,250,235,0.95) 0%, rgba(255,190,90,0.55) 18%, rgba(255,140,40,0.0) 60%)', opacity: bloom, mixBlendMode: 'screen' }} />}
@@ -518,7 +519,7 @@ export const ShotAtlasReal: React.FC<{ dur: number; say?: number }> = ({ dur, sa
       {/* header on the sheet */}
       {!clean && <div style={{ position: 'absolute', left: 0, right: 0, top: 52, textAlign: 'center', opacity: ramp(f, 4, 18) * (1 - g) }}>
         <div style={{ fontFamily: OSW, fontSize: 56, letterSpacing: 8, color: '#f1ede4', lineHeight: 1 }}>ATLAS</div>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: AMBER, marginTop: 8 }}>FOUR TELESCOPES · HAWAIʻI, CHILE, SOUTH AFRICA · THE WHOLE DARK SKY, EVERY NIGHT</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: AMBER, marginTop: 8 }}>TELESCOPES IN HAWAIʻI, CHILE AND SOUTH AFRICA · THE WHOLE DARK SKY, EVERY NIGHT</div>
       </div>}
       {/* what "days, or weeks" means for a rock like ours, and the catch */}
       {!clean && f >= say && <div style={{ position: 'absolute', left: 70, top: 300, opacity: ramp(f, say, say + 10), background: 'rgba(5,6,9,0.86)', padding: '18px 26px' }}>
@@ -554,7 +555,7 @@ export const ShotRelayReal: React.FC<{ dur: number }> = ({ dur }) => {
   const odds = f >= stepAt(2) ? 99 : f >= stepAt(1) ? 96 : f >= stepAt(0) ? 81 : 39;
   const pop = OBS.reduce((a, _, i) => Math.max(a, interpolate(f, [stepAt(i), stepAt(i) + 5, stepAt(i) + 22], [0, 1, 0], clamp)), 0);
   // the longitude ribbon: discovery (41° E) to the city's longitude (8° W) and La Palma (18° W)
-  const RX0 = 1240, RX1 = 1820, RY = 900, LON0 = 45, LON1 = -22;
+  const RX0 = 1240, RX1 = 1820, RY = 820, LON0 = 45, LON1 = -22; // round 32: up, clear of the photo tag
   const rx = (lon: number) => RX0 + ((LON0 - lon) / (LON0 - LON1)) * (RX1 - RX0);
   const marks = [{ lon: 41.2, t: 'FOUND', c: AMBER, at: -1 }, { lon: 30.3, t: 'ANTALYA', c: '#9fc0ff', at: 0 }, { lon: -17.9, t: 'LA PALMA', c: '#9fc0ff', at: OBS[1].from }];
   return (
@@ -593,7 +594,7 @@ export const ShotRelayReal: React.FC<{ dur: number }> = ({ dur }) => {
         </g>)}
         <text x={RX1 + 10} y={RY + 38} fill="#c9ced6" fontFamily={MONO} fontWeight={700} fontSize={20} letterSpacing={2} textAnchor="end">← WEST · AHEAD OF THE DAWN</text>
       </svg>}
-      <TagC kind={`REAL PHOTO · ${OBS[cur].place.split(',')[0]} · A REAL OBSERVATORY AT NIGHT`} credit={OBS[cur].credit} />
+      <TagC kind={`REAL PHOTO · ${OBS[cur].place.split(',')[0]}`} credit={OBS[cur].credit} />
     </AbsoluteFill>
   );
 };

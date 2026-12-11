@@ -17,9 +17,10 @@ const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCH
 // the made-up rock (shots that label their fiction themselves, the cold open and the phone alert, are left out)
 const DRAMA: Record<string, string> = {
   observerWatch: 'DRAMATIZATION',
+  blink: 'DRAMATIZATION', blink2: 'DRAMATIZATION',  // round 32: the story's own discovery frames
   neocp: 'DRAMATIZATION', cityPhones: 'DRAMATIZATION', phoneAlert: 'DRAMATIZATION', airburst: 'DRAMATIZATION', shockwave: 'DRAMATIZATION', emptyRoom: 'DRAMATIZATION',
   // round 31: tc3 is all real evidence now (Meteosat-8, the search expedition's photographs): no tag
-  chelyabinsk: 'RECONSTRUCTION', window: 'RECONSTRUCTION', // playbook recut: the drawn 2013 fireball and room were untagged next to REAL PHOTOs
+  chelyabinsk: 'RECONSTRUCTION', // round 32: window is a real photo (its own tag)  // playbook recut: the drawn 2013 fireball and room were untagged next to REAL PHOTOs
   // round 29b: two labels only, DRAMATIZATION (invented) and RECONSTRUCTION (a real event, drawn)
   // round 31: nightEarth is real photographs now; its odds carry their own OUR STORY · FICTION label
   trajectory: 'DRAMATIZATION', probability: 'DRAMATIZATION', corridor: 'DRAMATIZATION',

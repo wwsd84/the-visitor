@@ -25,6 +25,7 @@ import { ShotGap3D, ShotHeadOn3D, ShotBlindSun3D, ShotEarthMoon3D, ShotLineup, S
 import * as DS from './DataShots';
 import * as R30 from './R30';
 import * as R31 from './R31';
+import * as R32 from './R32';
 import * as TL from './timeline';
 
 /** Shot id → scene. Shots missing here render as a labelled placeholder (see SixHours.tsx). */
@@ -34,12 +35,16 @@ export const SCENES: Record<string, SceneFC> = {
   roomReturn: ({ dur }) => <R31.ShotClimaxArchive dur={dur} />,  // round 31: the real 2013 fireball (the city plate missed twice: 4, 5)
   roomReturnOld: ({ dur }) => <ShotClimax dur={dur} />,  // round 29f: the curtain tag, then the burst over the city (it replayed the cold open)
   dashcam: ({ dur }) => <DashcamReal dur={dur} />,
-  blink: ({ dur }) => <R30.ShotRealBlink dur={dur} />,  // round 30: real 2014 AA discovery frames (the synthetic field scored 6)
+  // round 32: the story's own dot, labelled DRAMATIZATION (round 31 ran the fictional 04:52 line over real 2014 AA frames)
+  blink: ({ dur }) => <R32.ShotOurBlink dur={dur} variant="open" flagAt={36 + 79 /* "flags", 2.62 s into line 0 */} />,
+  blinkAA: ({ dur }) => <R30.ShotRealBlink dur={dur} />,  // round 30: real 2014 AA discovery frames (the synthetic field scored 6)
   blinkOld: ({ dur }) => <ShotBlink dur={dur} />,
   trajectory: ({ dur }) => <ShotIssTrack dur={dur} />,
   headOn: ({ dur }) => <ShotHeadOn3D dur={dur} />,
   staticDot: ({ dur }) => <ShotStaticStrip dur={dur} />,
-  blink2: ({ dur }) => <R30.ShotTwilightCatch dur={dur} />,  // round 30: into 14's real twilight sky (the survey field again scored 6)
+  // round 32: the same four exposures as 0:14, called back (a 2 px dot on a still photo scored 6)
+  blink2: ({ dur }) => <R32.ShotOurBlink dur={dur} variant="catch" flagAt={18 + 59 /* "one does", 1.96 s into the line */} />,
+  blink2R30: ({ dur }) => <R30.ShotTwilightCatch dur={dur} />,  // round 30: into 14's real twilight sky (the survey field again scored 6)
   blink2Old: ({ dur }) => <ShotBlink dur={dur} twilight />,
   blinkMiss: ({ dur }) => <R31.ShotRubinNights dur={dur} />,  // round 31: Rubin's real nights (the synthetic field scored 6)
   blinkMissOld: ({ dur }) => <ShotBlinkMiss dur={dur} />,
@@ -82,8 +87,10 @@ export const SCENES: Record<string, SceneFC> = {
   tc3: ({ dur }) => <R31.ShotTC3Real dur={dur} />,  // round 31: real evidence only (the dome still and drawn desert scored 6)
   tc3Old: ({ dur }) => <PS.ShotDesertTrailP dur={dur} />,
   chelyabinsk: ({ dur }) => <PS.ShotChelyabinskP dur={dur} />,
-  window: ({ dur }) => <PS.ShotWindowP dur={dur} />,
-  emptyRoom: ({ dur }) => <R31.ShotRoomAfter dur={dur} />,  // round 31: shot 10's room, after (the cross-section alone scored 6.5)
+  window: ({ dur }) => <R32.ShotWindowPOV dur={dur} />,  // round 32: real dawn photo past a backlit window (the mannequin scored 6)
+  windowR31: ({ dur }) => <PS.ShotWindowP dur={dur} />,
+  emptyRoom: ({ dur }) => <R32.ShotRoomAfter2 dur={dur} />,  // round 32: shot 10's window again, blown in (6.5)
+  emptyRoomR31: ({ dur }) => <R31.ShotRoomAfter dur={dur} />,  // round 31: shot 10's room, after (the cross-section alone scored 6.5)
   emptyRoomR30: ({ dur }) => <R30.ShotSection dur={dur} after />,  // round 30 (the cutaway scored 5)
   emptyRoomOld: ({ dur }) => <ShotCutaway dur={dur} />,  // round 29c: the cutaway (the corridor plate scored 3)
   // emptyRoomOld: ShotShelter (round 29b)  // round 29b: the empty room, then the people, safe in the corridor
@@ -96,7 +103,9 @@ export const SCENES: Record<string, SceneFC> = {
   nightEarth: ({ dur }) => <R31.ShotRelayReal dur={dur} />,  // round 31: real observatories at night (a third globe scored 6.5)
   nightEarthOld: ({ dur }) => <ShotRelayGlobe dur={dur} />,
   // round 30: the illustration, then the blind-spot diagram shrinking (the WISE image + gauge scored 6)
-  surveyor: ({ dur }) => { const l = cueIn('surveyor', 'NASA is building', 18); return <R31.ShotSurveyorHeat dur={dur} heat={l + 207} gap={l + 296} shrink={l + 336} />; },  // round 31: real infrared between the render and the wedge
+  // round 32: one diagram from the start, WISE as an inset (a held press render scored 6.5); "Near-Earth Object Surveyor" starts 2.64 s into line 43
+  surveyor: ({ dur }) => { const l = cueIn('surveyor', 'NASA is building', 18); return <R32.ShotSurveyorDiagram dur={dur} craft={l + 75} heat={l + 207} shrink={l + 336} />; },
+  surveyorR31: ({ dur }) => { const l = cueIn('surveyor', 'NASA is building', 18); return <R31.ShotSurveyorHeat dur={dur} heat={l + 207} gap={l + 296} shrink={l + 336} />; },  // round 31: real infrared between the render and the wedge
   surveyorR30: ({ dur }) => { const l = cueIn('surveyor', 'NASA is building', 18); return <R30.ShotSurveyorGap dur={dur} heat={l + 200} shrink={l + 300} />; },
   surveyorOld: ({ dur }) => <ShotSurveyorIR dur={dur} heat={cueIn('surveyor', 'NASA is building', 18) + 206} glare={cueIn('surveyor', 'NASA is building', 18) + 272} />,  // round 29c (scored 5): illustration, real WISE infrared, Sun-angle dial
   dart: ({ dur }) => <ShotDartReal dur={dur} hit={cueIn('dart', 'In 2022', 24) + 226} years={cueIn('dart', 'Years of warning', 406)} six={cueIn('dart', 'Years of warning', 406) + 88 /* "Six hours" (words.json) */} />,

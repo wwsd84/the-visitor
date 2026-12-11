@@ -310,7 +310,7 @@ export const ShotTwilightCatch: React.FC<{ dur: number; ring?: number }> = ({ du
       </svg>
       <div style={{ position: 'absolute', left: dot.x + 118, top: dot.y - 160, opacity: r, background: 'rgba(5,6,9,0.8)', padding: '8px 16px' }}>
         <div style={{ fontFamily: OSW, fontSize: 48, letterSpacing: 4, color: AMBER, lineHeight: 1 }}>MOVING OBJECT</div>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 2, color: '#f1ede4', marginTop: 6 }}>04:52 HERE · 01:52 IN THE CITY</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 2, color: '#f1ede4', marginTop: 6 }}>04:52 HERE · 02:52 IN THE CITY</div>
       </div>
       <div style={{ position: 'absolute', left: 58, bottom: 40, fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: '#f1ede4', background: 'rgba(5,6,9,0.85)', padding: '6px 12px' }}>DRAMATIZATION · ON A REAL TWILIGHT PHOTO (ESO)</div>
     </AbsoluteFill>

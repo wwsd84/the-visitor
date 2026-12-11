@@ -163,11 +163,13 @@ def sfx():
     place(out, r - 0.6, clip('rumble', 3.0, CB * F + 0.6 + 0.3, fin=0.8), -4, swell=(0.12, 1.0))
     place(out, r + CB * F - 0.25 - 2.76, clip('pass', 0.0, 2.76 + 0.25, fin=0.3), -3)
     place(out, r + 100 * F, clip('rattle', 17.21 - 1.0, (CB - 100) * F, fin=0.4), -12, swell=(0.3, 1.0))
-    place(out, r + CB * F, clip('boom', 0.0, 3.0), 2)
-    place(out, r + CB * F - 0.02, clip('impact15'), -2)
+    # round 32 (auditor: the climax only ~4 LU over the voice): driven harder into the limiter, so it is denser, not just peakier
+    place(out, r + CB * F, clip('boom', 0.0, 3.0), 6)
+    place(out, r + CB * F - 0.02, clip('impact15'), 2)
     place(out, r + CB * F + 0.05, clip('glass_large'), -6)
     i0, i1 = int((r + (CK - 6) * F) * SR), int((r + CK * F) * SR); out[i0:i1] *= np.linspace(1, 0, i1 - i0)[:, None] ** 3
-    out[i1:int((S['airburst'] + 0.25) * SR)] = 0
+    # round 32: the black is really silent (the boom's and the glass's tails came back after 0.25 s and read −17 LUFS)
+    out[i1:int((S['airburst'] + 1.6) * SR)] = 0
     # ---- the −2:00 bedroom: the alert buzzes three times (frames match the alert variant)
     place(out, S['phoneAlert'] - 0.36, clip('buzz', 0.0, 2.6), -30)
     return out

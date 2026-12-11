@@ -37,8 +37,9 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
       <Img src={src} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${push})`, transformOrigin: '50% 45%', filter: `contrast(1.06) saturate(0.92) brightness(${1 + 0.25 * hit})` }} />
       <AbsoluteFill style={{ background: vignette(0.36) }} />
       <div style={{ position: 'absolute', right: 56, bottom: 52, opacity: lab, background: 'rgba(8,8,10,0.82)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · NEAR CHELYABINSK, 2013</div>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>{line2}</div>
+        {/* round 32: one tag vocabulary (REAL FOOTAGE + a credit line), not ARCHIVE stacked over REAL FOOTAGE */}
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a' }}>{line2}</div>
+        <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 28, letterSpacing: 2, color: '#f4f2ec', marginTop: 6 }}>KALACHEVO, NEAR CHELYABINSK, 2013 · KH. BALKO / WIKIMEDIA COMMONS · CC BY 3.0</div>
       </div>
     </AbsoluteFill>
   );

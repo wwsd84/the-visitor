@@ -371,8 +371,8 @@ export const ChelWindowArchive: React.FC<{ f: number; n: number }> = ({ f, n }) 
       <Img src={staticFile(P + 'chel_window_orig.jpg')} style={{ position: 'absolute', left: 960 - cx * s, top: 540 - cy * s, width: 1280 * s, height: 720 * s, imageRendering: 'auto', filter: `contrast(1.08) saturate(0.62) brightness(${0.86 - 0.08 * t}) hue-rotate(-8deg)`, opacity: fade }} />
       <AbsoluteFill style={{ background: vignette(B ? 0.5 : 0.38) }} />
       <div style={{ position: 'absolute', left: 64, bottom: 64, opacity: lab, background: 'rgba(8,8,10,0.84)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>WINDOWS BLOWN IN BY THE SHOCK WAVE</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 40, letterSpacing: 2, color: '#ffd77a' }}>REAL PHOTO · A WINDOW BLOWN IN, CHELYABINSK, 2013</div>
+        <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 28, letterSpacing: 2, color: '#f4f2ec', marginTop: 6 }}>MIASS / WIKIMEDIA COMMONS · CC BY-SA 3.0</div>
       </div>
     </AbsoluteFill>
   );

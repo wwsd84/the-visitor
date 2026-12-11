@@ -25,8 +25,9 @@ const FROM: V3 = [-820, 300, -1900], TO: V3 = [160, 70, -1500];
 const phoneTex = (() => {
   const cache: Record<string, THREE.CanvasTexture> = {};
   const shown: Record<string, string> = {};
-  // `clock`: the lock screen's time; the alert variant follows the countdown (impact at 07:52 city time)
-  return (alert = false, clock = alert ? '05:52' : '07:51') => {
+  // `clock`: the lock screen's time; the alert variant follows the countdown (impact at 08:52 city time)
+  // round 32: late spring. 04:52 in eastern Turkey (UTC+3) is just before sunrise there, and 02:52 in the city (UTC+1)
+  return (alert = false, clock = alert ? '06:52' : '08:51') => {
     const key = alert ? 'a' : 'h'; if (cache[key] && shown[key] === clock) return cache[key];
     shown[key] = clock;
     const W = 450, H = 960; const c = (cache[key]?.image as HTMLCanvasElement) ?? document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!;
@@ -37,11 +38,11 @@ const phoneTex = (() => {
     const x = 22, y = 360, w = W - 44, h = 330, r = 30;
     g.fillStyle = 'rgba(206,209,216,0.97)'; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill();
     g.textAlign = 'left'; g.fillStyle = '#a3140c'; g.font = '700 25px "IBM Plex Mono", monospace'; g.fillText('⚠ EMERGENCY ALERT', x + 26, y + 52);
-    g.fillStyle = '#6b6f78'; g.font = '400 20px "IBM Plex Mono", monospace'; g.textAlign = 'right'; const ago = alert ? (+clock.slice(0, 2)) * 60 + (+clock.slice(3)) - (5 * 60 + 52) : 120;
+    g.fillStyle = '#6b6f78'; g.font = '400 20px "IBM Plex Mono", monospace'; g.textAlign = 'right'; const ago = alert ? (+clock.slice(0, 2)) * 60 + (+clock.slice(3)) - (6 * 60 + 52) : 120;
     g.fillText(ago < 1 ? 'now' : ago < 60 ? `${ago}m ago` : `${Math.floor(ago / 60)}h ago`, x + w - 26, y + 52); g.textAlign = 'left';
     g.fillStyle = '#111'; g.font = '700 38px Inter, sans-serif';
     // round 29b: one message on every phone in the film (the auditor saw two different alerts for the same event)
-    ['Asteroid impact', 'at 07:52.'].forEach((l, i) => g.fillText(l, x + 26, y + 112 + i * 46));
+    ['Asteroid impact', 'at 08:52.'].forEach((l, i) => g.fillText(l, x + 26, y + 112 + i * 46));
     g.fillStyle = '#0a0a0a'; g.font = '600 31px Inter, sans-serif'; // round 29c: heavier + darker (the bloom washed out the 400 weight)
     // round 29c: three lines (the second clipped at the card's edge)
     ['Extreme threat.', 'Stay inside, away', 'from windows.'].forEach((l, i) => g.fillText(l, x + 26, y + 214 + i * 38));
@@ -165,12 +166,14 @@ const Lines: React.FC<{ f: number; dur: number }> = ({ f, dur }) => {
     <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
       {/* round 29b: the film now opens on the real one nobody saw; this one is the next one */}
       <div style={{ position: 'absolute', opacity: o1, textAlign: 'center', transform: `scale(${1 + (f - T.line1) * 0.0012})` }}>
-        <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 56, letterSpacing: 10, color: '#c9c4ba', marginBottom: 6 }}>THE NEXT ONE,</div>
-        <div style={big}>WE SAW SIX HOURS AWAY.</div>
+        {/* round 32: a question, not a past-tense claim (the cold viewer read "we saw it" as fact) */}
+        <div style={{ fontFamily: OSW, fontWeight: 500, fontSize: 56, letterSpacing: 10, color: '#c9c4ba', marginBottom: 6 }}>WHAT IF THE NEXT ONE</div>
+        <div style={big}>WAS SEEN SIX HOURS AWAY,</div>
       </div>
-      <div style={{ ...big, position: 'absolute', opacity: o2, color: '#ff5a3c', transform: `scale(${1 + (f - T.line2) * 0.0012})` }}>WE STILL COULDN'T STOP IT.</div>
+      <div style={{ ...big, position: 'absolute', opacity: o2, color: '#ff5a3c', transform: `scale(${1 + (f - T.line2) * 0.0012})` }}>AND WE STILL COULDN'T STOP IT?</div>
       <div style={{ position: 'absolute', opacity: o3, textAlign: 'center' }}>
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 76, letterSpacing: 12, color: '#ffc061', textShadow: '0 0 30px rgba(255,170,60,0.35)' }}>◀◀ 6 HOURS EARLIER</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 6, color: '#d9d3c8', marginTop: 10 }}>OUR STORY · FICTION</div>
       </div>
     </AbsoluteFill>
   );
@@ -223,7 +226,7 @@ const RoomHook: React.FC<{ dur: number; alert: boolean; mode: 'hook' | 'return' 
   const phoneAt = useMemo(() => onSurface('hotelPhone', 0.02, -0.08, BED_Y), []);
   const phonePx = toPx('hotelPhone', phoneAt);
   const phoneGeo = usePhoneGeo();
-  // the lock screen tells the same time as the countdown: impact is at 07:52 city time, the alert went out at 05:52
+  // the lock screen tells the same time as the countdown: impact is at 08:52 city time, the alert went out at 06:52
   const lockM = 7 * 60 + 52 - (countdownAt(TL.CLOCK, (TL.SHOTS.find((s) => s.id === 'phoneAlert')?.from ?? 0) + f) ?? 120);
   const lockClock = `${String(Math.floor(lockM / 60)).padStart(2, '0')}:${String(lockM % 60).padStart(2, '0')}`;
   const wake = alert ? interpolate(f, [4, 12], [0.55, 1], clamp) : 1; // the screen lights up as the alert lands

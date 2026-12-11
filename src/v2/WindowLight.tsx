@@ -259,8 +259,7 @@ const ShotChelArchive: React.FC = () => {
       <Img src={staticFile(`assets/ph/chel/c_${String(k).padStart(3, '0')}.jpg`)} style={{ position: 'absolute', left: -38, top: -22, width: 1996, height: 1123, filter: `brightness(${1 + 0.9 * interpolate(f, [86, 104], [0, 1], clamp)}) contrast(${1 + 0.1 * interpolate(f, [86, 104], [0, 1], clamp)})` }} />
       <AbsoluteFill style={{ background: vignette(0.35) }} />
       <div style={{ position: 'absolute', right: 56, bottom: 52, opacity: lab, background: 'rgba(8,8,10,0.82)', padding: '12px 20px 14px', borderLeft: '4px solid #e8b04a' }}>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 42, letterSpacing: 3, color: '#f4f2ec' }}>ARCHIVE · CHELYABINSK, 2013</div>
-        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, letterSpacing: 2, color: '#ffd77a', marginTop: 6 }}>REAL FOOTAGE · ABOUT 1/30 OF THIS ENERGY</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 44, letterSpacing: 2, color: '#ffd77a' }}>REAL FOOTAGE · CHELYABINSK, 2013 · ABOUT 1/30 OF THIS ENERGY</div>
       </div>
     </AbsoluteFill>
   );

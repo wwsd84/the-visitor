@@ -75,8 +75,8 @@ export const ShotRelayGlobe: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame(); const ready = useAssetsReady();
   const step = Math.max(28, Math.floor((dur - 60) / 5));
   // round 29c: the geometry has to hold. The rock comes from near the Sun, so a telescope can only see it in its own dawn:
-  // the discovery is three time zones east of the city (04:52 there is 01:52 in the city), and the follow-ups are the
-  // sites west of it whose dawn still comes before 07:52 in the city. (The Americas and Hawaii only reach dawn after impact.)
+  // the discovery is two time zones east of the city in late spring (04:52 there is 02:52 in the city), and the follow-ups
+  // are the sites west of it whose dawn still comes before 08:52 in the city. (The Americas and Hawaii only reach dawn after impact.)
   const camLon = interpolate(f, [0, dur], [44, -14], { ...clamp, easing: ease });
   const cam = v3(ll(30, camLon, 3.4));
   const sites = [
@@ -193,7 +193,7 @@ export const ShotCorridorGlobe: React.FC<{ dur: number }> = ({ dur }) => {
         <Band w={w} grow={grow} k={0.4 + 0.6 * push} />
         <Site lat={CITY.lat} lon={CITY.lon} label="CITY · 1 MILLION PEOPLE" sub="FICTION" color="#ffd2c4" t={f - 60} scale={labelK} left />
       </Stage>
-      <div style={{ position: 'absolute', right: 110, top: 96, fontFamily: MONO, fontSize: 22, letterSpacing: 2, color: RED, opacity: interpolate(f, [10, 30], [0, 1], clamp), textShadow: '0 2px 10px #000' }}>IMPACT CORRIDOR · PROBABILITY 100%</div>
+      <div style={{ position: 'absolute', right: 80, top: 80, fontFamily: MONO, fontWeight: 700, fontSize: 38, letterSpacing: 3, color: '#ff7a62', background: 'rgba(5,6,9,0.78)', padding: '8px 16px', opacity: interpolate(f, [10, 30], [0, 1], clamp) }}>IMPACT CORRIDOR · CHANCE 100%</div>
     </AbsoluteFill>
   );
 };

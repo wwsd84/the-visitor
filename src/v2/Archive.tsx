@@ -67,7 +67,14 @@ export const ARCHIVE: Record<string, React.FC<{ dur: number }>> = {
   // round 29f: the 17 s still is split: the real dashcam for "hit the atmosphere at nineteen kilometres per second", the
   // flash landing on "exploded" (the cut to Plekhanov's trail is on it)
   chelDash: ({ dur }) => <ArchiveVideo dur={dur} src="chelyabinsk_dashcam_magnitogorsk.mp4" startSec={0.6} rate={0.85} zoom={{ x: 0.38, y: 0.3, s0: 1.3, s: 1.42 }} grade="contrast(1.06)" credit="PUBLIC DOMAIN (WIKIMEDIA COMMONS)" kind="REAL FOOTAGE · THE CHELYABINSK FIREBALL, FILMED ABOUT 200 KM AWAY" />,
-  cx1Sky: ({ dur }) => <ArchiveStill dur={dur} src="cx1_fireball_france_2023.jpg" from={{ x: 0.5, y: 0.42, s: 1.0 }} to={{ x: 0.52, y: 0.5, s: 1.14 }} credit="WOKEGE (WIKIMEDIA COMMONS) · CC BY-SA 4.0" kind="REAL PHOTO · 2023 CX1 OVER NORTHERN FRANCE, 13 FEBRUARY 2023" />,
+  // round 32: the photograph carries its warning, as Berlin does (it played untagged: the wall's CX1 tile drew over it)
+  cx1Sky: ({ dur }) => { const f = useCurrentFrame(); const clean = React.useContext(CleanCtx); return (<AbsoluteFill>
+    <ArchiveStill dur={dur} src="cx1_fireball_france_2023.jpg" from={{ x: 0.5, y: 0.42, s: 1.0 }} to={{ x: 0.52, y: 0.5, s: 1.14 }} credit="WOKEGE / WIKIMEDIA COMMONS · CC BY-SA 4.0" kind="REAL PHOTO · 2023 CX1 OVER NORTHERN FRANCE, 13 FEBRUARY 2023" />
+    {!clean && <div style={{ position: 'absolute', right: 80, top: 80, textAlign: 'right', opacity: interpolate(f, [8, 22], [0, 1], clamp), textShadow: '0 2px 14px rgba(0,0,0,0.9)' }}>
+      <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 110, color: '#ffc062', lineHeight: 1 }}>7 HOURS</div>
+      <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: '#f4f1ea', marginTop: 6 }}>OF WARNING · NORMANDY, 2023</div>
+    </div>}
+  </AbsoluteFill>); },
   chelTrail2: ({ dur }) => <ArchiveStill dur={dur} src="chelyabinsk_2013_trail_from_drama_theatre.jpg" from={{ x: 0.3, y: 0.45, s: 1.12 }} to={{ x: 0.7, y: 0.5, s: 1.12 }} credit={C.plekhanov} kind="REAL PHOTO · CHELYABINSK, 15 FEBRUARY 2013" />,
   tunguskaKulik: ({ dur }) => <ArchiveStill dur={dur} src="tunguska_kulik_1929_flattened_forest.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.4, y: 0.6, s: 1.25 }} credit={C.kulik} kind="REAL PHOTO · TUNGUSKA, 21 YEARS AFTER" grade="contrast(1.08)" />,
   tc3Fragment: ({ dur }) => <ArchiveStill dur={dur} src="almahata_sitta_fragment_in_desert.jpg" from={{ x: 0.5, y: 0.5, s: 1.0 }} to={{ x: 0.5, y: 0.45, s: 1.18 }} credit={C.jenniskens} kind="REAL PHOTO · A PIECE OF 2008 TC3, NUBIAN DESERT" />,
@@ -95,20 +102,18 @@ export const DracoApproach: React.FC<{ dur: number }> = ({ dur }) => (
 export const DASH_FLASH = 52;
 export const DashcamReal: React.FC<{ dur: number }> = () => {
   const f = useCurrentFrame();
-  const push = 1.03 + 0.09 * ease(interpolate(f, [0, DASH_FLASH], [0, 1], clamp)); // a slow lean in towards the fireball
+  // round 32: framed above the camera's burned-in clock (it reads 09:10 for a fireball at about 09:20: the camera was off)
+  const push = 1.26 + 0.08 * ease(interpolate(f, [0, DASH_FLASH], [0, 1], clamp)); // a slow lean in towards the fireball
   const caption = interpolate(f, [DASH_FLASH + 4, DASH_FLASH + 10], [0, 1], clamp);
   const scrim = interpolate(f, [DASH_FLASH + 2, DASH_FLASH + 16, 105], [0, 0.4, 0.5], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <OffthreadVideo src={staticFile('assets/archive/use/chelyabinsk_dashcam_magnitogorsk.mp4')} startFrom={154} playbackRate={1.2} muted
-        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '38% 68%', transform: `scale(${push})`, filter: 'contrast(1.06)' }} />
+        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '38% 30%', transform: `scale(${push})`, filter: 'contrast(1.06)' }} />
       <Finish />
       <AbsoluteFill style={{ background: '#000', opacity: scrim }} />
-      <div style={{ position: 'absolute', left: 0, top: 0, width: 1400, height: 220, background: 'radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,0,0,0.6), rgba(0,0,0,0.3) 45%, rgba(0,0,0,0) 100%)' }} />
-      <div style={{ position: 'absolute', left: 70, top: 50, fontFamily: MONO, letterSpacing: 3, textShadow: '0 1px 6px rgba(0,0,0,0.95)', opacity: React.useContext(CleanCtx) ? 0 : 1 }}>
-        <div style={{ fontSize: 23, color: 'rgba(255,214,150,0.95)' }}>● REAL FOOTAGE · THE CHELYABINSK FIREBALL, 2013</div>
-        <div style={{ fontSize: 22, color: 'rgba(235,235,230,0.85)', marginTop: 4 }}>DASHCAM, MAGNITOGORSK, ABOUT 200 KM AWAY · PUBLIC DOMAIN</div>
-      </div>
+      {/* round 32: the film's standard boxed tag (the faint top-left line was about 8 px at phone size) */}
+      <TagC kind="REAL FOOTAGE · THE CHELYABINSK FIREBALL, 15 FEBRUARY 2013" credit="DASHCAM, MAGNITOGORSK, ABOUT 200 KM AWAY · NOO4891 / WIKIMEDIA COMMONS · PUBLIC DOMAIN" />
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: React.useContext(CleanCtx) ? 0 : caption }}>
         {/* no box: a soft dark pool under the words, as if the frame itself dimmed round them */}
         <div style={{ textAlign: 'center', padding: '60px 140px', background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,0.6), rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 100%)' }}>
@@ -385,7 +390,8 @@ export const ShotDartReal: React.FC<{ dur: number; hit: number; years: number; s
           <OffthreadVideo src={staticFile('assets/archive/use/dart_draco_final_approach.mp4')} startFrom={Math.round((35.1 - (hit / 30) * 1.25) * 30)} playbackRate={1.25} muted
             style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', ...SQMASK }} />
         </AbsoluteFill>
-        <TagC kind="REAL FOOTAGE · DART'S CAMERA, 26 SEPTEMBER 2022" credit={C.apl} />
+        {/* round 32: the tag steps aside for SIGNAL LOST (the red no-data frame is not footage of anything) */}
+        <div style={{ opacity: interpolate(f, [hit - 18, hit - 15], [1, 0], clamp) }}><TagC kind="REAL FOOTAGE · DART'S CAMERA, 26 SEPTEMBER 2022" credit={C.apl} /></div>
         {/* the real last frame: the image stops arriving part-way down (red = no data) */}
         <div style={{ position: 'absolute', left: 1130, top: 520, transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontFamily: OSW, fontWeight: 700, fontSize: 64, letterSpacing: 6, color: '#fff', textShadow: '0 2px 18px rgba(0,0,0,0.8)', opacity: interpolate(f, [hit - 15, hit - 12], [0, 1], clamp) }}>SIGNAL LOST<div style={{ fontFamily: MONO, fontWeight: 400, fontSize: 28, letterSpacing: 3, textAlign: 'center' }}>THE LAST IMAGE · IMPACT</div></div>
       </>}

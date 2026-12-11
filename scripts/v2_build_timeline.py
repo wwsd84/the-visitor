@@ -5,7 +5,8 @@ and story/video2-six-hours/Six_Hours.en.srt."""
 import json, re
 FPS = 30
 SLAMS = {'−6:00', '−3:00', '−0:10'}  # countdown values that slam full-screen
-CUTS = {'0', '+3 MIN'}  # values that swap instantly on the picture cut (no roll)
+CUTS = {'0', '+3 MIN'}
+NOSLAM = {'blink2'}  # round 32: the second −6:00 slam repeated 0:28's card; at 2:50 the corner clock says it  # values that swap instantly on the picture cut (no roll)
 D = 'story/video2-six-hours/'
 seg = json.load(open(D + 'segments_a.json')) + json.load(open(D + 'segments_b.json'))
 assert len(seg) == 51, len(seg)
@@ -96,7 +97,7 @@ for sid, ls, lead, tail, mn, ck in SHOTS:
     shots.append({'id': sid, 'from': round(start * FPS), 'dur': round(end * FPS) - round(start * FPS)})
     if ck is not None:
         clock.append({'from': round(start * FPS), 'value': ck[0], 'sub': ck[1], **({'tone': ck[2]} if ck[2] else {}),
-                      **({'slam': True} if ck[0] in SLAMS else {}), **({'cut': True} if ck[0] in CUTS else {})})
+                      **({'slam': True} if ck[0] in SLAMS and sid not in NOSLAM else {}), **({'cut': True} if ck[0] in CUTS else {})})
         # only the milestones slam full-screen (the start of the six hours, halfway, the last minutes): slammed at every jump
         # the same centre card turned into a template by the third; the other values arrive in the running corner clock
     t = end
@@ -139,7 +140,7 @@ cards = [
   {'type': 'chapter', 'from': S('rubin') + 6, 'to': S('rubin') + 72, 'num': 'III', 'title': 'CLOSING THE GAP'},
   # round 31: the 40 % is drawn by the dot field itself (src/v2/R31.tsx ShotDotField)
   {'type': 'file', 'from': L(B(24))['from'] + 20, 'to': L(B(25))['from'] - 4, 'title': 'DART', 'ref': '[6]',
-   'rows': ['IMPACT: 26 SEPTEMBER {2022}', 'TARGET: DIMORPHOS, {160} M', 'ORBIT CHANGED BY {33} MINUTES'],
+   'rows': ['IMPACT: 26 SEPTEMBER {2022}', 'TARGET: DIMORPHOS, ≈ {150} M', 'ORBIT CHANGED BY {33} MINUTES'],
    'source': 'Source: Thomas et al., Nature, 2023'},
 ]
 
@@ -162,7 +163,7 @@ if WORDS:
         if c.get('title') == '2008 TC3': c['from'] = W(3, 'boulder', lead=0.2); c['to'] = W(4, 'for', lead=0.3); c['fast'] = True; c['big'] = True
     cards += [
       # round 31: the 19 hours is the shot's own counter, running out on "exploded" (src/v2/R31.tsx ShotTC3Real)
-      pop(10, 'nineteen', value='19 KM/S', label='≈ 68,000 KM/H', side='right'),
+      pop(10, 'nineteen', value='19 KM/S', label='≈ 68,000 KM/H', side='right', back=True),  # round 32: backed (it overprinted the lamp post)
       pop(11, 'hiroshima', value='×30', label='HIROSHIMA BOMBS', icons=30, side='right'),
       pop(13, 'fifteen', value='≈ 1,500', label='PEOPLE HURT', sub='MOSTLY BY FLYING GLASS', side='left'),
       # round 30: the ×1,000 is drawn by the altitude chart itself (src/v2/R30.tsx)

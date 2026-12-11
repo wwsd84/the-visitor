@@ -393,7 +393,7 @@ export const ShotPhoneAlert: React.FC<{ dur: number }> = ({ dur }) => {
       <div style={{ position: 'absolute', width: 900, height: 900, borderRadius: '50%', background: `radial-gradient(circle, rgba(120,150,210,${0.18 * on}) 0%, rgba(0,0,0,0) 65%)` }} />
       <div style={{ transform: `scale(${z}) rotate(-4deg)`, width: 430, height: 880, borderRadius: 56, background: '#0b0c0f', border: '2px solid #23262c', padding: 18, boxSizing: 'border-box', boxShadow: '0 30px 80px rgba(0,0,0,0.8)' }}>
         <div style={{ width: '100%', height: '100%', borderRadius: 42, background: `linear-gradient(#141a26, #0a0d14)`, opacity: 0.3 + on * 0.7, padding: '70px 22px', boxSizing: 'border-box' }}>
-          <div style={{ fontFamily: OSW, fontSize: 64, color: '#dfe6f2', textAlign: 'center', letterSpacing: 2 }}>05:52</div>
+          <div style={{ fontFamily: OSW, fontSize: 64, color: '#dfe6f2', textAlign: 'center', letterSpacing: 2 }}>06:52</div>
           <div style={{ marginTop: 60, background: 'rgba(235,238,245,0.95)', borderRadius: 22, padding: '22px 22px', opacity: on }}>
             <div style={{ fontFamily: MONO, fontSize: 23, color: '#b3261e', fontWeight: 500, letterSpacing: 1 }}>⚠ EMERGENCY ALERT</div>
             <div style={{ fontFamily: "'Inter', sans-serif", fontSize: 22, color: '#111', marginTop: 10, lineHeight: 1.35 }}>
