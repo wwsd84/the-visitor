@@ -73,7 +73,8 @@ export const SCENES: Record<string, SceneFC> = {
   dartCompare: ({ dur }) => { const c3 = cueIn('dartCompare', 'With three hours', 261); return <R31.ShotDays dur={dur} draw={cueIn('dartCompare', 'The last time', 24) + 6} ours={c3} people={c3 + 66} />; },  // round 31: one to-scale timeline (a DART still scored 6.5)
   dartCompareOld: ({ dur }) => <ShotDartStill city dur={dur} c3={cueIn('dartCompare', 'With three hours', 261)} tenAt={cueIn('dartCompare', 'The last time', 24) + 150} />,  // round 29c: real DART footage (the bar zoom scored 4)
   // round 30: a flat cross-section with silhouettes (the 3D iso plan with capsule pawns scored 5 twice: "a game look")
-  phoneAlert: ({ dur }) => { const l = cueIn('phoneAlert', 'The message', 18); return <R30.ShotSection dur={dur} red={l + 92} go={l + 146} stay={l + 199} />; },
+  phoneAlert: ({ dur }) => { const l = cueIn('phoneAlert', 'The message', 18); return <R32.ShotMessage dur={dur} dont={l + 96} go={l + 146} stay={l + 201} src="corridor_inner.jpg" credit={R32.CORRIDOR_CREDIT} />; },  // round 32: the alert, then a real inner corridor (the cross-section scored 6; it stays in 28)
+  phoneAlertR31: ({ dur }) => { const l = cueIn('phoneAlert', 'The message', 18); return <R30.ShotSection dur={dur} red={l + 92} go={l + 146} stay={l + 199} />; },
   phoneAlertOld: ({ dur }) => <ShotCutaway dur={dur} before />,  // round 29c: the instruction followed (the phone on the rug scored 5); pays off in 28
   // round 30: chapter III closes the blind spot on the diagram that opened it (the Mollweide map scored 5)
   atlas: ({ dur }) => <R31.ShotAtlasReal dur={dur} />,  // round 31: ATLAS's own discovery frames (a third wedge scored 6)

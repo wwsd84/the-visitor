@@ -231,10 +231,10 @@ export const ShotRoomAfter2: React.FC<{ dur: number }> = ({ dur }) => {
 // ------------------------------------------------------------------------------------------------ real dawn at Paranal
 /** ESO credits for the round-32 time-lapses (see story/video2-six-hours/upload-package.md). */
 export const ESO32 = {
-  dawn: 'ESO · CC BY 4.0',
-  night: 'ESO · CC BY 4.0',
-  ut: 'ESO · CC BY 4.0',
-  lasilla: 'ESO · CC BY 4.0',
+  dawn: 'ESO/J. COLOSIMO · CC BY 4.0',
+  night: 'ESO/C. MALIN · CC BY 4.0',
+  ut: 'ESO/R. WESSON · CC BY 4.0',
+  lasilla: 'ESO/A. SANTERNE · CC BY 4.0',
 };
 /**
  * 14 (round 32): "the few minutes before sunrise, when a telescope can look low into the twilight". The Catalina dome
@@ -382,7 +382,7 @@ export const ShotMessage: React.FC<{ dur: number; dont: number; go: number; stay
       <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
         <Img src={staticFile(`assets/archive/use/r32/${src}`)} style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '50% 52%', transform: `scale(${1.04 + 0.12 * t})`, filter: 'saturate(0.8) brightness(0.9) contrast(1.05)' }} />
         <AbsoluteFill style={{ background: 'radial-gradient(ellipse 80% 75% at 50% 50%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.55) 100%)' }} />
-        {!clean && <div style={{ position: 'absolute', left: 0, right: 0, top: 110, textAlign: 'center', textShadow: '0 4px 24px rgba(0,0,0,0.95)' }}>
+        {!clean && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 190, textAlign: 'center', textShadow: '0 4px 24px rgba(0,0,0,0.95)' }}>
           <div style={{ opacity: a1, display: 'inline-block', background: 'rgba(5,6,9,0.78)', padding: '14px 30px' }}>
             <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 76, letterSpacing: 4, color: '#ffc062', lineHeight: 1.05 }}>THE MIDDLE OF THE BUILDING</div>
             <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 4, color: '#f4f1ea', marginTop: 8 }}>NO WINDOWS · WALLS BETWEEN YOU AND THE GLASS<span style={{ opacity: a2 }}> · STAY THERE</span></div>
@@ -431,7 +431,8 @@ export const ShotMessage: React.FC<{ dur: number; dont: number; go: number; stay
  * it at the same scale (the photograph's overcast sky cut away by scripts/r32_tower_matte.py so the rock sits between the
  * sky and the block). Then the proof it is no invention: 2024 YR4, a real one this size, found in December 2024.
  */
-export const TOWER_CREDIT = 'WIKIMEDIA COMMONS';
+export const TOWER_CREDIT = 'MUTNEY · CC BY-SA 4.0 · CUT OUT, SKY REPLACED';
+export const CORRIDOR_CREDIT = 'PIOTRUS · CC BY-SA 3.0';
 const TOWER = { H: 950, IL: 1150, IT: 130, ROOF: 0.06, BASE: 0.79, M: 55 };
 export const ShotTowerScale: React.FC<{ dur: number; sixty: number; rare: number; never: number; credit: string }> = ({ dur, sixty, rare, never, credit }) => {
   const f = useCurrentFrame();

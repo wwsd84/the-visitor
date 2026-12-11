@@ -9,6 +9,7 @@ import { ARCH32 } from './EmptyRoom';
 import { BROLL } from './Broll';
 import { ARCHIVE } from './Archive';
 import { CleanCtx } from './clean';
+import { cueIn } from './Diagrams';
 const CUTS = new Set(TL.SHOTS.flatMap((s) => [s.from, s.from + s.dur]));
 const INS_STARTS = new Set(TL.INSERTS.map((b) => b.from)), INS_ENDS = new Set(TL.INSERTS.map((b) => b.from + b.dur));
 const INSERT_FX: Record<string, React.FC<{ dur: number }>> = { ...BROLL, ...ARCHIVE };
@@ -29,6 +30,8 @@ const DRAMA: Record<string, string> = {
 // (round 25) and 32 opens on a real photograph of a window blown in at Chelyabinsk, labelled ARCHIVE
 const ARCHIVE_IN_SHOTS = [...TL.SHOTS.filter((s) => s.id === 'airburst').map((s) => ({ from: s.from, dur: s.dur })),
   ...TL.SHOTS.filter((s) => s.id === 'shockwave').map((s) => ({ from: s.from, dur: s.dur })),
+  // round 32: the phone alert's second half is a real corridor photo with its own REAL PHOTO tag
+  ...TL.SHOTS.filter((s) => s.id === 'phoneAlert').map((s) => { const g = cueIn('phoneAlert', 'The message', 18) + 146; return { from: s.from + g, dur: s.dur - g }; }),
   ...TL.SHOTS.filter((s) => s.id === 'emptyRoom').map((s) => ({ from: s.from, dur: Math.min(ARCH32, s.dur) }))];
 // contiguous runs with the same text, so the tag holds across a cut instead of blinking
 const DRAMA_RUNS = TL.SHOTS.reduce<{ from: number; to: number; text: string }[]>((acc, s) => {
