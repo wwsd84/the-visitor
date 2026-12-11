@@ -268,7 +268,7 @@ export const ShotBookendReal: React.FC<{ dur: number; cue: (t: string, d: number
   const sup = ramp(f, 26, 44) * (1 - ramp(f, cNext - 24, cNext - 8));
   // the callback: the CCD frames, nearer now, and the ring around the dot
   const k = Math.floor(f / 14) % 4;
-  const VS = 3.4, VW = 269 * VS, VH = 256 * VS, VX = 960 - VW / 2, VY = 540 - VH / 2 + 24;
+  const VS = 3.0, VW = 269 * VS, VH = 256 * VS, VX = 960 - VW / 2, VY = 540 - VH / 2 + 24;
   const [ax, ay] = OUR_POS[k];
   const px = VX + ax * VS, py = VY + ay * VS;
   const cx = VX + ((OUR_POS[0][0] + OUR_POS[3][0]) / 2) * VS, cy = VY + ((OUR_POS[0][1] + OUR_POS[3][1]) / 2) * VS;
