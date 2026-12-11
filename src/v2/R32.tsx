@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { MONO, OSW } from '../ui/DocOverlay';
 import { CleanCtx } from './clean';
 import { ShotGap3D } from './Space3D';
@@ -223,6 +223,80 @@ export const ShotRoomAfter2: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       {f < ROOM_SPLIT ? <ShotWindowPOV dur={ROOM_SPLIT} after /> : <Sequence from={ROOM_SPLIT}><ShotSection dur={dur - ROOM_SPLIT} after /></Sequence>}
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ real dawn at Paranal
+/** ESO credits for the round-32 time-lapses (see story/video2-six-hours/upload-package.md). */
+export const ESO32 = {
+  dawn: 'ESO · CC BY 4.0',
+  night: 'ESO · CC BY 4.0',
+  ut: 'ESO · CC BY 4.0',
+};
+/**
+ * 14 (round 32): "the few minutes before sunrise, when a telescope can look low into the twilight". The Catalina dome
+ * photograph, graded from night to dusk with a drawn glow, scored 6. Now the real thing: a time-lapse at Paranal from full
+ * night to blue dawn, the domes still open as the sky lightens.
+ */
+export const ShotDawnReal: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <OffthreadVideo src={staticFile('assets/archive/use/r32/eso_paranal_dawn_vlt.mp4')} startFrom={30} playbackRate={(17.4 * 30 - 30) / dur} muted
+        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '50% 78%', transform: `scale(${1.02 + 0.08 * t})` }} />
+      <TagC kind="REAL FOOTAGE · NIGHT INTO DAWN AT PARANAL OBSERVATORY, CHILE" credit={ESO32.dawn} />
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * 34 (round 32): the bookend. The drawn survey field with MISS tags scored 6.5. Now: real night over Paranal ("None of
+ * this has happened", with the one line of fiction labelling the film carries); the real sky going from night to dawn
+ * ("every night, before sunrise"); the real telescope at dawn (insert); and last, the film's opening frames come back,
+ * the dot moving, and the ring starts to close around it. Cut to black before it does.
+ */
+export const ShotBookendReal: React.FC<{ dur: number; cue: (t: string, d: number) => number; black: number }> = ({ dur, cue, black }) => {
+  const f = useCurrentFrame();
+  const clean = React.useContext(CleanCtx);
+  const cNext = cue('The next one', Math.round(dur * 0.32)), cLooks = cue('and looks for', Math.round(dur * 0.8));
+  const cStart = cLooks - 10, blackAt = Math.min(dur - 20, cLooks + black);
+  const A = f < cNext - 4, C = f >= cStart;
+  const sup = ramp(f, 26, 44) * (1 - ramp(f, cNext - 24, cNext - 8));
+  // the callback: the CCD frames, nearer now, and the ring around the dot
+  const k = Math.floor(f / 14) % 4;
+  const VS = 3.4, VW = 269 * VS, VH = 256 * VS, VX = 960 - VW / 2, VY = 540 - VH / 2 + 24;
+  const [ax, ay] = OUR_POS[k];
+  const px = VX + ax * VS, py = VY + ay * VS;
+  const cx = VX + ((OUR_POS[0][0] + OUR_POS[3][0]) / 2) * VS, cy = VY + ((OUR_POS[0][1] + OUR_POS[3][1]) / 2) * VS;
+  const ring = interpolate(f, [cStart + 20, blackAt], [0, 0.9], { ...clamp, easing: ease });
+  const push = 1 + 0.12 * ease(interpolate(f, [cStart, blackAt], [0, 1], clamp));
+  if (f >= blackAt) return <AbsoluteFill style={{ background: '#000' }} />;
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      {A && <AbsoluteFill>
+        <OffthreadVideo src={staticFile('assets/archive/use/r32/eso_vlt_ut_milkyway.mp4')} playbackRate={1.5} muted
+          style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.12 + 0.05 * ramp(f, 0, cNext)})` }} />
+        {!clean && <div style={{ position: 'absolute', left: 96, top: 200, opacity: sup, background: 'rgba(5,6,9,0.78)', padding: '18px 26px', borderLeft: `6px solid ${AMBER}` }}>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 62, lineHeight: 1.05, color: AMBER, letterSpacing: 2 }}>OUR SIX HOURS: FICTION</div>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 32, letterSpacing: 2, color: '#f1ede4', marginTop: 10 }}>THE 13 REAL CATCHES: ALL HARMLESS</div>
+        </div>}
+        <TagC kind="REAL FOOTAGE · A TELESCOPE AT WORK, PARANAL, CHILE" credit={ESO32.ut} />
+      </AbsoluteFill>}
+      {!A && !C && <AbsoluteFill>
+        <OffthreadVideo src={staticFile('assets/archive/use/r32/eso_paranal_night_to_dawn.mp4')} startFrom={60} playbackRate={2.0} muted
+          style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '50% 90%', transform: `scale(${1.02 + 0.06 * ramp(f, cNext, cStart)})` }} />
+        <TagC kind="REAL FOOTAGE · NIGHT TO DAWN OVER THE ATACAMA" credit={ESO32.night} />
+      </AbsoluteFill>}
+      {C && <AbsoluteFill style={{ background: '#050608', transform: `scale(${push})`, transformOrigin: `${cx}px ${cy}px` }}>
+        <div style={{ position: 'absolute', left: VX - 3, top: VY - 3, width: VW + 6, height: VH + 6, border: '3px solid #2a2e35', background: '#000' }} />
+        <Img src={staticFile(`assets/archive/use/r32/our_blink/f_${k + 1}.png`)} style={{ position: 'absolute', left: VX, top: VY, width: VW, height: VH, imageRendering: 'pixelated' }} />
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+          <circle cx={px} cy={py} r={64} fill="none" stroke="#ff7a2e" strokeWidth={6} strokeDasharray={`${2 * Math.PI * 64 * ring} ${2 * Math.PI * 64}`} transform={`rotate(-90 ${px} ${py})`} style={{ filter: 'drop-shadow(0 0 6px rgba(0,0,0,0.9))' }} />
+        </svg>
+        {!clean && <div style={{ position: 'absolute', left: VX, top: VY - 40, width: VW, display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 2, color: '#aeb5bf', whiteSpace: 'nowrap' }}><span>SURVEY CAMERA · TONIGHT · DRAMATIZATION</span><span style={{ color: '#f1ede4' }}>EXPOSURE {k + 1}/4</span></div>}
+      </AbsoluteFill>}
     </AbsoluteFill>
   );
 };

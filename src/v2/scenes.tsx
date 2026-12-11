@@ -2,7 +2,7 @@ import { ShotControlRoom } from './ControlRoom';
 import { ShotCutaway } from './Cutaway';
 import { ShotScale2D, ShotPercentRocks } from './ScaleChart';
 import React from 'react';
-import { ShotBlink, ShotHeadOn, ShotStaticStrip, ShotBlinkMiss, ShotBookend } from './Survey';
+import { ShotBlink, ShotHeadOn, ShotStaticStrip, ShotBlinkMiss, ShotBookend, BOOKEND_BLACK } from './Survey';
 import { TwilightDome } from './Archive';
 import { cueIn } from './Diagrams';
 import * as RR from './RealRoom';
@@ -48,7 +48,8 @@ export const SCENES: Record<string, SceneFC> = {
   blink2Old: ({ dur }) => <ShotBlink dur={dur} twilight />,
   blinkMiss: ({ dur }) => <R31.ShotRubinNights dur={dur} />,  // round 31: Rubin's real nights (the synthetic field scored 6)
   blinkMissOld: ({ dur }) => <ShotBlinkMiss dur={dur} />,
-  bookend: ({ dur }) => <ShotBookend dur={dur} cue={(t, d) => cueIn('bookend', t, d)} />,
+  bookend: ({ dur }) => <R32.ShotBookendReal dur={dur} cue={(t, d) => cueIn('bookend', t, d)} black={BOOKEND_BLACK} />,  // round 32: real Paranal night to dawn, then the opening's dot (6.5)
+  bookendR31: ({ dur }) => <ShotBookend dur={dur} cue={(t, d) => cueIn('bookend', t, d)} />,
   controlRoom: ({ dur }) => <RR.ShotControlExterior dur={dur} />,
   controlRoom2: ({ dur }) => <ShotConsoleBlink dur={dur} />,
   observerWatch: ({ dur }) => <R31.ShotWatcher dur={dur} />,  // round 31: the observer in frame (an empty desk scored 6)
@@ -80,7 +81,8 @@ export const SCENES: Record<string, SceneFC> = {
   percentR30: ({ dur }) => <R30.ShotPercentReal dur={dur} />,  // round 30: Rubin's real asteroid streaks (the icon grid scored 5)
   percentOld: ({ dur }) => <ShotPercentRocks dur={dur} />,  // round 29c: unit chart (the dot spray scored 5)
   credits: ({ dur }) => <D.ShotCredits dur={dur} />,
-  dawnDomes: ({ dur }) => <TwilightDome dur={dur} />,  // round 29b: a real survey telescope (it was Paranal's VLT)
+  dawnDomes: ({ dur }) => <R32.ShotDawnReal dur={dur} />,  // round 32: real Paranal time-lapse, night to dawn (6)
+  dawnDomesR31: ({ dur }) => <TwilightDome dur={dur} />,  // round 29b: a real survey telescope (it was Paranal's VLT)
   domesClose: ({ dur }) => <ShotDomes dur={dur} mode="close" />,
   rubin: ({ dur }) => <ShotRubin dur={dur} />,
   cityPhones: ({ dur }) => <ShotCityTimelapse dur={dur} start={50} />,  // round 30: 20 plays its first 50 frames
