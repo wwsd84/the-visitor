@@ -42,7 +42,7 @@ const phoneTex = (() => {
     g.fillText(ago < 1 ? 'now' : ago < 60 ? `${ago}m ago` : `${Math.floor(ago / 60)}h ago`, x + w - 26, y + 52); g.textAlign = 'left';
     g.fillStyle = '#111'; g.font = '700 38px Inter, sans-serif';
     // round 29b: one message on every phone in the film (the auditor saw two different alerts for the same event)
-    ['Asteroid impact', 'at 08:52.'].forEach((l, i) => g.fillText(l, x + 26, y + 112 + i * 46));
+    ['Asteroid impact', 'within 2 hours.'].forEach((l, i) => g.fillText(l, x + 26, y + 112 + i * 46));
     g.fillStyle = '#0a0a0a'; g.font = '600 31px Inter, sans-serif'; // round 29c: heavier + darker (the bloom washed out the 400 weight)
     // round 29c: three lines (the second clipped at the card's edge)
     ['Extreme threat.', 'Stay inside, away', 'from windows.'].forEach((l, i) => g.fillText(l, x + 26, y + 214 + i * 38));

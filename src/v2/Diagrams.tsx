@@ -471,7 +471,7 @@ export const ShotCredits: React.FC<{ dur: number }> = ({ dur }) => {
         {head('MUSIC AND SOUND')}
         {line('Epidemic Sound · "Question Mark", Dream Cave · "Mystical Tension", Dream Cave · "Never the End", Stefan Ekström · Sound effects: Epidemic Sound')}
         {head('3D')}
-        {line('The observer at the window: Renderpeople · "Eric Rigged 001" (Sketchfab, CC BY 4.0), animation: Mixamo, shown as a silhouette · Models, textures, HDRIs and the background photographs of the reconstructions: Poly Haven (CC0)')}
+        {line('The rooms of the dramatization: models, textures and HDRIs from Poly Haven (CC0)')}
         {head('ARCHIVE')}
         {line('NASA, ESA, ESO, EUMETSAT, Rubin Observatory, ATLAS and Wikimedia Commons contributors · every image credited on screen and in the description')}
         <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 2, color: '#e7d3b0', marginTop: 36 }}>Made by hand, without AI-generated video.</div>

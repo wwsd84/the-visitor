@@ -30,7 +30,7 @@ export const ShotBlastWave: React.FC<{ dur: number }> = ({ dur }) => {
   // a slow push on the street while it waits; frozen at the hold
   const push = A ? 1.02 : 1.02 + 0.05 * interpolate(f, [CUT, dur], [0, 1], clamp);
   const lab = interpolate(f, [6, 14], [0, 1], clamp);
-  const line2 = A ? 'REAL FOOTAGE · THE TRAIL, MINUTES AFTER THE FLASH' : f < BW_OURS ? 'REAL FOOTAGE · MINUTES LATER, THE STREET' : 'REAL FOOTAGE · THE SHOCK WAVE ARRIVES';
+  const line2 = A ? 'STAND-IN · REAL FOOTAGE, 2013: THE TRAIL, MINUTES AFTER' : f < BW_OURS ? 'STAND-IN · REAL FOOTAGE, 2013: THE STREET, MINUTES LATER' : 'STAND-IN · REAL FOOTAGE, 2013: THE SHOCK WAVE ARRIVES';
   const hit = f >= BW_OURS && f < BW_OURS + 8 ? 1 - (f - BW_OURS) / 8 : 0;
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>

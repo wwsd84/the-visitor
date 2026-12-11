@@ -6,7 +6,7 @@ import { ShotGap3D } from './Space3D';
 import { TagC } from './Archive';
 import { ROOM_SPLIT } from './R31';
 import { ShotSection } from './R30';
-import { ShotAftermath } from './R31';
+import { ShotAftermath, TILES } from './R31';
 
 /** Round 32 shots (after the round-31 audit and cold watch). */
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -35,11 +35,19 @@ export const ShotOurBlink: React.FC<{ dur: number; flagAt: number; variant: 'ope
   const on = ramp(f, flagAt, flagAt + 10);
   const txt = (i: number) => ramp(f, 8 + i * 14, 22 + i * 14);
   const open = variant === 'open';
+  const dawn = open ? 0 : 0.15 + 0.85 * ease(interpolate(f, [0, dur], [0, 1], clamp));
   return (
     <AbsoluteFill style={{ background: '#07080a' }}>
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${VX + VW / 2}px 540px` }}>
         <div style={{ position: 'absolute', left: VX - 3, top: VY - 3, width: VW + 6, height: VH + 6, border: '3px solid #2a2e35', background: '#000' }} />
         <Img src={staticFile(`assets/archive/use/r32/our_blink/f_${k + 1}.png`)} style={{ position: 'absolute', left: VX, top: VY, width: VW, height: VH, imageRendering: 'pixelated' }} />
+        {/* round 33: 15 was 02 again (6); now the dawn rises through the field as it plays, washing the stars out from
+            below, so the second time shows the deadline: minutes left before the sky is too bright to look */}
+        {!open && <div style={{ position: 'absolute', left: VX, top: VY, width: VW, height: VH, mixBlendMode: 'screen', opacity: dawn,
+          background: `linear-gradient(0deg, rgba(214,196,170,${0.9}) 0%, rgba(150,160,182,0.75) ${30 + 40 * dawn}%, rgba(70,80,100,0.35) 100%)` }} />}
+        {!open && !clean && <div style={{ position: 'absolute', left: VX + 24, top: VY + VH - 70, width: VW - 48, padding: '10px 16px', boxSizing: 'border-box', background: 'rgba(5,6,9,0.82)', display: 'flex', alignItems: 'center', gap: 16, fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 2, color: '#f1ede4' }}>
+          <span>SKY</span><div style={{ flex: 1, height: 12, background: '#1b1f26', border: '1px solid #3a404a' }}><div style={{ width: `${100 * dawn}%`, height: '100%', background: 'linear-gradient(90deg, #4a5670, #e6c99a)' }} /></div><span style={{ color: dawn > 0.8 ? '#ff7a5a' : '#f1ede4' }}>{dawn > 0.8 ? 'TOO BRIGHT' : 'BRIGHTENING'}</span>
+        </div>}
         {!clean && <div style={{ position: 'absolute', left: VX, top: VY - 44, width: VW, display: 'flex', justifyContent: 'space-between', whiteSpace: 'nowrap', fontFamily: MONO, fontSize: 24, letterSpacing: 2, color: '#aeb5bf' }}>
           <span>SURVEY CAMERA · E. TURKEY</span><span style={{ color: '#f1ede4' }}>EXPOSURE {k + 1}/4 · {STAMP[k]}</span>
         </div>}
@@ -215,7 +223,7 @@ export const ShotWindowPOV: React.FC<{ dur: number; after?: boolean }> = ({ dur,
       {/* the light spilling into the room */}
       <AbsoluteFill style={{ background: `radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,240,215,${0.08 + flash * 0.5}), rgba(255,240,215,0) 70%)`, mixBlendMode: 'screen' }} />
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse 85% 80% at 50% 48%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)' }} />
-      {!after && <TagC kind="REAL PHOTO · THE TRAIL AT DAWN, 15 FEBRUARY 2013" credit="ALEX ALISHEVSKIKH · CC BY-SA 2.0 · WINDOW FRAME ADDED" />}
+      {!after && <TagC kind="RECONSTRUCTION · REAL PHOTO OF THE TRAIL, 15 FEB 2013, WINDOW DRAWN" credit="ALEX ALISHEVSKIKH · CC BY-SA 2.0 · WINDOW FRAME ADDED" />}
     </AbsoluteFill>
   );
 };
@@ -244,11 +252,25 @@ export const ESO32 = {
 export const ShotDawnReal: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const t = ease(interpolate(f, [0, dur], [0, 1], clamp));
+  const clean = React.useContext(CleanCtx);
+  const win = ramp(f, 40, 56), close = interpolate(f, [60, dur - 20], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       <OffthreadVideo src={staticFile('assets/archive/use/r32/eso_paranal_dawn_vlt.mp4')} startFrom={30} playbackRate={(17.4 * 30 - 30) / dur} muted
         style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '50% 78%', transform: `scale(${1.02 + 0.08 * t})` }} />
-      <TagC kind="REAL FOOTAGE · NIGHT INTO DAWN AT PARANAL OBSERVATORY, CHILE" credit={ESO32.dawn} />
+      {/* round 33 (a pretty, generic time-lapse, 6): the line is about where to look and for how long, so the footage
+          gets the window drawn on it: low over the brightening horizon, toward the Sun, and a bar that runs out */}
+      {!clean && <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: win }}>
+        <rect x={980} y={540} width={760} height={190} fill={`rgba(255,190,120,${0.06 + 0.12 * close})`} stroke={AMBER} strokeWidth={4} strokeDasharray="16 10" />
+        <text x={1360} y={515} textAnchor="middle" fill="#fff" fontFamily={MONO} fontWeight={700} fontSize={32} letterSpacing={3} style={{ paintOrder: 'stroke', stroke: 'rgba(0,0,0,0.8)', strokeWidth: 8 }}>THE ONLY PLACE TO LOOK</text>
+        <text x={1360} y={792} textAnchor="middle" fill={AMBER} fontFamily={MONO} fontWeight={700} fontSize={28} letterSpacing={2} style={{ paintOrder: 'stroke', stroke: 'rgba(0,0,0,0.8)', strokeWidth: 8 }}>LOW, TOWARD THE COMING SUN</text>
+      </svg>}
+      {!clean && <div style={{ position: 'absolute', right: 64, top: 70, width: 520, opacity: win, background: 'rgba(5,6,9,0.82)', padding: '14px 20px 16px' }}>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: '#f1ede4' }}>{close > 0.92 ? 'THE WINDOW HAS CLOSED' : 'TIME LEFT TO LOOK'}</div>
+        <div style={{ marginTop: 10, height: 18, background: '#1b1f26', border: '1px solid #3a404a' }}><div style={{ width: `${100 * (1 - close)}%`, height: '100%', background: close > 0.92 ? '#ff6a52' : AMBER }} /></div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 22, letterSpacing: 2, color: '#aeb5bf', marginTop: 8 }}>A FEW MINUTES BEFORE SUNRISE</div>
+      </div>}
+      <TagC kind="REAL FOOTAGE · DAWN AT PARANAL, CHILE · STANDS IN FOR OUR TELESCOPE" credit={ESO32.dawn} />
     </AbsoluteFill>
   );
 };
@@ -263,9 +285,9 @@ export const ShotBookendReal: React.FC<{ dur: number; cue: (t: string, d: number
   const f = useCurrentFrame();
   const clean = React.useContext(CleanCtx);
   const cNext = cue('The next one', Math.round(dur * 0.32)), cLooks = cue('and looks for', Math.round(dur * 0.8));
+  const cHarm = cue('None of this', 0) + 137; // "harmless", 4.62 s into the line
   const cStart = cLooks - 10, blackAt = Math.min(dur - 20, cLooks + black);
   const A = f < cNext - 4, C = f >= cStart;
-  const sup = ramp(f, 26, 44) * (1 - ramp(f, cNext - 24, cNext - 8));
   // the callback: the CCD frames, nearer now, and the ring around the dot
   const k = Math.floor(f / 14) % 4;
   const VS = 3.0, VW = 269 * VS, VH = 256 * VS, VX = 960 - VW / 2, VY = 540 - VH / 2 + 24;
@@ -277,14 +299,29 @@ export const ShotBookendReal: React.FC<{ dur: number; cue: (t: string, d: number
   if (f >= blackAt) return <AbsoluteFill style={{ background: '#000' }} />;
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
-      {A && <AbsoluteFill>
-        <OffthreadVideo src={staticFile('assets/archive/use/r32/eso_vlt_ut_milkyway.mp4')} playbackRate={1.5} muted
-          style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.12 + 0.05 * ramp(f, 0, cNext)})` }} />
-        {!clean && <div style={{ position: 'absolute', left: 96, top: 200, opacity: sup, background: 'rgba(5,6,9,0.78)', padding: '18px 26px', borderLeft: `6px solid ${AMBER}` }}>
-          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 62, lineHeight: 1.05, color: AMBER, letterSpacing: 2 }}>OUR SIX HOURS: FICTION</div>
-          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 32, letterSpacing: 2, color: '#f1ede4', marginTop: 10 }}>THE 13 REAL CATCHES: ALL HARMLESS</div>
+      {/* round 33: the domes came round a third time (6); now the callback is the evidence, the five real catches the
+          film showed, each stamped as it is said: harmless */}
+      {A && <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 45%, #10141c 0%, #040507 75%)' }}>
+        {!clean && <div style={{ position: 'absolute', left: 0, right: 0, top: 170, textAlign: 'center', opacity: ramp(f, 4, 18) }}>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 6, color: '#c9ced6' }}>OUR SIX HOURS · DRAMATIZATION</div>
         </div>}
-        <TagC kind="REAL FOOTAGE · A TELESCOPE AT WORK, PARANAL, CHILE" credit={ESO32.ut} />
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', gap: 28 }}>
+          {TILES.map((t, i) => {
+            const a = ramp(f, 10 + i * 6, 22 + i * 6), st = ramp(f, cHarm + i * 5, cHarm + i * 5 + 6);
+            return <div key={t.name} style={{ width: 300, opacity: a, transform: `translateY(${(1 - a) * 20}px)` }}>
+              <div style={{ position: 'relative', width: 300, height: 300, overflow: 'hidden', border: '2px solid #3a404a', background: '#000' }}>
+                <Img src={staticFile(`assets/archive/use/${t.src}`)} style={{ width: '100%', height: '100%', objectFit: t.fit ?? 'cover', objectPosition: t.pos ?? '50% 50%', imageRendering: t.px ? 'pixelated' : 'auto', filter: `brightness(${1 - 0.3 * st})` }} />
+                {!clean && <div style={{ position: 'absolute', left: '50%', top: '50%', opacity: st, transform: `translate(-50%,-50%) rotate(-12deg) scale(${1.4 - 0.4 * st})`, border: '5px solid #7fe0a0', color: '#7fe0a0', fontFamily: OSW, fontWeight: 600, fontSize: 46, letterSpacing: 4, padding: '2px 14px', background: 'rgba(5,6,9,0.55)' }}>HARMLESS</div>}
+              </div>
+              {!clean && <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 40, color: '#f1ede4', marginTop: 12 }}>{t.name}</div>}
+              {!clean && <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 2, color: '#aeb5bf' }}>{t.where}</div>}
+            </div>;
+          })}
+        </div>
+        {!clean && <div style={{ position: 'absolute', left: 0, right: 0, top: 790, textAlign: 'center', opacity: ramp(f, cHarm + 20, cHarm + 32) }}>
+          <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 64, letterSpacing: 3, color: '#f4f1ea' }}>13 REAL CATCHES · ALL HARMLESS</div>
+        </div>}
+        <TagC kind="REAL IMAGES · FIVE OF THE THIRTEEN, AS SHOWN EARLIER" credit="CREDITS AS BEFORE · SEE DESCRIPTION" />
       </AbsoluteFill>}
       {!A && !C && <AbsoluteFill>
         <OffthreadVideo src={staticFile('assets/archive/use/r32/eso_paranal_night_to_dawn.mp4')} startFrom={60} playbackRate={2.0} muted
@@ -297,7 +334,7 @@ export const ShotBookendReal: React.FC<{ dur: number; cue: (t: string, d: number
         <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
           <circle cx={px} cy={py} r={64} fill="none" stroke="#ff7a2e" strokeWidth={6} strokeDasharray={`${2 * Math.PI * 64 * ring} ${2 * Math.PI * 64}`} transform={`rotate(-90 ${px} ${py})`} style={{ filter: 'drop-shadow(0 0 6px rgba(0,0,0,0.9))' }} />
         </svg>
-        {!clean && <div style={{ position: 'absolute', left: VX, top: VY - 40, width: VW, display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 2, color: '#aeb5bf', whiteSpace: 'nowrap' }}><span>SURVEY CAMERA · TONIGHT · DRAMATIZATION</span><span style={{ color: '#f1ede4' }}>EXPOSURE {k + 1}/4</span></div>}
+        {!clean && <div style={{ position: 'absolute', left: VX, top: VY - 40, width: VW, display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 2, color: '#aeb5bf', whiteSpace: 'nowrap' }}><span>SURVEY CAMERA · DRAMATIZATION</span><span style={{ color: '#f1ede4' }}>{k + 1}/4</span></div>}
       </AbsoluteFill>}
     </AbsoluteFill>
   );
@@ -404,7 +441,7 @@ export const ShotMessage: React.FC<{ dur: number; dont: number; go: number; stay
         <div style={{ position: 'absolute', left: PX + 18, top: PY + 18, width: PW - 36, height: PH - 36, borderRadius: 50, overflow: 'hidden', background: 'linear-gradient(180deg, #1b2333, #07090e)' }}>
           <div style={{ position: 'absolute', left: 26, right: 26, top: 120, borderRadius: 30, background: 'rgba(214,217,224,0.97)', padding: '30px 30px 34px', boxShadow: '0 10px 40px rgba(0,0,0,0.5)' }}>
             <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 28, color: '#a3140c', letterSpacing: 1 }}>⚠ EMERGENCY ALERT</div>
-            <div style={{ fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: 46, lineHeight: 1.15, color: '#111', marginTop: 22 }}>Asteroid impact<br />at 08:52.</div>
+            <div style={{ fontFamily: 'Inter, sans-serif', fontWeight: 700, fontSize: 46, lineHeight: 1.15, color: '#111', marginTop: 22 }}>Asteroid impact<br />within 2 hours.</div>
             <div style={{ fontFamily: 'Inter, sans-serif', fontWeight: 600, fontSize: 38, lineHeight: 1.3, color: '#0a0a0a', marginTop: 20 }}>
               Extreme threat.<br />Stay inside,{' '}
               <span style={{ position: 'relative', whiteSpace: 'nowrap', background: `rgba(255,90,60,${0.25 * no})` }}>away<br />from windows.
@@ -480,6 +517,42 @@ export const ShotTowerScale: React.FC<{ dur: number; sixty: number; rare: number
         <div style={{ opacity: nev, fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 2, color: AMBER, marginTop: 10 }}>MOST ROCKS THIS SIZE: NEVER SEEN</div>
       </div>}
       <TagC kind="REAL PHOTO · ARLINGTON HOUSE, MARGATE · ROCK ADDED TO SCALE (ILLUSTRATION)" credit={credit} />
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ 04: on course
+/**
+ * 04 (round 33): "This one doesn't." Round 32 drew the orbit onto night-side Europe from the ISS (wrong side of the Earth
+ * for a rock out of the Sun), with a REAL FOOTAGE tag beside a DRAMATIZATION tag, and half the shot was fades (5). Now
+ * the story's own last exposure, the dot's four positions joined and run forward in red, and one verdict under the
+ * −6:00 slam: it hits.
+ */
+export const ShotOnCourse: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const clean = React.useContext(CleanCtx);
+  const S = 4.0, PW = 269 * S, PH = 256 * S, PX = 1880 - PW, PY = (1080 - PH) / 2;
+  const pt = (i: number) => [PX + (OUR_POS[0][0] + (OUR_POS[1][0] - OUR_POS[0][0]) * i) * S, PY + (OUR_POS[0][1] + (OUR_POS[1][1] - OUR_POS[0][1]) * i) * S];
+  const run = ease(ramp(f, 6, 40)); // the track runs forward, off the frame
+  const [x0, y0] = pt(0), [x3, y3] = pt(3), [xe, ye] = pt(3 + 9 * run);
+  const v = ramp(f, 30, 42);
+  const push = 1 + 0.035 * interpolate(f, [0, dur], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ background: '#050608' }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: `${x3}px ${y3}px` }}>
+        <Img src={staticFile('assets/archive/use/r32/our_blink/f_4.png')} style={{ position: 'absolute', left: PX, top: PY, width: PW, height: PH, imageRendering: 'pixelated', filter: 'brightness(0.8)' }} />
+        <AbsoluteFill style={{ background: `linear-gradient(90deg, #050608 ${PX}px, rgba(5,6,8,0) ${PX + 260}px)` }} />
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+          {[0, 1, 2].map((i) => <circle key={i} cx={pt(i)[0]} cy={pt(i)[1]} r={9} fill="none" stroke="rgba(255,178,74,0.75)" strokeWidth={3} />)}
+          <line x1={x0} y1={y0} x2={x3} y2={y3} stroke={AMBER} strokeWidth={4} />
+          <line x1={x3} y1={y3} x2={xe} y2={ye} stroke="#ff5a44" strokeWidth={5} strokeDasharray="18 10" />
+          <circle cx={x3} cy={y3} r={44} fill="none" stroke="#ff5a44" strokeWidth={5} />
+        </svg>
+      </AbsoluteFill>
+      {!clean && <div style={{ position: 'absolute', left: 120, top: 600, opacity: v, transform: `translateY(${(1 - v) * 14}px)` }}>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: '#c9ced6' }}>P21kR1x · ITS ORBIT, RUN FORWARD</div>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 118, lineHeight: 1.05, color: '#ff5a44', letterSpacing: 3 }}>IT HITS EARTH</div>
+      </div>}
     </AbsoluteFill>
   );
 };

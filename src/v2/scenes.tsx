@@ -39,7 +39,8 @@ export const SCENES: Record<string, SceneFC> = {
   blink: ({ dur }) => <R32.ShotOurBlink dur={dur} variant="open" flagAt={36 + 79 /* "flags", 2.62 s into line 0 */} />,
   blinkAA: ({ dur }) => <R30.ShotRealBlink dur={dur} />,  // round 30: real 2014 AA discovery frames (the synthetic field scored 6)
   blinkOld: ({ dur }) => <ShotBlink dur={dur} />,
-  trajectory: ({ dur }) => <ShotIssTrack dur={dur} />,
+  trajectory: ({ dur }) => <R32.ShotOnCourse dur={dur} />,  // round 33: the story's own frame, run forward (the ISS-Europe track scored 5)
+  trajectoryR32: ({ dur }) => <ShotIssTrack dur={dur} />,
   headOn: ({ dur }) => <ShotHeadOn3D dur={dur} />,
   staticDot: ({ dur }) => <ShotStaticStrip dur={dur} />,
   // round 32: the same four exposures as 0:14, called back (a 2 px dot on a still photo scored 6)
@@ -88,7 +89,7 @@ export const SCENES: Record<string, SceneFC> = {
   dawnDomesR31: ({ dur }) => <TwilightDome dur={dur} />,  // round 29b: a real survey telescope (it was Paranal's VLT)
   domesClose: ({ dur }) => <ShotDomes dur={dur} mode="close" />,
   rubin: ({ dur }) => <ShotRubin dur={dur} />,
-  cityPhones: ({ dur }) => <ShotCityTimelapse dur={dur} start={50} />,  // round 30: 20 plays its first 50 frames
+  cityPhones: ({ dur }) => <ShotCityTimelapse dur={dur} start={50} tag />,  // round 33: named and credited (5)  // round 30: 20 plays its first 50 frames
   tc3: ({ dur }) => <R31.ShotTC3Real dur={dur} />,  // round 31: real evidence only (the dome still and drawn desert scored 6)
   tc3Old: ({ dur }) => <PS.ShotDesertTrailP dur={dur} />,
   chelyabinsk: ({ dur }) => <PS.ShotChelyabinskP dur={dur} />,

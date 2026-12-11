@@ -205,10 +205,8 @@ if WORDS:
                 {'from': W(5, 'sand'), 'dur': E('tc3') - W(5, 'sand'), 'kind': 'tc3Fragment'},
                 # round 29f: the real 2023 CX1 fireball over northern France, from "a Hungarian astronomer" until Berlin
                 {'from': W(7, 'hungarian', lead=0.3), 'dur': W(7, '2024', lead=0.3) - W(7, 'hungarian', lead=0.3), 'kind': 'cx1Sky'},
-                {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'},
-                # round 30: "somebody points a telescope at the brightest, hardest part of the sky": a real telescope at
-                # twilight (the survey field sat empty for 6 s under it); back to the field for "and looks for the one that isn't"
-                {'from': W(49, 'somebody', lead=0.3), 'dur': W(50, 'and', lead=0.25) - W(49, 'somebody', lead=0.3), 'kind': 'telescopeUT'}]
+                {'from': W(B(16), 'siberia'), 'dur': E('tunguska') - W(B(16), 'siberia'), 'kind': 'tunguskaKulik'}]
+                # round 33: the telescopeUT insert (Paranal domes, a third time) is gone; the dawn sky holds under "somebody points
 # the Tunguska file card leaves as Kulik's photograph arrives (its 80 million is the pop that follows)
 for c in cards:
     if c.get('title') == 'TUNGUSKA, SIBERIA': c['to'] = W(B(16), 'siberia') + 10; c['fast'] = True  # a short-lived card: its rows type fast enough to finish

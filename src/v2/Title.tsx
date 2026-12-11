@@ -61,7 +61,7 @@ export const ShotTitleFx: React.FC<{ dur: number }> = ({ dur }) => {
           }}>SIX HOURS</div>
         </div>
       </AbsoluteFill>
-      <div style={{ opacity: interpolate(f, [F1 - 4, F1 + 8], [0, 1], clamp) * out }}>
+      <div style={{ opacity: interpolate(f, [F0 + 8, F0 + 16], [0, 1], clamp) * out }}>{/* round 33: up with the trail (it came in for the last half second) */}
         <Tag kind="THE TRAIL: REAL PHOTO · CHELYABINSK, 2013 (MATTED)" credit="NIKITA PLEKHANOV · CC BY-SA 3.0" />
       </div>
     </AbsoluteFill>

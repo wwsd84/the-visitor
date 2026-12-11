@@ -64,7 +64,7 @@ export const ShotClimaxArchive: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 34, letterSpacing: 3, color: '#f4f2ec' }}>THE REAL ONE, 2013. OURS:</div>
           <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 62, letterSpacing: 4, color: '#ffd27a', marginTop: 2 }}>ABOUT 30× THE ENERGY</div>
         </div>}
-        <div style={{ opacity: lab }}><TagC kind="REAL FOOTAGE · DASHCAM, CHELYABINSK, 15 FEBRUARY 2013" credit={IVANOV} /></div>
+        <div style={{ opacity: lab }}><TagC kind="STAND-IN · REAL DASHCAM FOOTAGE, CHELYABINSK, 15 FEB 2013" credit={IVANOV} /></div>
       </>}
     </AbsoluteFill>
   );
@@ -96,7 +96,7 @@ export const ShotAftermath: React.FC<{ dur: number; say?: number; energy?: numbe
       {!clean && <div style={{ position: 'absolute', right: 80, top: 150, textAlign: 'right' }}>
         <div style={{ opacity: a8, transform: `translateY(${(1 - a8) * 16}px)` }}>
           <div style={{ ...num('', '#fbf8f2') }}>8 KM UP</div>
-          <div style={sub}>OURS · FICTION</div>
+          <div style={sub}>OURS · DRAMATIZATION</div>
           <div style={was}>CHELYABINSK: 30 KM</div>
         </div>
         <div style={{ opacity: aE, transform: `translateY(${(1 - aE) * 16}px)`, marginTop: 54 }}>
@@ -105,7 +105,7 @@ export const ShotAftermath: React.FC<{ dur: number; say?: number; energy?: numbe
           <div style={was}>CHELYABINSK: ×30</div>
         </div>
       </div>}
-      <div style={{ opacity: tag * up }}><TagC kind="REAL FOOTAGE · CHELYABINSK, 2013 · SECONDS AFTER THE FLASH" credit={IVANOV} /></div>
+      <div style={{ opacity: tag * up }}><TagC kind="STAND-IN · REAL FOOTAGE OF THE 2013 FIREBALL, 30× SMALLER THAN OURS" credit={IVANOV} /></div>
     </AbsoluteFill>
   );
 };
@@ -318,8 +318,8 @@ export const ShotSurveyorHeat: React.FC<{ dur: number; heat: number; gap: number
  * grows to fill the frame and hands over to the full photograph (the cx1Sky insert). After it, Berlin: the real fireball
  * of 2024 BX1 over the rooftops.
  */
-type Tile = { src: string; name: string; where: string; warn: string; pos?: string; fit?: 'cover' | 'contain'; px?: boolean };
-const TILES: Tile[] = [
+export type Tile = { src: string; name: string; where: string; warn: string; pos?: string; fit?: 'cover' | 'contain'; px?: boolean };
+export const TILES: Tile[] = [
   { src: 'almahata_sitta_fragment_in_desert.jpg', name: '2008 TC3', where: 'SUDAN', warn: '19 H', pos: '50% 50%' },
   { src: 'disc_2014aa/f_2.webp', name: '2014 AA', where: 'ATLANTIC', warn: '21 H', px: true },
   { src: 'r31/la2018.jpg', name: '2018 LA', where: 'BOTSWANA', warn: '8 H', px: true, pos: '25% 25%' },
@@ -451,7 +451,7 @@ export const ShotTC3Real: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 3, color: '#ffc27a' }}>THE WARNING</div>
           <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 56, letterSpacing: 2, color: '#f1ede4', fontVariantNumeric: 'tabular-nums' }}>{pad(hh)}:{pad(mm)}:{pad(ss)}</div>
         </div>}
-        <TagC kind="REAL IMAGE · INFRARED · THE NIGHT OF 7 OCTOBER 2008" credit={EUMETSAT} />
+        <TagC kind="REAL IMAGE · INFRARED · THE NIGHT OF 6–7 OCTOBER 2008" credit={EUMETSAT} />
       </AbsoluteFill>}
       {/* 0: the expedition, on the desert track */}
       {truckO > 0 && <AbsoluteFill style={{ opacity: truckO }}>
@@ -513,6 +513,18 @@ export const ShotAtlasReal: React.FC<{ dur: number; say?: number }> = ({ dur, sa
           </div>
         );
       })}
+      {/* round 33: the asteroid inside ATLAS's small green circle was invisible at 540p (6): a big ring follows it, and its
+          path so far is drawn through the earlier sightings */}
+      {!clean && f >= ATL.grown && (() => {
+        const P = [[53, 434], [84, 410], [472, 131], [576, 60]].map(([x, y]) => [960 + (FL + x * 2 - 960) * push, 540 + (FT + y * 2 - 540) * push]);
+        const [rx, ry] = P[blinkI]; const o = ramp(f, ATL.grown, ATL.grown + 8);
+        return <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0, opacity: o }}>
+          <polyline points={P.slice(0, blinkI + 1).map((p) => p.join(',')).join(' ')} fill="none" stroke="rgba(255,178,74,0.7)" strokeWidth={3} strokeDasharray="10 8" />
+          {P.slice(0, blinkI).map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={10} fill="none" stroke="rgba(255,178,74,0.7)" strokeWidth={3} />)}
+          <circle cx={rx} cy={ry} r={62} fill="none" stroke={AMBER} strokeWidth={6} style={{ filter: 'drop-shadow(0 0 6px rgba(0,0,0,0.9))' }} />
+          <text x={rx + (rx > 1300 ? -80 : 80)} y={ry + (ry < 200 ? 90 : -40)} textAnchor={rx > 1300 ? 'end' : 'start'} fill="#fff" fontFamily={MONO} fontWeight={700} fontSize={34} letterSpacing={2} style={{ paintOrder: 'stroke', stroke: 'rgba(0,0,0,0.85)', strokeWidth: 8 }}>2024 YR4</text>
+        </svg>;
+      })()}
       {/* the exposure numbers on the sheet, and the one blinking */}
       {!clean && g < 1 && [0, 1, 2, 3].map((i) => <div key={i} style={{ position: 'absolute', left: L0 + (i % 2) * (TW2 + G) + 12, top: T0 + Math.floor(i / 2) * (TH2 + G) + 10, fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: 2, color: '#f1ede4', background: 'rgba(5,6,9,0.8)', padding: '2px 8px', opacity: ramp(f, ATL.tile[i] + 4, ATL.tile[i] + 14) * (1 - g) }}>EXPOSURE {i + 1}</div>)}
       {!clean && f >= ATL.grown && <div style={{ position: 'absolute', right: 64, top: 60, fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: '#f1ede4', background: 'rgba(5,6,9,0.85)', padding: '6px 14px', opacity: ramp(f, ATL.grown, ATL.grown + 8) }}>EXPOSURE {blinkI + 1} / 4</div>}
@@ -543,21 +555,22 @@ export const ShotAtlasReal: React.FC<{ dur: number; say?: number }> = ({ dur, sa
  */
 type Obs = { src: string; place: string; scope: string; lon: number; credit: string; pos: string; from: number; odds: number; z: [number, number]; origin: string };
 const OBS: Obs[] = [
-  { src: 'obs_antalya.jpg', place: 'ANTALYA, TURKEY', scope: 'TÜBİTAK · 1.5 M TELESCOPE', lon: 30.3, credit: 'R. YA. ZHUCHKOV / WIKIMEDIA COMMONS · CC BY-SA 4.0', pos: '50% 20%', from: 0, odds: 81, z: [1.04, 1.14], origin: '45% 30%' },
-  { src: 'obs_goto.jpg', place: 'LA PALMA, CANARY ISLANDS', scope: 'GOTO TELESCOPE ARRAY', lon: -17.9, credit: 'BENJAMIN GODSON / WIKIMEDIA COMMONS · CC BY-SA 4.0', pos: '50% 60%', from: 98, odds: 96, z: [1.12, 1.02], origin: '50% 40%' },
-  { src: 'obs_tng.jpg', place: 'LA PALMA, CANARY ISLANDS', scope: 'TELESCOPIO NAZIONALE GALILEO', lon: -17.9, credit: 'GIANNI0088 / WIKIMEDIA COMMONS · CC BY-SA 4.0', pos: '62% 50%', from: 164, odds: 99, z: [1.0, 1.08], origin: '80% 60%' },
+  // round 33: Antalya (11° west of the discovery) was already in daylight 1½ hours after a dawn discovery; the hand-off
+  // goes to La Palma, 59° west, still in full night
+  { src: 'obs_goto.jpg', place: 'LA PALMA, CANARY ISLANDS', scope: 'GOTO TELESCOPE ARRAY', lon: -17.9, credit: 'BENJAMIN GODSON / WIKIMEDIA COMMONS · CC BY-SA 4.0', pos: '50% 60%', from: 0, odds: 81, z: [1.12, 1.02], origin: '50% 40%' },
+  { src: 'obs_tng.jpg', place: 'LA PALMA, CANARY ISLANDS', scope: 'TELESCOPIO NAZIONALE GALILEO', lon: -17.9, credit: 'GIANNI0088 / WIKIMEDIA COMMONS · CC BY-SA 4.0', pos: '62% 50%', from: 120, odds: 96, z: [1.0, 1.08], origin: '80% 60%' },
 ];
 export const ShotRelayReal: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const clean = React.useContext(CleanCtx);
   const cur = OBS.reduce((a, o, i) => (f >= o.from ? i : a), 0);
   const stepAt = (i: number) => OBS[i].from + (i === 0 ? 30 : 14);
-  const odds = f >= stepAt(2) ? 99 : f >= stepAt(1) ? 96 : f >= stepAt(0) ? 81 : 39;
-  const pop = OBS.reduce((a, _, i) => Math.max(a, interpolate(f, [stepAt(i), stepAt(i) + 5, stepAt(i) + 22], [0, 1, 0], clamp)), 0);
+  const odds = f >= stepAt(1) + 70 ? 99 : f >= stepAt(1) ? 96 : f >= stepAt(0) ? 81 : 39;
+  const pop = [stepAt(0), stepAt(1), stepAt(1) + 70].reduce((a, s) => Math.max(a, interpolate(f, [s, s + 5, s + 22], [0, 1, 0], clamp)), 0);
   // the longitude ribbon: discovery (41° E) to the city's longitude (8° W) and La Palma (18° W)
   const RX0 = 1240, RX1 = 1820, RY = 820, LON0 = 45, LON1 = -22; // round 32: up, clear of the photo tag
   const rx = (lon: number) => RX0 + ((LON0 - lon) / (LON0 - LON1)) * (RX1 - RX0);
-  const marks = [{ lon: 41.2, t: 'FOUND', c: AMBER, at: -1 }, { lon: 30.3, t: 'ANTALYA', c: '#9fc0ff', at: 0 }, { lon: -17.9, t: 'LA PALMA', c: '#9fc0ff', at: OBS[1].from }];
+  const marks = [{ lon: 41.2, t: 'FOUND', c: AMBER, at: -1 }, { lon: -17.9, t: 'LA PALMA', c: '#9fc0ff', at: 0 }];
   return (
     <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
       {OBS.map((o, i) => {

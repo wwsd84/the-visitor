@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AbsoluteFill, Img, OffthreadVideo, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { drawCorridor, drawList } from './ControlRoom';
-import { Finish, Tag } from './Archive';
+import { Finish, Tag, TagC } from './Archive';
 import { countdownAt, vignette } from '../ui/DocOverlay';
 import * as TL from './timeline';
 import CONSOLE from './cr_console';
@@ -275,6 +275,8 @@ export const ShotConsoleNight: React.FC<{ dur: number; neocp?: boolean }> = ({ d
         background: 'radial-gradient(ellipse 640px 220px at 960px 540px, rgba(0,0,0,0.26) 0%, rgba(0,0,0,0.12) 60%, rgba(0,0,0,0) 100%)' }} />}
       <AbsoluteFill style={{ background: vignette(0.4) }} />
       {neocp && <FollowUps f={f} />}
+      {/* round 33: the real room says so (it ran as an uncredited DRAMATIZATION) */}
+      {neocp && <TagC kind="DRAMATIZATION · A REAL CONTROL ROOM (ESO, PARANAL) STANDS IN · SCREENS REPLACED" credit="E. FACON / ESO · CC BY 4.0" />}
     </AbsoluteFill>
   );
 };
