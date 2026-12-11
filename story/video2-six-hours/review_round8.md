@@ -535,3 +535,27 @@ Reports: a simulated first watch (title and thumbnail B, frames every 2 s, capti
 | Shorts | captions collided with "7 DAYS"/"3 HOURS" in short 3 | Retimed to the round-30 timeline; short 1 ends on the SOHO footage; short 3 sets the two durations as its own cards (the film's numbers are hidden in the clean render) and its second segment is the city. Teaser's title beat 4.5 → 2.4 s (the title is 2.6 s). |
 
 Upload chapters: 0:35 / 1:24 / 2:17 / 4:43 / 5:54 / 6:16; end screen from 6:21.
+
+## Round 31 (after the round-30 playbook review: auditor RECUT with 13 shots under 7)
+
+Every shot under 7 got a new source, composition or technique. The climax city concept had missed twice, so it was replaced with real archive, as were the history and the blind-spot diagrams.
+
+| Shot (30 score) | Main complaint | Round 31 change |
+|---|---|---|
+| 24 roomReturn (5) | Mount Fuji on the horizon; the "airburst" read as sunrise; two strikes | Concept dropped. The curtain glow (the cold open's room), then a hard cut to Ivanov's real 2013 dashcam: every shadow on the road swings as the fireball passes. Labelled real and ≈1/30 of ours. Flash on the boom, then white, then black, then silence. |
+| 25 airburst (6) | the climax resolved as an infographic | Out of the black, the same dashcam seconds later: the trail hanging across the sky, slowed. Ours against it as supers: 8 km up (theirs 30), ×1,000 Hiroshima (theirs ×30). |
+| 03 blinkMiss (6) | a synthetic galaxy field next to a real one; fiction counter over real images | Rubin's real first nights over Virgo: a new asteroid dot each night, then the pull-out to the asteroid belt, far from Earth. |
+| 06 tc3 (6) | a daytime dome still, then a near-black desert; the first skip point | All real: the expedition truck in the Nubian desert; the Meteosat-8 infrared of the night, the predicted point ringed, 19 h running out; on "exploded" the real hot spot inside the ring; the HRV flash; the students' search line behind a meteorite; the fragment macro. |
+| 07 impactMap (6.5) | two globe holds | A wall of real pictures of the caught impactors (each with where it fell and its warning); 2023 CX1 grows to full frame; then 2024 BX1's real fireball over Berlin. |
+| 10 window (6.5) | an empty CG room under "people went to their windows"; a 12 s archive hold | A black silhouette at the glass, lit white at the flash, holds through "one to two minutes later, the shock wave"; cut on "arrived" to the archive window. |
+| 18 nightEarth (6.5) | the third globe in 20 s | Three real night photographs of the observatories that take the next look (TÜBİTAK Antalya, GOTO and the TNG on La Palma); the odds step 39 → 81 → 96 → 99 % in one corner, labelled OUR STORY · FICTION; a longitude ribbon runs the hand-off west. |
+| 20 dartCompare (6.5) | a DART still held 8 s | One to-scale timeline: 306 days draw across the frame; ours at the same scale is 0.04 % (a magnifier finds it). |
+| 23 observerWatch (6) | no person under "the person who found it" | The observer is in it: head and shoulders, out of focus, black against the screens; the corner clock steps aside. |
+| 28 emptyRoom (6.5) | the payoff as a schematic | The room from shot 10, same camera: window gone, glass on the floor, dust, nobody there; then the cross-section for a beat. |
+| 30 atlas (6) | the third wedge diagram, no real ATLAS | ATLAS's own discovery frames of 2024 YR4 as a 2×2 sheet; the first grows to full frame and the four blink, the asteroid jumping in ATLAS's circle; then "≈ 1 week" of warning for a rock like ours, if it comes out of the dark. |
+| 31 surveyor (6.5) | an 8 s static render | The NASA illustration, then real WISE infrared on "it sees heat" (an asteroid as warm dots among blue stars), then the shrinking wedge (now the only wedge after 2:02). |
+| 32 percent (6.5) | a card over a galaxy | The percentage as quantity: one dot per 25 city-killers, ≈40 % lit; beside it, rocks like ours, a few percent lit. |
+| 33 dart (8) | the red frame read as a glitch | "SIGNAL LOST" on the loss-of-signal frame. |
+| 35 credits (7) | credited a figure not on screen; music hot | Credits name the silhouette's source; an ARCHIVE line; music 4 dB down. |
+| Shorts | short 3's DART crop | Crops follow the new shot 20 layout. |
+
