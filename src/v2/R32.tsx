@@ -475,6 +475,7 @@ export const ShotTowerScale: React.FC<{ dur: number; sixty: number; rare: number
   const f = useCurrentFrame();
   const clean = React.useContext(CleanCtx);
   const { H, IL, IT, ROOF, BASE, M } = TOWER;
+  const g = ramp(f, rare, rare + 12);
   const W = (H * 1920) / 2834;
   const yg = IT + BASE * H, ppm = ((BASE - ROOF) * H) / M;
   const RW = 60 * ppm, RH = (RW * 769) / 886, RX = 905 - RW / 2;  // its right edge passes behind the block
@@ -510,13 +511,25 @@ export const ShotTowerScale: React.FC<{ dur: number; sixty: number; rare: number
           </div>
         </>}
       </AbsoluteFill>
+      {/* round 33 (a pasted rock held 17 s, 6, second strike): the scale holds only for "Sixty metres across"; on "Not
+          even rare" the real one this size, 2024 YR4, seen by Gemini South: tracked on the asteroid, so the stars
+          streak and the one sharp dot is the rock */}
+      {g > 0 && <AbsoluteFill style={{ opacity: g, background: '#000', overflow: 'hidden' }}>
+        <Img src={staticFile('assets/archive/use/r33/yr4_gemini.jpg')} style={{ position: 'absolute', left: 0, top: -420, width: 1920, height: 1920, transformOrigin: '50% 50%', transform: `scale(${1.05 + 0.3 * ease(ramp(f, rare, dur))})` }} />
+        <svg width={1920} height={1080} style={{ position: 'absolute', inset: 0 }}>
+          <circle cx={960} cy={540} r={70 - 20 * ramp(f, rare + 10, rare + 40)} fill="none" stroke={AMBER} strokeWidth={5} opacity={ramp(f, rare + 10, rare + 22)} />
+        </svg>
+        {!clean && <div style={{ position: 'absolute', left: 1010, top: 450, opacity: ramp(f, rare + 22, rare + 34), fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 2, color: '#fff', textShadow: '0 2px 10px rgba(0,0,0,0.95)' }}>THE DOT IS THE ROCK<br /><span style={{ color: '#c9ced6', fontSize: 24 }}>THE STREAKS ARE STARS</span></div>}
+      </AbsoluteFill>}
       {!clean && <div style={{ position: 'absolute', right: 56, bottom: 170, opacity: yr4, background: 'rgba(8,9,12,0.86)', padding: '14px 22px', borderLeft: `6px solid ${AMBER}`, whiteSpace: 'nowrap' }}>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 3, color: '#b9c0ca' }}>A REAL ONE THIS SIZE</div>
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 56, lineHeight: 1.05, color: '#f4f1ea', marginTop: 4 }}>2024 YR4 · ≈ 60 M</div>
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, letterSpacing: 2, color: '#e4e0d8', marginTop: 8 }}>FOUND 27 DEC 2024 · CHANCE OF HITTING<br />EARTH ROSE TO ≈ 3 %, THEN TO ZERO</div>
         <div style={{ opacity: nev, fontFamily: OSW, fontWeight: 600, fontSize: 40, letterSpacing: 2, color: AMBER, marginTop: 10 }}>MOST ROCKS THIS SIZE: NEVER SEEN</div>
       </div>}
-      <TagC kind="REAL PHOTO · ARLINGTON HOUSE, MARGATE · ROCK ADDED TO SCALE (ILLUSTRATION)" credit={credit} />
+      {g < 0.5
+        ? <TagC kind="ILLUSTRATION · REAL PHOTO OF A TOWER BLOCK, ROCK ADDED TO SCALE" credit={credit} />
+        : <TagC kind="REAL IMAGE · ASTEROID 2024 YR4 · GEMINI SOUTH, 7 FEBRUARY 2025" credit="INTERNATIONAL GEMINI OBSERVATORY / NOIRLAB / NSF / AURA / M. ZAMANI · CC BY 4.0" />}
     </AbsoluteFill>
   );
 };
@@ -553,6 +566,29 @@ export const ShotOnCourse: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: '#c9ced6' }}>P21kR1x · ITS ORBIT, RUN FORWARD</div>
         <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 118, lineHeight: 1.05, color: '#ff5a44', letterSpacing: 3 }}>IT HITS EARTH</div>
       </div>}
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ 23: sunrise
+/**
+ * 23 (round 33): "For the person who found it, there's nothing left to do but watch." A still control room stood in
+ * for 6 s and nothing changed (6). Now what there is to watch: the real Sun clearing the horizon behind a telescope
+ * dome in Chile (the ELT, filmed by ESO), while the counter runs out. The blind spot, made literal.
+ */
+export const ShotSunUp: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const clean = React.useContext(CleanCtx);
+  const s = ramp(f, 40, 56);
+  return (
+    <AbsoluteFill style={{ background: '#000', overflow: 'hidden' }}>
+      <OffthreadVideo src={staticFile('assets/archive/use/r33/elt_sunrise.mp4')} startFrom={15} playbackRate={(10.6 * 30 - 15) / dur} muted
+        style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transformOrigin: '45% 60%', transform: `scale(${1.0 + 0.06 * interpolate(f, [0, dur], [0, 1], clamp)})` }} />
+      {!clean && <div style={{ position: 'absolute', right: 80, top: 150, textAlign: 'right', opacity: s, transform: `translateY(${(1 - s) * 14}px)` }}>
+        <div style={{ fontFamily: OSW, fontWeight: 600, fontSize: 96, lineHeight: 1, color: '#f4f1ea', letterSpacing: 3 }}>SUNRISE</div>
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, letterSpacing: 3, color: AMBER, marginTop: 10 }}>NOTHING CAN LOOK THAT WAY NOW</div>
+      </div>}
+      <TagC kind="DRAMATIZATION · REAL FOOTAGE: SUNRISE BEHIND A TELESCOPE DOME, CHILE" credit="E. GARCÉS / ESO · CC BY 4.0" />
     </AbsoluteFill>
   );
 };

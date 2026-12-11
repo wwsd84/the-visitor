@@ -53,7 +53,8 @@ export const SCENES: Record<string, SceneFC> = {
   bookendR31: ({ dur }) => <ShotBookend dur={dur} cue={(t, d) => cueIn('bookend', t, d)} />,
   controlRoom: ({ dur }) => <RR.ShotControlExterior dur={dur} />,
   controlRoom2: ({ dur }) => <ShotConsoleBlink dur={dur} />,
-  observerWatch: ({ dur }) => <R32.ShotWatchReal dur={dur} credit={R32.ESO32.lasilla} />,  // round 32: a real control room, one operator from behind (the rigged figure scored 6)
+  observerWatch: ({ dur }) => <R32.ShotSunUp dur={dur} />,  // round 33: the real sunrise, the counter running out (a still room scored 6)
+  observerWatchR32: ({ dur }) => <R32.ShotWatchReal dur={dur} credit={R32.ESO32.lasilla} />,  // round 32: a real control room, one operator from behind (the rigged figure scored 6)
   observerWatchR31: ({ dur }) => <R31.ShotWatcher dur={dur} />,  // round 31: the observer in frame (an empty desk scored 6)
   dawnNormal: ({ dur }) => <RR.ShotRoomToday dur={dur} />,
   title: ({ dur }) => <ShotTitleFx dur={dur} />,
